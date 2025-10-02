@@ -1,7 +1,46 @@
 # traefik, portainer, watchtower, cadvisor, node-exporter, prometheus, grafana
 
 services:
- 
+  traefik:
+    extends:
+      file: "./traefik/docker-compose.yml"
+      services: traefik
+    environment:
+      TRAEFIK_HOST: ${TRAEFIK_HOST}
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.traefik.rule=Host(`${TRAEFIK_HOST}`)"
+      - "traefik.http.routers.traefik.entrypoints=web"
+      - "traefik.http.routers.traefik-secure.entrypoints=websecure"
+      - "traefik.http.routers.traefik-secure.rule=Host(`${TRAEFIK_HOST}`)"
+      - "traefik.http.routers.traefik-secure.tls=true"
+      - "traefik.http.routers.traefik-secure.tls.certresolver=tlschallenge"
+      - "traefik.http.routers.traefik-secure.middlewares=traefik-auth"
+      - "traefik.http.routers.traefik-secure.service=api@internal"
+      - "traefik.http.middlewares.sslheader.headers.customrequestheaders.X-Forwarded-Proto=https"
+      - "traefik.http.middlewares.traefik-auth.basicauth.users=${TRAEFIK_USER}"
+    networks:
+      - traefik_network
+
+  portainer:
+    extends:
+      file: "./portainer/docker-compose.yml"
+      services: portainer
+    environment:
+      PORTAINER_HOST: ${PORTAINER_HOST}
+      PORTAINER_LOADBALANCER_PORT: ${PORTAINER_LOADBALANCER_PORT}
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.portainer.rule=Host(`${PORTAINER_HOST}`)"
+      - "traefik.http.routers.portainer.entrypoints=web"
+      - "traefik.http.routers.portainer-secure.entrypoints=websecure"
+      - "traefik.http.routers.portainer-secure.rule=Host(`${PORTAINER_HOST}`)"
+      - "traefik.http.routers.portainer-secure.tls=true"
+      - "traefik.http.routers.portainer-secure.tls.certresolver=tlschallenge"
+      - "traefik.http.routers.portainer-secure.service=portainer"
+      - "traefik.http.services.portainer.loadbalancer.server.port=${PORTAINER_LOADBALANCER_PORT}"
+    networks:
+      - traefik_network
 
 networks:
   traefik_network:
