@@ -4,7 +4,7 @@ services:
   traefik:
     extends:
       file: "./traefik/docker-compose.yml"
-      services: traefik
+      service: traefik
     environment:
       TRAEFIK_HOST: ${TRAEFIK_HOST}
     labels:
@@ -25,7 +25,7 @@ services:
   portainer:
     extends:
       file: "./portainer/docker-compose.yml"
-      services: portainer
+      service: portainer
     environment:
       PORTAINER_HOST: ${PORTAINER_HOST}
       PORTAINER_LOADBALANCER_PORT: ${PORTAINER_LOADBALANCER_PORT}
