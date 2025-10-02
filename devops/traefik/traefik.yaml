@@ -3,8 +3,8 @@
 # comment this in production
 api:
   dashboard: true
-  insecure: true
-  debug: true
+  insecure: false
+  debug: false
 
 entryPoints:
   web:
