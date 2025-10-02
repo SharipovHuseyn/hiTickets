@@ -4,7 +4,7 @@
 api:
   dashboard: true
   insecure: false
-  debug: false
+  debug: true
 
 entryPoints:
   web:
