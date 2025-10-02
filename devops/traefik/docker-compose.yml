@@ -12,7 +12,7 @@ services:
     volumes:
       - /etc/localtime:/etc/localtime:ro
       - /var/run/docker.sock:/var/run/docker.sock:ro
-      - ./traefik.yaml:/etc/traefik/traefik.yaml:ro
+      - ./traefik.yaml:/etc/traefik/traefik.yml:ro
       - ./certificates/acme.json:/etc/traefik/acme.json:rw
       - ./logs:/var/log/traefik
 
