@@ -1,19 +1,19 @@
-services:
-  redis:
-    image: redis:8.2-alpine
-    container_name: redis
-    restart: unless-stopped
-    environment:
-      - REDIS_PASSWORD=${REDIS_PASSWORD}
-    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD}"]
-    volumes:
-      - redis_data:/data
-    networks:
-      - traefik_network
+# services:
+#   redis:
+#     image: redis:8.2-alpine
+#     container_name: redis
+#     restart: unless-stopped
+#     environment:
+#       - REDIS_PASSWORD=${REDIS_PASSWORD}
+#     command: ["redis-server", "--requirepass", "${REDIS_PASSWORD}"]
+#     volumes:
+#       - redis_data:/data
+#     networks:
+#       - traefik_network
 
-volumes:
-  redis_data:
+# volumes:
+#   redis_data:
   
-networks:
-  traefik_network:
-    external: true
+# networks:
+#   traefik_network:
+#     external: true

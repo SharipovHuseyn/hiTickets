@@ -1,1 +1,8 @@
 # traefik, portainer, watchtower, cadvisor, node-exporter, prometheus, grafana
+
+services:
+ 
+
+networks:
+  traefik_network:
+    external: true

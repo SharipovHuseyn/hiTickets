@@ -1,0 +1,49 @@
+services:
+  # Payload Service
+  payload:
+    image: node:18-alpine
+    ports:
+      - "3000:3000"
+    volumes:
+      - .:/home/node/app
+      - node_modules:/home/node/app/node_modules
+    working_dir: /home/node/app/
+    command: sh -c "corepack enable && corepack prepare pnpm@latest --activate && pnpm install && pnpm dev"
+    depends_on:
+      - mongo
+      # - postgres
+    env_file:
+      - .env
+
+  # MongoDB Service
+  mongo:
+    image: mongo:latest
+    container_name: mongo
+    ports:
+      - "27017:27017"
+    command:
+      - --storageEngine=wiredTiger
+    volumes:
+      - mongo_data:/data/db
+    logging:
+      driver: none
+    networks:
+      - traefik_network
+
+  # Redis Service
+  redis:
+    image: redis:8.2-alpine
+    container_name: redis
+    restart: unless-stopped
+    environment:
+      - REDIS_PASSWORD=${REDIS_PASSWORD}
+    # command: ["redis-server", "--requirepass", "${REDIS_PASSWORD}"]
+    command: ["redis-server"]
+    volumes:
+      - redis_data:/data
+    networks:
+      - traefik_network
+
+volumes:
+  redis_data:
+  mongo_data:
