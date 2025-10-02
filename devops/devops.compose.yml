@@ -45,3 +45,7 @@ services:
 networks:
   traefik_network:
     external: true
+
+volumes:
+  portainer_data:
+    external: true
