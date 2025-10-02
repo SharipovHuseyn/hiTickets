@@ -13,6 +13,7 @@ services:
 
 volumes:
   portainer_data:
+    external: true
 
 networks:
   traefik_network:
