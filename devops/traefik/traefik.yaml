@@ -3,7 +3,7 @@
 # comment this in production
 api:
   dashboard: true
-  insecure: false
+  insecure: true
   debug: true
 
 entryPoints:
