@@ -7,3 +7,5 @@ services:
     restart: always
     depends_on:
       - payload
+    environment:
+      BODY_SIZE_limit: ${BODY_SIZE_limit}
