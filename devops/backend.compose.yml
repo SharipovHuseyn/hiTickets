@@ -56,6 +56,7 @@ volumes:
     external: true
   mongo_data:
     external: true
+  node_modules:
 
 networks:
   traefik_network:
