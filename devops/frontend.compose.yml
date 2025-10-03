@@ -9,6 +9,7 @@ services:
       BODY_SIZE_LIMIT: ${BODY_SIZE_LIMIT}
       FRONTEND_HOST: ${FRONTEND_HOST}
       FRONTEND_LOADBALANCER_PORT: ${FRONTEND_LOADBALANCER_PORT}
+      PORT: ${FRONTEND_LOADBALANCER_PORT}
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.frontend.rule=Host(`${FRONTEND_HOST}`)"
