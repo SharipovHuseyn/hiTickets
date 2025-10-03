@@ -43,7 +43,7 @@ COPY --from=builder --chown=sveltejs:nodejs /app/node_modules ./node_modules
 COPY --from=builder --chown=sveltejs:nodejs /app/package.json ./
 
 # Указываем порт, на котором будет работать приложение
-EXPOSE 3000
+EXPOSE 5000
 
 # Устанавливаем переменную окружения для Node.js
 ENV NODE_ENV=production
