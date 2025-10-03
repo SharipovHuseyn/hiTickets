@@ -1,19 +1,26 @@
 services:
   # Payload Service
   payload:
-    image: node:18-alpine
-    ports:
-      - "3000:3000"
-    volumes:
-      - .:/home/node/app
-      - node_modules:/home/node/app/node_modules
-    working_dir: /home/node/app/
-    command: sh -c "corepack enable && corepack prepare pnpm@latest --activate && pnpm install && pnpm dev"
-    depends_on:
-      - mongo
-      # - postgres
-    env_file:
-      - .env
+    extends:
+      file: "../cms/docker-compose.yml"
+      service: payload
+    environment:
+      DATABASE_URI: ${DATABASE_URI}
+      PAYLOAD_SECRET: ${PAYLOAD_SECRET}
+      PAYLOAD_HOST: ${PAYLOAD_HOST}
+      PAYLOAD_LOADBALANCER_PORT: ${PAYLOAD_LOADBALANCER_PORT}
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.payload=Host(`${PAYLOAD_HOST}`)"
+      - "traefik.http.routers.payload.entrypoints=web"
+      - "traefik.http.routers.payload-secure.entrypoints=websecure"
+      - "traefik.http.routers.payload-secure.rule=Host(`${PAYLOAD_HOST}`)"
+      - "traefik.http.routers.payload-secure.tls=true"
+      - "traefik.http.routers.payload-secure.tls.certresolver=tlschallenge"
+      - "traefik.http.routers.payload-secure.service=payload"
+      - "traefik.http.services.payload-secure.loadbalancer.server.port=${PAYLOAD_LOADBALANCER_PORT}"
+    networks:
+      - traefik_network
 
   # MongoDB Service
   mongo:
@@ -46,4 +53,10 @@ services:
 
 volumes:
   redis_data:
+    external: true
   mongo_data:
+    external: true
+
+networks:
+  traefik_network:
+    external: true
