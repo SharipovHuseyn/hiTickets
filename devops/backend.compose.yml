@@ -26,11 +26,16 @@ services:
   mongo:
     image: mongo:latest
     container_name: mongo
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD}
+    restart: unless-stopped
     ports:
       - "27017:27017"
     command:
-      - --storageEngine=wiredTiger
+      - --storageEngine=wiredTiger --config /etc/mongo/mongodb.conf
     volumes:
+      - ./mongo/mongodb.conf:/etc/mongo/mongodb.conf:ro
       - mongo_data:/data/db
     logging:
       driver: none
