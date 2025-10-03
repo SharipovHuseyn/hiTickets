@@ -32,12 +32,8 @@ services:
     restart: unless-stopped
     ports:
       - "27017:27017"
-    command:
-      - --storageEngine=wiredTiger
     volumes:
       - mongo_data:/data/db
-    # logging:
-    #   driver: none
     networks:
       - traefik_network
 
