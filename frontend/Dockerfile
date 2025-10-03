@@ -6,24 +6,31 @@ WORKDIR /app
 
 # Копируем файлы package.json и package-lock.json
 # Это делается в первую очередь для оптимизации кэширования слоев Docker
-COPY package*.json ./
+COPY package*.json pnpm-lock.yaml ./
+
+# Активируем corepack для управления версией pnpm
+RUN corepack enable
 
 # Устанавливаем зависимости с помощью npm ci для воспроизводимости сборок
-RUN npm ci
+RUN pnpm install --frozen-lockfile
 
 # Копируем остальные файлы исходного кода
 COPY . .
 
 # Выполняем сборку SvelteKit-приложения
-RUN npm run build
+RUN pnpm run build
 
 # Удаляем devDependencies, чтобы уменьшить размер node_modules
-RUN npm prune --production
+RUN pnpm prune --prod
 
 # Этап 2: Финальный образ для запуска
 FROM node:22-alpine
 
-# В финальном этапе, перед командами COPY
+# Устанавливаем рабочую директорию
+WORKDIR /app
+
+# Устанавливаем переменную окружения для Node.js
+ENV NODE_ENV=production
 
 # Создаем системную группу и пользователя с фиксированными ID
 # Использование --system создает пользователя без домашней директории и пароля
@@ -33,9 +40,6 @@ RUN adduser --system --uid 1001 sveltejs
 # Переключаемся на созданного пользователя для всех последующих команд
 USER sveltejs
 
-# Устанавливаем рабочую директорию
-WORKDIR /app
-
 # Копируем файлы, устанавливая правильного владельца
 # Это критически важно, чтобы у пользователя sveltejs были права на чтение/выполнение
 COPY --from=builder --chown=sveltejs:nodejs /app/build ./build
@@ -44,9 +48,6 @@ COPY --from=builder --chown=sveltejs:nodejs /app/package.json ./
 
 # Указываем порт, на котором будет работать приложение
 EXPOSE 5000
-
-# Устанавливаем переменную окружения для Node.js
-ENV NODE_ENV=production
 
 # Команда для запуска сервера при старте контейнера
 CMD [ "node", "build" ]
