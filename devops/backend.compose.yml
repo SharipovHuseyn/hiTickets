@@ -33,12 +33,11 @@ services:
     ports:
       - "27017:27017"
     command:
-      - --storageEngine=wiredTiger --config /etc/mongo/mongodb.conf
+      - --storageEngine=wiredTiger
     volumes:
-      - ./mongo/mongodb.conf:/etc/mongo/mongodb.conf:ro
       - mongo_data:/data/db
-    logging:
-      driver: none
+    # logging:
+    #   driver: none
     networks:
       - traefik_network
 
