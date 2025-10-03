@@ -8,4 +8,4 @@ services:
     depends_on:
       - payload
     environment:
-      BODY_SIZE_limit: ${BODY_SIZE_limit}
+      BODY_SIZE_LIMIT: ${BODY_SIZE_LIMIT}
