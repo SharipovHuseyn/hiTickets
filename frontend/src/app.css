@@ -1,3 +1,235 @@
+@import url('https://fonts.googleapis.com/css2?family=Roboto:ital,wdth,wght@0,75..100,100..900;1,75..100,100..900&display=swap');
+
 @import 'tailwindcss';
 @plugin '@tailwindcss/forms';
 @plugin '@tailwindcss/typography';
+
+@theme {
+	--default-font-family: 'Roboto', sans-serif;
+
+	--breakpoint-tablet: 768px;
+	--breakpoint-desktop: 1600px;
+
+	/* Color variables */
+	--color-white: #ffffff;
+	--color-gray-100: #f4f4f4;
+	--color-gray-200: #e9e9e9;
+	--color-gray-300: #d2d2d3;
+	--color-gray-400: #a5a9a9;
+	--color-gray-400-border: #bcbcbd;
+	--color-gray-500: #989898;
+	--color-gray-600: #515151;
+	--color-black: #1d1d1b;
+	--color-gray-bg: #f0f2f6;
+	--color-blue-stroke: #b0cdff;
+	--color-accent-blue: #1a63ff;
+}
+
+@layer base {
+	body {
+		font-family: var(--default-font-family);
+		color: var(--color-black);
+	}
+
+	h1 {
+		font-weight: 600;
+		font-size: 26px;
+		line-height: 125%;
+
+		@media (min-width: var(--breakpoint-tablet)) {
+			font-size: 35px;
+			line-height: 120%;
+		}
+
+		@media (min-width: var(--breakpoint-desktop)) {
+			font-size: 50px;
+			line-height: 120%;
+		}
+	}
+
+	h2 {
+		font-weight: 500;
+		font-size: 22px;
+		line-height: 120%;
+
+		@media (min-width: var(--breakpoint-tablet)) {
+			font-size: 28px;
+		}
+
+		@media (min-width: var(--breakpoint-desktop)) {
+			font-size: 37px;
+		}
+	}
+
+	h3 {
+		font-weight: 500;
+		font-size: 20px;
+		line-height: 120%;
+
+		@media (min-width: var(--breakpoint-tablet)) {
+			font-size: 23px;
+		}
+
+		@media (min-width: var(--breakpoint-desktop)) {
+			font-size: 29px;
+		}
+	}
+
+	h4 {
+		font-weight: 600;
+		font-size: 22px;
+		line-height: 130%;
+
+		@media (min-width: var(--breakpoint-tablet)) {
+			font-size: 22px;
+		}
+
+		@media (min-width: var(--breakpoint-desktop)) {
+			font-size: 25px;
+			line-height: 120%;
+		}
+	}
+
+	h5 {
+		font-weight: 500;
+		font-size: 18px;
+		line-height: 130%;
+
+		@media (min-width: var(--breakpoint-tablet)) {
+			font-size: 22px;
+		}
+
+		@media (min-width: var(--breakpoint-desktop)) {
+			font-size: 22px;
+		}
+	}
+
+	h6 {
+		font-weight: 500;
+		font-size: 17px;
+		line-height: 140%;
+
+		@media (min-width: var(--breakpoint-tablet)) {
+			font-size: 20px;
+		}
+
+		@media (min-width: var(--breakpoint-desktop)) {
+			font-size: 18px;
+			line-height: 120%;
+		}
+	}
+
+	/* Paragraph styles */
+	.p1 {
+		font-weight: 400;
+		font-size: 18px;
+		line-height: 140%;
+
+		@media (min-width: var(--breakpoint-tablet)) {
+			font-size: 18px;
+			line-height: 120%;
+		}
+
+		@media (min-width: var(--breakpoint-desktop)) {
+			font-size: 20px;
+			line-height: 115%;
+		}
+	}
+
+	.p1-medium {
+		font-weight: 500;
+		font-size: 18px;
+		line-height: 140%;
+
+		@media (min-width: var(--breakpoint-tablet)) {
+			font-size: 18px;
+			line-height: 120%;
+		}
+
+		@media (min-width: var(--breakpoint-desktop)) {
+			font-size: 20px;
+			line-height: 140%;
+		}
+	}
+
+	/* Additional paragraph styles */
+	.p2 {
+		font-weight: 400;
+		font-size: 16px;
+		line-height: 138%;
+
+		@media (min-width: var(--breakpoint-tablet)) {
+			font-size: 18px;
+			line-height: 117%;
+		}
+
+		@media (min-width: var(--breakpoint-desktop)) {
+			font-size: 18px;
+			line-height: 117%;
+		}
+	}
+
+	.p2-semibold {
+		font-weight: 600;
+		font-size: 16px;
+		line-height: 138%;
+
+		@media (min-width: var(--breakpoint-tablet)) {
+			font-size: 18px;
+			line-height: 122%;
+		}
+
+		@media (min-width: var(--breakpoint-desktop)) {
+			font-size: 18px;
+			line-height: 122%;
+		}
+	}
+
+	.p3 {
+		font-weight: 400;
+		font-size: 14px;
+		line-height: 140%;
+
+		@media (min-width: var(--breakpoint-tablet)) {
+			font-size: 16px;
+			line-height: 138%;
+		}
+
+		@media (min-width: var(--breakpoint-desktop)) {
+			font-size: 16px;
+			line-height: 138%;
+		}
+	}
+
+	.p3-medium {
+		font-weight: 500;
+		font-size: 16px;
+		line-height: 120%;
+
+		@media (min-width: var(--breakpoint-tablet)) {
+			font-size: 16px;
+			line-height: 140%;
+		}
+
+		@media (min-width: var(--breakpoint-desktop)) {
+			font-size: 16px;
+			line-height: 140%;
+		}
+	}
+
+	.p4 {
+		font-weight: 400;
+		font-size: 14px;
+		line-height: 157%;
+
+		@media (min-width: var(--breakpoint-tablet)) {
+			font-size: 14px;
+			line-height: 157%;
+		}
+
+		@media (min-width: var(--breakpoint-desktop)) {
+			font-size: 14px;
+			line-height: 157%;
+		}
+	}
+}
