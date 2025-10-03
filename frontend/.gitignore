@@ -25,3 +25,6 @@ vite.config.ts.timestamp-*
 
 *storybook.log
 storybook-static
+
+# Allow src/lib despite root .gitignore having lib/
+!src/lib/
