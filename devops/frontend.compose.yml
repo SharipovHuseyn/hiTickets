@@ -5,7 +5,5 @@ services:
       dockerfile: "../frontend/Dockerfile"
     container_name: frontend
     restart: always
-    depends_on:
-      - payload
     environment:
       BODY_SIZE_LIMIT: ${BODY_SIZE_LIMIT}
