@@ -18,7 +18,7 @@ services:
       - "traefik.http.routers.payload-secure.tls=true"
       - "traefik.http.routers.payload-secure.tls.certresolver=tlschallenge"
       - "traefik.http.routers.payload-secure.service=payload"
-      - "traefik.http.services.payload-secure.loadbalancer.server.port=${PAYLOAD_LOADBALANCER_PORT}"
+      - "traefik.http.services.payload.loadbalancer.server.port=${PAYLOAD_LOADBALANCER_PORT}"
     networks:
       - traefik_network
 
