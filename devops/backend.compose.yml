@@ -1,7 +1,6 @@
 services:
   # Payload Service
   payload:
-    container_name: payload
     extends:
       file: "../cms/docker-compose.yml"
       service: payload
