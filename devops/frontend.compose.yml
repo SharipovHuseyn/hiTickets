@@ -1,2 +1,9 @@
-
-# запуск svelte
+services:
+  frontend:
+    build:
+      context: "../frontend"
+      dockerfile: "../frontend/Dockerfile"
+    container_name: frontend
+    restart: always
+    depends_on:
+      - payload
