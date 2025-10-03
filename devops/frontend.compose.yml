@@ -7,3 +7,19 @@ services:
     restart: always
     environment:
       BODY_SIZE_LIMIT: ${BODY_SIZE_LIMIT}
+      FRONTEND_HOST: ${FRONTEND_HOST}
+      FRONTEND_LOADBALANCER_PORT: ${FRONTEND_LOADBALANCER_PORT}
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.frontend.rule=Host(`${FRONTEND_HOST}`)"
+      - "traefik.http.routers.frontend.entrypoints=websecure"
+      - "traefik.http.routers.frontend.tls=true"
+      - "traefik.http.routers.frontend.tls.certresolver=tlschallenge"
+      - "traefik.http.routers.frontend.service=frontend"
+      - "traefik.http.services.frontend.loadbalancer.server.port=${FRONTEND_LOADBALANCER_PORT}"
+    networks:
+      - traefik_network
+
+networks:
+  traefik_network:
+    external: true
