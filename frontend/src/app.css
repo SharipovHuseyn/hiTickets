@@ -23,12 +23,31 @@
 	--color-gray-bg: #f0f2f6;
 	--color-blue-stroke: #b0cdff;
 	--color-accent-blue: #1a63ff;
+	--color-hover-blue: #144ECB;
+	--color-active-blue: #0C3FAD;
 }
 
 @layer base {
 	body {
 		font-family: var(--default-font-family);
 		color: var(--color-black);
+		background-color: var(--color-gray-bg)
+	}
+
+	a {
+		font-weight: 500;
+		font-size: 16px;
+		line-height: 140%;
+		text-align: center;
+		color: var(--color-accent-blue);
+
+		&:hover {
+			color: var(--color-hover-blue);
+		}
+
+		&:active {
+			color: var(--color-active-blue);
+		}
 	}
 
 	h1 {
