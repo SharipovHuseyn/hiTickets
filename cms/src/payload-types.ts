@@ -69,6 +69,10 @@ export interface Config {
   collections: {
     users: User;
     media: Media;
+    'direction-categories': DirectionCategory;
+    'direction-slides': DirectionSlide;
+    'blog-categories': BlogCategory;
+    'blog-articles': BlogArticle;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
     'payload-migrations': PayloadMigration;
@@ -77,6 +81,10 @@ export interface Config {
   collectionsSelect: {
     users: UsersSelect<false> | UsersSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
+    'direction-categories': DirectionCategoriesSelect<false> | DirectionCategoriesSelect<true>;
+    'direction-slides': DirectionSlidesSelect<false> | DirectionSlidesSelect<true>;
+    'blog-categories': BlogCategoriesSelect<false> | BlogCategoriesSelect<true>;
+    'blog-articles': BlogArticlesSelect<false> | BlogArticlesSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
     'payload-migrations': PayloadMigrationsSelect<false> | PayloadMigrationsSelect<true>;
@@ -84,8 +92,28 @@ export interface Config {
   db: {
     defaultIDType: string;
   };
-  globals: {};
-  globalsSelect: {};
+  globals: {
+    'air-tickets-page': AirTicketsPage;
+    'privacy-policy': PrivacyPolicy;
+    'terms-of-use': TermsOfUse;
+    'flight-navigation': FlightNavigation;
+    'air-routes': AirRoute;
+    countries: Country;
+    cities: City;
+    airlines: Airline;
+    airports: Airport;
+  };
+  globalsSelect: {
+    'air-tickets-page': AirTicketsPageSelect<false> | AirTicketsPageSelect<true>;
+    'privacy-policy': PrivacyPolicySelect<false> | PrivacyPolicySelect<true>;
+    'terms-of-use': TermsOfUseSelect<false> | TermsOfUseSelect<true>;
+    'flight-navigation': FlightNavigationSelect<false> | FlightNavigationSelect<true>;
+    'air-routes': AirRoutesSelect<false> | AirRoutesSelect<true>;
+    countries: CountriesSelect<false> | CountriesSelect<true>;
+    cities: CitiesSelect<false> | CitiesSelect<true>;
+    airlines: AirlinesSelect<false> | AirlinesSelect<true>;
+    airports: AirportsSelect<false> | AirportsSelect<true>;
+  };
   locale: null;
   user: User & {
     collection: 'users';
@@ -157,6 +185,83 @@ export interface Media {
   focalY?: number | null;
 }
 /**
+ * Категории направлений для группировки слайдов
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "direction-categories".
+ */
+export interface DirectionCategory {
+  id: string;
+  /**
+   * Например: "Популярные направления", "Европа", "Азия"
+   */
+  name: string;
+  /**
+   * URL-совместимое название (например: popular, europe, asia)
+   */
+  slug: string;
+  /**
+   * Используется для сортировки категорий в списке
+   */
+  order?: number | null;
+  /**
+   * Неактивные категории не будут отображаться на сайте
+   */
+  isActive?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Слайды для секции направлений
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "direction-slides".
+ */
+export interface DirectionSlide {
+  id: string;
+  title: string;
+  subtitle?: string | null;
+  image: string | Media;
+  link?: string | null;
+  /**
+   * Выберите категории, к которым относится этот слайд
+   */
+  categories: (string | DirectionCategory)[];
+  isVisible?: boolean | null;
+  /**
+   * Используется для упорядочивания слайдов в слайдере
+   */
+  order?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Категории блога
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "blog-categories".
+ */
+export interface BlogCategory {
+  id: string;
+  name: string;
+  slug: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Статьи блога
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "blog-articles".
+ */
+export interface BlogArticle {
+  id: string;
+  title: string;
+  slug: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-locked-documents".
  */
@@ -170,6 +275,22 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'media';
         value: string | Media;
+      } | null)
+    | ({
+        relationTo: 'direction-categories';
+        value: string | DirectionCategory;
+      } | null)
+    | ({
+        relationTo: 'direction-slides';
+        value: string | DirectionSlide;
+      } | null)
+    | ({
+        relationTo: 'blog-categories';
+        value: string | BlogCategory;
+      } | null)
+    | ({
+        relationTo: 'blog-articles';
+        value: string | BlogArticle;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -255,6 +376,53 @@ export interface MediaSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "direction-categories_select".
+ */
+export interface DirectionCategoriesSelect<T extends boolean = true> {
+  name?: T;
+  slug?: T;
+  order?: T;
+  isActive?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "direction-slides_select".
+ */
+export interface DirectionSlidesSelect<T extends boolean = true> {
+  title?: T;
+  subtitle?: T;
+  image?: T;
+  link?: T;
+  categories?: T;
+  isVisible?: T;
+  order?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "blog-categories_select".
+ */
+export interface BlogCategoriesSelect<T extends boolean = true> {
+  name?: T;
+  slug?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "blog-articles_select".
+ */
+export interface BlogArticlesSelect<T extends boolean = true> {
+  title?: T;
+  slug?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-locked-documents_select".
  */
 export interface PayloadLockedDocumentsSelect<T extends boolean = true> {
@@ -284,6 +452,470 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   batch?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * Управление контентом страницы "Авиабилеты"
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "air-tickets-page".
+ */
+export interface AirTicketsPage {
+  id: string;
+  mainHeading: string;
+  advantagesSection: {
+    heading: string;
+    subheading?: string | null;
+    cards?:
+      | {
+          title: string;
+          description?: string | null;
+          linkTitle?: string | null;
+          link?: string | null;
+          icon?: string | null;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  directionsSection?: {
+    heading?: string | null;
+    subheading?: string | null;
+    /**
+     * Выберите категории, которые будут показаны на странице. Пользователь сможет переключаться между ними.
+     */
+    selectedCategories?: (string | DirectionCategory)[] | null;
+    slider?: {
+      /**
+       * Выберите слайды для отображения в слайдере
+       */
+      selectedSlides?: (string | DirectionSlide)[] | null;
+    };
+  };
+  countriesSection?: {
+    heading?: string | null;
+    /**
+     * Страны управляются через глобальную настройку "Страны"
+     */
+    showCountries?: boolean | null;
+  };
+  airlinesSection?: {
+    heading?: string | null;
+    description?: string | null;
+    /**
+     * Авиакомпании управляются через глобальную настройку "Авиакомпании"
+     */
+    showAirlines?: boolean | null;
+  };
+  faqSection?: {
+    heading?: string | null;
+    footer?: {
+      heading?: string | null;
+      subheading?: string | null;
+      linkTitle?: string | null;
+      link?: string | null;
+    };
+    questions?:
+      | {
+          question: string;
+          answer: string;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  travelJournalSection?: {
+    heading?: string | null;
+    blogCategories?: (string | BlogCategory)[] | null;
+    selectedArticles?: (string | BlogArticle)[] | null;
+  };
+  seoSection?: {
+    heading?: string | null;
+    subheading?: string | null;
+    icon?: string | null;
+    description?: string | null;
+  };
+  /**
+   * Навигация управляется через отдельную глобальную настройку "Навигация по авиаперелетам"
+   */
+  navigationEnabled?: boolean | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Политика конфиденциальности
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "privacy-policy".
+ */
+export interface PrivacyPolicy {
+  id: string;
+  heading: string;
+  content: {
+    root: {
+      type: string;
+      children: {
+        type: string;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Правила пользования
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "terms-of-use".
+ */
+export interface TermsOfUse {
+  id: string;
+  heading: string;
+  content: {
+    root: {
+      type: string;
+      children: {
+        type: string;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Навигация по авиаперелетам - управление ссылками в футере
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "flight-navigation".
+ */
+export interface FlightNavigation {
+  id: string;
+  /**
+   * Страны управляются через глобальную настройку "Страны" (максимум 7)
+   */
+  showCountries?: boolean | null;
+  /**
+   * Города управляются через глобальную настройку "Города" (максимум 7)
+   */
+  showCities?: boolean | null;
+  /**
+   * Авиакомпании управляются через глобальную настройку "Авиакомпании" (максимум 7)
+   */
+  showAirlines?: boolean | null;
+  /**
+   * Аэропорты управляются через глобальную настройку "Аэропорты" (максимум 7)
+   */
+  showAirports?: boolean | null;
+  /**
+   * Маршруты управляются через глобальную настройку "Авиа маршруты" (максимум 7)
+   */
+  showRoutes?: boolean | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Авиа маршруты
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "air-routes".
+ */
+export interface AirRoute {
+  id: string;
+  routes?:
+    | {
+        name: string;
+        slug: string;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Страны
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "countries".
+ */
+export interface Country {
+  id: string;
+  countries?:
+    | {
+        name: string;
+        slug: string;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Города
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "cities".
+ */
+export interface City {
+  id: string;
+  cities?:
+    | {
+        name: string;
+        slug: string;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Авиакомпании
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "airlines".
+ */
+export interface Airline {
+  id: string;
+  airlines?:
+    | {
+        name: string;
+        slug: string;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Аэропорты
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "airports".
+ */
+export interface Airport {
+  id: string;
+  airports?:
+    | {
+        name: string;
+        slug: string;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "air-tickets-page_select".
+ */
+export interface AirTicketsPageSelect<T extends boolean = true> {
+  mainHeading?: T;
+  advantagesSection?:
+    | T
+    | {
+        heading?: T;
+        subheading?: T;
+        cards?:
+          | T
+          | {
+              title?: T;
+              description?: T;
+              linkTitle?: T;
+              link?: T;
+              icon?: T;
+              id?: T;
+            };
+      };
+  directionsSection?:
+    | T
+    | {
+        heading?: T;
+        subheading?: T;
+        selectedCategories?: T;
+        slider?:
+          | T
+          | {
+              selectedSlides?: T;
+            };
+      };
+  countriesSection?:
+    | T
+    | {
+        heading?: T;
+        showCountries?: T;
+      };
+  airlinesSection?:
+    | T
+    | {
+        heading?: T;
+        description?: T;
+        showAirlines?: T;
+      };
+  faqSection?:
+    | T
+    | {
+        heading?: T;
+        footer?:
+          | T
+          | {
+              heading?: T;
+              subheading?: T;
+              linkTitle?: T;
+              link?: T;
+            };
+        questions?:
+          | T
+          | {
+              question?: T;
+              answer?: T;
+              id?: T;
+            };
+      };
+  travelJournalSection?:
+    | T
+    | {
+        heading?: T;
+        blogCategories?: T;
+        selectedArticles?: T;
+      };
+  seoSection?:
+    | T
+    | {
+        heading?: T;
+        subheading?: T;
+        icon?: T;
+        description?: T;
+      };
+  navigationEnabled?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "privacy-policy_select".
+ */
+export interface PrivacyPolicySelect<T extends boolean = true> {
+  heading?: T;
+  content?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "terms-of-use_select".
+ */
+export interface TermsOfUseSelect<T extends boolean = true> {
+  heading?: T;
+  content?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "flight-navigation_select".
+ */
+export interface FlightNavigationSelect<T extends boolean = true> {
+  showCountries?: T;
+  showCities?: T;
+  showAirlines?: T;
+  showAirports?: T;
+  showRoutes?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "air-routes_select".
+ */
+export interface AirRoutesSelect<T extends boolean = true> {
+  routes?:
+    | T
+    | {
+        name?: T;
+        slug?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "countries_select".
+ */
+export interface CountriesSelect<T extends boolean = true> {
+  countries?:
+    | T
+    | {
+        name?: T;
+        slug?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "cities_select".
+ */
+export interface CitiesSelect<T extends boolean = true> {
+  cities?:
+    | T
+    | {
+        name?: T;
+        slug?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "airlines_select".
+ */
+export interface AirlinesSelect<T extends boolean = true> {
+  airlines?:
+    | T
+    | {
+        name?: T;
+        slug?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "airports_select".
+ */
+export interface AirportsSelect<T extends boolean = true> {
+  airports?:
+    | T
+    | {
+        name?: T;
+        slug?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

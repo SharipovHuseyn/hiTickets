@@ -9,6 +9,19 @@ import sharp from 'sharp'
 
 import { Users } from './collections/Users'
 import { Media } from './collections/Media'
+import { AirTicketsPage } from './collections/AirTickets'
+import { DirectionSlides } from './collections/DirectionSlides'
+import { DirectionCategories } from './collections/DirectionCategories'
+import { Countries } from './collections/Countries'
+import { Cities } from './collections/Cities'
+import { Airlines } from './collections/Airlines'
+import { Airports } from './collections/Airports'
+import { AirRoutes } from './collections/AirRoutes'
+import { BlogCategories } from './collections/BlogCategories'
+import { BlogArticles } from './collections/BlogArticles'
+import { PrivacyPolicy } from './collections/PrivacyPolicy'
+import { TermsOfUse } from './collections/TermsOfUse'
+import { FlightNavigation } from './collections/FlightNavigation'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -20,7 +33,25 @@ export default buildConfig({
       baseDir: path.resolve(dirname),
     },
   },
-  collections: [Users, Media],
+  collections: [
+    Users,
+    Media,
+    DirectionCategories,
+    DirectionSlides,
+    BlogCategories,
+    BlogArticles,
+  ],
+  globals: [
+    AirTicketsPage,
+    PrivacyPolicy,
+    TermsOfUse,
+    FlightNavigation,
+    AirRoutes,
+    Countries,
+    Cities,
+    Airlines,
+    Airports,
+  ],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {
