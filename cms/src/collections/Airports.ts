@@ -4,6 +4,7 @@ export const Airports: GlobalConfig = {
 	slug: 'airports',
 	admin: {
 		description: 'Аэропорты',
+		group: 'Авиабилеты',
 	},
 	access: {
 		read: () => true,

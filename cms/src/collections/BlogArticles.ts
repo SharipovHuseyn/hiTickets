@@ -5,6 +5,7 @@ export const BlogArticles: CollectionConfig = {
 	admin: {
 		useAsTitle: 'title',
 		description: 'Статьи блога',
+		group: 'Блог',
 	},
 	access: {
 		read: () => true,
@@ -15,6 +16,7 @@ export const BlogArticles: CollectionConfig = {
 			type: 'text',
 			required: true,
 			label: 'Заголовок статьи',
+			localized: true,
 		},
 		{
 			name: 'slug',

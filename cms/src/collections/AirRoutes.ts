@@ -4,6 +4,8 @@ export const AirRoutes: GlobalConfig = {
 	slug: 'air-routes',
 	admin: {
 		description: 'Авиа маршруты',
+		group: 'Авиабилеты',
+
 	},
 	access: {
 		read: () => true,

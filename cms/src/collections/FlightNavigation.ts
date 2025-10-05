@@ -4,6 +4,7 @@ export const FlightNavigation: GlobalConfig = {
 	slug: 'flight-navigation',
 	admin: {
 		description: 'Навигация по авиаперелетам - управление ссылками в футере',
+		group: 'Авиабилеты',
 	},
 	access: {
 		read: () => true,
@@ -13,6 +14,7 @@ export const FlightNavigation: GlobalConfig = {
 			name: 'showCountries',
 			type: 'checkbox',
 			label: 'Показать страны',
+			localized: true,
 			defaultValue: true,
 			admin: {
 				description: 'Страны управляются через глобальную настройку "Страны" (максимум 7)',
@@ -22,6 +24,7 @@ export const FlightNavigation: GlobalConfig = {
 			name: 'showCities',
 			type: 'checkbox',
 			label: 'Показать города',
+			localized: true,
 			defaultValue: true,
 			admin: {
 				description: 'Города управляются через глобальную настройку "Города" (максимум 7)',

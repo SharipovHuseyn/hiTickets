@@ -114,7 +114,7 @@ export interface Config {
     airlines: AirlinesSelect<false> | AirlinesSelect<true>;
     airports: AirportsSelect<false> | AirportsSelect<true>;
   };
-  locale: null;
+  locale: 'ru' | 'en';
   user: User & {
     collection: 'users';
   };
@@ -258,6 +258,14 @@ export interface BlogArticle {
   id: string;
   title: string;
   slug: string;
+  meta?: {
+    title?: string | null;
+    description?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (string | null) | Media;
+  };
   updatedAt: string;
   createdAt: string;
 }
@@ -418,6 +426,13 @@ export interface BlogCategoriesSelect<T extends boolean = true> {
 export interface BlogArticlesSelect<T extends boolean = true> {
   title?: T;
   slug?: T;
+  meta?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
 }
@@ -552,7 +567,7 @@ export interface PrivacyPolicy {
     root: {
       type: string;
       children: {
-        type: string;
+        type: any;
         version: number;
         [k: string]: unknown;
       }[];
@@ -579,7 +594,7 @@ export interface TermsOfUse {
     root: {
       type: string;
       children: {
-        type: string;
+        type: any;
         version: number;
         [k: string]: unknown;
       }[];

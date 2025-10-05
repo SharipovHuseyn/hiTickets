@@ -5,6 +5,7 @@ export const BlogCategories: CollectionConfig = {
 	admin: {
 		useAsTitle: 'name',
 		description: 'Категории блога',
+		group: 'Блог',
 	},
 	access: {
 		read: () => true,
@@ -15,6 +16,7 @@ export const BlogCategories: CollectionConfig = {
 			type: 'text',
 			required: true,
 			label: 'Название категории',
+			localized: true,
 		},
 		{
 			name: 'slug',

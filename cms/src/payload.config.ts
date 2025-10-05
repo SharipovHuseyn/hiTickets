@@ -6,6 +6,7 @@ import path from 'path'
 import { buildConfig } from 'payload'
 import { fileURLToPath } from 'url'
 import sharp from 'sharp'
+import { seoPlugin } from '@payloadcms/plugin-seo'
 
 import { Users } from './collections/Users'
 import { Media } from './collections/Media'
@@ -14,7 +15,7 @@ import { DirectionSlides } from './collections/DirectionSlides'
 import { DirectionCategories } from './collections/DirectionCategories'
 import { Countries } from './collections/Countries'
 import { Cities } from './collections/Cities'
-import { Airlines } from './collections/Airlines'
+import { Airlines } from './collections/Airlines/config'
 import { Airports } from './collections/Airports'
 import { AirRoutes } from './collections/AirRoutes'
 import { BlogCategories } from './collections/BlogCategories'
@@ -33,14 +34,21 @@ export default buildConfig({
       baseDir: path.resolve(dirname),
     },
   },
-  collections: [
-    Users,
-    Media,
-    DirectionCategories,
-    DirectionSlides,
-    BlogCategories,
-    BlogArticles,
-  ],
+  localization: {
+    locales: [
+      {
+        label: 'Русский',
+        code: 'ru',
+      },
+      {
+        label: 'English',
+        code: 'en',
+      },
+    ],
+    defaultLocale: 'ru',
+    fallback: true,
+  },
+  collections: [Users, Media, DirectionCategories, DirectionSlides, BlogCategories, BlogArticles],
   globals: [
     AirTicketsPage,
     PrivacyPolicy,
@@ -64,5 +72,11 @@ export default buildConfig({
   plugins: [
     payloadCloudPlugin(),
     // storage-adapter-placeholder
+    seoPlugin({
+      collections: ['airlines', 'blog-articles', 'AirTickets', 'Countries', 'Cities'],
+      uploadsCollection: 'media',
+      generateTitle: ({ doc }) => `Website.com — ${doc.title}`,
+      generateDescription: ({ doc }) => doc.excerpt,
+    }),
   ],
 })
