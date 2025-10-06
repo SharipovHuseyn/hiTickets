@@ -257,7 +257,26 @@ export interface BlogCategory {
 export interface BlogArticle {
   id: string;
   title: string;
+  /**
+   * Максимум 160 символов. Используется в SEO.
+   */
+  excerpt: string;
   slug: string;
+  content: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
   meta?: {
     title?: string | null;
     description?: string | null;
@@ -425,7 +444,9 @@ export interface BlogCategoriesSelect<T extends boolean = true> {
  */
 export interface BlogArticlesSelect<T extends boolean = true> {
   title?: T;
+  excerpt?: T;
   slug?: T;
+  content?: T;
   meta?:
     | T
     | {
