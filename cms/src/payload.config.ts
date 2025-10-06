@@ -18,8 +18,8 @@ import { Cities } from './collections/Cities/config'
 import { Airlines } from './collections/Airlines/config'
 import { Airports } from './collections/Airports/config'
 import { AirRoutes } from './collections/AirRoutes/config'
-import { BlogCategories } from './collections/Blog/Categories/BlogCategories'
-import { BlogArticles } from './collections/Blog/Articles/BlogArticles'
+import { BlogCategories } from './collections/Blog/Categories/config'
+import { BlogArticles } from './collections/Blog/Articles/config'
 import { PrivacyPolicy } from './collections/PrivacyPolicy/config'
 import { TermsOfUse } from './collections/TermsOfUse/config'
 import { FlightNavigation } from './collections/FlightNavigation/config'
@@ -73,10 +73,12 @@ export default buildConfig({
     payloadCloudPlugin(),
     // storage-adapter-placeholder
     seoPlugin({
-      collections: ['airlines', 'blog-articles', 'AirTickets', 'Countries', 'Cities'],
+      collections: ['blog-articles', 'air-routes', 'countries', 'cities', 'airlines', 'airports'],
+      globals: ['air-tickets', 'privacy-policy', 'terms-of-use'],
       uploadsCollection: 'media',
-      generateTitle: ({ doc }) => `Website.com — ${doc.title}`,
+      generateTitle: ({ doc }) => `hitickets.ru — ${doc.title}`,
       generateDescription: ({ doc }) => doc.excerpt,
+      tabbedUI: true,
     }),
   ],
 })
