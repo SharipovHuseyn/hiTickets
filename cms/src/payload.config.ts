@@ -78,6 +78,7 @@ export default buildConfig({
       uploadsCollection: 'media',
       generateTitle: ({ doc }) => `hitickets.ru — ${doc.title}`,
       generateDescription: ({ doc }) => doc.excerpt,
+      tabbedUI: true,
     }),
   ],
 })

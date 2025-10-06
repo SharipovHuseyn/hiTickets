@@ -93,7 +93,7 @@ export interface Config {
     defaultIDType: string;
   };
   globals: {
-    'air-tickets-page': AirTicketsPage;
+    'air-tickets': AirTicket;
     'privacy-policy': PrivacyPolicy;
     'terms-of-use': TermsOfUse;
     'flight-navigation': FlightNavigation;
@@ -104,7 +104,7 @@ export interface Config {
     airports: Airport;
   };
   globalsSelect: {
-    'air-tickets-page': AirTicketsPageSelect<false> | AirTicketsPageSelect<true>;
+    'air-tickets': AirTicketsSelect<false> | AirTicketsSelect<true>;
     'privacy-policy': PrivacyPolicySelect<false> | PrivacyPolicySelect<true>;
     'terms-of-use': TermsOfUseSelect<false> | TermsOfUseSelect<true>;
     'flight-navigation': FlightNavigationSelect<false> | FlightNavigationSelect<true>;
@@ -472,9 +472,9 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
  * Управление контентом страницы "Авиабилеты"
  *
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "air-tickets-page".
+ * via the `definition` "air-tickets".
  */
-export interface AirTicketsPage {
+export interface AirTicket {
   id: string;
   mainHeading: string;
   advantagesSection: {
@@ -551,6 +551,14 @@ export interface AirTicketsPage {
    * Навигация управляется через отдельную глобальную настройку "Навигация по авиаперелетам"
    */
   navigationEnabled?: boolean | null;
+  meta?: {
+    title?: string | null;
+    description?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (string | null) | Media;
+  };
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -578,6 +586,14 @@ export interface PrivacyPolicy {
     };
     [k: string]: unknown;
   };
+  meta?: {
+    title?: string | null;
+    description?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (string | null) | Media;
+  };
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -604,6 +620,14 @@ export interface TermsOfUse {
       version: number;
     };
     [k: string]: unknown;
+  };
+  meta?: {
+    title?: string | null;
+    description?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (string | null) | Media;
   };
   updatedAt?: string | null;
   createdAt?: string | null;
@@ -731,9 +755,9 @@ export interface Airport {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "air-tickets-page_select".
+ * via the `definition` "air-tickets_select".
  */
-export interface AirTicketsPageSelect<T extends boolean = true> {
+export interface AirTicketsSelect<T extends boolean = true> {
   mainHeading?: T;
   advantagesSection?:
     | T
@@ -812,6 +836,13 @@ export interface AirTicketsPageSelect<T extends boolean = true> {
         description?: T;
       };
   navigationEnabled?: T;
+  meta?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
@@ -823,6 +854,13 @@ export interface AirTicketsPageSelect<T extends boolean = true> {
 export interface PrivacyPolicySelect<T extends boolean = true> {
   heading?: T;
   content?: T;
+  meta?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
@@ -834,6 +872,13 @@ export interface PrivacyPolicySelect<T extends boolean = true> {
 export interface TermsOfUseSelect<T extends boolean = true> {
   heading?: T;
   content?: T;
+  meta?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
