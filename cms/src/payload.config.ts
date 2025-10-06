@@ -73,9 +73,10 @@ export default buildConfig({
     payloadCloudPlugin(),
     // storage-adapter-placeholder
     seoPlugin({
-      collections: ['airlines', 'blog-articles', 'AirTickets', 'Countries', 'Cities'],
+      collections: ['blog-articles', 'air-routes', 'countries', 'cities', 'airlines', 'airports'],
+      globals: ['air-tickets', 'privacy-policy', 'terms-of-use'],
       uploadsCollection: 'media',
-      generateTitle: ({ doc }) => `Website.com — ${doc.title}`,
+      generateTitle: ({ doc }) => `hitickets.ru — ${doc.title}`,
       generateDescription: ({ doc }) => doc.excerpt,
     }),
   ],

@@ -1,7 +1,7 @@
 import type { GlobalConfig } from 'payload'
 
 export const AirTicketsPage: GlobalConfig = {
-  slug: 'air-tickets-page',
+  slug: 'air-tickets',
   admin: {
     description: 'Управление контентом страницы "Авиабилеты"',
     group: 'Авиабилеты',
