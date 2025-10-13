@@ -300,7 +300,6 @@
 			>
 		</button>
 		{#if visibleQuestion === id}
-			{$inspect(visibleQuestion)}
 			<p transition:slide={{ delay: 0, axis: 'y', duration: 300, easing: quintOut }}>
 				{content}
 			</p>
