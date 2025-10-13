@@ -1,5 +1,5 @@
 <script lang="ts">
-	let props = $props();
+	let { color = '#1A63FF', ...props } = $props();
 </script>
 
 <svg
@@ -24,7 +24,7 @@
 	<g mask="url(#mask0_286_3481)">
 		<path
 			d="M4.53341 13.2503L3.54175 12.2587L10.3417 5.45866H4.25008V4.04199H12.7501V12.542H11.3334V6.45033L4.53341 13.2503Z"
-			fill="#1A63FF"
+			fill={color}
 		/>
 	</g>
 </svg>

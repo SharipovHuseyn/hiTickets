@@ -8,6 +8,7 @@
 	import IconArrowBottom from '$lib/components/icons/IconArrowBottom.svelte';
 	import IconTelegram from '$lib/components/icons/IconTelegram.svelte';
 	import IconBigSuites from '$lib/components/icons/IconBigSuites.svelte';
+	import IconRocketUp from '$lib/components/icons/IconRocketUp.svelte';
 
 	let visibleQuestion = $state<string | number | null>(null);
 	const cardsData = [
@@ -40,6 +41,15 @@
 		'По России',
 		'По Азии',
 		'С детьми'
+	];
+	const blogCategories = [
+		'Советы путешественникам',
+		'Визы',
+		'Куда поехать',
+		'Про города',
+		'Новости',
+		'Правила въезда',
+		'Нормы багажа'
 	];
 
 	const countryCards = [
@@ -126,6 +136,7 @@
 			Все страны
 		</a>
 	</section>
+	<!-- Авиакомпании -->
 	<section class="rounded-[13px] bg-white py-5">
 		<div class="mb-[15px] px-[21px]">
 			<h2 class="mb-[13px]">Авиакомпании</h2>
@@ -160,6 +171,7 @@
 			</a>
 		</div>
 	</section>
+	<!-- ЧаВо -->
 	<section class="bg-accent-blue overflow-hidden rounded-[13px]">
 		<div class="rounded-[13px] bg-white px-5 pt-5">
 			<h2 class="mb-[13px]">Часто задаваемые вопросы</h2>
@@ -181,6 +193,34 @@
 			>
 			<span class="absolute bottom-0 right-0 z-0"><IconBigSuites /></span>
 		</div>
+	</section>
+	<section>
+		<h2 class="mb-[15px]">Журнал путешествий</h2>
+		<div class="mb-5 flex w-full gap-[11px] overflow-x-auto">
+			{#each blogCategories as popular}
+				{@render directionTag(popular)}
+			{/each}
+		</div>
+		<div class="bg-white p-4">Слайдер с новостями блога</div>
+	</section>
+	<!-- SEO ARTICLE -->
+	<section class="bg-white p-[15px]">
+		<h3 class="mb-5">Купить авиабилеты онлайн — быстрый поиск по всем авиакомпаниям</h3>
+		<div class="mb-[30px] flex items-center justify-center gap-[19px]">
+			<div
+				class="flex h-[44px] w-[47px] items-center justify-center rounded-[13px] bg-white shadow-xl"
+			>
+				<IconRocketUp />
+			</div>
+			<p>От надёжных партнёров и авиакомпаний</p>
+		</div>
+		<p class="mb-[15px]">
+			Забронируйте авиабилеты дешево без скрытых комиссий. Наш сервис сравнивает цены от сотен
+			авиакомпаний и агентств, помогая найти оптимальный вариант по маршруту, дате и бюджету.
+			Мгновенное подтверждение бронирования и удобные фильтры делают планирование путешествия
+			простым. Летайте чаще и выгодно с нашим умным поиском!
+		</p>
+		<a href="#" class="font-normal">Развернуть</a>
 	</section>
 </main>
 

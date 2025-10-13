@@ -21,10 +21,17 @@
 	--color-gray-600: #515151;
 	--color-black: #1d1d1b;
 	--color-gray-bg: #f0f2f6;
+
 	--color-blue-stroke: #b0cdff;
 	--color-accent-blue: #1a63ff;
 	--color-hover-blue: #144ECB;
 	--color-active-blue: #0C3FAD;
+
+	--color-footer-bg: #2D2D2D;
+	--color-footer-section-bg: #353535;
+
+	--radius-small: 9px;
+	--radius-default: 13px;
 }
 
 @layer base {
