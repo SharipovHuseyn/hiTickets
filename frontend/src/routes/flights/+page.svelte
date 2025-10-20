@@ -9,8 +9,16 @@
 	import IconTelegram from '$lib/components/icons/IconTelegram.svelte';
 	import IconBigSuites from '$lib/components/icons/IconBigSuites.svelte';
 	import IconRocketUp from '$lib/components/icons/IconRocketUp.svelte';
+	import Airlines from '$lib/components/Airlines.svelte';
+	import CountriesButton from '$lib/components/AllCountriesButton.svelte';
+	import FilterCategoryButton from '$lib/components/FilterCategoryButton.svelte';
+	import CountryCard from '$lib/components/CountryCard.svelte';
+	import BenefitsCard from '$lib/components/BenefitsCard.svelte';
 
 	let visibleQuestion = $state<string | number | null>(null);
+	let popularRoutesFilter = $state<string | null>(null);
+	let blogArticlesFilter = $state<string | null>(null);
+
 	const cardsData = [
 		{
 			title: 'Надёжные авиабилеты',
@@ -96,13 +104,12 @@
 		</div>
 		<div class="desktop:flex-row flex flex-col gap-2">
 			{#each cardsData as card}
-				{@render cardSnippet(
-					card.title,
-					card.description,
-					card.icon,
-					card.link.title,
-					card.link.url
-				)}
+				<BenefitsCard
+					title={card.title}
+					description={card.description}
+					SvgIcon={card.icon}
+					link={{ url: card.link.url, title: card.link.title }}
+				/>
 			{/each}
 		</div>
 	</section>
@@ -111,7 +118,10 @@
 		<h2 class="mb-[15px]">Популярные направления</h2>
 		<div class="mb-5 flex w-full gap-[11px] overflow-x-auto">
 			{#each popularDirections as popular}
-				{@render directionTag(popular)}
+				<FilterCategoryButton
+					onclick={() => (popularRoutesFilter = popular)}
+					selected={popularRoutesFilter === popular}>{popular}</FilterCategoryButton
+				>
 			{/each}
 		</div>
 		<div class="bg-white p-4">Слайдер с направлениями</div>
@@ -126,25 +136,24 @@
 			class="tablet:flex-row tablet:flex-wrap tablet:basis-2 desktop:basis-4 tablet:gap-4 mb-2.5 flex flex-col gap-2.5"
 		>
 			{#each countryCards as card}
-				{@render countryCard(card.name, card.price, card.img)}
+				<CountryCard href="/" country={card.name} imgSrc={card.img} price={card.price} />
+				<!-- {@render countryCard(card.name, card.price, card.img)} -->
 			{/each}
 		</div>
-		<a
-			href="/"
-			class="text-accent-blue border-accent-blue tablet:max-w-[356px] desktop:max-w-[288px] bg-gray-bg tablet:h-[150px] flex w-full items-center justify-center rounded-[13px] border py-[20px] sm:px-[14px]"
-		>
-			Все страны
-		</a>
+		<CountriesButton />
 	</section>
 	<!-- Авиакомпании -->
+	<div class="container mx-auto p-5">
+		<Airlines
+			onShowAll={() => {
+				console.log('Show all airlines clicked');
+				// Можно добавить навигацию к полному списку авиакомпаний
+			}}
+		/>
+	</div>
+	<!-- 
 	<section class="rounded-[13px] bg-white py-5">
-		<div class="mb-[15px] px-[21px]">
-			<h2 class="mb-[13px]">Авиакомпании</h2>
-			<p class="p3">
-				Только авиакомпании, которые гарантируют безопасность и качественный сервис на борту
-			</p>
-		</div>
-		<!-- airlines icons -->
+		
 		<ul class="[&_li]:not-last:border-b [&_li]:not-last:border-b-gray-bg mb-5">
 			<li>
 				{@render airlineItem('AЭ', 'Аэрофлот', 'SU')}
@@ -171,6 +180,7 @@
 			</a>
 		</div>
 	</section>
+	 -->
 	<!-- ЧаВо -->
 	<section class="bg-accent-blue overflow-hidden rounded-[13px]">
 		<div class="rounded-[13px] bg-white px-5 pt-5">
@@ -198,7 +208,10 @@
 		<h2 class="mb-[15px]">Журнал путешествий</h2>
 		<div class="mb-5 flex w-full gap-[11px] overflow-x-auto">
 			{#each blogCategories as popular}
-				{@render directionTag(popular)}
+				<FilterCategoryButton
+					onclick={() => (blogArticlesFilter = popular)}
+					selected={blogArticlesFilter === popular}>{popular}</FilterCategoryButton
+				>
 			{/each}
 		</div>
 		<div class="bg-white p-4">Слайдер с новостями блога</div>
@@ -242,26 +255,6 @@
 		<div class="absolute bottom-0 right-0">
 			<Icon />
 		</div>
-	</div>
-{/snippet}
-
-{#snippet directionTag(value: string, state: 'active' | 'default' = 'default')}
-	<button
-		type="button"
-		class="px-4.5 h-10 text-nowrap rounded-[13px] bg-white text-sm {state === 'active'
-			? 'bg-blue-stroke text-accent-blue'
-			: ''}"
-	>
-		{value}
-	</button>
-{/snippet}
-
-{#snippet countryCard(name: string, price: string, img: string)}
-	<div
-		class="{`bg-[url(${img})]`} tablet:max-w-[356px] desktop:max-w-[288px] flex h-[150px] w-full flex-col items-start justify-end rounded-[13px] bg-white bg-cover bg-center px-[14px] py-[10px] text-white"
-	>
-		<h4>{name}</h4>
-		<p class="p2-semibold">от {price}₽</p>
 	</div>
 {/snippet}
 

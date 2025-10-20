@@ -26,6 +26,7 @@
 	--color-accent-blue: #1a63ff;
 	--color-hover-blue: #144ECB;
 	--color-active-blue: #0C3FAD;
+	--color-selected-blue: #E2EBFF;
 
 	--color-footer-bg: #2D2D2D;
 	--color-footer-section-bg: #353535;
@@ -257,5 +258,9 @@
 			font-size: 14px;
 			line-height: 157%;
 		}
+	}
+
+	.transition-default {
+		transition: all 0.2s ease-in-out;
 	}
 }
