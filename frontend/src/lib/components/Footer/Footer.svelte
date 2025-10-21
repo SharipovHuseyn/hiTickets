@@ -177,6 +177,7 @@
 {/snippet}
 
 {#snippet menuListTransformer(title: string, items: { url: string; title: string }[])}
+	{@const isItemSelected = selectedMenuItem === title}
 	{#snippet link(href: string, label: string, title: string)}
 		<a
 			class="font-normal text-white hover:text-white/80"
@@ -204,17 +205,20 @@
 	<div
 		class={cn(
 			'transition-default bg-footer-section-bg desktop:hidden rounded-default flex min-h-16 flex-col justify-center px-5 py-3',
-			selectedMenuItem === title && 'bg-footer-accordion-active-bg'
+			isItemSelected && 'bg-footer-accordion-active-bg'
 		)}
 	>
 		<button
 			type="button"
 			class="flex items-center justify-between"
-			onclick={() =>
-				selectedMenuItem === title ? (selectedMenuItem = null) : (selectedMenuItem = title)}
+			onclick={() => (isItemSelected ? (selectedMenuItem = null) : (selectedMenuItem = title))}
 			><span>{title}</span>
-			<span class="flex h-10 w-10 items-center justify-center">
-				<IconArrowBottom class="desktop:hidden" />
+			<span
+				class="transition-default flex h-10 w-10 items-center justify-center text-white {isItemSelected
+					? 'rotate-180'
+					: ''}"
+			>
+				<IconArrowBottom class="desktop:hidden" fill="white" />
 			</span></button
 		>
 		{#if selectedMenuItem === title}
