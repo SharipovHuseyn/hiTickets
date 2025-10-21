@@ -93,36 +93,39 @@
 	}: Props = $props();
 </script>
 
-<section class="w-full overflow-hidden rounded-[13px] bg-white">
+<section class="rounded-default w-full overflow-hidden bg-white">
 	<div
 		class="tablet:gap-0 tablet:px-[30px] tablet:py-[30px] desktop:relative desktop:min-h-[400px] desktop:px-[35px] desktop:py-[35px] flex flex-col gap-2.5 px-0 py-5"
 	>
 		<!-- Header Section -->
 		<div
-			class="tablet:gap-2.5 tablet:pb-[30px] desktop:w-[362px] desktop:gap-5 desktop:pb-0 flex flex-col gap-[13px] text-black"
+			class="tablet:gap-2.5 tablet:pb-[30px] desktop:gap-5 desktop:pb-0 flex flex-col gap-[13px] text-black"
 		>
 			<h2
-				class="tablet:px-0 tablet:text-left tablet:text-[28px] desktop:text-[37px] px-9 text-center text-[22px] font-medium leading-[1.2]"
+				class="tablet:px-0 tablet:text-left tablet:text-[28px] desktop:text-[37px] px-5.25 text-[22px] font-medium leading-[1.2]"
 			>
 				Авиакомпании
 			</h2>
 			<p
-				class="tablet:w-[454px] tablet:self-start tablet:overflow-ellipsis tablet:overflow-hidden tablet:text-left tablet:text-base tablet:leading-[22px] desktop:w-full desktop:text-base w-[288px] self-center whitespace-pre-wrap px-0 text-center text-sm font-normal leading-[1.4]"
+				class="tablet:text-base tablet:leading-[22px] desktop:w-full desktop:text-base px-5.25 whitespace-pre-wrap text-left text-sm font-normal leading-[1.4]"
 			>
 				Только авиакомпании, которые гарантируют безопасность и качественный сервис на борту
 			</p>
+			<div class="px-5.25 tablet:px-7.5 desktop:flex hidden items-center justify-center">
+				<BaseButton className="w-full" type="link" href="/">Все авиакомпании</BaseButton>
+			</div>
 		</div>
 
 		<!-- Airlines Grid -->
 		<div
-			class="tablet:flex-row tablet:items-start tablet:gap-2 desktop:absolute desktop:left-[498px] desktop:top-[35px] flex flex-col items-center gap-5"
+			class="tablet:flex-row tablet:items-start tablet:gap-2 desktop:left-[498px] desktop:top-[35px] flex flex-col items-center gap-5"
 		>
 			<!-- Column 1 -->
-			<div class="tablet:w-[217px] w-full">
+			<div class="tablet:w-[217px] mb-5 w-full">
 				<!-- Mobile: Show first 6 with borders -->
 				<div class="tablet:hidden flex flex-col">
 					{#each airlines.slice(0, 6) as airline, index}
-						<div class="border-gray-bg w-full border-b {index === 5 ? 'rounded-[13px]' : ''}">
+						<div class="border-gray-bg w-full border-b {index === 5 ? 'rounded-default' : ''}">
 							<AirlineItem
 								href="/"
 								name={airline.name}
@@ -135,39 +138,39 @@
 				</div>
 
 				<!-- Tablet & Desktop: Column 1 (items 0-3) -->
-				<div class="tablet:flex hidden flex-col gap-2">
-					{#each airlines.slice(0, 4) as airline}
-						<div class="rounded-[13px]">
-							<AirlineItem href="/" name={airline.name} code={airline.code} logo={airline.logo} />
-						</div>
+				<div class="flex flex-col gap-2">
+					{#each airlines as airline}
+						<AirlineItem href="/" name={airline.name} code={airline.code} logo={airline.logo} />
 					{/each}
 				</div>
 			</div>
 
 			<!-- Column 2 - Hidden on mobile -->
+			<!-- 
 			<div class="tablet:flex tablet:w-[217px] hidden flex-col gap-2">
 				{#each airlines.slice(4, 8) as airline}
-					<div class="rounded-[13px]">
+					<div class="rounded-default">
 						<AirlineItem href="/" name={airline.name} code={airline.code} logo={airline.logo} />
 					</div>
 				{/each}
 			</div>
+ 			-->
 
 			<!-- Column 3 - Hidden on mobile -->
+			<!-- 
 			<div class="tablet:flex tablet:w-[217px] hidden flex-col gap-2">
 				{#each airlines.slice(8, 12) as airline}
-					<div class="rounded-[13px]">
+					<div class="rounded-default">
 						<AirlineItem href="/" name={airline.name} code={airline.code} logo={airline.logo} />
 					</div>
 				{/each}
 			</div>
+			 -->
 		</div>
 
 		<!-- Show All Button -->
-		<div
-			class="tablet:justify-start desktop:absolute desktop:left-[35px] desktop:top-[180px] flex justify-center"
-		>
-			<BaseButton type="link" href="/">Все авиакомпании</BaseButton>
+		<div class="px-5.25 tablet:px-7.5 desktop:hidden flex items-center justify-center">
+			<BaseButton className="w-full" type="link" href="/">Все авиакомпании</BaseButton>
 		</div>
 	</div>
 </section>

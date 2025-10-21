@@ -20,10 +20,10 @@
 		className
 	)}
 >
-	<h5 class="group-hover:text-accent-blue mb-2 transition-colors">{title}</h5>
+	<h5 class="group-hover:text-accent-blue mb-3.5 transition-colors">{title}</h5>
 	<p class="p3 mb-[19px] text-gray-600">{description}</p>
 	{#if link.url}
-		<a href={link.url} class="flex items-center gap-2.5">{link.title}<IconArrowTopRight /></a>
+		<a href={link.url} class="mt-5 flex items-center gap-2.5">{link.title}<IconArrowTopRight /></a>
 	{/if}
 	{#if SvgIcon}
 		<SvgIcon

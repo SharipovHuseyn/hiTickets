@@ -7,13 +7,17 @@
 	import { quintOut } from 'svelte/easing';
 	import IconArrowBottom from '$lib/components/icons/IconArrowBottom.svelte';
 	import IconTelegram from '$lib/components/icons/IconTelegram.svelte';
-	import IconBigSuites from '$lib/components/icons/IconBigSuites.svelte';
+	import IconBigSuitesMobile from '$lib/components/icons/BigSuites/mobile.svelte';
+	import IconBigSuitesTablet from '$lib/components/icons/BigSuites/tablet.svelte';
+	import IconBigSuitesDesktop from '$lib/components/icons/BigSuites/desktop.svelte';
+
 	import IconRocketUp from '$lib/components/icons/IconRocketUp.svelte';
 	import Airlines from '$lib/components/Airlines.svelte';
 	import CountriesButton from '$lib/components/AllCountriesButton.svelte';
 	import FilterCategoryButton from '$lib/components/FilterCategoryButton.svelte';
 	import CountryCard from '$lib/components/CountryCard.svelte';
 	import BenefitsCard from '$lib/components/BenefitsCard.svelte';
+	import SectionRoot from '$lib/components/SectionRoot.svelte';
 
 	let visibleQuestion = $state<string | number | null>(null);
 	let popularRoutesFilter = $state<string | null>(null);
@@ -94,10 +98,10 @@
 </script>
 
 <main
-	class="tablet:px-5 tablet:gap-[55px] desktop:gap-[80px] mx-auto flex flex-col gap-[45px] px-4"
+	class="tablet:px-5 tablet:gap-[55px] desktop:gap-[80px] desktop:px-0 mx-auto flex flex-col gap-[45px] px-4"
 >
 	<!-- Преимущества -->
-	<section>
+	<SectionRoot>
 		<div class="mb-[25px] flex flex-col gap-[13px] text-center">
 			<h2>Авиабилеты в любую точку мира — быстро и без переплат</h2>
 			<p>Умный сервис для покупки авиабилетов</p>
@@ -112,9 +116,10 @@
 				/>
 			{/each}
 		</div>
-	</section>
+	</SectionRoot>
+
 	<!-- Популярные направления -->
-	<section class="flex flex-col">
+	<SectionRoot className="flex flex-col">
 		<h2 class="mb-[15px]">Популярные направления</h2>
 		<div class="mb-5 flex w-full gap-[11px] overflow-x-auto">
 			{#each popularDirections as popular}
@@ -125,9 +130,10 @@
 			{/each}
 		</div>
 		<div class="bg-white p-4">Слайдер с направлениями</div>
-	</section>
+	</SectionRoot>
+
 	<!-- Страны -->
-	<section>
+	<SectionRoot>
 		<div class="mb-5 flex flex-col gap-[13px]">
 			<h2 class="text-center">В какую страну хотели бы полететь?</h2>
 			<p class="p3 text-center">Выберите страну и узнайте стоимость авиабилетов</p>
@@ -141,49 +147,23 @@
 			{/each}
 		</div>
 		<CountriesButton />
-	</section>
+	</SectionRoot>
+	
 	<!-- Авиакомпании -->
-	<div class="container mx-auto p-5">
+	<SectionRoot>
 		<Airlines
 			onShowAll={() => {
 				console.log('Show all airlines clicked');
 				// Можно добавить навигацию к полному списку авиакомпаний
 			}}
 		/>
-	</div>
-	<!-- 
-	<section class="rounded-[13px] bg-white py-5">
-		
-		<ul class="[&_li]:not-last:border-b [&_li]:not-last:border-b-gray-bg mb-5">
-			<li>
-				{@render airlineItem('AЭ', 'Аэрофлот', 'SU')}
-			</li>
-			<li>
-				{@render airlineItem('AЭ', 'Аэрофлот', 'SU')}
-			</li>
-			<li>
-				{@render airlineItem('AЭ', 'Аэрофлот', 'SU')}
-			</li>
-			<li>
-				{@render airlineItem('AЭ', 'Аэрофлот', 'SU')}
-			</li>
-			<li>
-				{@render airlineItem('AЭ', 'Аэрофлот', 'SU')}
-			</li>
-		</ul>
-		<div class="px-[21px]">
-			<a
-				href="/"
-				class="text-accent-blue border-accent-blue tablet:max-w-[356px] desktop:max-w-[288px] tablet:h-[150px] flex h-[52px] w-full items-center justify-center rounded-[13px] border px-[18px]"
-			>
-				Все страны
-			</a>
-		</div>
-	</section>
-	 -->
+	</SectionRoot>
+
 	<!-- ЧаВо -->
-	<section class="bg-accent-blue overflow-hidden rounded-[13px]">
-		<div class="rounded-[13px] bg-white px-5 pt-5">
+	<SectionRoot className="bg-accent-blue rounded-default overflow-hidden">
+		<div
+			class=" rounded-b-default tablet:px-7.5 tablet:pt-7.5 desktop:px-8.75 desktop:pt-8.75 bg-white px-5 pt-5"
+		>
 			<h2 class="mb-[13px]">Часто задаваемые вопросы</h2>
 			<ul class="[&_li]:not-last:border-b [&_li]:not-last:border-b-gray-bg">
 				{#each qa as item}
@@ -193,18 +173,39 @@
 				{/each}
 			</ul>
 		</div>
-		<div class="bg-accent-blue relative p-5 text-white">
-			<h2 class="mb-[7px]">Остались вопросы?</h2>
-			<p class="mb-5">Просто напишите нам в Telegram-чате. Постараемся помочь как можно быстрее!</p>
+		<div
+			class="bg-accent-blue rounded-b-default tablet:pb-7.5 desktop:pb-10.5 desktop:px-11.25 desktop:py-10.5 desktop:justify-between relative flex flex-col p-5 pb-6 text-white"
+		>
+			<div class="desktop:w-1/3 tablet:w-1/2 w-full">
+				<h2 class="tablet:mb-4 desktop:text-[37px] tablet:text-[28px] mb-[7px]">
+					Остались вопросы?
+				</h2>
+				<p class="tablet:mb-6.25 mb-5">
+					Просто напишите нам в Telegram-чате. Постараемся помочь как можно быстрее!
+				</p>
+			</div>
 			<a
 				href="#"
-				class="flex h-[45px] items-center justify-center gap-3 rounded-lg bg-white px-8 py-2.5 text-black"
+				class="h-11.25 tablet:h-12.5 tablet:w-fit flex w-full items-center justify-center gap-3 self-end rounded-lg bg-white px-8 py-2.5 text-black"
 				><IconTelegram /> Перейти в Телеграм</a
 			>
-			<span class="absolute bottom-0 right-0 z-0"><IconBigSuites /></span>
+			<!-- background image -->
+			<span class="desktop:right-1/2 tablet:hidden absolute bottom-0 right-0 z-0">
+				<IconBigSuitesMobile />
+			</span>
+			<span
+				class="desktop:right-1/2 tablet:block desktop:hidden absolute bottom-0 right-0 z-0 hidden"
+			>
+				<IconBigSuitesTablet />
+			</span>
+			<span
+				class="tablet:hidden desktop:block absolute inset-0 bottom-0 left-1/2 top-1/4 z-0 hidden -translate-x-1/2 -translate-y-1/2"
+			>
+				<IconBigSuitesDesktop />
+			</span>
 		</div>
-	</section>
-	<section>
+	</SectionRoot>
+	<SectionRoot>
 		<h2 class="mb-[15px]">Журнал путешествий</h2>
 		<div class="mb-5 flex w-full gap-[11px] overflow-x-auto">
 			{#each blogCategories as popular}
@@ -215,63 +216,29 @@
 			{/each}
 		</div>
 		<div class="bg-white p-4">Слайдер с новостями блога</div>
-	</section>
+	</SectionRoot>
 	<!-- SEO ARTICLE -->
-	<section class="bg-white p-[15px]">
-		<h3 class="mb-5">Купить авиабилеты онлайн — быстрый поиск по всем авиакомпаниям</h3>
-		<div class="mb-[30px] flex items-center justify-center gap-[19px]">
-			<div
-				class="flex h-[44px] w-[47px] items-center justify-center rounded-[13px] bg-white shadow-xl"
-			>
-				<IconRocketUp />
+	<SectionRoot>
+		<div class="bg-white p-[15px]">
+			<h3 class="mb-5">Купить авиабилеты онлайн — быстрый поиск по всем авиакомпаниям</h3>
+			<div class="mb-[30px] flex items-center justify-center gap-[19px]">
+				<div
+					class="rounded-default flex h-[44px] w-[47px] items-center justify-center bg-white shadow-xl"
+				>
+					<IconRocketUp />
+				</div>
+				<p>От надёжных партнёров и авиакомпаний</p>
 			</div>
-			<p>От надёжных партнёров и авиакомпаний</p>
+			<p class="mb-[15px]">
+				Забронируйте авиабилеты дешево без скрытых комиссий. Наш сервис сравнивает цены от сотен
+				авиакомпаний и агентств, помогая найти оптимальный вариант по маршруту, дате и бюджету.
+				Мгновенное подтверждение бронирования и удобные фильтры делают планирование путешествия
+				простым. Летайте чаще и выгодно с нашим умным поиском!
+			</p>
+			<a href="#" class="font-normal">Развернуть</a>
 		</div>
-		<p class="mb-[15px]">
-			Забронируйте авиабилеты дешево без скрытых комиссий. Наш сервис сравнивает цены от сотен
-			авиакомпаний и агентств, помогая найти оптимальный вариант по маршруту, дате и бюджету.
-			Мгновенное подтверждение бронирования и удобные фильтры делают планирование путешествия
-			простым. Летайте чаще и выгодно с нашим умным поиском!
-		</p>
-		<a href="#" class="font-normal">Развернуть</a>
-	</section>
+	</SectionRoot>
 </main>
-
-{#snippet cardSnippet(
-	title: string,
-	description: string,
-	Icon: any,
-	linkTitle: string | null,
-	linkUrl: string | null
-)}
-	<div
-		class="tablet:px-[30px] tablet:py-[25px] tablet:h-[198px] desktop:h-[220px] group relative h-[179px] overflow-hidden rounded-[13px] bg-white px-[20px] py-[15px]"
-	>
-		<h5 class="group-hover:text-accent-blue mb-2 transition-colors">{title}</h5>
-		<p class="p3 mb-[19px] text-gray-600">{description}</p>
-		{#if linkUrl}
-			<a href={linkUrl} class="flex gap-1">{linkTitle}</a>
-		{/if}
-		<div class="absolute bottom-0 right-0">
-			<Icon />
-		</div>
-	</div>
-{/snippet}
-
-{#snippet airlineItem(logo: string, name: string, code: string)}
-	<div class="flex items-center gap-2 px-[21px] py-[17px]">
-		<div class="bg-accent-blue h-10 w-10 shrink-0 items-center justify-center rounded-full">
-			<span>АЭ</span>
-		</div>
-		<div class="flex w-full items-center justify-between">
-			<div class="flex flex-col">
-				<span class="font-medium">Аэрофлот</span>
-				<span class="text-gray-500">SU</span>
-			</div>
-			<IconArrowRight />
-		</div>
-	</div>
-{/snippet}
 
 {#snippet qaItem(id: string | number, title: string, content: string)}
 	<div class="flex flex-col gap-2.5 py-5">

@@ -14,7 +14,7 @@
 
 <a
 	{href}
-	class="group flex cursor-pointer items-center gap-2.5 rounded-[13px] px-[21px] py-[17px] text-start"
+	class="group flex cursor-pointer items-center gap-2.5 rounded-default px-[21px] py-[17px] text-start"
 >
 	<div class="relative size-10 shrink-0">
 		{#if logo}
