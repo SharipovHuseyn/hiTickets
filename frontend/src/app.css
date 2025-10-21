@@ -30,6 +30,7 @@
 
 	--footer-bg: #2d2d2d;
 	--footer-section-bg: #353535;
+	--footer-accordion-active-bg: #4C4C4C;
 
 	/* Radius */
 	--radius-sm: 9px;
@@ -72,6 +73,7 @@
 
 	--color-footer-bg: var(--footer-bg);
 	--color-footer-section-bg: var(--footer-section-bg);
+	--color-footer-accordion-active-bg: var(--footer-accordion-active-bg);
 
 	/* Radius */
 	--radius-sm: var(--radius-sm);

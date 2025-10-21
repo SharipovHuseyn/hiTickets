@@ -1,22 +1,22 @@
 <script lang="ts">
-	import type { Component, Snippet } from 'svelte';
-	import IconArrowTopRight from '../icons/IconArrowTopRight.svelte';
-	import IconEnvelope from '../icons/IconEnvelope.svelte';
-	import IconTelegram from '../icons/IconTelegram.svelte';
-	import IconTelegramBig from '../icons/IconTelegramBig.svelte';
-	import IconInfoBubble from '../icons/IconInfoBubble.svelte';
-	import IconVK from '../icons/IconVK.svelte';
-	import IconDzen from '../icons/IconDzen.svelte';
-	import SectionRoot from '../SectionRoot.svelte';
-	import { scale } from 'svelte/transition';
-	import { quintOut } from 'svelte/easing';
-	import { url } from 'inspector';
-	import { title } from 'process';
 	import { page } from '$app/state';
+	import type { Snippet } from 'svelte';
+	import { quintOut } from 'svelte/easing';
+	import { scale, slide } from 'svelte/transition';
+	import IconArrowTopRight from '../icons/IconArrowTopRight.svelte';
+	import IconDzen from '../icons/IconDzen.svelte';
+	import IconEnvelope from '../icons/IconEnvelope.svelte';
+	import IconInfoBubble from '../icons/IconInfoBubble.svelte';
+	import IconTelegramBig from '../icons/IconTelegramBig.svelte';
+	import IconVK from '../icons/IconVK.svelte';
+	import SectionRoot from '../SectionRoot.svelte';
+	import IconArrowBottom from '../icons/IconArrowBottom.svelte';
+	import { cn } from '$lib/utils';
 
 	let { children }: { children?: Snippet } = $props();
 
 	let selectedMenuItem = $state<string | null>(null);
+	$inspect('selectedMenuItem', selectedMenuItem);
 
 	const flights = {
 		title: 'Авиабилеты',
@@ -73,7 +73,9 @@
 	flex flex-col gap-2.5 px-4 pb-0 pt-4"
 >
 	<SectionRoot>
-		<div class="desktop:p-7.5 bg-footer-section-bg rounded-default flex justify-between">
+		<div
+			class="desktop:p-7.5 desktop:bg-footer-section-bg rounded-default desktop:flex-row desktop:gap-0 flex flex-col justify-between gap-2.5"
+		>
 			{#each fullMenu as menu}
 				{@render menuListTransformer(menu.title, menu.items)}
 			{/each}
@@ -86,7 +88,9 @@
 			<h2 class="tablet:mb-[17px] desktop:mb-[12px] mb-[14px] text-white">
 				Будьте в курсе всех новостей!
 			</h2>
-			<div class="tablet:flex-row gap-18 flex flex-col items-center justify-between">
+			<div
+				class="tablet:flex-row gap-18 desktop:flex-col flex flex-col items-center justify-between"
+			>
 				<form action="" method="post" class="relative w-full">
 					<input
 						class="rounded-default w-fulls h-[59px] w-full py-[7px] pe-[80px] ps-[27px] text-black"
@@ -102,7 +106,7 @@
 					>
 				</form>
 				<!-- icons -->
-				<div class="self-start tablet:self-center flex basis-auto gap-5">
+				<div class="tablet:self-center desktop:self-start flex basis-auto gap-5 self-start">
 					<IconTelegramBig />
 					<IconVK />
 					<IconDzen />
@@ -144,7 +148,7 @@
 	<!-- copyright -->
 	<SectionRoot className="flex flex-col tablet:block">
 		<div class="mb-7.5 tablet:mb-8.75 desktop:mb-0">
-			<p class="tablet:text-[15px] desktop:text-sm text-xs">
+			<p class="tablet:text-[15px] desktop:text-sm text-xs dark:text-white">
 				© 2019-2025 Gettrip. При цитировании материалов gettrip.com ссылка на сайт обязательна.
 				Используя данный веб-сайт, Вы соглашаетесь с тем, что мы сохраняем и используем cookies на
 				Вашем устройстве. Политика cookies.
@@ -181,9 +185,10 @@
 			aria-current={href === page.url.pathname ? 'page' : undefined}>{title}</a
 		>
 	{/snippet}
+
 	<!-- desktop version -->
-	<div class="tablet:block hidden">
-		<h6 class="mb-5">{title}</h6>
+	<div class="desktop:block hidden">
+		<h6 class="mb-5 dark:text-white">{title}</h6>
 		<nav>
 			<ol class={`space-y-4.5 ${items.length > 5 ? 'grid grid-cols-2' : ''}`}>
 				{#each items as item}
@@ -194,28 +199,37 @@
 			</ol>
 		</nav>
 	</div>
+
 	<!-- mobile version -->
-	<div class="transition-default bg-footer-section-bg desktop:hidden flex flex-col">
-		<button type="button" onclick={() => (selectedMenuItem = title)}>{title}</button>
-		<nav>
-			{#if selectedMenuItem === title}
+	<div
+		class={cn(
+			'transition-default bg-footer-section-bg desktop:hidden rounded-default flex min-h-16 flex-col justify-center px-5 py-3',
+			selectedMenuItem === title && 'bg-footer-accordion-active-bg'
+		)}
+	>
+		<button
+			type="button"
+			class="flex items-center justify-between"
+			onclick={() =>
+				selectedMenuItem === title ? (selectedMenuItem = null) : (selectedMenuItem = title)}
+			><span>{title}</span>
+			<span class="flex h-10 w-10 items-center justify-center">
+				<IconArrowBottom class="desktop:hidden" />
+			</span></button
+		>
+		{#if selectedMenuItem === title}
+			<nav>
 				<ol
-					class="gap-16.25 flex flex-wrap"
-					transition:scale={{
-						duration: 500,
-						delay: 500,
-						opacity: 0.5,
-						start: 0.5,
-						easing: quintOut
-					}}
+					class="tablet:gap-16.25 tablet:flex-wrap tablet:flex-row flex flex-col"
+					transition:slide={{ delay: 250, duration: 300, easing: quintOut }}
 				>
 					{#each items as item}
-						<li>
+						<li class="py-4.25">
 							{@render link(item.url, item.title, item.title)}
 						</li>
 					{/each}
 				</ol>
-			{/if}
-		</nav>
+			</nav>
+		{/if}
 	</div>
 {/snippet}
