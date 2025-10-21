@@ -2,16 +2,16 @@
 	import MenuButton from './MenuButton.svelte';
 	import LanguageSelector from './LanguageSelector.svelte';
 	import ThemeToggle from './ThemeToggle.svelte';
+	import IconAirplaneSmallUp from '../icons/IconAirplaneSmallUp.svelte';
+	import type { Component } from 'svelte';
+	import { page } from '$app/state';
+	import { cn } from '$lib/utils';
 
-	interface MainHeaderProps {
+	interface Props {
 		/**
 		 * Additional CSS classes
 		 */
 		class?: string;
-		/**
-		 * Current theme mode
-		 */
-		theme?: 'dark' | 'light';
 		/**
 		 * Current currency code
 		 */
@@ -24,199 +24,85 @@
 		 * Language selector click handler
 		 */
 		onLanguageClick?: () => void;
-		/**
-		 * Theme toggle click handler
-		 */
-		onThemeClick?: () => void;
 	}
 
-	let {
-		class: className = '',
-		theme = 'light',
-		currency = 'RUB',
-		onMenuClick,
-		onLanguageClick,
-		onThemeClick
-	}: MainHeaderProps = $props();
+	let { class: className = '', currency = 'RUB', onMenuClick, onLanguageClick }: Props = $props();
+
+	const navLinks = [
+		{ url: '/how-to-get', title: 'Как добраться?' },
+		{ url: '/flights', title: 'Авиабилеты', icon: IconAirplaneSmallUp },
+		{ url: '/hotels', title: 'Отели' },
+		{ url: '/trains', title: 'Ж/д билеты' }
+	];
 </script>
 
-<header class="main-header {className}">
-	<div class="header-container">
-		<!-- Logo -->
-		<div class="logo">
-			<a href="/" aria-label="На главную">LOGO</a>
-		</div>
+<header class={cn('w-full border-b border-white/20 bg-transparent', className)}>
+	<div
+		class="tablet:h-[95px] tablet:px-5 desktop:max-w-[1200px] mx-auto flex h-[70px] max-w-full items-center justify-between px-4"
+	>
+		<!-- Logo - h1 for SEO importance -->
+		<h1 class="m-0 p-0">
+			<a
+				href="/"
+				aria-label="На главную страницу"
+				title="Главная страница"
+				class="tablet:text-[34px] block text-[29px] font-semibold leading-[1.4] text-white no-underline"
+			>
+				LOGO
+			</a>
+		</h1>
 
 		<!-- Right section with controls -->
-		<div class="header-controls">
+		<div>
 			<!-- Desktop navigation (hidden on mobile/tablet) -->
-			<nav class="desktop-nav">
-				<a href="/how-to-get" class="nav-link">Как добраться?</a>
-				<a href="/flights" class="nav-link active">
-					<svg
-						width="16"
-						height="16"
-						viewBox="0 0 16 16"
-						fill="none"
-						xmlns="http://www.w3.org/2000/svg"
-						class="nav-icon"
-					>
-						<path
-							d="M14 5.33333L9.33333 10L14 14.6667M2 5.33333L6.66667 10L2 14.6667"
-							stroke="currentColor"
-							stroke-width="1.5"
-							stroke-linecap="round"
-							stroke-linejoin="round"
-						/>
-					</svg>
-					Авиабилеты
-				</a>
-				<a href="/hotels" class="nav-link">Отели</a>
-				<a href="/trains" class="nav-link">Ж/д билеты</a>
+			<nav class="desktop:flex hidden" aria-label="Основная навигация">
+				<ul class="m-0 flex list-none items-center gap-[10px] p-0">
+					{#each navLinks as item (item.url)}
+						<li>
+							{@render navLink(item.url, item.title, item.icon)}
+						</li>
+					{/each}
+				</ul>
 			</nav>
 
 			<!-- Right controls block -->
-			<div class="right-block">
-				<LanguageSelector {currency} onclick={onLanguageClick} />
-				<ThemeToggle {theme} onclick={onThemeClick} />
+			<div class="flex items-center gap-2" role="group" aria-label="Элементы управления сайтом">
+				<LanguageSelector {currency} onclick={onLanguageClick} aria-label="Выбор языка и валюты" />
+				<ThemeToggle aria-label="Переключение темы оформления" />
 			</div>
 
-			<!-- Menu button -->
-			<MenuButton showLabel={true} onclick={onMenuClick} class="menu-btn-desktop" />
-			<MenuButton showLabel={false} onclick={onMenuClick} class="menu-btn-mobile" />
+			<!-- Menu button for mobile/tablet -->
+			<!-- <MenuButton 
+				showLabel={true} 
+				onclick={onMenuClick} 
+				class="hidden tablet:flex"
+				aria-label="Открыть меню навигации"
+			/>
+			<MenuButton 
+				showLabel={false} 
+				onclick={onMenuClick} 
+				class="flex tablet:hidden"
+				aria-label="Открыть меню"
+			/> -->
 		</div>
 	</div>
 </header>
 
-<style>
-	.main-header {
-		width: 100%;
-		border-bottom: 1px solid rgba(255, 255, 255, 0.2);
-		background: transparent;
-	}
+{#snippet navLink(href: string, title: string, IconComp?: Component)}
+	<a
+		{href}
+		class={cn(
+			'rounded-default flex items-center gap-[9px] whitespace-nowrap border border-white/20 px-4 py-[9px] text-[16px] font-normal leading-[1.4] text-white no-underline transition-all duration-200 hover:border-white/30 hover:bg-white/10 active:bg-white/15',
+			href === page.url.pathname &&
+				'border-[rgba(255,255,255,0.3)] bg-[rgba(255,255,255,0.17)] backdrop-blur-sm'
+		)}
+		aria-current={href === page.url.pathname ? 'page' : undefined}
+	>
+		{#if IconComp}
+			<IconComp aria-hidden="true" class="h-4 w-4" />
+		{/if}
+		<span>{title}</span>
+	</a>
+{/snippet}
 
-	.header-container {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		height: 70px;
-		max-width: 100%;
-		margin: 0 auto;
-		padding: 0 16px;
-	}
-
-	/* Logo */
-	.logo a {
-		font-family: var(--default-font-family);
-		font-size: 29px;
-		font-weight: 600;
-		line-height: 1.4;
-		color: var(--color-white);
-		text-decoration: none;
-		text-align: center;
-	}
-
-	/* Header controls */
-	.header-controls {
-		display: flex;
-		align-items: center;
-		gap: 21px;
-	}
-
-	/* Desktop navigation - hidden on mobile and tablet */
-	.desktop-nav {
-		display: none;
-	}
-
-	.nav-link {
-		display: flex;
-		align-items: center;
-		gap: 9px;
-		padding: 9px 16px;
-		border: 1px solid rgba(255, 255, 255, 0.2);
-		border-radius: var(--radius-default);
-		font-family: var(--default-font-family);
-		font-size: 16px;
-		font-weight: 400;
-		line-height: 1.4;
-		color: var(--color-white);
-		text-decoration: none;
-		text-align: center;
-		transition: all 0.2s ease;
-		white-space: nowrap;
-	}
-
-	.nav-link:hover {
-		background: rgba(255, 255, 255, 0.1);
-		border-color: rgba(255, 255, 255, 0.3);
-		color: var(--color-white);
-	}
-
-	.nav-link.active {
-		background: rgba(255, 255, 255, 0.17);
-		backdrop-filter: blur(3px);
-	}
-
-	.nav-icon {
-		width: 16px;
-		height: 16px;
-	}
-
-	/* Right block */
-	.right-block {
-		display: flex;
-		align-items: center;
-		gap: 8px;
-	}
-
-	/* Menu button visibility */
-	.menu-btn-desktop {
-		display: none;
-	}
-
-	.menu-btn-mobile {
-		display: flex;
-	}
-
-	/* Tablet breakpoint (768px) */
-	@media (min-width: 768px) {
-		.header-container {
-			height: 95px;
-			padding: 0 20px;
-		}
-
-		.logo a {
-			font-size: 34px;
-		}
-
-		.header-controls {
-			gap: 21px;
-		}
-
-		.menu-btn-desktop {
-			display: flex;
-		}
-
-		.menu-btn-mobile {
-			display: none;
-		}
-	}
-
-	/* Desktop breakpoint (1600px) */
-	@media (min-width: 1600px) {
-		.header-container {
-			max-width: 1600px;
-			padding: 0 200px;
-		}
-
-		.desktop-nav {
-			display: flex;
-			align-items: center;
-			gap: 10px;
-		}
-
-		.header-controls {
-			gap: 52px;
-		}
-	}
-</style>
+<!-- styles moved inline to Tailwind utility classes -->

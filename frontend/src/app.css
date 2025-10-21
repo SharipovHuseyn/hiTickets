@@ -18,8 +18,6 @@
 	--gray-bg: #f0f2f6;
 	--gray-border: #eee;
 
-	--base-text-color: var(--black);
-	--section-bg: var(--white);
 
 	--blue-stroke: #b0cdff;
 	--accent-blue: #1a63ff;
@@ -27,6 +25,8 @@
 	--active-blue: #0c3fad;
 	--selected-blue: #e2ebff;
 
+	--base-text-color: var(--black);
+	--section-bg: var(--white);
 
 	--footer-bg: #2d2d2d;
 	--footer-section-bg: #353535;

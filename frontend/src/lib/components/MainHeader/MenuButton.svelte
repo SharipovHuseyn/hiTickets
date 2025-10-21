@@ -14,84 +14,30 @@
 		 * Show text label on desktop/tablet (default: false - mobile style)
 		 */
 		showLabel?: boolean;
+		/**
+		 * ARIA label for screen readers
+		 */
+		'aria-label'?: string;
 	}
 
-	let { onclick, class: className = '', showLabel = false }: MenuButtonProps = $props();
+	let {
+		class: className = '',
+		showLabel = false,
+		onclick,
+		'aria-label': ariaLabel = 'Открыть меню'
+	}: MenuButtonProps = $props();
 </script>
 
 <button
 	type="button"
-	class="menu-button {className}"
-	class:has-label={showLabel}
+	class="menu-btn rounded-default flex h-10 cursor-pointer items-center justify-center gap-2.5 border border-white/20 bg-transparent transition-all duration-200 ease-in-out {showLabel
+		? 'px-4 py-[9px]'
+		: 'w-[46px] p-3.5'} {className}"
 	{onclick}
-	aria-label="Открыть меню"
+	aria-label={showLabel ? `${ariaLabel} (основное меню)` : ariaLabel}
 >
+	<IconMenu class="h-auto w-[28px]" aria-hidden="true" />
 	{#if showLabel}
-		<span class="menu-label">Меню</span>
+		<span class="text-base font-normal leading-[1.4] text-white">Меню</span>
 	{/if}
-	<div class="menu-icon">
-		<span class="line"></span>
-		<span class="line"></span>
-	</div>
 </button>
-
-<style>
-	.menu-button {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		gap: 10px;
-		padding: 14px;
-		border: 1px solid rgba(255, 255, 255, 0.2);
-		border-radius: var(--radius-default);
-		background: transparent;
-		cursor: pointer;
-		transition: all 0.2s ease;
-		height: 40px;
-	}
-
-	.menu-button:hover {
-		background: rgba(255, 255, 255, 0.1);
-		border-color: rgba(255, 255, 255, 0.3);
-	}
-
-	.menu-button:active {
-		background: rgba(255, 255, 255, 0.15);
-	}
-
-	.menu-label {
-		font-family: var(--default-font-family);
-		font-size: 16px;
-		font-weight: 400;
-		line-height: 1.4;
-		color: var(--color-white);
-		text-align: center;
-	}
-
-	.menu-icon {
-		display: flex;
-		flex-direction: column;
-		gap: 7px;
-		width: 28px;
-	}
-
-	.line {
-		display: block;
-		width: 100%;
-		height: 2px;
-		background-color: var(--color-white);
-		border-radius: 10px;
-		transition: all 0.3s ease;
-	}
-
-	/* Mobile version - no label, just icon */
-	.menu-button:not(.has-label) {
-		width: 46px;
-		padding: 14px;
-	}
-
-	/* Desktop/Tablet version with label */
-	.menu-button.has-label {
-		padding: 9px 16px;
-	}
-</style>

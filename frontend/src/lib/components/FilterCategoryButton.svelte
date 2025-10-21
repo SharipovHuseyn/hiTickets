@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { cn } from '$lib/utils';
 	import type { Snippet } from 'svelte';
 	import type { HTMLButtonAttributes } from 'svelte/elements';
 
@@ -24,7 +25,10 @@
 	aria-label={label}
 	aria-pressed={ariaPressed}
 	{...restProps}
-	class={`text-nowrap transition-default h-10 rounded-default text-sm px-4.5 hover:text-accent-blue active:text-active-blue border  ${selected ? 'text-accent-blue bg-selected-blue border-blue-stroke border dark:border-gray-500 dark:bg-gray-600 dark:text-white' : 'border-white bg-white dark:bg-section-bg dark:border-section-bg'}`}
+	class={cn(
+		'transition-default rounded-default px-4.5 hover:text-accent-blue active:text-active-blue h-10 text-nowrap border text-sm',
+		`${selected ? ' bg-selected-blue text-accent-blue dark:bg-section-bg border dark:border-gray-500 border-active-blue' : 'dark:bg-section-bg dark:border-section-bg border-white bg-white'}`
+	)}
 >
 	{@render children?.()}
 </button>

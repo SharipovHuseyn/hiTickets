@@ -30,7 +30,6 @@
 </script>
 
 <MainHeader
-	theme={currentTheme}
 	{currency}
 	onMenuClick={handleMenuClick}
 	onLanguageClick={handleLanguageClick}
