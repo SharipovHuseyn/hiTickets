@@ -100,7 +100,7 @@
 
 <!-- gap-[80px] -->
 <main
-	class="tablet:px-5 tablet:[&_section]:not-last:mb-13.75 desktop:[&_section]:not-last:mb-20 desktop:px-0 mx-auto flex flex-col px-4"
+	class="tablet:px-5 tablet:space-y-13.75 space-y-20 desktop:px-0 mx-auto flex flex-col px-4"
 >
 	<!-- Преимущества -->
 	<SectionRoot>
