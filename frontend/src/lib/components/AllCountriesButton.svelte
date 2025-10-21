@@ -14,7 +14,7 @@
 
 <a
 	class={cn(
-		'border-accent-blue rounded-default hover:bg-accent-blue hover:border-hover-blue active:border-active-blue active:bg-active-blue transition-default tablet:h-[150px] group relative flex h-[66px] items-end justify-between overflow-hidden border bg-white pb-3.5 pe-4 ps-6 no-underline focus-visible:outline-2 focus-visible:outline-offset-2',
+		'border-accent-blue dark:bg-section-bg rounded-default hover:bg-accent-blue hover:border-hover-blue active:border-active-blue active:bg-active-blue transition-default tablet:h-[150px] group relative flex h-[66px] items-end justify-between overflow-hidden border bg-white pb-3.5 pe-4 ps-6 no-underline focus-visible:outline-2 focus-visible:outline-offset-2',
 		className
 	)}
 	{href}

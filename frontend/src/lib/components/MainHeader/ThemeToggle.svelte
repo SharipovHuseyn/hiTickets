@@ -1,5 +1,6 @@
 <script lang="ts">
 	import IconMoon from '$lib/assets/figma/icons/IconMoon.svelte';
+	import { toggleMode } from 'mode-watcher';
 
 	interface ThemeToggleProps {
 		/**
@@ -16,53 +17,14 @@
 		theme?: 'dark' | 'light';
 	}
 
-	let { onclick, class: className = '', theme = 'light' }: ThemeToggleProps = $props();
+	let { class: className = '', theme = 'light' }: ThemeToggleProps = $props();
 </script>
 
 <button
 	type="button"
-	class="theme-toggle {className}"
-	{onclick}
+	class="flex items-center justify-center p-4 w-10 h-10 border border-white/20 rounded-[var(--radius-default)] bg-transparent cursor-pointer transition-all duration-200 ease-in-out hover:bg-white/10 hover:border-white/30 active:bg-white/15 tablet:w-[50px] tablet:h-[50px] {className}"
+	onclick={toggleMode}
 	aria-label={theme === 'light' ? 'Переключить на тёмную тему' : 'Переключить на светлую тему'}
 >
-	<IconMoon class="theme-icon" />
+	<IconMoon class="w-6 h-6 text-white" />
 </button>
-
-<style>
-	.theme-toggle {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		padding: 16px;
-		width: 40px;
-		height: 40px;
-		border: 1px solid rgba(255, 255, 255, 0.2);
-		border-radius: var(--radius-default);
-		background: transparent;
-		cursor: pointer;
-		transition: all 0.2s ease;
-	}
-
-	.theme-toggle:hover {
-		background: rgba(255, 255, 255, 0.1);
-		border-color: rgba(255, 255, 255, 0.3);
-	}
-
-	.theme-toggle:active {
-		background: rgba(255, 255, 255, 0.15);
-	}
-
-	.theme-toggle :global(.theme-icon) {
-		width: 24px;
-		height: 24px;
-		color: var(--color-white);
-	}
-
-	/* Tablet/Desktop: increase size to 50px */
-	@media (min-width: 768px) {
-		.theme-toggle {
-			width: 50px;
-			height: 50px;
-		}
-	}
-</style>

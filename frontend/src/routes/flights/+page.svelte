@@ -11,13 +11,15 @@
 	import IconBigSuitesTablet from '$lib/components/icons/BigSuites/tablet.svelte';
 	import IconBigSuitesDesktop from '$lib/components/icons/BigSuites/desktop.svelte';
 
-	import IconRocketUp from '$lib/components/icons/IconRocketUp.svelte';
 	import Airlines from '$lib/components/Airlines.svelte';
 	import CountriesButton from '$lib/components/AllCountriesButton.svelte';
 	import FilterCategoryButton from '$lib/components/FilterCategoryButton.svelte';
 	import CountryCard from '$lib/components/CountryCard.svelte';
 	import BenefitsCard from '$lib/components/BenefitsCard.svelte';
 	import SectionRoot from '$lib/components/SectionRoot.svelte';
+	import InfoBlockSEO from '$lib/components/InfoBlockSEO.svelte';
+	import FlightsNavigationBlock from '$lib/components/FlightsNavigationBlock.svelte';
+	import Breadcrumbs from '$lib/components/Breadcrumbs.svelte';
 
 	let visibleQuestion = $state<string | number | null>(null);
 	let popularRoutesFilter = $state<string | null>(null);
@@ -96,8 +98,9 @@
 	];
 </script>
 
+<!-- gap-[80px] -->
 <main
-	class="tablet:px-5 tablet:gap-[55px] desktop:gap-[80px] desktop:px-0 mx-auto flex flex-col gap-[45px] px-4"
+	class="tablet:px-5 tablet:[&_section]:not-last:mb-13.75 desktop:[&_section]:not-last:mb-20 desktop:px-0 mx-auto flex flex-col px-4"
 >
 	<!-- Преимущества -->
 	<SectionRoot>
@@ -128,7 +131,7 @@
 				>
 			{/each}
 		</div>
-		<div class="bg-white p-4">Слайдер с направлениями</div>
+		<div class="bg-section-bg transition-default p-4">Слайдер с направлениями</div>
 	</SectionRoot>
 
 	<!-- Страны -->
@@ -142,7 +145,6 @@
 		>
 			{#each countryCards as card}
 				<CountryCard href="/" country={card.name} imgSrc={card.img} price={card.price} />
-				<!-- {@render countryCard(card.name, card.price, card.img)} -->
 			{/each}
 			<CountriesButton class="grow" />
 		</div>
@@ -161,7 +163,7 @@
 	<!-- ЧаВо -->
 	<SectionRoot className="bg-accent-blue rounded-default overflow-hidden">
 		<div
-			class=" rounded-b-default tablet:px-7.5 tablet:pt-7.5 desktop:px-8.75 desktop:pt-8.75 bg-white px-5 pt-5"
+			class=" rounded-b-default tablet:px-7.5 tablet:pt-7.5 desktop:px-8.75 desktop:pt-8.75 bg-section-bg transition-default px-5 pt-5"
 		>
 			<h2 class="mb-[13px]">Часто задаваемые вопросы</h2>
 			<ul class="[&_li]:not-last:border-b [&_li]:not-last:border-b-gray-bg">
@@ -214,28 +216,22 @@
 				>
 			{/each}
 		</div>
-		<div class="bg-white p-4">Слайдер с новостями блога</div>
+		<div class="bg-white dark:bg-section-bg p-4">Слайдер с новостями блога</div>
 	</SectionRoot>
 	<!-- SEO ARTICLE -->
 	<SectionRoot>
-		<div class="bg-white p-[15px]">
-			<h3 class="mb-5">Купить авиабилеты онлайн — быстрый поиск по всем авиакомпаниям</h3>
-			<div class="mb-[30px] flex items-center justify-center gap-[19px]">
-				<div
-					class="rounded-default flex h-[44px] w-[47px] items-center justify-center bg-white shadow-xl"
-				>
-					<IconRocketUp />
-				</div>
-				<p>От надёжных партнёров и авиакомпаний</p>
-			</div>
-			<p class="mb-[15px]">
-				Забронируйте авиабилеты дешево без скрытых комиссий. Наш сервис сравнивает цены от сотен
-				авиакомпаний и агентств, помогая найти оптимальный вариант по маршруту, дате и бюджету.
-				Мгновенное подтверждение бронирования и удобные фильтры делают планирование путешествия
-				простым. Летайте чаще и выгодно с нашим умным поиском!
-			</p>
-			<a href="#" class="font-normal">Развернуть</a>
-		</div>
+		<InfoBlockSEO />
+	</SectionRoot>
+	<SectionRoot>
+		<FlightsNavigationBlock />
+	</SectionRoot>
+	<SectionRoot className="mb-6.75">
+		<Breadcrumbs
+			items={[
+				{ label: 'Главная', href: '/', current: false },
+				{ label: 'Авиабилеты', href: '/', current: true }
+			]}
+		/>
 	</SectionRoot>
 </main>
 

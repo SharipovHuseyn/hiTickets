@@ -94,7 +94,7 @@
 </script>
 
 <section
-	class="rounded-default tablet:p-7.5 desktop:p-8.75 desktop:min-h-[406px] w-full overflow-hidden bg-white py-5"
+	class="rounded-default tablet:p-7.5 desktop:p-8.75 desktop:min-h-[406px] w-full overflow-hidden bg-section-bg transition-default py-5"
 >
 	<div
 		class="desktop:grid-cols-[auto_1fr] grid-row-[auto_1fr] desktop:gap-24 grid place-items-center gap-2.5"

@@ -16,12 +16,12 @@
 
 <div
 	class={cn(
-		'tablet:px-[30px] tablet:py-[25px] tablet:h-[198px] desktop:h-[220px] rounded-default group group relative h-[179px] overflow-hidden bg-white px-[20px] py-[15px]',
+		'tablet:px-[30px] tablet:py-[25px] tablet:h-[198px] desktop:h-[220px] rounded-default bg-section-bg transition-default group group relative h-[179px] overflow-hidden px-[20px] py-[15px]',
 		className
 	)}
 >
 	<h5 class="group-hover:text-accent-blue mb-3.5 transition-colors">{title}</h5>
-	<p class="p3 mb-[19px] text-gray-600">{description}</p>
+	<p class="p3 mb-[19px] text-gray-600 dark:text-white">{description}</p>
 	{#if link.url}
 		<a href={link.url} class="mt-5 flex items-center gap-2.5">{link.title}<IconArrowTopRight /></a>
 	{/if}

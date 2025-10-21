@@ -2,6 +2,9 @@
 .DS_Store
 Thumbs.db
 
+# NOde modules
+node_modules
+
 # IDE
 .vscode
 .idea/

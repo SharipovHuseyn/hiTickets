@@ -24,7 +24,7 @@
 	aria-label={label}
 	aria-pressed={ariaPressed}
 	{...restProps}
-	class={`text-nowrap transition-default h-10 rounded-default text-sm px-4.5 hover:text-accent-blue active:text-active-blue border  ${selected ? 'text-accent-blue bg-selected-blue border-blue-stroke border' : 'border-white bg-white'}`}
+	class={`text-nowrap transition-default h-10 rounded-default text-sm px-4.5 hover:text-accent-blue active:text-active-blue border  ${selected ? 'text-accent-blue bg-selected-blue border-blue-stroke border dark:border-gray-500 dark:bg-gray-600 dark:text-white' : 'border-white bg-white dark:bg-section-bg dark:border-section-bg'}`}
 >
 	{@render children?.()}
 </button>

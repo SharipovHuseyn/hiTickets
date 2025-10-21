@@ -34,7 +34,7 @@
 	</div>
 	<div class="relative flex min-h-px min-w-px flex-1 flex-col">
 		<p
-			class="p4 group-hover:text-hover-blue group-active:text-active-blue overflow-hidden overflow-ellipsis text-sm font-medium leading-[22px] text-black"
+			class="p4 group-hover:text-hover-blue group-active:text-active-blue overflow-hidden overflow-ellipsis text-sm font-medium leading-[22px] text-black dark:text-white"
 		>
 			{name}
 		</p>
