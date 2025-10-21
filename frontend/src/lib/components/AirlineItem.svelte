@@ -1,5 +1,6 @@
 <script lang="ts">
 	import ArrowForwardIos from '$lib/assets/figma/icons/ArrowForwardIos.svelte';
+	import { cn } from '$lib/utils';
 
 	interface Props {
 		name: string;
@@ -7,14 +8,18 @@
 		href: string;
 		logo?: string;
 		showArrow?: boolean;
+		className?: string;
 	}
 
-	let { href, name, code, logo, showArrow = false }: Props = $props();
+	let { href, name, code, logo, showArrow = false, className }: Props = $props();
 </script>
 
 <a
 	{href}
-	class="group flex cursor-pointer items-center gap-2.5 rounded-default px-[21px] py-[17px] text-start"
+	class={cn(
+		'rounded-default tablet:border-none border-b-gray-bg group flex cursor-pointer items-center gap-2.5 border-b px-[21px] py-[17px] text-start',
+		className
+	)}
 >
 	<div class="relative size-10 shrink-0">
 		{#if logo}
@@ -37,7 +42,5 @@
 			{code}
 		</p>
 	</div>
-	{#if showArrow}
-		<ArrowForwardIos class="size-[18.92px] shrink-0 text-gray-400" />
-	{/if}
+	<ArrowForwardIos class="tablet:hidden size-[18.92px] shrink-0 text-gray-400" />
 </a>

@@ -93,83 +93,42 @@
 	}: Props = $props();
 </script>
 
-<section class="rounded-default w-full overflow-hidden bg-white">
+<section
+	class="rounded-default tablet:p-7.5 desktop:p-8.75 desktop:min-h-[406px] w-full overflow-hidden bg-white py-5"
+>
 	<div
-		class="tablet:gap-0 tablet:px-[30px] tablet:py-[30px] desktop:relative desktop:min-h-[400px] desktop:px-[35px] desktop:py-[35px] flex flex-col gap-2.5 px-0 py-5"
+		class="desktop:grid-cols-[auto_1fr] grid-row-[auto_1fr] desktop:gap-24 grid place-items-center gap-2.5"
 	>
 		<!-- Header Section -->
-		<div
-			class="tablet:gap-2.5 tablet:pb-[30px] desktop:gap-5 desktop:pb-0 flex flex-col gap-[13px] text-black"
-		>
-			<h2
-				class="tablet:px-0 tablet:text-left tablet:text-[28px] desktop:text-[37px] px-5.25 text-[22px] font-medium leading-[1.2]"
-			>
+		<div class="desktop:max-w-96 tablet:px-0 px-5.25 w-full self-start text-left">
+			<h2 class="desktop:mb-5 tablet:mb-2.5 mb-3.25 text-[22px] font-medium leading-[1.2]">
 				Авиакомпании
 			</h2>
 			<p
-				class="tablet:text-base tablet:leading-[22px] desktop:w-full desktop:text-base px-5.25 whitespace-pre-wrap text-left text-sm font-normal leading-[1.4]"
+				class="tablet:text-base tablet:leading-[22px] tablet:mb-7.5 text-left text-sm font-normal leading-[1.4]"
 			>
 				Только авиакомпании, которые гарантируют безопасность и качественный сервис на борту
 			</p>
-			<div class="px-5.25 tablet:px-7.5 desktop:flex hidden items-center justify-center">
+			<div class="desktop:flex hidden">
 				<BaseButton className="w-full" type="link" href="/">Все авиакомпании</BaseButton>
 			</div>
 		</div>
 
-		<!-- Airlines Grid -->
-		<div
-			class="tablet:flex-row tablet:items-start tablet:gap-2 desktop:left-[498px] desktop:top-[35px] flex flex-col items-center gap-5"
-		>
-			<!-- Column 1 -->
-			<div class="tablet:w-[217px] mb-5 w-full">
-				<!-- Mobile: Show first 6 with borders -->
-				<div class="tablet:hidden flex flex-col">
-					{#each airlines.slice(0, 6) as airline, index}
-						<div class="border-gray-bg w-full border-b {index === 5 ? 'rounded-default' : ''}">
-							<AirlineItem
-								href="/"
-								name={airline.name}
-								code={airline.code}
-								logo={airline.logo}
-								showArrow={true}
-							/>
-						</div>
-					{/each}
-				</div>
-
-				<!-- Tablet & Desktop: Column 1 (items 0-3) -->
-				<div class="flex flex-col gap-2">
-					{#each airlines as airline}
-						<AirlineItem href="/" name={airline.name} code={airline.code} logo={airline.logo} />
-					{/each}
-				</div>
-			</div>
-
-			<!-- Column 2 - Hidden on mobile -->
-			<!-- 
-			<div class="tablet:flex tablet:w-[217px] hidden flex-col gap-2">
-				{#each airlines.slice(4, 8) as airline}
-					<div class="rounded-default">
-						<AirlineItem href="/" name={airline.name} code={airline.code} logo={airline.logo} />
-					</div>
-				{/each}
-			</div>
- 			-->
-
-			<!-- Column 3 - Hidden on mobile -->
-			<!-- 
-			<div class="tablet:flex tablet:w-[217px] hidden flex-col gap-2">
-				{#each airlines.slice(8, 12) as airline}
-					<div class="rounded-default">
-						<AirlineItem href="/" name={airline.name} code={airline.code} logo={airline.logo} />
-					</div>
-				{/each}
-			</div>
-			 -->
+		<!-- Tablet & Desktop: Column 1 (items 0-3) -->
+		<div class="tablet:grid-cols-3 grid w-full grid-cols-1 gap-2">
+			{#each airlines as airline}
+				<AirlineItem
+					href="/"
+					name={airline.name}
+					code={airline.code}
+					logo={airline.logo}
+					className="w-full"
+				/>
+			{/each}
 		</div>
 
 		<!-- Show All Button -->
-		<div class="px-5.25 tablet:px-7.5 desktop:hidden flex items-center justify-center">
+		<div class="px-5.25 tablet:px-0 desktop:hidden flex w-full items-center justify-center">
 			<BaseButton className="w-full" type="link" href="/">Все авиакомпании</BaseButton>
 		</div>
 	</div>

@@ -26,7 +26,7 @@
 	{@const { type, children, className, ...buttonProps } = props as ButtonProps}
 	<button
 		class={cn(
-			'border-accent-blue rounded-default text-accent-blue hover:bg-hover-blue active:bg-active-blue active:border-active-blue flex h-10 items-center justify-center border bg-white px-[18px] text-sm font-normal transition-all hover:text-white active:text-white',
+			'border-accent-blue rounded-default text-accent-blue hover:bg-hover-blue active:bg-active-blue active:border-active-blue h-13 tablet:h-14 desktop:h-10 flex items-center justify-center border bg-white px-[18px] text-sm font-normal transition-all hover:text-white active:text-white',
 			className
 		)}
 		{...buttonProps}
