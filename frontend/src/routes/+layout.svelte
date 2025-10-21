@@ -2,7 +2,7 @@
 	import '../app.css';
 	import favicon from '$lib/assets/favicon.svg';
 	import Header from '$lib/components/Header.svelte';
-	import Footer from '$lib/components/Footer.svelte';
+	import Footer from '$lib/components/Footer/Footer.svelte';
 	import { ModeWatcher } from 'mode-watcher';
 
 	let { children } = $props();

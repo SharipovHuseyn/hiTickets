@@ -162,7 +162,7 @@
 
 	h5 {
 		font-weight: 500;
-		font-size: 18px;
+		font-size: 22px;
 		line-height: 130%;
 
 		@media (min-width: var(--breakpoint-tablet)) {
@@ -170,22 +170,22 @@
 		}
 
 		@media (min-width: var(--breakpoint-desktop)) {
-			font-size: 22px;
+			font-size: 18px;
 		}
 	}
 
 	h6 {
 		font-weight: 500;
-		font-size: 17px;
-		line-height: 140%;
+		font-size: 18px;
+		line-height: 120%;
 
 		@media (min-width: var(--breakpoint-tablet)) {
 			font-size: 20px;
+			line-height: 140%;
 		}
 
 		@media (min-width: var(--breakpoint-desktop)) {
 			font-size: 18px;
-			line-height: 120%;
 		}
 	}
 
