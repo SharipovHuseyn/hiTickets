@@ -71,8 +71,7 @@
 		{ name: 'Беларусь', price: '9 475', img: '/country-placeholder.png' },
 		{ name: 'Все страны', price: '9 475', img: '/country-placeholder.png' },
 		{ name: 'Сингапур', price: '9 475', img: '/country-placeholder.png' },
-		{ name: 'Бразилия', price: '9 475', img: '/country-placeholder.png' },
-		{ name: 'Бангкок', price: '9 475', img: '/country-placeholder.png' }
+		{ name: 'Бразилия', price: '9 475', img: '/country-placeholder.png' }
 	];
 
 	const qa = [
@@ -139,16 +138,16 @@
 			<p class="p3 text-center">Выберите страну и узнайте стоимость авиабилетов</p>
 		</div>
 		<div
-			class="tablet:flex-row tablet:flex-wrap tablet:basis-2 desktop:basis-4 tablet:gap-4 mb-2.5 flex flex-col gap-2.5"
+			class=" tablet:gap-4 tablet:grid-cols-2 desktop:grid-cols-4 mb-2.5 grid grid-cols-1 gap-2.5"
 		>
 			{#each countryCards as card}
 				<CountryCard href="/" country={card.name} imgSrc={card.img} price={card.price} />
 				<!-- {@render countryCard(card.name, card.price, card.img)} -->
 			{/each}
+			<CountriesButton class="grow" />
 		</div>
-		<CountriesButton />
 	</SectionRoot>
-	
+
 	<!-- Авиакомпании -->
 	<SectionRoot>
 		<Airlines
