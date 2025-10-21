@@ -1,8 +1,10 @@
 <script lang="ts">
 	import { page } from '$app/state';
+	import { cn } from '$lib/utils';
 	import type { Snippet } from 'svelte';
 	import { quintOut } from 'svelte/easing';
-	import { scale, slide } from 'svelte/transition';
+	import { slide } from 'svelte/transition';
+	import IconArrowBottom from '../icons/IconArrowBottom.svelte';
 	import IconArrowTopRight from '../icons/IconArrowTopRight.svelte';
 	import IconDzen from '../icons/IconDzen.svelte';
 	import IconEnvelope from '../icons/IconEnvelope.svelte';
@@ -10,13 +12,8 @@
 	import IconTelegramBig from '../icons/IconTelegramBig.svelte';
 	import IconVK from '../icons/IconVK.svelte';
 	import SectionRoot from '../SectionRoot.svelte';
-	import IconArrowBottom from '../icons/IconArrowBottom.svelte';
-	import { cn } from '$lib/utils';
-
-	let { children }: { children?: Snippet } = $props();
 
 	let selectedMenuItem = $state<string | null>(null);
-	$inspect('selectedMenuItem', selectedMenuItem);
 
 	const flights = {
 		title: 'Авиабилеты',
@@ -67,7 +64,7 @@
 </script>
 
 <footer
-	class="bg-footer-bg
+	class="bg-footer-bg dark:
 	tablet:px-4.75 tablet:pt-4.75
 	desktop:px-0 desktop:pt-12.25 desktop:pb-10.25
 	flex flex-col gap-2.5 px-4 pb-0 pt-4"
@@ -212,7 +209,7 @@
 			type="button"
 			class="flex items-center justify-between"
 			onclick={() => (isItemSelected ? (selectedMenuItem = null) : (selectedMenuItem = title))}
-			><span>{title}</span>
+			><span class="text-white">{title}</span>
 			<span
 				class="transition-default flex h-10 w-10 items-center justify-center text-white {isItemSelected
 					? 'rotate-180'

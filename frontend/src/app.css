@@ -18,7 +18,6 @@
 	--gray-bg: #f0f2f6;
 	--gray-border: #eee;
 
-
 	--blue-stroke: #b0cdff;
 	--accent-blue: #1a63ff;
 	--hover-blue: #144ecb;
@@ -27,10 +26,10 @@
 
 	--base-text-color: var(--black);
 	--section-bg: var(--white);
-
+	--accordion-bg: #f6f6f6;
 	--footer-bg: #2d2d2d;
 	--footer-section-bg: #353535;
-	--footer-accordion-active-bg: #4C4C4C;
+	--footer-accordion-active-bg: #4c4c4c;
 
 	/* Radius */
 	--radius-sm: 9px;
@@ -39,9 +38,10 @@
 
 .dark {
 	/* Dark mode color overrides if needed */
-	--base-text-color: --white;
+	--base-text-color: var(--white);
 	--gray-bg: #2d2d2d;
 	--section-bg: #343434;
+	--footer-bg: #242424;
 }
 
 @theme inline {
@@ -52,6 +52,8 @@
 
 	/* Color variables mapped to Tailwind */
 	--color-white: var(--white);
+	--color-black: var(--black);
+
 	--color-gray-100: var(--gray-100);
 	--color-gray-200: var(--gray-200);
 	--color-gray-300: var(--gray-300);
@@ -59,7 +61,7 @@
 	--color-gray-400-border: var(--gray-400-border);
 	--color-gray-500: var(--gray-500);
 	--color-gray-600: var(--gray-600);
-	--color-black: var(--black);
+
 	--color-gray-bg: var(--gray-bg);
 	--color-gray-border: var(--gray-border);
 
@@ -70,6 +72,7 @@
 	--color-hover-blue: var(--hover-blue);
 	--color-active-blue: var(--active-blue);
 	--color-selected-blue: var(--selected-blue);
+	--color-accordion-bg: var(--accordion-bg);
 
 	--color-footer-bg: var(--footer-bg);
 	--color-footer-section-bg: var(--footer-section-bg);

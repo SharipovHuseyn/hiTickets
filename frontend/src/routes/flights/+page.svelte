@@ -186,7 +186,7 @@
 				</p>
 			</div>
 			<a
-				href="#"
+				href="/"
 				class="h-11.25 tablet:h-12.5 tablet:w-fit flex w-full items-center justify-center gap-3 self-end rounded-lg bg-white px-8 py-2.5 text-black"
 				><IconTelegram /> Перейти в Телеграм</a
 			>
