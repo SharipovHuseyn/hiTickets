@@ -13,15 +13,17 @@
 	let isTextExpanded = $state<boolean>(false);
 </script>
 
-<div class={cn('', className)}>
-	{@render children?.()}
-</div>
-
 <div
-	class="transition-default dark:bg-section-bg rounded-default desktop:flex desktop:gap-17 desktop:justify-between desktop:items-start desktop:py-8.75 desktop:px-10 tablet:p-7.5 p-3.75 bg-white"
+	class={cn(
+		'transition-default dark:bg-section-bg rounded-default desktop:flex desktop:gap-17 desktop:justify-between desktop:items-start desktop:py-8.75 desktop:px-10 tablet:p-7.5 p-3.75 bg-white',
+		className
+	)}
 >
+	{@render children?.()}
 	<div class="basis-2/5">
-		<h3 class="mb-5">Купить авиабилеты онлайн — быстрый поиск по всем авиакомпаниям</h3>
+		<h3 class="mb-5" id="title-block-seo">
+			Купить авиабилеты онлайн — быстрый поиск по всем авиакомпаниям
+		</h3>
 		<div class="mb-[30px] flex items-center justify-start gap-[19px]">
 			<div
 				class="rounded-default flex h-[44px] w-[47px] items-center justify-center bg-white shadow-xl"

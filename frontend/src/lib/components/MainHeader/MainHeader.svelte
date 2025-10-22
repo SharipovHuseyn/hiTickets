@@ -53,7 +53,7 @@
 		</h1>
 
 		<!-- Right section with controls -->
-		<div>
+		<div class="flex">
 			<!-- Desktop navigation (hidden on mobile/tablet) -->
 			<nav class="desktop:flex hidden" aria-label="Основная навигация">
 				<ul class="m-0 flex list-none items-center gap-[10px] p-0">
@@ -72,7 +72,7 @@
 			</div>
 
 			<!-- Menu button for mobile/tablet -->
-			<!-- <MenuButton 
+			<MenuButton 
 				showLabel={true} 
 				onclick={onMenuClick} 
 				class="hidden tablet:flex"
@@ -83,7 +83,7 @@
 				onclick={onMenuClick} 
 				class="flex tablet:hidden"
 				aria-label="Открыть меню"
-			/> -->
+			/>
 		</div>
 	</div>
 </header>

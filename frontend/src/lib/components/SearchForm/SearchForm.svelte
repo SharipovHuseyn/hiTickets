@@ -1,0 +1,96 @@
+<script lang="ts">
+	import SearchInput from './SearchInput.svelte';
+	import DateInput from './DateInput.svelte';
+	import PassengerSelector from './PassengerSelector.svelte';
+	import IconCompareArrows from '$lib/assets/figma/icons/IconCompareArrows.svelte';
+	import { cn } from '$lib/utils';
+
+	interface SearchFormProps {
+		class?: string;
+	}
+
+	let { class: className = '' }: SearchFormProps = $props();
+
+	let from = $state('Москва');
+	let fromCode = $state('MOW');
+	let to = $state('');
+	let toCode = $state('');
+	let departureDate = $state('12 сентября, ср');
+	let returnDate = $state('');
+	let passengers = $state(1);
+	let cabinClass = $state('Эконом класс');
+
+	function swapCities() {
+		[from, to] = [to, from];
+		[fromCode, toCode] = [toCode, fromCode];
+	}
+
+	function handleSearch() {
+		console.log('Search:', { from, to, departureDate, returnDate, passengers, cabinClass });
+	}
+</script>
+
+<div
+	class={cn(
+		'bg-white/17 rounded-default w-full border border-gray-400 p-5 backdrop-blur-[3px]',
+		className
+	)}
+>
+	<div class="flex w-full items-center justify-between gap-2">
+		<!-- From/To Section -->
+		<div class="relative inline-grid grid-cols-[max-content] grid-rows-[max-content]">
+			<SearchInput
+				bind:value={from}
+				bind:code={fromCode}
+				placeholder="Откуда"
+				class="col-1 row-1 w-[212px]"
+			/>
+			<SearchInput
+				bind:value={to}
+				bind:code={toCode}
+				placeholder="Куда"
+				class="col-1 row-1 ml-[220px]"
+			/>
+
+			<!-- Swap Button -->
+			<button
+				type="button"
+				onclick={swapCities}
+				class="col-1 row-1 bg-accent-blue hover:bg-hover-blue active:bg-active-blue ml-[201px] mt-[18px] flex size-[30px] items-center justify-center rounded-full transition-all"
+				aria-label="Поменять города местами"
+			>
+				<IconCompareArrows class="size-[22px] text-white" aria-hidden="true" />
+			</button>
+		</div>
+
+		<!-- Dates Section -->
+		<div class="rounded-small h-[65px] w-[376px] shrink-0 overflow-hidden bg-white">
+			<div class="flex h-full w-full items-center justify-between">
+				<DateInput
+					bind:value={departureDate}
+					placeholder="Туда"
+					showClose={!!departureDate}
+					class="border-gray-border rounded-l-small w-[188px] border-r rounded-sm"
+				/>
+				<DateInput
+					bind:value={returnDate}
+					placeholder="Обратно"
+					showClose={!!returnDate}
+					class="w-[188px] rounded-sm"
+				/>
+			</div>
+		</div>
+
+		<!-- Passengers Section -->
+		<PassengerSelector bind:passengers bind:cabinClass class="w-[165px]" />
+
+		<!-- Search Button -->
+		<button
+			type="button"
+			onclick={handleSearch}
+			class="cursor-pointer rounded-sm bg-accent-blue hover:bg-hover-blue active:bg-active-blue border-accent-blue rounded-small flex items-center justify-center whitespace-nowrap border px-7 py-[21px] text-base font-medium text-white transition-all"
+		>
+			Найти билеты
+		</button>
+	</div>
+</div>

@@ -24,5 +24,5 @@
 	aria-label={ariaLabel ||
 		(mode.current === 'light' ? 'Переключить на тёмную тему' : 'Переключить на светлую тему')}
 >
-	<IconMoon class="h-6 w-6 text-white" />
+	<IconMoon class="text-white" />
 </button>

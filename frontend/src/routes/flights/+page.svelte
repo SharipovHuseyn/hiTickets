@@ -100,12 +100,12 @@
 
 <!-- gap-[80px] -->
 <main
-	class="tablet:px-5 tablet:space-y-13.75 space-y-20 desktop:px-0 mx-auto flex flex-col px-4"
+	class="tablet:px-5 tablet:space-y-13.75 desktop:px-0 desktop:pt-20 mx-auto flex flex-col space-y-20 px-4 pt-12"
 >
 	<!-- Преимущества -->
-	<SectionRoot>
+	<SectionRoot aria-labelledby="title-benefits">
 		<div class="mb-[25px] flex flex-col gap-[13px] text-center">
-			<h2>Авиабилеты в любую точку мира — быстро и без переплат</h2>
+			<h2 id="title-benefits">Авиабилеты в любую точку мира — быстро и без переплат</h2>
 			<p>Умный сервис для покупки авиабилетов</p>
 		</div>
 		<div class="desktop:flex-row flex flex-col gap-2">
@@ -121,8 +121,8 @@
 	</SectionRoot>
 
 	<!-- Популярные направления -->
-	<SectionRoot className="flex flex-col">
-		<h2 class="mb-[15px]">Популярные направления</h2>
+	<SectionRoot className="flex flex-col" aria-labelledby="title-popular-routes">
+		<h2 class="mb-[15px]" id="title-popular-routes">Популярные направления</h2>
 		<div class="mb-5 flex w-full gap-[11px] overflow-x-auto">
 			{#each popularDirections as popular}
 				<FilterCategoryButton
@@ -135,9 +135,9 @@
 	</SectionRoot>
 
 	<!-- Страны -->
-	<SectionRoot>
+	<SectionRoot aria-labelledby="title-where-togo">
 		<div class="mb-5 flex flex-col gap-[13px]">
-			<h2 class="text-center">В какую страну хотели бы полететь?</h2>
+			<h2 class="text-center" id="title-where-togo">В какую страну хотели бы полететь?</h2>
 			<p class="p3 text-center">Выберите страну и узнайте стоимость авиабилетов</p>
 		</div>
 		<div
@@ -151,7 +151,7 @@
 	</SectionRoot>
 
 	<!-- Авиакомпании -->
-	<SectionRoot>
+	<SectionRoot aria-labelledby="title-airlines">
 		<Airlines
 			onShowAll={() => {
 				console.log('Show all airlines clicked');
@@ -161,11 +161,11 @@
 	</SectionRoot>
 
 	<!-- ЧаВо -->
-	<SectionRoot className="bg-accent-blue rounded-default overflow-hidden">
+	<SectionRoot className="bg-accent-blue rounded-default overflow-hidden" aria-labelledby="title-faq">
 		<div
 			class=" rounded-b-default tablet:px-7.5 tablet:pt-7.5 desktop:px-8.75 desktop:pt-8.75 bg-section-bg transition-default px-5 pt-5"
 		>
-			<h2 class="mb-[13px]">Часто задаваемые вопросы</h2>
+			<h2 class="mb-[13px]" id="title-faq">Часто задаваемые вопросы</h2>
 			<ul class="[&_li]:not-last:border-b [&_li]:not-last:border-b-gray-bg">
 				{#each qa as item}
 					<li>
@@ -206,8 +206,8 @@
 			</span>
 		</div>
 	</SectionRoot>
-	<SectionRoot>
-		<h2 class="mb-[15px]">Журнал путешествий</h2>
+	<SectionRoot aria-labelledby="title-blog">
+		<h2 class="mb-[15px]" id="title-blog">Журнал путешествий</h2>
 		<div class="mb-5 flex w-full gap-[11px] overflow-x-auto">
 			{#each blogCategories as popular}
 				<FilterCategoryButton
@@ -216,13 +216,13 @@
 				>
 			{/each}
 		</div>
-		<div class="bg-white dark:bg-section-bg p-4">Слайдер с новостями блога</div>
+		<div class="dark:bg-section-bg bg-white p-4">Слайдер с новостями блога</div>
 	</SectionRoot>
 	<!-- SEO ARTICLE -->
-	<SectionRoot>
+	<SectionRoot aria-labelledby="title-block-seo">
 		<InfoBlockSEO />
 	</SectionRoot>
-	<SectionRoot>
+	<SectionRoot aria-labelledby="title-flights-nav-block">
 		<FlightsNavigationBlock />
 	</SectionRoot>
 	<SectionRoot className="mb-6.75">

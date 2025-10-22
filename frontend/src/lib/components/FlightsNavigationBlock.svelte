@@ -95,7 +95,7 @@
 		className
 	)}
 >
-	<h2 class="desktop:pb-6.25 desktop:mb-6.25 desktop:border-b desktop:border-b-gray-border">
+	<h2 id="title-flights-nav-block" class="desktop:pb-6.25 desktop:mb-6.25 desktop:border-b desktop:border-b-gray-border">
 		Навигация по авиаперелетам
 	</h2>
 	<div class="rounded-default desktop:flex-row desktop:gap-0 flex flex-col justify-between gap-2.5">
