@@ -19,10 +19,10 @@
 
 <button
 	type="button"
-	class="tablet:w-[50px] tablet:h-[50px] rounded-default flex h-10 w-10 cursor-pointer items-center justify-center border border-white/20 bg-transparent p-4 transition-all duration-200 ease-in-out hover:border-white/30 hover:bg-white/10 active:bg-white/15 {className}"
+	class="tablet:w-[50px] tablet:h-[50px] rounded-default desktop:h-10 desktop:w-10 flex h-10 w-10 cursor-pointer items-center justify-center border border-white/20 bg-transparent transition-all duration-200 ease-in-out hover:border-white/30 hover:bg-white/10 active:bg-white/15 {className}"
 	onclick={toggleMode}
 	aria-label={ariaLabel ||
 		(mode.current === 'light' ? 'Переключить на тёмную тему' : 'Переключить на светлую тему')}
 >
-	<IconMoon class="text-white" />
+	<IconMoon type={mode.current} class="text-white" />
 </button>

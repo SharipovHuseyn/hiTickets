@@ -72,16 +72,16 @@
 			</div>
 
 			<!-- Menu button for mobile/tablet -->
-			<MenuButton 
-				showLabel={true} 
-				onclick={onMenuClick} 
-				class="hidden tablet:flex"
+			<MenuButton
+				showLabel={true}
+				onclick={onMenuClick}
+				class="tablet:flex hidden"
 				aria-label="Открыть меню навигации"
 			/>
-			<MenuButton 
-				showLabel={false} 
-				onclick={onMenuClick} 
-				class="flex tablet:hidden"
+			<MenuButton
+				showLabel={false}
+				onclick={onMenuClick}
+				class="tablet:hidden flex"
 				aria-label="Открыть меню"
 			/>
 		</div>
@@ -92,7 +92,7 @@
 	<a
 		{href}
 		class={cn(
-			'rounded-default flex items-center gap-[9px] whitespace-nowrap border border-white/20 px-4 py-[9px] text-[16px] font-normal leading-[1.4] text-white no-underline transition-all duration-200 hover:border-white/30 hover:bg-white/10 active:bg-white/15',
+			'h-10 rounded-default flex items-center gap-[9px] whitespace-nowrap border border-white/20 px-4 py-[9px] text-[16px] font-normal leading-[1.4] text-white no-underline transition-all duration-200 hover:border-white/30 hover:bg-white/10 active:bg-white/15',
 			href === page.url.pathname &&
 				'border-[rgba(255,255,255,0.3)] bg-[rgba(255,255,255,0.17)] backdrop-blur-sm'
 		)}
