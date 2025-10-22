@@ -11,14 +11,38 @@
 
 <svelte:head>
 	<link rel="icon" href={favicon} />
+
+	<!-- Preload critical fonts -->
+	<link
+		rel="preload"
+		href="/node_modules/@fontsource/roboto/files/roboto-cyrillic-400-normal.woff2"
+		as="font"
+		type="font/woff2"
+		crossorigin="anonymous"
+	/>
+	<link
+		rel="preload"
+		href="/node_modules/@fontsource/roboto/files/roboto-cyrillic-500-normal.woff2"
+		as="font"
+		type="font/woff2"
+		crossorigin="anonymous"
+	/>
+	<link
+		rel="preload"
+		href="/node_modules/@fontsource/roboto/files/roboto-cyrillic-600-normal.woff2"
+		as="font"
+		type="font/woff2"
+		crossorigin="anonymous"
+	/>
 </svelte:head>
 
 <ModeWatcher defaultMode={'system'} />
 
-<div class="desktop:h-[660px] relative h-[752px] rounded-b-default overflow-hidden">
+<div class="desktop:h-[660px] rounded-b-default relative h-[752px] overflow-hidden">
 	<!-- bg picture -->
 	<picture class="absolute inset-0 z-0 h-full w-full">
 		<img
+			srcset=""
 			src="header-placeholder.png"
 			alt=""
 			aria-hidden="true"
