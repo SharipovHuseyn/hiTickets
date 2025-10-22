@@ -25,8 +25,13 @@
 	}: LanguageSelectorProps = $props();
 </script>
 
-<button type="button" class="flex items-center justify-center gap-[7px] px-[14px] h-10 w-[77px] border border-white/20 rounded-default bg-transparent cursor-pointer transition-all duration-200 ease-in-out {className}" {onclick} aria-label={ariaLabel}>
-	<span class="text-sm font-normal leading-[1.4] text-white">RU</span>
-	<div class="w-px h-4 bg-white/10"></div>
+<button
+	type="button"
+	class="rounded-default flex h-10 w-[77px] cursor-pointer items-center justify-center gap-[7px] border border-white/20 bg-transparent px-[14px] transition-all duration-200 ease-in-out {className}"
+	{onclick}
+	aria-label={ariaLabel}
+>
+	<span class="text-sm font-normal leading-[1.4] text-white"><IconRussiaFlag /></span>
+	<div class="h-4 w-px bg-white/10"></div>
 	<span class="text-sm font-normal leading-[1.4] text-white">{currency}</span>
 </button>
