@@ -43,7 +43,7 @@
 	<picture class="absolute inset-0 z-0 h-full w-full">
 		<img
 			srcset=""
-			src="header-placeholder.png"
+			src="header-placeholder.webp"
 			alt=""
 			aria-hidden="true"
 			fetchpriority="high"
