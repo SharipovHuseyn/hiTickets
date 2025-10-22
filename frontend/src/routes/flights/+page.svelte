@@ -104,11 +104,11 @@
 >
 	<!-- Преимущества -->
 	<SectionRoot aria-labelledby="title-benefits">
-		<div class="mb-[25px] flex flex-col gap-[13px] text-center">
+		<div class="mb-[25px] flex flex-col gap-[13px] text-center dark:text-white">
 			<h2 id="title-benefits">Авиабилеты в любую точку мира — быстро и без переплат</h2>
 			<p>Умный сервис для покупки авиабилетов</p>
 		</div>
-		<div class="desktop:flex-row flex flex-col gap-2">
+		<div class="desktop:flex-row flex flex-col gap-2 dark:text-white">
 			{#each cardsData as card}
 				<BenefitsCard
 					title={card.title}
@@ -121,7 +121,7 @@
 	</SectionRoot>
 
 	<!-- Популярные направления -->
-	<SectionRoot className="flex flex-col" aria-labelledby="title-popular-routes">
+	<SectionRoot className="flex flex-col dark:text-white" aria-labelledby="title-popular-routes">
 		<h2 class="mb-[15px]" id="title-popular-routes">Популярные направления</h2>
 		<div class="mb-5 flex w-full gap-[11px] overflow-x-auto">
 			{#each popularDirections as popular}
@@ -136,7 +136,7 @@
 
 	<!-- Страны -->
 	<SectionRoot aria-labelledby="title-where-togo">
-		<div class="mb-5 flex flex-col gap-[13px]">
+		<div class="mb-5 flex flex-col gap-[13px] dark:text-white">
 			<h2 class="text-center" id="title-where-togo">В какую страну хотели бы полететь?</h2>
 			<p class="p3 text-center">Выберите страну и узнайте стоимость авиабилетов</p>
 		</div>
@@ -163,7 +163,7 @@
 	<!-- ЧаВо -->
 	<SectionRoot className="bg-accent-blue rounded-default overflow-hidden" aria-labelledby="title-faq">
 		<div
-			class=" rounded-b-default tablet:px-7.5 tablet:pt-7.5 desktop:px-8.75 desktop:pt-8.75 bg-section-bg transition-default px-5 pt-5"
+			class=" rounded-b-default tablet:px-7.5 tablet:pt-7.5 desktop:px-8.75 desktop:pt-8.75 bg-section-bg transition-default px-5 pt-5 text-white"
 		>
 			<h2 class="mb-[13px]" id="title-faq">Часто задаваемые вопросы</h2>
 			<ul class="[&_li]:not-last:border-b [&_li]:not-last:border-b-gray-bg">
@@ -206,9 +206,10 @@
 			</span>
 		</div>
 	</SectionRoot>
-	<SectionRoot aria-labelledby="title-blog">
-		<h2 class="mb-[15px]" id="title-blog">Журнал путешествий</h2>
-		<div class="mb-5 flex w-full gap-[11px] overflow-x-auto">
+
+	<SectionRoot aria-labelledby="title-blog" class="">
+		<h2 class="mb-[15px] dark:text-white" id="title-blog">Журнал путешествий</h2>
+		<div class="mb-5 flex w-full gap-[11px] overflow-x-auto ">
 			{#each blogCategories as popular}
 				<FilterCategoryButton
 					onclick={() => (blogArticlesFilter = popular)}
@@ -216,7 +217,7 @@
 				>
 			{/each}
 		</div>
-		<div class="dark:bg-section-bg bg-white p-4">Слайдер с новостями блога</div>
+		<div class="dark:bg-section-bg bg-white p-4 dark:text-white">Слайдер с новостями блога</div>
 	</SectionRoot>
 	<!-- SEO ARTICLE -->
 	<SectionRoot aria-labelledby="title-block-seo">

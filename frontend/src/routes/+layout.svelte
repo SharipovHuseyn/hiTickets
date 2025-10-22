@@ -22,7 +22,8 @@
 			src="header-placeholder.png"
 			alt=""
 			aria-hidden="true"
-			loading="lazy"
+			fetchpriority="high"
+			decoding="async"
 			class="absolute inset-0 h-full w-full object-cover"
 		/>
 	</picture>

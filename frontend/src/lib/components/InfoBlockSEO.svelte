@@ -20,7 +20,7 @@
 	)}
 >
 	{@render children?.()}
-	<div class="basis-2/5">
+	<div class="basis-2/5 dark:text-white">
 		<h3 class="mb-5" id="title-block-seo">
 			Купить авиабилеты онлайн — быстрый поиск по всем авиакомпаниям
 		</h3>
@@ -33,7 +33,7 @@
 			<p>От надёжных партнёров и авиакомпаний</p>
 		</div>
 	</div>
-	<div class="basis-3/5">
+	<div class="basis-3/5 dark:text-white">
 		<p class={cn('transition-default mb-[15px]', !isTextExpanded && 'line-clamp-3')}>
 			Забронируйте авиабилеты дешево без скрытых комиссий. Наш сервис сравнивает цены от сотен
 			авиакомпаний и агентств, помогая найти оптимальный вариант по маршруту, дате и бюджету.
