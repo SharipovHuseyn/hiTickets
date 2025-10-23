@@ -1,32 +1,24 @@
 <script lang="ts">
 	import MenuButton from './MenuButton.svelte';
-	import LanguageSelector from './LanguageSelector.svelte';
+	import CurrencySelector from './CurrencySelector.svelte';
 	import ThemeToggle from './ThemeToggle.svelte';
 	import IconAirplaneSmallUp from '../icons/IconAirplaneSmallUp.svelte';
 	import type { Component } from 'svelte';
 	import { page } from '$app/state';
 	import { cn } from '$lib/utils';
+	import CurrencyModal from './CurrencyModal.svelte';
+	import { currencyData } from '$lib/utils';
 
 	interface Props {
-		/**
-		 * Additional CSS classes
-		 */
 		class?: string;
-		/**
-		 * Current currency code
-		 */
 		currency?: string;
-		/**
-		 * Menu button click handler
-		 */
 		onMenuClick?: () => void;
-		/**
-		 * Language selector click handler
-		 */
 		onLanguageClick?: () => void;
 	}
 
 	let { class: className = '', currency = 'RUB', onMenuClick, onLanguageClick }: Props = $props();
+
+	let showCurrencyModal = $state<boolean>(false);
 
 	const navLinks = [
 		{ url: '/how-to-get', title: 'Как добраться?' },
@@ -53,37 +45,47 @@
 		</h1>
 
 		<!-- Right section with controls -->
-		<div class="flex">
+		<div class="gap-13 flex">
 			<!-- Desktop navigation (hidden on mobile/tablet) -->
 			<nav class="desktop:flex hidden" aria-label="Основная навигация">
-				<ul class="m-0 flex list-none items-center gap-[10px] p-0">
+				<ul class="m-0 flex list-none items-center gap-2.5 p-0">
 					{#each navLinks as item (item.url)}
 						<li>
 							{@render navLink(item.url, item.title, item.icon)}
 						</li>
 					{/each}
+					<li>
+						<!-- Menu button for mobile/tablet -->
+						<MenuButton
+							showLabel={true}
+							onclick={onMenuClick}
+							class="tablet:flex hidden"
+							aria-label="Открыть меню навигации"
+						/>
+						<MenuButton
+							showLabel={false}
+							onclick={onMenuClick}
+							class="tablet:hidden flex"
+							aria-label="Открыть меню"
+						/>
+					</li>
 				</ul>
 			</nav>
 
 			<!-- Right controls block -->
 			<div class="flex items-center gap-2" role="group" aria-label="Элементы управления сайтом">
-				<LanguageSelector {currency} onclick={onLanguageClick} aria-label="Выбор языка и валюты" />
+				<div class="relative">
+					<CurrencySelector
+						{currency}
+						onclick={() => (showCurrencyModal = !showCurrencyModal)}
+						aria-label="Выбор языка и валюты"
+					/>
+					{#if showCurrencyModal}
+						<CurrencyModal currencies={currencyData} />
+					{/if}
+				</div>
 				<ThemeToggle aria-label="Переключение темы оформления" />
 			</div>
-
-			<!-- Menu button for mobile/tablet -->
-			<MenuButton
-				showLabel={true}
-				onclick={onMenuClick}
-				class="tablet:flex hidden"
-				aria-label="Открыть меню навигации"
-			/>
-			<MenuButton
-				showLabel={false}
-				onclick={onMenuClick}
-				class="tablet:hidden flex"
-				aria-label="Открыть меню"
-			/>
 		</div>
 	</div>
 </header>
@@ -92,7 +94,7 @@
 	<a
 		{href}
 		class={cn(
-			'h-10 rounded-default flex items-center gap-[9px] whitespace-nowrap border border-white/20 px-4 py-[9px] text-[16px] font-normal leading-[1.4] text-white no-underline transition-all duration-200 hover:border-white/30 hover:bg-white/10 active:bg-white/15',
+			'rounded-default flex h-10 items-center gap-[9px] whitespace-nowrap border border-white/20 px-4 py-[9px] text-[16px] font-normal leading-[1.4] text-white no-underline transition-all duration-200 hover:border-white/30 hover:bg-white/10 active:bg-white/15',
 			href === page.url.pathname &&
 				'border-[rgba(255,255,255,0.3)] bg-[rgba(255,255,255,0.17)] backdrop-blur-sm'
 		)}

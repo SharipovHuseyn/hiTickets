@@ -29,7 +29,11 @@
 	type="button"
 	class="rounded-default flex h-10 w-[77px] cursor-pointer items-center justify-center gap-[7px] border border-white/20 bg-transparent px-[14px] transition-all duration-200 ease-in-out {className}"
 	{onclick}
+	id="currency-selector-button"
+	aria-haspopup="listbox"
 	aria-label={ariaLabel}
+	aria-expanded="false"
+	aria-controls="currency-selector-list"
 >
 	<span class="text-sm font-normal leading-[1.4] text-white"><IconRussiaFlag /></span>
 	<div class="h-4 w-px bg-white/10"></div>

@@ -1,22 +1,11 @@
 <script lang="ts">
 	import IconMenu from '$lib/assets/figma/icons/IconMenu.svelte';
+	import { cn } from '$lib/utils';
 
 	interface MenuButtonProps {
-		/**
-		 * Click handler for menu button
-		 */
 		onclick?: () => void;
-		/**
-		 * Additional CSS classes
-		 */
 		class?: string;
-		/**
-		 * Show text label on desktop/tablet (default: false - mobile style)
-		 */
 		showLabel?: boolean;
-		/**
-		 * ARIA label for screen readers
-		 */
 		'aria-label'?: string;
 	}
 
@@ -30,14 +19,15 @@
 
 <button
 	type="button"
-	class="menu-btn rounded-default flex h-10 cursor-pointer items-center justify-center gap-2.5 border border-white/20 bg-transparent transition-all duration-200 ease-in-out {showLabel
-		? 'px-4 py-[9px]'
-		: 'w-[46px] p-3.5'} {className}"
+	class={cn(
+		'menu-btn rounded-default py-2.25 flex h-10 cursor-pointer items-center justify-center gap-2.5 border border-white/20 bg-transparent px-4 transition-all duration-200 ease-in-out',
+		className
+	)}
 	{onclick}
 	aria-label={showLabel ? `${ariaLabel} (основное меню)` : ariaLabel}
 >
-	<IconMenu class="h-auto w-[28px]" aria-hidden="true" />
 	{#if showLabel}
 		<span class="text-base font-normal leading-[1.4] text-white">Меню</span>
 	{/if}
+	<IconMenu aria-hidden="true" />
 </button>

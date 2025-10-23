@@ -10,14 +10,16 @@
 	xmlns="http://www.w3.org/2000/svg"
 	{...props}
 >
-	<g clip-path="url(#clip0)">
-		<rect width="20" height="20" rx="10" fill="white" />
-		<path d="M0 10H20V0H0V10Z" fill="#0066CC" />
-		<path d="M0 20H20V10H0V20Z" fill="#FFCC00" />
+	<g clip-path="url(#clip0_2027_7075)">
+		<path
+			d="M10 20C15.5228 20 20 15.5228 20 10C20 4.47715 15.5228 0 10 0C4.47715 0 0 4.47715 0 10C0 15.5228 4.47715 20 10 20Z"
+			fill="#FFDA44"
+		/>
+		<path d="M0 10C0 4.47719 4.47719 0 10 0C15.5228 0 20 4.47719 20 10" fill="#338AF3" />
 	</g>
 	<defs>
-		<clipPath id="clip0">
-			<rect width="20" height="20" rx="10" fill="white" />
+		<clipPath id="clip0_2027_7075">
+			<rect width="20" height="20" fill="white" />
 		</clipPath>
 	</defs>
 </svg>

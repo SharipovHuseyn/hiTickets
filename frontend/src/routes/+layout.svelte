@@ -5,8 +5,21 @@
 	import Footer from '$lib/components/Footer/Footer.svelte';
 	import { ModeWatcher } from 'mode-watcher';
 	import HeroSection from '$lib/components/HeroSection.svelte';
+	import { onMount } from 'svelte';
+	import { initialCurrency, localStorageKeys } from '$lib/utils';
+	import { activeCurrency } from '$lib/share.svelte';
+	import type { Currency } from '$lib/types';
 
 	let { children } = $props();
+
+	// on first load check if there any local vars set up
+	// if now ls values set new ones
+	onMount(() => {
+		const lsActiveCurrency = localStorage.getItem(localStorageKeys.currency);
+		activeCurrency.value = lsActiveCurrency ? (JSON.parse(lsActiveCurrency) as Currency) : null;
+		if (!activeCurrency)
+			localStorage.setItem(localStorageKeys.currency, JSON.stringify(initialCurrency));
+	});
 </script>
 
 <svelte:head>
@@ -36,7 +49,7 @@
 	/>
 </svelte:head>
 
-<ModeWatcher defaultMode={'system'} />
+<ModeWatcher />
 
 <div class="desktop:h-[660px] rounded-b-default relative h-[752px] overflow-hidden">
 	<!-- bg picture -->

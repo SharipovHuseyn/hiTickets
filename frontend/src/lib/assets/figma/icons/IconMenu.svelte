@@ -4,13 +4,12 @@
 
 <svg
 	width="28"
-	height="16"
-	viewBox="0 0 28 16"
+	height="12"
+	viewBox="0 0 28 12"
 	fill="none"
 	xmlns="http://www.w3.org/2000/svg"
 	{...props}
 >
-	<rect width="28" height="2" rx="1" fill="currentColor" />
-	<rect y="7" width="28" height="2" rx="1" fill="currentColor" />
-	<rect y="14" width="28" height="2" rx="1" fill="currentColor" />
+	<rect y="0.5" width="28" height="2" rx="1" fill="white" />
+	<rect y="9.5" width="28" height="2" rx="1" fill="white" />
 </svg>
