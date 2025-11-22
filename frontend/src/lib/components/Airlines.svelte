@@ -100,7 +100,7 @@
 		class="desktop:grid-cols-[auto_1fr] grid-row-[auto_1fr] desktop:gap-24 grid place-items-center gap-2.5"
 	>
 		<!-- Header Section -->
-		<div class="desktop:max-w-96 tablet:px-0 px-5.25 w-full self-start text-left dark:text-white">
+		<div class="desktop:max-w-96 tablet:px-0 px-5.25 w-full self-start text-left">
 			<h2 class="desktop:mb-5 tablet:mb-2.5 mb-3.25 text-[22px] font-medium leading-[1.2]">
 				Авиакомпании
 			</h2>

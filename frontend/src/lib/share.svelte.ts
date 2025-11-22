@@ -1,4 +1,20 @@
 import type { Currency } from './types';
 
 // используется для хранения и оперирования показателем выбранной валюты
-export const activeCurrency = $state<{ value: Currency | null }>({ value: null });
+
+export const activeCurrency = $state<{ value: Currency | undefined }>({ value: undefined });
+
+// ----- управления модальными окнами и состояниями ------
+
+interface ModalWindowParams {
+	show: boolean;
+	element: HTMLDivElement | undefined;
+}
+
+interface ModalWindowState {
+	currency: ModalWindowParams;
+}
+
+export const modalWindowsState = $state<ModalWindowState>({
+	currency: { show: false, element: undefined }
+});

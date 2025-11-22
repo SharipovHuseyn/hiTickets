@@ -1,0 +1,13 @@
+<script lang="ts">
+	import MicroCardRoot from './MicroCardRoot.svelte';
+
+	let { airportName, airportCity }: { airportName: string; airportCity: string } = $props();
+</script>
+
+<MicroCardRoot>
+	<h5 class="font-medium group-hover:text-accent-blue">{airportName}</h5>
+	<span class="text-accent-blue text-[18px] font-normal">{airportCity}</span>
+</MicroCardRoot>
+
+<style>
+</style>

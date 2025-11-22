@@ -8,17 +8,18 @@
 	import { cn } from '$lib/utils';
 	import CurrencyModal from './CurrencyModal.svelte';
 	import { currencyData } from '$lib/utils';
+	import { activeCurrency, modalWindowsState } from '$lib/share.svelte';
 
 	interface Props {
 		class?: string;
-		currency?: string;
 		onMenuClick?: () => void;
-		onLanguageClick?: () => void;
 	}
 
-	let { class: className = '', currency = 'RUB', onMenuClick, onLanguageClick }: Props = $props();
+	let { class: className = '', onMenuClick }: Props = $props();
 
-	let showCurrencyModal = $state<boolean>(false);
+	function handleCurrencyTrigger() {
+		modalWindowsState.currency.show = !modalWindowsState.currency.show;
+	}
 
 	const navLinks = [
 		{ url: '/how-to-get', title: 'Как добраться?' },
@@ -76,11 +77,12 @@
 			<div class="flex items-center gap-2" role="group" aria-label="Элементы управления сайтом">
 				<div class="relative">
 					<CurrencySelector
-						{currency}
-						onclick={() => (showCurrencyModal = !showCurrencyModal)}
+						currency={activeCurrency.value?.code}
+						Icon={activeCurrency.value?.Icon}
+						onClick={handleCurrencyTrigger}
 						aria-label="Выбор языка и валюты"
 					/>
-					{#if showCurrencyModal}
+					{#if modalWindowsState.currency.show}
 						<CurrencyModal currencies={currencyData} />
 					{/if}
 				</div>

@@ -91,7 +91,7 @@
 
 <div
 	class={cn(
-		'tablet:p-7.5 desktop:px-10 desktop:py-8.75 rounded-default dark:bg-section-bg bg-white px-4 py-5',
+		'tablet:p-7.5 desktop:px-10 desktop:py-8.75 rounded-default bg-section-bg px-4 py-5',
 		className
 	)}
 >

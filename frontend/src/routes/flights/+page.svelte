@@ -17,7 +17,7 @@
 	import CountryCard from '$lib/components/CountryCard.svelte';
 	import BenefitsCard from '$lib/components/BenefitsCard.svelte';
 	import SectionRoot from '$lib/components/SectionRoot.svelte';
-	import InfoBlockSEO from '$lib/components/InfoBlockSEO.svelte';
+	import InfoBlockSEO from '$lib/components/MainPageSeoBlock.svelte';
 	import FlightsNavigationBlock from '$lib/components/FlightsNavigationBlock.svelte';
 	import Breadcrumbs from '$lib/components/Breadcrumbs.svelte';
 
@@ -96,6 +96,13 @@
 				"Во-первых, система бронирования авиакомпании или агентства проверяет наличие свободных мест на выбранном рейсе по указанному тарифу. Если места есть, система временно 'блокирует' одно из них для вас, чтобы его не смог купить кто-то другой в течение ограниченного времени (обычно от нескольких минут до нескольких часов, в зависимости от правил тарифа). Затем вам предоставляется возможность ввести личные данные пассажира (имя, фамилию, дату рождения, номер паспорта и т.д.). Крайне важно проверить эти данные на этом этапе, так как после оплаты исправление ошибок часто бывает платным или невозможным."
 		}
 	];
+
+	const seoBlock = {
+		title: 'Купить авиабилеты онлайн — быстрый поиск по всем авиакомпаниям',
+		subTitle: 'От надёжных партнёров и авиакомпаний',
+		content:
+			'Забронируйте авиабилеты дешево без скрытых комиссий. Наш сервис сравнивает цены от сотен авиакомпаний и агентств, помогая найти оптимальный вариант по маршруту, дате и бюджету. Мгновенное подтверждение бронирования и удобные фильтры делают планирование путешествия простым. Летайте чаще и выгодно с нашим умным поиском!'
+	};
 </script>
 
 <!-- gap-[80px] -->
@@ -104,11 +111,11 @@
 >
 	<!-- Преимущества -->
 	<SectionRoot aria-labelledby="title-benefits">
-		<div class="mb-[25px] flex flex-col gap-[13px] text-center dark:text-white">
+		<div class="mb-[25px] flex flex-col gap-[13px] text-center">
 			<h2 id="title-benefits">Авиабилеты в любую точку мира — быстро и без переплат</h2>
 			<p>Умный сервис для покупки авиабилетов</p>
 		</div>
-		<div class="desktop:flex-row flex flex-col gap-2 dark:text-white">
+		<div class="desktop:flex-row flex flex-col gap-2">
 			{#each cardsData as card}
 				<BenefitsCard
 					title={card.title}
@@ -121,7 +128,7 @@
 	</SectionRoot>
 
 	<!-- Популярные направления -->
-	<SectionRoot className="flex flex-col dark:text-white" aria-labelledby="title-popular-routes">
+	<SectionRoot className="flex flex-col" aria-labelledby="title-popular-routes">
 		<h2 class="mb-[15px]" id="title-popular-routes">Популярные направления</h2>
 		<div class="mb-5 flex w-full gap-[11px] overflow-x-auto">
 			{#each popularDirections as popular}
@@ -136,7 +143,7 @@
 
 	<!-- Страны -->
 	<SectionRoot aria-labelledby="title-where-togo">
-		<div class="mb-5 flex flex-col gap-[13px] dark:text-white">
+		<div class="mb-5 flex flex-col gap-[13px]">
 			<h2 class="text-center" id="title-where-togo">В какую страну хотели бы полететь?</h2>
 			<p class="p3 text-center">Выберите страну и узнайте стоимость авиабилетов</p>
 		</div>
@@ -161,9 +168,12 @@
 	</SectionRoot>
 
 	<!-- ЧаВо -->
-	<SectionRoot className="bg-accent-blue rounded-default overflow-hidden" aria-labelledby="title-faq">
+	<SectionRoot
+		className="bg-accent-blue rounded-default overflow-hidden"
+		aria-labelledby="title-faq"
+	>
 		<div
-			class=" rounded-b-default tablet:px-7.5 tablet:pt-7.5 desktop:px-8.75 desktop:pt-8.75 bg-section-bg transition-default px-5 pt-5 text-white"
+			class=" rounded-b-default tablet:px-7.5 tablet:pt-7.5 desktop:px-8.75 desktop:pt-8.75 bg-section-bg transition-default px-5 pt-5"
 		>
 			<h2 class="mb-[13px]" id="title-faq">Часто задаваемые вопросы</h2>
 			<ul class="[&_li]:not-last:border-b [&_li]:not-last:border-b-gray-bg">
@@ -208,8 +218,8 @@
 	</SectionRoot>
 
 	<SectionRoot aria-labelledby="title-blog" class="">
-		<h2 class="mb-[15px] dark:text-white" id="title-blog">Журнал путешествий</h2>
-		<div class="mb-5 flex w-full gap-[11px] overflow-x-auto ">
+		<h2 class="mb-[15px]" id="title-blog">Журнал путешествий</h2>
+		<div class="mb-5 flex w-full gap-[11px] overflow-x-auto">
 			{#each blogCategories as popular}
 				<FilterCategoryButton
 					onclick={() => (blogArticlesFilter = popular)}
@@ -217,11 +227,11 @@
 				>
 			{/each}
 		</div>
-		<div class="dark:bg-section-bg bg-white p-4 dark:text-white">Слайдер с новостями блога</div>
+		<div class="bg-section-bg p-4">Слайдер с новостями блога</div>
 	</SectionRoot>
 	<!-- SEO ARTICLE -->
 	<SectionRoot aria-labelledby="title-block-seo">
-		<InfoBlockSEO />
+		<InfoBlockSEO title={seoBlock.title} content={seoBlock.content} subTitle={seoBlock.subTitle}/>
 	</SectionRoot>
 	<SectionRoot aria-labelledby="title-flights-nav-block">
 		<FlightsNavigationBlock />
@@ -240,7 +250,7 @@
 	<div class="flex flex-col gap-2.5 py-5">
 		<button
 			type="button"
-			class={`${visibleQuestion === id ? 'text-accent-blue' : ''} p2 flex items-center justify-between text-start font-semibold transition-colors`}
+			class={`${visibleQuestion === id ? 'text-accent-blue' : ''} text-base desktop:text-lg flex items-center justify-between text-start font-semibold transition-colors`}
 			onclick={() => {
 				if (visibleQuestion === id) {
 					visibleQuestion = null;

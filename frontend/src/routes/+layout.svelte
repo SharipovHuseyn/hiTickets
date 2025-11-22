@@ -1,24 +1,29 @@
 <script lang="ts">
-	import '../app.css';
 	import favicon from '$lib/assets/favicon.svg';
-	import Header from '$lib/components/Header.svelte';
 	import Footer from '$lib/components/Footer/Footer.svelte';
-	import { ModeWatcher } from 'mode-watcher';
+	import Header from '$lib/components/Header.svelte';
 	import HeroSection from '$lib/components/HeroSection.svelte';
-	import { onMount } from 'svelte';
-	import { initialCurrency, localStorageKeys } from '$lib/utils';
 	import { activeCurrency } from '$lib/share.svelte';
-	import type { Currency } from '$lib/types';
+	import { currencyData, initialCurrency, localStorageKeys } from '$lib/utils';
+	import { ModeWatcher } from 'mode-watcher';
+	import { onMount } from 'svelte';
+	import '../app.css';
 
 	let { children } = $props();
-
+	console.log(currencyData);
 	// on first load check if there any local vars set up
 	// if now ls values set new ones
 	onMount(() => {
-		const lsActiveCurrency = localStorage.getItem(localStorageKeys.currency);
-		activeCurrency.value = lsActiveCurrency ? (JSON.parse(lsActiveCurrency) as Currency) : null;
-		if (!activeCurrency)
-			localStorage.setItem(localStorageKeys.currency, JSON.stringify(initialCurrency));
+		const lsActiveCurrencyCode = localStorage.getItem(localStorageKeys.currency);
+		console.log('lsActiveCurrencyCode', lsActiveCurrencyCode);
+		if (lsActiveCurrencyCode) {
+			const foundCurr = currencyData.find((obj, i) => obj.code === lsActiveCurrencyCode);
+			console.log('founcCurr', foundCurr);
+			activeCurrency.value = currencyData.find((i) => lsActiveCurrencyCode === i.code);
+		} else {
+			activeCurrency.value = initialCurrency;
+			localStorage.setItem(localStorageKeys.currency, activeCurrency.value.code);
+		}
 	});
 </script>
 

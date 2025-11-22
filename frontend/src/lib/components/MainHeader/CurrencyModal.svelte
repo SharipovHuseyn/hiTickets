@@ -1,30 +1,25 @@
 <script lang="ts">
-	import type { Component, Snippet } from 'svelte';
-	import IconCheckmark from '../icons/IconCheckmark.svelte';
-	import { fade, scale } from 'svelte/transition';
-	import { quintOut } from 'svelte/easing';
-	import { activeCurrency } from '$lib/share.svelte';
-	import { initialCurrency, localStorageKeys } from '$lib/utils';
-	import IconWIndowDragLine from '../icons/IconWIndowDragLine.svelte';
-	import IconModalCloseX from '../icons/IconModalCloseX.svelte';
+	import { activeCurrency, modalWindowsState } from '$lib/share.svelte';
 	import type { Currency } from '$lib/types';
+	import { initialCurrency, localStorageKeys } from '$lib/utils';
+	import { onMount, type Component } from 'svelte';
+	import { fade } from 'svelte/transition';
+	import IconCheckmark from '../icons/IconCheckmark.svelte';
+	import IconModalCloseX from '../icons/IconModalCloseX.svelte';
+	import IconWIndowDragLine from '../icons/IconWIndowDragLine.svelte';
+
 	interface Props {
 		currencies: { name: string; code: string; Icon: Component }[];
 	}
 
 	let { currencies }: Props = $props();
 
-	let selectedCurrencyCode = $state<string>(initialCurrency.code);
-  $inspect(activeCurrency)
+	let currencyModal = $state<HTMLDivElement | undefined>();
+
 	function handleSelectCurrency(currency: Currency) {
 		if (!currency) return;
-
-		selectedCurrencyCode = currency.code;
-
-		if (activeCurrency && activeCurrency.value) {
-			activeCurrency.value = currency;
-			localStorage.setItem(localStorageKeys.currency, JSON.stringify(activeCurrency.value));
-		}
+		activeCurrency.value = currency;
+		localStorage.setItem(localStorageKeys.currency, JSON.stringify(activeCurrency.value.code));
 	}
 </script>
 
@@ -38,17 +33,38 @@
 
 <!-- MOBILE MODAL FROM DOWN -->
 <div
+	role="dialog"
 	id="currency-modal-backdrop"
-	class="abolute tablet:hidden inset-0 z-20 block h-full w-full overflow-hidden"
+	class="tablet:hidden fixed inset-0 z-20 h-screen w-screen bg-black/60"
+	tabindex="0"
+	onclick={(e) => {
+		e.stopPropagation();
+		modalWindowsState.currency.show = false;
+	}}
+	onkeydown={() => console.log('key down')}
 >
-	<div class="bottom-0 overflow-hidden rounded-t-sm bg-white">
+	<div
+		bind:this={currencyModal}
+		class="absolute bottom-0 left-0 right-0 z-30 w-full max-w-full"
+		transition:fade={{ delay: 50, duration: 300 }}
+	>
 		<!-- window tools -->
-		<div class="h-6.25 flex">
-			<IconWIndowDragLine class="self-center" />
-			<IconModalCloseX class="self-end" />
+		<div class="bottom-0 left-0 right-0 w-full max-w-full rounded-t-sm bg-white">
+			<div class="h-6.25 flex items-center justify-center">
+				<IconWIndowDragLine aria-hidden="true" />
+			</div>
+			<button
+				type="button"
+				aria-label="Закрыть модальное окно"
+				onclick={() => (modalWindowsState.currency.show = false)}
+			>
+				<IconModalCloseX class="absolute right-2 top-2" />
+			</button>
+			<!-- window content -->
+			<div class="w-full">
+				{@render modalContent()}
+			</div>
 		</div>
-		<!-- window content -->
-		<div></div>
 	</div>
 </div>
 
@@ -63,21 +79,26 @@
 					type="button"
 					aria-label={item.name}
 					onclick={() => handleSelectCurrency(item)}
-					class="ps-3.25 pe-3.75 py-3.25 hover:bg-gray-bg flex h-full w-full items-center justify-between {selectedCurrencyCode === item.code ? 'bg-gray-bg' : ''}"
+					class="ps-3.25 pe-3.75 py-3.25 hover:bg-gray-bg flex h-full w-full items-center justify-between {activeCurrency
+						.value?.code === item.code
+						? 'bg-gray-bg'
+						: ''}"
 				>
 					<div class="gap-3.25 flex items-center">
 						<item.Icon aria-hidden="true" />
-						<span class="text-nowrap {selectedCurrencyCode === item.code ? 'text-accent-blue' : ''}"
-							>{item.name}</span
+						<span
+							class="text-nowrap {activeCurrency.value?.code === item.code
+								? 'text-accent-blue'
+								: ''}">{item.name}</span
 						>
 					</div>
 					<div class="gap-3.25 flex items-center">
 						<span
-							class="font-medium {selectedCurrencyCode === item.code
+							class="font-medium {activeCurrency.value?.code === item.code
 								? 'text-accent-blue'
 								: 'text-gray-400'}">{item.code}</span
 						>
-						{#if selectedCurrencyCode === item.code}
+						{#if activeCurrency.value?.code === item.code}
 							<IconCheckmark />
 						{/if}
 					</div>
