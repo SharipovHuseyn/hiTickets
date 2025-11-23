@@ -65,7 +65,7 @@
 		<Breadcrumbs
 			items={[
 				{ label: 'Главная', href: '/flights', current: false },
-				{ label: 'Аэропорты', href: '/', current: true }
+				{ label: 'Страны', href: '/', current: true }
 			]}
 		/>
 	</SectionRoot>
