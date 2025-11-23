@@ -25,7 +25,7 @@
 
 <!-- DESKTOP POPUP LIST -->
 <div
-	class="tablet:block tablet:right-0 tablet:top-12.5 tablet:w-86 absolute z-20 hidden w-full overflow-hidden rounded-sm bg-white text-sm"
+	class="tablet:block tablet:right-0 tablet:top-12.5 tablet:w-86 bg-gray-bg absolute z-20 hidden w-full overflow-hidden rounded-sm text-sm"
 	transition:fade={{ delay: 50, duration: 300 }}
 >
 	{@render modalContent()}
@@ -70,7 +70,7 @@
 
 {#snippet modalContent()}
 	<div class="py-3.25 flex items-center px-4">
-		<label for="currency-selector">Валюта</label>
+		<label for="currency-selector text-(--base-text-color) dark:text-gray-400">Валюта</label>
 	</div>
 	<ul id="currency-selector-list" role="listbox" aria-labelledby="currency-selector">
 		{#each currencies as item, i}
@@ -79,9 +79,9 @@
 					type="button"
 					aria-label={item.name}
 					onclick={() => handleSelectCurrency(item)}
-					class="ps-3.25 pe-3.75 py-3.25 hover:bg-gray-bg flex h-full w-full items-center justify-between {activeCurrency
+					class="ps-3.25 pe-3.75 py-3.25 hover:bg-hover-lang-selector-bg flex h-full w-full items-center justify-between {activeCurrency
 						.value?.code === item.code
-						? 'bg-gray-bg'
+						? 'bg-active-lang-selector-bg'
 						: ''}"
 				>
 					<div class="gap-3.25 flex items-center">

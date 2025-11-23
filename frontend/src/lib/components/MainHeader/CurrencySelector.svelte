@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { Component } from 'svelte';
 
-	interface LanguageSelectorProps {
+	interface Props {
 		onClick?: () => void;
 		class?: string;
 		currency?: string;
@@ -15,7 +15,7 @@
 		'aria-label': ariaLabel = 'Выбор языка и валюты',
 		onClick,
 		Icon
-	}: LanguageSelectorProps = $props();
+	}: Props = $props();
 </script>
 
 <button

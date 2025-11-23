@@ -19,4 +19,4 @@
 	}
 </script>
 
-<MainHeader {currency} onMenuClick={handleMenuClick} onLanguageClick={handleLanguageClick} />
+<MainHeader onMenuClick={handleMenuClick} />

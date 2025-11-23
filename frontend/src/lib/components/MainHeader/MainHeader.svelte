@@ -39,7 +39,7 @@
 				href="/"
 				aria-label="На главную страницу"
 				title="Главная страница"
-				class="tablet:text-[34px] block text-[29px] font-semibold leading-[1.4] text-white no-underline"
+				class="tablet:text-[34px] block text-29 font-semibold leading-[1.4] text-white no-underline"
 			>
 				LOGO
 			</a>
