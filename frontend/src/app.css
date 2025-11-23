@@ -23,9 +23,10 @@
 	--black: #1d1d1b;
 	--gray-bg: #f0f2f6;
 	--gray-border: #eee;
+	--gray-82: #82858B;
 
 	--blue-stroke: #b0cdff;
-	--active-light-blue: #6D9AE9;
+	--active-light-blue: #6d9ae9;
 	--accent-blue: #1a63ff;
 	--hover-blue: #144ecb;
 	--active-blue: #0c3fad;
@@ -38,7 +39,7 @@
 	--footer-section-bg: #353535;
 	--footer-accordion-active-bg: #4c4c4c;
 	--shuttle-gray: #666666;
-	--hover-strong-blue: #144ECB;
+	--hover-strong-blue: #144ecb;
 
 	/* Radius */
 	--radius-sm: 9px;
@@ -55,7 +56,7 @@
 	--footer-bg: #242424;
 	--footer-section-bg: #2e2e2e;
 	--footer-accordion-active-bg: #3a3a3a;
-	
+
 	/* Инвертируем градации серого для темной темы */
 	--gray-100: #2a2a2a;
 	--gray-200: #333333;
@@ -79,6 +80,7 @@
 	--color-gray-400-border: var(--gray-400-border);
 	--color-gray-500: var(--gray-500);
 	--color-gray-600: var(--gray-600);
+	--color-gray-82: var(--gray-82);
 
 	--color-gray-bg: var(--gray-bg);
 	--color-gray-border: var(--gray-border);
@@ -104,7 +106,13 @@
 	--radius-default: var(--radius-default);
 
 	/* Font Size */
+	--text-22: 22px;
+	--text-23: 23px;
+	--text-28: 28px;
+	--text-29: 29px;
+	--text-31: 31px;
 	--text-37: 37px;
+
 }
 
 @layer base {
@@ -335,4 +343,5 @@
 	.transition-default {
 		transition: all 0.2s ease-in-out;
 	}
+
 }

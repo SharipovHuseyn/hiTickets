@@ -1,14 +1,31 @@
 <script lang="ts">
-import type { Snippet } from 'svelte';
+	import { cn } from '$lib/utils';
 
-let { title }:{ title:string } = $props();
-
+	interface Props {
+		title: string;
+		subTitle?: string;
+		classTitle?: string;
+		classSubTitle?: string;
+	}
+	let { title, subTitle, classTitle, classSubTitle }: Props = $props();
 </script>
 
-<h2 class="font-medium text-37 text-center">
-  {title}
-</h2>
+{#if title && subTitle}
+	<div class="gap-3.25 tablet:gap-5 tablet:max-w-8/10 flex flex-col items-center justify-center">
+		{@render titleSnip(title)}
+		<p class={cn('tablet:text-sm/[140%] text-center text-sm/[135%]', classSubTitle)}>
+			{subTitle}
+		</p>
+	</div>
+{:else}
+	{@render titleSnip(title)}
+{/if}
+
+{#snippet titleSnip(text: string)}
+	<h2 class={cn('text-37 text-center font-medium', classTitle)}>
+		{text}
+	</h2>
+{/snippet}
 
 <style>
-
 </style>

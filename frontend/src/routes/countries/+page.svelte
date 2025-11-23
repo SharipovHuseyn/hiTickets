@@ -27,11 +27,33 @@
 	let searchValue = $state<string>('');
 	let visibleCount = $state<number>(12);
 
-	let filteredCountries = $derived(
-		selectedChar
-			? countryAlphabetical.filter((country) => country[0].toUpperCase() === selectedChar)
-			: countryAlphabetical
-	);
+	// Фильтрация стран по букве и поисковому запросу
+	let filteredCountries = $derived.by(() => {
+		let countries = countryAlphabetical;
+
+		// Фильтр по первой букве
+		if (selectedChar) {
+			countries = countries.filter(
+				(country) => country[0].toUpperCase() === selectedChar.toUpperCase()
+			);
+		}
+
+		// Поиск по совпадению без учета регистра
+		if (searchValue) {
+			countries = countries.filter((country) =>
+				country.toLowerCase().includes(searchValue.toLowerCase())
+			);
+		}
+
+		return { values: countries, count: countries.length };
+	});
+
+	// Сброс пагинации при изменении фильтров
+	$effect(() => {
+		selectedChar;
+		searchValue;
+		visibleCount = 12;
+	});
 
 	const flightNavItems = [countries, cities, airlines, airports, routes];
 </script>
@@ -39,14 +61,19 @@
 <MainRoot>
 	<PageTitle title="Все страны мира" />
 	<SectionRoot className="flex flex-col gap-6.25">
-		<SearchSimple placeholder={'Укажите страну'} bind:value={searchValue}></SearchSimple>
-		<AlphabetFilter bind:selectedValue={selectedChar} onClick={() => visibleCount = 12}></AlphabetFilter>
+		<SearchSimple
+			placeholder={'Укажите страну'}
+			bind:value={searchValue}
+			onKeyDown={() => (selectedChar = '')}
+		></SearchSimple>
+		<AlphabetFilter bind:selectedValue={selectedChar} onClick={() => (visibleCount = 12)}
+		></AlphabetFilter>
 		<MicroCardsGrid>
-			{#each filteredCountries.slice(0, visibleCount) as country}
+			{#each filteredCountries.values.slice(0, visibleCount) as country}
 				<CountryCard countryName={country} />
 			{/each}
 		</MicroCardsGrid>
-		<GhostButton className="self-center" onClick={() => (visibleCount += 12, selectedChar = '')}
+		<GhostButton className="self-center" onClick={() => ((visibleCount += 12), (selectedChar = ''))}
 			>Показать еще</GhostButton
 		>
 	</SectionRoot>

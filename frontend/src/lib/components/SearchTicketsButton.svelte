@@ -13,13 +13,13 @@
 <BaseButton
 	type="button"
 	className={cn(
-		className,
-		'bg-accent-blue dark:bg-accent-blue text-white hover:bg-hover-strong-blue active:bg-active-blue h-[66px] desktop:h-[66px] tablet:h-[66px] w-[209px]'
+		'bg-accent-blue dark:bg-accent-blue text-white hover:bg-hover-strong-blue active:bg-active-blue h-[66px] desktop:h-[66px] tablet:h-[66px] w-[209px]',
+		className
 	)}
 >
 	{#if isLoading}
-        <span class="inline-flex">Уже ищем</span>
-    {:else}
+		<span class="inline-flex">Уже ищем</span>
+	{:else}
 		{@render children?.()}
 	{/if}
 </BaseButton>
