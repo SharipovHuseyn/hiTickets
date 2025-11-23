@@ -1,10 +1,10 @@
 @import url('https://fonts.googleapis.com/css2?family=Roboto:ital,wdth,wght@0,75..100,100..900;1,75..100,100..900&display=swap');
 
 /* Import only needed weights */
-@import '@fontsource/roboto/400.css';
+/* @import '@fontsource/roboto/400.css';
 @import '@fontsource/roboto/500.css';
 @import '@fontsource/roboto/600.css';
-@import '@fontsource/roboto/400-italic.css';
+@import '@fontsource/roboto/400-italic.css'; */
 
 @import 'tailwindcss';
 @plugin '@tailwindcss/forms';
@@ -138,90 +138,90 @@
 		}
 	}
 
-	h1 {
+	body h1 {
 		font-weight: 600;
 		font-size: 26px;
 		line-height: 125%;
 
-		@media (min-width: var(--breakpoint-tablet)) {
+		@media (min-width: 768px) {
 			font-size: 35px;
 			line-height: 120%;
 		}
 
-		@media (min-width: var(--breakpoint-desktop)) {
+		@media (min-width: 1600px) {
 			font-size: 50px;
 			line-height: 120%;
 		}
 	}
 
-	h2 {
+	body h2 {
 		font-weight: 500;
 		font-size: 22px;
 		line-height: 120%;
 
-		@media (min-width: var(--breakpoint-tablet)) {
+		@media (min-width: 768px) {
 			font-size: 28px;
 		}
 
-		@media (min-width: var(--breakpoint-desktop)) {
+		@media (min-width: 1600px) {
 			font-size: 37px;
 		}
 	}
 
-	h3 {
+	body h3 {
 		font-weight: 500;
 		font-size: 20px;
 		line-height: 120%;
 
-		@media (min-width: var(--breakpoint-tablet)) {
+		@media (min-width: 768px) {
 			font-size: 23px;
 		}
 
-		@media (min-width: var(--breakpoint-desktop)) {
+		@media (min-width: 1600px) {
 			font-size: 29px;
 		}
 	}
 
-	h4 {
+	body h4 {
 		font-weight: 600;
 		font-size: 22px;
 		line-height: 130%;
 
-		@media (min-width: var(--breakpoint-tablet)) {
+		@media (min-width: 768px) {
 			font-size: 22px;
 		}
 
-		@media (min-width: var(--breakpoint-desktop)) {
+		@media (min-width: 1600px) {
 			font-size: 25px;
 			line-height: 120%;
 		}
 	}
 
-	h5 {
+	body h5 {
 		font-weight: 500;
 		font-size: 22px;
 		line-height: 130%;
 
-		@media (min-width: var(--breakpoint-tablet)) {
+		@media (min-width: 768px) {
 			font-size: 22px;
 		}
 
-		@media (min-width: var(--breakpoint-desktop)) {
+		@media (min-width: 1600px) {
 			font-size: 18px;
 		}
 	}
 
-	h6 {
+	body h6 {
 		font-weight: 500;
 		font-size: 18px;
 		line-height: 120%;
 
-		@media (min-width: var(--breakpoint-tablet)) {
+		@media (min-width: 768px) {
 			font-size: 20px;
 			line-height: 140%;
 		}
 
-		@media (min-width: var(--breakpoint-desktop)) {
+		@media (min-width: 1600px) {
 			font-size: 18px;
 		}
 	}
