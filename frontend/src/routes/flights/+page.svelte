@@ -1,8 +1,6 @@
 <script lang="ts">
-	import IconAirplaneBig from '$lib/components/icons/IconAirplaneBig.svelte';
-	import IconBreifcaseBig from '$lib/components/icons/IconBreifcaseBig.svelte';
-	import IconStarWithMark from '$lib/components/icons/IconStarWithMark.svelte';
-	import IconArrowRight from '$lib/components/icons/IconArrowRight.svelte';
+import IconArrowRight from '$lib/components/icons/IconArrowRight.svelte';
+
 	import { slide } from 'svelte/transition';
 	import { quintOut } from 'svelte/easing';
 	import IconArrowBottom from '$lib/components/icons/IconArrowBottom.svelte';
@@ -20,89 +18,21 @@
 	import InfoBlockSEO from '$lib/components/MainPageSeoBlock.svelte';
 	import FlightsNavigationBlock from '$lib/components/FlightsNavigationBlock.svelte';
 	import Breadcrumbs from '$lib/components/Breadcrumbs.svelte';
+	import {
+		seoDataFlights,
+		countries,
+		cities,
+		airlines,
+		airports,
+		routes, qa, popularDirections, blogCategories, countryCards, cardsData
+	} from '$lib/placeholder.data';
 
 	let visibleQuestion = $state<string | number | null>(null);
 	let popularRoutesFilter = $state<string | null>(null);
 	let blogArticlesFilter = $state<string | null>(null);
 
-	const cardsData = [
-		{
-			title: 'Надёжные авиабилеты',
-			description: 'Билеты от проверенных авиакомпаний и партнёров по России и за рубежом',
-			icon: IconAirplaneBig,
-			link: { title: 'Найти билеты', url: '/' }
-		},
-		{
-			title: 'Всё прозрачно — никаких неожиданностей',
-			description: 'Условия перелёта: цена, багаж, обмен и возврат — сразу в описании',
-			icon: IconBreifcaseBig,
-			link: { title: null, url: null }
-		},
-		{
-			title: 'Честные цены без переплат',
-			description: 'Планируйте поездку легко — финальная стоимость известна сразу, без комиссий',
-			icon: IconStarWithMark,
-			link: { title: null, url: null }
-		}
-	];
+	const flightNavItems = [countries, cities, airlines, airports, routes];
 
-	const popularDirections = [
-		'Любые',
-		'На море',
-		'В горы',
-		'Без визы',
-		'По Европе',
-		'По России',
-		'По Азии',
-		'С детьми'
-	];
-	const blogCategories = [
-		'Советы путешественникам',
-		'Визы',
-		'Куда поехать',
-		'Про города',
-		'Новости',
-		'Правила въезда',
-		'Нормы багажа'
-	];
-
-	const countryCards = [
-		{ name: 'Польша', price: '9 475', img: '/country-placeholder.png' },
-		{ name: 'Таиланд', price: '9 475', img: '/country-placeholder.png' },
-		{ name: 'Китай', price: '9 475', img: '/country-placeholder.png' },
-		{ name: 'Беларусь', price: '9 475', img: '/country-placeholder.png' },
-		{ name: 'Все страны', price: '9 475', img: '/country-placeholder.png' },
-		{ name: 'Сингапур', price: '9 475', img: '/country-placeholder.png' },
-		{ name: 'Бразилия', price: '9 475', img: '/country-placeholder.png' }
-	];
-
-	const qa = [
-		{
-			id: 0,
-			title: 'Что произойдет, когда я забронирую авиабилет?',
-			content:
-				"Во-первых, система бронирования авиакомпании или агентства проверяет наличие свободных мест на выбранном рейсе по указанному тарифу. Если места есть, система временно 'блокирует' одно из них для вас, чтобы его не смог купить кто-то другой в течение ограниченного времени (обычно от нескольких минут до нескольких часов, в зависимости от правил тарифа). Затем вам предоставляется возможность ввести личные данные пассажира (имя, фамилию, дату рождения, номер паспорта и т.д.). Крайне важно проверить эти данные на этом этапе, так как после оплаты исправление ошибок часто бывает платным или невозможным."
-		},
-		{
-			id: 1,
-			title: 'Что произойдет, когда я забронирую авиабилет?',
-			content:
-				"Во-первых, система бронирования авиакомпании или агентства проверяет наличие свободных мест на выбранном рейсе по указанному тарифу. Если места есть, система временно 'блокирует' одно из них для вас, чтобы его не смог купить кто-то другой в течение ограниченного времени (обычно от нескольких минут до нескольких часов, в зависимости от правил тарифа). Затем вам предоставляется возможность ввести личные данные пассажира (имя, фамилию, дату рождения, номер паспорта и т.д.). Крайне важно проверить эти данные на этом этапе, так как после оплаты исправление ошибок часто бывает платным или невозможным."
-		},
-		{
-			id: 2,
-			title: 'Что произойдет, когда я забронирую авиабилет?',
-			content:
-				"Во-первых, система бронирования авиакомпании или агентства проверяет наличие свободных мест на выбранном рейсе по указанному тарифу. Если места есть, система временно 'блокирует' одно из них для вас, чтобы его не смог купить кто-то другой в течение ограниченного времени (обычно от нескольких минут до нескольких часов, в зависимости от правил тарифа). Затем вам предоставляется возможность ввести личные данные пассажира (имя, фамилию, дату рождения, номер паспорта и т.д.). Крайне важно проверить эти данные на этом этапе, так как после оплаты исправление ошибок часто бывает платным или невозможным."
-		}
-	];
-
-	const seoBlock = {
-		title: 'Купить авиабилеты онлайн — быстрый поиск по всем авиакомпаниям',
-		subTitle: 'От надёжных партнёров и авиакомпаний',
-		content:
-			'Забронируйте авиабилеты дешево без скрытых комиссий. Наш сервис сравнивает цены от сотен авиакомпаний и агентств, помогая найти оптимальный вариант по маршруту, дате и бюджету. Мгновенное подтверждение бронирования и удобные фильтры делают планирование путешествия простым. Летайте чаще и выгодно с нашим умным поиском!'
-	};
 </script>
 
 <!-- gap-[80px] -->
@@ -153,7 +83,7 @@
 			{#each countryCards as card}
 				<CountryCard href="/" country={card.name} imgSrc={card.img} price={card.price} />
 			{/each}
-			<CountriesButton class="grow" />
+			<CountriesButton class="grow" href="/countries" />
 		</div>
 	</SectionRoot>
 
@@ -231,10 +161,10 @@
 	</SectionRoot>
 	<!-- SEO ARTICLE -->
 	<SectionRoot aria-labelledby="title-block-seo">
-		<InfoBlockSEO title={seoBlock.title} content={seoBlock.content} subTitle={seoBlock.subTitle}/>
+		<InfoBlockSEO title={seoDataFlights.title} content={seoDataFlights.content} subTitle={seoDataFlights.subTitle} />
 	</SectionRoot>
 	<SectionRoot aria-labelledby="title-flights-nav-block">
-		<FlightsNavigationBlock />
+		<FlightsNavigationBlock menuData={flightNavItems}/>
 	</SectionRoot>
 	<SectionRoot className="mb-6.75">
 		<Breadcrumbs
@@ -250,7 +180,7 @@
 	<div class="flex flex-col gap-2.5 py-5">
 		<button
 			type="button"
-			class={`${visibleQuestion === id ? 'text-accent-blue' : ''} text-base desktop:text-lg flex items-center justify-between text-start font-semibold transition-colors`}
+			class={`${visibleQuestion === id ? 'text-accent-blue' : ''} desktop:text-lg flex items-center justify-between text-start text-base font-semibold transition-colors`}
 			onclick={() => {
 				if (visibleQuestion === id) {
 					visibleQuestion = null;

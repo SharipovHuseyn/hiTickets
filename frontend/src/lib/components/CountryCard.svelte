@@ -3,15 +3,16 @@
 
 	interface Props {
 		href: string;
-		country: string;
-		price?: string;
 		title?: string;
-		imgAlt?: string;
-		imgSrc?: string;
+		country: string;
+		name: string;
+		price: string;
 		className?: string;
+		imgSrc?: string;
+		imgAlt?: string;
 	}
 
-	let { href, country, price, title, imgAlt, className, imgSrc }: Props = $props();
+	let { href, title, country, className, price, imgSrc, imgAlt }: Props = $props();
 </script>
 
 <a

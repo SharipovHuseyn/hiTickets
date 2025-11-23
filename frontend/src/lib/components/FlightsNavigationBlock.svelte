@@ -12,81 +12,13 @@
 
 	interface Props {
 		className?: string;
+		menuData: any[];
 	}
 
-	let { className }: Props = $props();
+	let { className, menuData }: Props = $props();
 
 	let selectedMenuItem = $state<string | null>(null);
 
-	const countries = {
-		title: 'Страны',
-		button: { label: 'Все страны', url: '/' },
-
-		items: [
-			{ url: '/', title: 'Турция' },
-			{ url: '/', title: 'Таиланд' },
-			{ url: '/', title: 'Италия' },
-			{ url: '/', title: 'Франция' },
-			{ url: '/', title: 'Германия' },
-			{ url: '/', title: 'Чехия' },
-			{ url: '/', title: 'Греция' }
-		]
-	};
-	const cities = {
-		title: 'Города',
-		button: { label: 'Все города', url: '/' },
-
-		items: [
-			{ url: '/', title: 'Москва' },
-			{ url: '/', title: 'Санкт-Петербург' },
-			{ url: '/', title: 'Пхукет' },
-			{ url: '/', title: 'Шанхай' },
-			{ url: '/', title: 'Анталия' },
-			{ url: '/', title: 'Стамбул' },
-			{ url: '/', title: 'Сеул' }
-		]
-	};
-	const airlines = {
-		title: 'Авиалинии',
-		button: { label: 'Все авиалинии', url: '/' },
-		items: [
-			{ url: '/', title: 'Аэрофлот' },
-			{ url: '/', title: 'S7 Airlines' },
-			{ url: '/', title: 'Emirates' },
-			{ url: '/', title: 'Qatar Airways' },
-			{ url: '/', title: 'flydubai' },
-			{ url: '/', title: 'Turkish Airlines' },
-			{ url: '/', title: 'Победа' }
-		]
-	};
-	const airports = {
-		title: 'Аэропорты',
-		button: { label: 'Все аэропорты', url: '/' },
-		items: [
-			{ url: '/', title: 'Шереметьево' },
-			{ url: '/', title: 'Домодедово' },
-			{ url: '/', title: 'Внуково' },
-			{ url: '/', title: 'Жуковский' },
-			{ url: '/', title: 'Пулково' },
-			{ url: '/', title: 'Кольцово' },
-			{ url: '/', title: 'Пашковский' }
-		]
-	};
-	const routes = {
-		title: 'Маршруты',
-		button: { label: 'Все маршруты', url: '/' },
-		items: [
-			{ url: '/', title: 'Москва - Сочи' },
-			{ url: '/', title: 'Москва - Новосибирск' },
-			{ url: '/', title: 'Москва - Калининград' },
-			{ url: '/', title: 'Москва - Астана' },
-			{ url: '/', title: 'Москва - Махачкала' },
-			{ url: '/', title: 'Москва - Ереван' },
-			{ url: '/', title: 'Москва - Анталия' }
-		]
-	};
-
-	const menuList = [countries, cities, airlines, airports, routes];
 </script>
 
 <div
@@ -99,7 +31,7 @@
 		Навигация по авиаперелетам
 	</h2>
 	<div class="rounded-default desktop:flex-row desktop:gap-0 flex flex-col justify-between gap-2.5">
-		{#each menuList as menu}
+		{#each menuData as menu}
 			{@render menuListTransformer(menu.title, menu.items, menu.button)}
 		{/each}
 	</div>

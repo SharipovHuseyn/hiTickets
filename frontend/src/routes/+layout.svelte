@@ -25,6 +25,7 @@
 			localStorage.setItem(localStorageKeys.currency, activeCurrency.value.code);
 		}
 	});
+	
 </script>
 
 <svelte:head>
