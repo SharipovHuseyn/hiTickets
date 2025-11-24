@@ -1,15 +1,10 @@
 <script lang="ts">
 	import IconMoon from '$lib/assets/figma/icons/IconMoon.svelte';
 	import { mode, toggleMode } from 'mode-watcher';
+	import { cn } from '$lib/utils';
 
 	interface ThemeToggleProps {
-		/**
-		 * Click handler for theme toggle
-		 */
 		onclick?: () => void;
-		/**
-		 * Additional CSS classes
-		 */
 		class?: string;
 		'aria-label'?: string;
 	}
@@ -19,7 +14,11 @@
 
 <button
 	type="button"
-	class="tablet:w-[50px] tablet:h-[50px] rounded-default desktop:h-10 desktop:w-10 flex h-10 w-10 cursor-pointer items-center justify-center border border-white/20 bg-transparent transition-all duration-200 ease-in-out hover:border-white/30 hover:bg-white/10 active:bg-white/15 {className}"
+	class={cn(
+		'tablet:w-[50px] tablet:h-[50px] rounded-default desktop:h-10 desktop:w-10 flex h-10 w-10 cursor-pointer items-center justify-center border border-white/20 bg-transparent transition-all duration-200 ease-in-out hover:border-white/30 hover:bg-white/10 active:bg-white/15',
+		mode.current === 'dark' && 'bg-black/20',
+		className
+	)}
 	onclick={toggleMode}
 	aria-label={ariaLabel ||
 		(mode.current === 'light' ? 'Переключить на тёмную тему' : 'Переключить на светлую тему')}
