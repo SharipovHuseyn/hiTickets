@@ -1,5 +1,7 @@
 <script lang="ts">
 	import type { Component } from 'svelte';
+	import { cn } from '$lib/utils';
+	import { modalWindowsState } from '$lib/share.svelte';
 
 	interface Props {
 		onClick?: () => void;
@@ -20,7 +22,13 @@
 
 <button
 	type="button"
-	class="rounded-default gap-1.75 flex h-10 w-[77px] cursor-pointer items-center justify-center border border-white/20 bg-transparent px-3.5 transition-all duration-200 ease-in-out {className}"
+	class={cn(
+		'rounded-default gap-1.75 flex h-10 w-[77px] cursor-pointer items-center justify-center',
+		'border border-white/20 bg-transparent px-3.5 transition-all duration-200 ease-in-out',
+		'hover:border-white/30 hover:bg-white/10 active:bg-white/15',
+		modalWindowsState.currency.show && 'bg-white/15 border-white/30',
+		className
+	)}
 	onclick={onClick}
 	id="currency-selector-button"
 	aria-haspopup="listbox"
