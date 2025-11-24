@@ -19,6 +19,7 @@
 	function handleSelectCurrency(currency: Currency) {
 		if (!currency) return;
 		activeCurrency.value = currency;
+		modalWindowsState.currency.show = false;
 		localStorage.setItem(localStorageKeys.currency, activeCurrency.value.code);
 	}
 </script>
