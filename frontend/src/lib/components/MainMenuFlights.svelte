@@ -1,11 +1,16 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import SectionRoot from './SectionRoot.svelte';
+	import { slide } from 'svelte/transition';
+	import { quintOut } from 'svelte/easing';
 
 	let { children }: { children?: Snippet } = $props();
 </script>
 
-<div class="py-3.75 z-100 absolute top-24 w-full bg-menu-root-bg">
+<div
+	class="py-3.75 z-100 bg-menu-root-bg absolute top-24 w-full"
+	in:slide={{ duration: 300, easing: quintOut, axis: 'y' }}
+>
 	<SectionRoot>
 		<div class="grid grid-cols-2">
 			<div class="bg-menu-section-bg">ОСНОВНОЕ МЕНЮ</div>
