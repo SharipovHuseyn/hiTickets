@@ -19,7 +19,7 @@
 	function handleSelectCurrency(currency: Currency) {
 		if (!currency) return;
 		activeCurrency.value = currency;
-		localStorage.setItem(localStorageKeys.currency, JSON.stringify(activeCurrency.value.code));
+		localStorage.setItem(localStorageKeys.currency, activeCurrency.value.code);
 	}
 </script>
 
@@ -70,7 +70,7 @@
 
 {#snippet modalContent()}
 	<div class="py-3.25 flex items-center px-4">
-		<label for="currency-selector text-(--base-text-color) dark:text-gray-400">Валюта</label>
+		<label for="currency-selector" class="text-base-text-color">Валюта</label>
 	</div>
 	<ul id="currency-selector-list" role="listbox" aria-labelledby="currency-selector">
 		{#each currencies as item, i}
@@ -89,7 +89,7 @@
 						<span
 							class="text-nowrap {activeCurrency.value?.code === item.code
 								? 'text-accent-blue'
-								: ''}">{item.name}</span
+								: 'text-base-text-color'}">{item.name}</span
 						>
 					</div>
 					<div class="gap-3.25 flex items-center">

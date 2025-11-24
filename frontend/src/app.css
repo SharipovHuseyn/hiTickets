@@ -45,8 +45,8 @@
 	--radius-sm: 9px;
 	--radius-default: 13px;
 
-	--hover-lang-selector-bg: #f0f2f6;
-	--active-lang-selector-bg: #f0f2f6;
+	--hover-lang-selector-bg: #e9e9e9;
+	--active-lang-selector-bg: #e9e9e9;
 }
 
 .dark {
@@ -95,6 +95,7 @@
 	--color-section-bg: var(--section-bg);
 	--color-hover-lang-selector-bg: var(--hover-lang-selector-bg);
 	--color-active-lang-selector-bg: var(--active-lang-selector-bg);
+	--color-base-text-color: var(--base-text-color);
 	
 	--color-blue-stroke: var(--blue-stroke);
 	--color-accent-blue: var(--accent-blue);

@@ -10,7 +10,6 @@
 	import '../app.css';
 
 	let { children } = $props();
-	console.log(currencyData);
 	// on first load check if there any local vars set up
 	// if now ls values set new ones
 	onMount(() => {
@@ -18,7 +17,6 @@
 		console.log('lsActiveCurrencyCode', lsActiveCurrencyCode);
 		if (lsActiveCurrencyCode) {
 			const foundCurr = currencyData.find((obj, i) => obj.code === lsActiveCurrencyCode);
-			console.log('founcCurr', foundCurr);
 			activeCurrency.value = currencyData.find((i) => lsActiveCurrencyCode === i.code);
 		} else {
 			activeCurrency.value = initialCurrency;
