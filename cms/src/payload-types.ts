@@ -75,6 +75,8 @@ export interface Config {
     'blog-articles': BlogArticle;
     cities: City;
     countries: Country;
+    airports: Airport;
+    airlines: Airline;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
     'payload-migrations': PayloadMigration;
@@ -89,6 +91,8 @@ export interface Config {
     'blog-articles': BlogArticlesSelect<false> | BlogArticlesSelect<true>;
     cities: CitiesSelect<false> | CitiesSelect<true>;
     countries: CountriesSelect<false> | CountriesSelect<true>;
+    airports: AirportsSelect<false> | AirportsSelect<true>;
+    airlines: AirlinesSelect<false> | AirlinesSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
     'payload-migrations': PayloadMigrationsSelect<false> | PayloadMigrationsSelect<true>;
@@ -102,8 +106,6 @@ export interface Config {
     'terms-of-use': TermsOfUse;
     'flight-navigation': FlightNavigation;
     'air-routes': AirRoute;
-    airlines: Airline;
-    airports: Airport;
   };
   globalsSelect: {
     'air-tickets': AirTicketsSelect<false> | AirTicketsSelect<true>;
@@ -111,8 +113,6 @@ export interface Config {
     'terms-of-use': TermsOfUseSelect<false> | TermsOfUseSelect<true>;
     'flight-navigation': FlightNavigationSelect<false> | FlightNavigationSelect<true>;
     'air-routes': AirRoutesSelect<false> | AirRoutesSelect<true>;
-    airlines: AirlinesSelect<false> | AirlinesSelect<true>;
-    airports: AirportsSelect<false> | AirportsSelect<true>;
   };
   locale: 'ru' | 'en';
   user: User & {
@@ -299,7 +299,7 @@ export interface City {
   name: string;
   slug: string;
   /**
-   * Например: HKT
+   * Трёхбуквенный IATA-код. Например: MOW, HKT, JFK
    */
   iataCode: string;
   /**
@@ -307,6 +307,45 @@ export interface City {
    */
   fullName?: string | null;
   country?: string | null;
+  /**
+   * Двухбуквенный код страны. Например: US, GB, DE
+   */
+  countryCode?: string | null;
+  /**
+   * Например: America/New_York, Europe/London
+   */
+  timeZone?: string | null;
+  coordinates?: {
+    lat?: number | null;
+    lon?: number | null;
+  };
+  hasFlightableAirport?: boolean | null;
+  cases?: {
+    /**
+     * Кому? Чему? Например: Мейкону
+     */
+    da?: string | null;
+    /**
+     * О ком? О чём? Где? Например: Мейконе
+     */
+    pr?: string | null;
+    /**
+     * Кого? Чего? Например: Мейкона
+     */
+    ro?: string | null;
+    /**
+     * Кто? Что? Например: Мейкон
+     */
+    su?: string | null;
+    /**
+     * Кем? Чем? Например: Мейконом
+     */
+    tv?: string | null;
+    /**
+     * Кого? Что? Куда? Например: в Мейкон
+     */
+    vi?: string | null;
+  };
   statistics?: {
     /**
      * Например: Прямые рейсы на Пхукет летают из 57 городов
@@ -416,6 +455,81 @@ export interface Country {
   createdAt: string;
 }
 /**
+ * Аэропорты
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "airports".
+ */
+export interface Airport {
+  id: string;
+  name: string;
+  slug: string;
+  /**
+   * Трёхбуквенный IATA-код. Например: SVO, DME, JFK
+   */
+  iataCode: string;
+  /**
+   * Трёхбуквенный код города. Например: MOW, NYC
+   */
+  cityCode?: string | null;
+  /**
+   * Двухбуквенный код страны. Например: US, RU, GB
+   */
+  countryCode?: string | null;
+  /**
+   * Например: America/New_York, Europe/Moscow
+   */
+  timeZone?: string | null;
+  coordinates?: {
+    lat?: number | null;
+    lon?: number | null;
+  };
+  flightable?: boolean | null;
+  meta?: {
+    title?: string | null;
+    description?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (string | null) | Media;
+  };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Авиакомпании
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "airlines".
+ */
+export interface Airline {
+  id: string;
+  name: string;
+  slug: string;
+  /**
+   * Двухбуквенный код. Например: SU, LH, AA, QR
+   */
+  iataCode: string;
+  /**
+   * Трёхбуквенный код. Например: AFL, DLH, AAL
+   */
+  icaoCode?: string | null;
+  /**
+   * Является ли авиакомпания лоукостером
+   */
+  isLowcost?: boolean | null;
+  meta?: {
+    title?: string | null;
+    description?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (string | null) | Media;
+  };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-locked-documents".
  */
@@ -453,6 +567,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'countries';
         value: string | Country;
+      } | null)
+    | ({
+        relationTo: 'airports';
+        value: string | Airport;
+      } | null)
+    | ({
+        relationTo: 'airlines';
+        value: string | Airline;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -602,6 +724,25 @@ export interface CitiesSelect<T extends boolean = true> {
   iataCode?: T;
   fullName?: T;
   country?: T;
+  countryCode?: T;
+  timeZone?: T;
+  coordinates?:
+    | T
+    | {
+        lat?: T;
+        lon?: T;
+      };
+  hasFlightableAirport?: T;
+  cases?:
+    | T
+    | {
+        da?: T;
+        pr?: T;
+        ro?: T;
+        su?: T;
+        tv?: T;
+        vi?: T;
+      };
   statistics?:
     | T
     | {
@@ -648,6 +789,54 @@ export interface CountriesSelect<T extends boolean = true> {
         description?: T;
       };
   image?: T;
+  meta?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "airports_select".
+ */
+export interface AirportsSelect<T extends boolean = true> {
+  name?: T;
+  slug?: T;
+  iataCode?: T;
+  cityCode?: T;
+  countryCode?: T;
+  timeZone?: T;
+  coordinates?:
+    | T
+    | {
+        lat?: T;
+        lon?: T;
+      };
+  flightable?: T;
+  meta?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "airlines_select".
+ */
+export interface AirlinesSelect<T extends boolean = true> {
+  name?: T;
+  slug?: T;
+  iataCode?: T;
+  icaoCode?: T;
+  isLowcost?: T;
   meta?:
     | T
     | {
@@ -904,42 +1093,6 @@ export interface AirRoute {
   createdAt?: string | null;
 }
 /**
- * Авиакомпании
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "airlines".
- */
-export interface Airline {
-  id: string;
-  airlines?:
-    | {
-        name: string;
-        slug: string;
-        id?: string | null;
-      }[]
-    | null;
-  updatedAt?: string | null;
-  createdAt?: string | null;
-}
-/**
- * Аэропорты
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "airports".
- */
-export interface Airport {
-  id: string;
-  airports?:
-    | {
-        name: string;
-        slug: string;
-        id?: string | null;
-      }[]
-    | null;
-  updatedAt?: string | null;
-  createdAt?: string | null;
-}
-/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "air-tickets_select".
  */
@@ -1089,38 +1242,6 @@ export interface FlightNavigationSelect<T extends boolean = true> {
  */
 export interface AirRoutesSelect<T extends boolean = true> {
   routes?:
-    | T
-    | {
-        name?: T;
-        slug?: T;
-        id?: T;
-      };
-  updatedAt?: T;
-  createdAt?: T;
-  globalType?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "airlines_select".
- */
-export interface AirlinesSelect<T extends boolean = true> {
-  airlines?:
-    | T
-    | {
-        name?: T;
-        slug?: T;
-        id?: T;
-      };
-  updatedAt?: T;
-  createdAt?: T;
-  globalType?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "airports_select".
- */
-export interface AirportsSelect<T extends boolean = true> {
-  airports?:
     | T
     | {
         name?: T;

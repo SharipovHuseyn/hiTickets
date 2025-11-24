@@ -38,7 +38,6 @@ export const Airlines: CollectionConfig = {
 		{
 			name: 'icaoCode',
 			type: 'text',
-			required: true,
 			label: 'ICAO код авиакомпании',
 			admin: {
 				description: 'Трёхбуквенный код. Например: AFL, DLH, AAL',

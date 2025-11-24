@@ -60,16 +60,6 @@ export const Airports: CollectionConfig = {
 			},
 		},
 		{
-			name: 'iataType',
-			type: 'select',
-			label: 'Тип объекта',
-			options: [
-				{ label: 'Аэропорт', value: 'airport' },
-				{ label: 'Железнодорожный вокзал', value: 'railway' },
-			],
-			defaultValue: 'airport',
-		},
-		{
 			name: 'coordinates',
 			type: 'group',
 			label: 'Координаты',
