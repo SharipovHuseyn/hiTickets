@@ -111,15 +111,15 @@
 		class={cn(
 			'rounded-default flex h-10 items-center gap-[9px] whitespace-nowrap border border-white/20 px-4 py-[9px] text-[16px] font-normal leading-[1.4] text-white no-underline',
 			'transition-all duration-200 hover:border-white/30 hover:bg-white/10 active:bg-white/15',
+			href === page.url.pathname &&
+				'border-[rgba(255,255,255,0.3)] bg-[rgba(255,255,255,0.17)] backdrop-blur-sm',
 			modalWindowsState.mainMenu.show &&
 				'text-menu-text-variable border-menu-text-variable/20 hover:border-menu-text-variable/30 hover:bg-menu-text-variable/10 active:bg-menu-text-variable/15',
-			href === page.url.pathname &&
-				'border-[rgba(255,255,255,0.3)] bg-[rgba(255,255,255,0.17)] backdrop-blur-sm'
 		)}
 		aria-current={isCurrent ? 'page' : undefined}
 	>
 		{#if IconComp && isCurrent}
-			<IconComp aria-hidden="true" class="h-4 w-4" />
+			<IconComp aria-hidden="true" class="h-4 w-4" color={modalWindowsState.mainMenu.show ? "var(--color-menu-text-variable)" : "white"} />
 		{/if}
 		<span>{title}</span>
 	</a>
