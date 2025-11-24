@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { modalWindowsState } from '$lib/share.svelte';
 	import MainHeader from './MainHeader/MainHeader.svelte';
 
 	interface HeaderProps {
@@ -11,6 +12,7 @@
 	function handleMenuClick() {
 		console.log('Menu clicked');
 		// TODO: Open mobile menu
+		modalWindowsState.mainMenu.show = !modalWindowsState.mainMenu.show
 	}
 
 	function handleLanguageClick() {

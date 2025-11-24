@@ -20,7 +20,9 @@
 <button
 	type="button"
 	class={cn(
-		'menu-btn rounded-default py-2.25 flex h-10 cursor-pointer items-center justify-center gap-2.5 border border-white/20 bg-transparent px-4 transition-all duration-200 ease-in-out',
+		'menu-btn rounded-default py-2.25 flex h-10 cursor-pointer items-center justify-center gap-2.5',
+		'border border-white/20 px-4 transition-all duration-200 ease-in-out',
+		'hover:border-white/30 hover:bg-white/10 active:bg-white/15',
 		className
 	)}
 	{onclick}

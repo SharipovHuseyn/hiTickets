@@ -13,8 +13,10 @@ interface ModalWindowParams {
 
 interface ModalWindowState {
 	currency: ModalWindowParams;
+	mainMenu: ModalWindowParams;
 }
 
 export const modalWindowsState = $state<ModalWindowState>({
-	currency: { show: false, element: undefined }
+	currency: { show: false, element: undefined },
+	mainMenu: { show: false, element: undefined }
 });
