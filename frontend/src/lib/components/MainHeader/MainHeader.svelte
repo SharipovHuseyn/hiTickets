@@ -1,36 +1,41 @@
 <script lang="ts">
-	import MenuButton from './MenuButton.svelte';
-	import CurrencySelector from './CurrencySelector.svelte';
-	import ThemeToggle from './ThemeToggle.svelte';
-	import IconAirplaneSmallUp from '../icons/IconAirplaneSmallUp.svelte';
-	import type { Component } from 'svelte';
 	import { page } from '$app/state';
-	import { cn } from '$lib/utils';
-	import CurrencyModal from './CurrencyModal.svelte';
-	import { currencyData } from '$lib/utils';
 	import { activeCurrency, modalWindowsState } from '$lib/share.svelte';
+	import { cn, currencyData } from '$lib/utils';
+	import type { Component } from 'svelte';
+	import IconAirplaneSmallUp from '../icons/IconAirplaneSmallUp.svelte';
 	import MainMenuFlights from '../MainMenuFlights.svelte';
+	import CurrencyModal from './CurrencyModal.svelte';
+	import CurrencySelector from './CurrencySelector.svelte';
+	import MenuButton from './MenuButton.svelte';
+	import ThemeToggle from './ThemeToggle.svelte';
+	import IconNavArrow from '../icons/IconNavArrow.svelte';
+	import IconHotels from '../icons/IconHotels.svelte';
+	import IconRailways from '../icons/IconRailways.svelte';
 
 	interface Props {
 		class?: string;
 		onMenuClick?: () => void;
+		onCurrencyClick?: () => void;
 	}
 
-	let { class: className = '', onMenuClick }: Props = $props();
-
-	function handleCurrencyTrigger() {
-		modalWindowsState.currency.show = !modalWindowsState.currency.show;
-	}
+	let { class: className = '', onMenuClick, onCurrencyClick }: Props = $props();
 
 	const navLinks = [
-		{ url: '/how-to-get', title: 'Как добраться?' },
+		{ url: '/how-to-get', title: 'Как добраться?', icon: IconNavArrow },
 		{ url: '/flights', title: 'Авиабилеты', icon: IconAirplaneSmallUp },
-		{ url: '/hotels', title: 'Отели' },
-		{ url: '/trains', title: 'Ж/д билеты' }
+		{ url: '/hotels', title: 'Отели', icon: IconHotels },
+		{ url: '/trains', title: 'Ж/д билеты', icon: IconRailways }
 	];
 </script>
 
-<header class={cn('relative w-full border-b border-white/20 bg-transparent', className)}>
+<header
+	class={cn(
+		'relative w-full border-b border-white/20 bg-transparent',
+		modalWindowsState.mainMenu.show && 'bg-menu-root-bg',
+		className
+	)}
+>
 	<div
 		class="tablet:h-[95px] tablet:px-5 desktop:max-w-[1200px] mx-auto flex h-[70px] max-w-full items-center justify-between px-4"
 	>
@@ -40,7 +45,10 @@
 				href="/"
 				aria-label="На главную страницу"
 				title="Главная страница"
-				class="tablet:text-[34px] block text-29 font-semibold leading-[1.4] text-white no-underline"
+				class={cn(
+					'tablet:text-[34px] text-29 block font-semibold leading-[1.4] text-white no-underline transition-all',
+					modalWindowsState.mainMenu.show && 'text-menu-text-variable'
+				)}
 			>
 				LOGO
 			</a>
@@ -80,7 +88,7 @@
 					<CurrencySelector
 						currency={activeCurrency.value?.code}
 						Icon={activeCurrency.value?.Icon}
-						onClick={handleCurrencyTrigger}
+						onClick={onCurrencyClick}
 						aria-label="Выбор языка и валюты"
 					/>
 					{#if modalWindowsState.currency.show}
@@ -97,16 +105,20 @@
 </header>
 
 {#snippet navLink(href: string, title: string, IconComp?: Component)}
+	{@const isCurrent = href === page.url.pathname}
 	<a
 		{href}
 		class={cn(
-			'rounded-default flex h-10 items-center gap-[9px] whitespace-nowrap border border-white/20 px-4 py-[9px] text-[16px] font-normal leading-[1.4] text-white no-underline transition-all duration-200 hover:border-white/30 hover:bg-white/10 active:bg-white/15',
+			'rounded-default flex h-10 items-center gap-[9px] whitespace-nowrap border border-white/20 px-4 py-[9px] text-[16px] font-normal leading-[1.4] text-white no-underline',
+			'transition-all duration-200 hover:border-white/30 hover:bg-white/10 active:bg-white/15',
+			modalWindowsState.mainMenu.show &&
+				'text-menu-text-variable border-menu-text-variable/20 hover:border-menu-text-variable/30 hover:bg-menu-text-variable/10 active:bg-menu-text-variable/15',
 			href === page.url.pathname &&
 				'border-[rgba(255,255,255,0.3)] bg-[rgba(255,255,255,0.17)] backdrop-blur-sm'
 		)}
-		aria-current={href === page.url.pathname ? 'page' : undefined}
+		aria-current={isCurrent ? 'page' : undefined}
 	>
-		{#if IconComp}
+		{#if IconComp && isCurrent}
 			<IconComp aria-hidden="true" class="h-4 w-4" />
 		{/if}
 		<span>{title}</span>
