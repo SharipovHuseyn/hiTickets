@@ -35,6 +35,13 @@
 	--base-text-color: var(--black);
 	--section-bg: var(--white);
 	--accordion-bg: #f6f6f6;
+
+	/* main menu */
+	--menu-root-bg: var(--white);
+	--menu-section-bg: var(--gray-bg);
+	--menu-text-variable: var(--black);
+
+	/* footer */
 	--footer-bg: #2d2d2d;
 	--footer-section-bg: #353535;
 	--footer-accordion-active-bg: #4c4c4c;
@@ -45,6 +52,7 @@
 	--radius-sm: 9px;
 	--radius-default: 13px;
 
+	/* lang selector */
 	--hover-lang-selector-bg: #e9e9e9;
 	--active-lang-selector-bg: #e9e9e9;
 }
@@ -56,10 +64,18 @@
 	--section-bg: #343434;
 	--accordion-bg: #404040;
 	--gray-border: #4a4a4a;
+
+	/* footer */
 	--footer-bg: #242424;
 	--footer-section-bg: #2e2e2e;
 	--footer-accordion-active-bg: #3a3a3a;
 
+	/* main menu */
+	--menu-root-bg: #2d2d2d;
+	--menu-section-bg: var(--section-bg);
+	--menu-text-variable: var(--white);
+
+	/* lang selector */
 	--hover-lang-selector-bg: #3c3c3c;
 	--active-lang-selector-bg: #3c3c3c;
 
@@ -78,7 +94,7 @@
 	/* Color variables mapped to Tailwind */
 	--color-white: var(--white);
 	--color-black: var(--black);
-
+ 
 	--color-gray-100: var(--gray-100);
 	--color-gray-200: var(--gray-200);
 	--color-gray-300: var(--gray-300);
@@ -109,6 +125,12 @@
 	--color-footer-bg: var(--footer-bg);
 	--color-footer-section-bg: var(--footer-section-bg);
 	--color-footer-accordion-active-bg: var(--footer-accordion-active-bg);
+
+	/* main menu */
+	--color-menu-root-bg: var(--menu-root-bg);
+	--color-menu-section-bg: var(--menu-section-bg);
+	--color-menu-text-variable: var(--menu-text-variable);
+
 
 	/* Radius */
 	--radius-sm: var(--radius-sm);

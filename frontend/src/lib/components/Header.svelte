@@ -12,7 +12,11 @@
 	function handleMenuClick() {
 		console.log('Menu clicked');
 		// TODO: Open mobile menu
-		modalWindowsState.mainMenu.show = !modalWindowsState.mainMenu.show
+		modalWindowsState.mainMenu.show = !modalWindowsState.mainMenu.show;
+	}
+
+	function handleCurrencyTrigger() {
+		modalWindowsState.currency.show = !modalWindowsState.currency.show;
 	}
 
 	function handleLanguageClick() {
@@ -21,4 +25,4 @@
 	}
 </script>
 
-<MainHeader onMenuClick={handleMenuClick} />
+<MainHeader onMenuClick={handleMenuClick} onCurrencyClick={handleCurrencyTrigger} />
