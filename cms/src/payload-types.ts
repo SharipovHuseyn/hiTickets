@@ -442,7 +442,41 @@ export interface Country {
       [k: string]: unknown;
     } | null;
   };
-  image?: (string | null) | Media;
+  geography?: {
+    capital?:
+      | {
+          city: string;
+          id?: string | null;
+        }[]
+      | null;
+    /**
+     * Например: Europe, Asia, Americas
+     */
+    region?: string | null;
+    /**
+     * Например: Western Europe, Southern Asia
+     */
+    subregion?: string | null;
+    /**
+     * Географическая площадь страны в квадратных километрах
+     */
+    area?: number | null;
+    /**
+     * Численность населения страны
+     */
+    population?: number | null;
+  };
+  media?: {
+    image?: (string | null) | Media;
+    /**
+     * Ссылка на SVG флаг страны
+     */
+    flagSvg?: string | null;
+    /**
+     * Ссылка на PNG флаг страны
+     */
+    flagPng?: string | null;
+  };
   meta?: {
     title?: string | null;
     description?: string | null;
@@ -788,7 +822,27 @@ export interface CountriesSelect<T extends boolean = true> {
         title?: T;
         description?: T;
       };
-  image?: T;
+  geography?:
+    | T
+    | {
+        capital?:
+          | T
+          | {
+              city?: T;
+              id?: T;
+            };
+        region?: T;
+        subregion?: T;
+        area?: T;
+        population?: T;
+      };
+  media?:
+    | T
+    | {
+        image?: T;
+        flagSvg?: T;
+        flagPng?: T;
+      };
   meta?:
     | T
     | {

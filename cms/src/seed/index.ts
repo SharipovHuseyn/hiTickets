@@ -37,6 +37,25 @@ interface AirlineApiData {
 	is_lowcost: boolean
 }
 
+interface CountryApiData {
+	name: {
+		common: string
+		official: string
+		nativeName?: Record<string, { official: string; common: string }>
+	}
+	cca2: string
+	cca3: string
+	capital?: string[]
+	region: string
+	subregion: string
+	population: number
+	area: number
+	flags: {
+		svg: string
+		png: string
+	}
+}
+
 /**
  * Таблица транслитерации кириллицы в латиницу
  */
@@ -417,6 +436,128 @@ async function seedAirlines(payload: Payload, apiUrl: string): Promise<void> {
 }
 
 /**
+ * Импортирует страны из REST Countries API
+ *
+ * API: https://restcountries.com/v3.1/all
+ * Документация полей: https://gitlab.com/restcountries/restcountries/-/blob/master/FIELDS.md
+ *
+ * Используемые поля (макс. 10):
+ * - name (common, official, nativeName)
+ * - cca2 (ISO 3166-1 alpha-2)
+ * - cca3 (ISO 3166-1 alpha-3)
+ * - capital
+ * - region
+ * - subregion
+ * - population
+ * - area
+ * - flags (svg, png)
+ */
+async function seedCountries(payload: Payload, apiUrl: string): Promise<void> {
+	console.log('🌍 Начинаю импорт стран...')
+
+	const response = await fetch(apiUrl)
+	const countries: CountryApiData[] = await response.json()
+
+	console.log(`📊 Получено ${countries.length} стран`)
+
+	let created = 0
+	let updated = 0
+	let skipped = 0
+	let errors = 0
+
+	for (const country of countries) {
+		try {
+			// Проверяем, существует ли страна с таким ISO кодом
+			const existing = await payload.find({
+				collection: 'countries',
+				where: { isoCode: { equals: country.cca2 } },
+				limit: 1,
+			})
+
+			const capitalCities = country.capital || []
+
+			// Данные для создания/обновления
+			const countryData = {
+				name: country.name.common,
+				slug: generateSlug(country.name.common),
+				isoCode: country.cca2,
+				geography: {
+					capital: capitalCities.map((city) => ({ city })),
+					region: country.region,
+					subregion: country.subregion,
+					area: country.area,
+					population: country.population,
+				},
+				media: {
+					flagSvg: country.flags.svg,
+					flagPng: country.flags.png,
+				},
+			}
+
+			if (existing.docs.length > 0) {
+				// Обновляем существующую страну
+				await payload.update({
+					collection: 'countries',
+					id: existing.docs[0].id,
+					data: countryData,
+					locale: 'en',
+				})
+
+				// Обновляем русскую локализацию
+				await payload.update({
+					collection: 'countries',
+					id: existing.docs[0].id,
+					data: {
+						name: country.name.common, // Можно добавить перевод при необходимости
+					},
+					locale: 'ru',
+				})
+
+				updated++
+			} else {
+				// Создаём новую страну
+				await payload.create({
+					collection: 'countries',
+					data: countryData,
+					locale: 'en',
+				})
+
+				// Добавляем русскую локализацию
+				const createdCountry = await payload.find({
+					collection: 'countries',
+					where: { isoCode: { equals: country.cca2 } },
+					limit: 1,
+				})
+
+				if (createdCountry.docs.length > 0) {
+					await payload.update({
+						collection: 'countries',
+						id: createdCountry.docs[0].id,
+						data: {
+							name: country.name.common,
+						},
+						locale: 'ru',
+					})
+				}
+
+				created++
+			}
+
+			if ((created + updated) % 50 === 0) {
+				console.log(`✅ Обработано ${created + updated} стран...`)
+			}
+		} catch (error) {
+			errors++
+			console.error(`❌ Ошибка при обработке страны ${country.name.common} (${country.cca2}):`, error)
+		}
+	}
+
+	console.log(
+		`🌍 Импорт стран завершён: создано ${created}, обновлено ${updated}, пропущено ${skipped}, ошибок ${errors}`,
+	)
+}
+
+/**
  * Главная функция seed
  */
 export async function seed(
@@ -425,9 +566,14 @@ export async function seed(
 		cities?: string
 		airports?: string
 		airlines?: string
+		countries?: string
 	},
 ): Promise<void> {
 	console.log('🚀 Начинаю импорт данных...')
+
+	if (urls.countries) {
+		await seedCountries(payload, urls.countries)
+	}
 
 	if (urls.cities) {
 		await seedCities(payload, urls.cities)
@@ -444,4 +590,4 @@ export async function seed(
 	console.log('✅ Импорт данных завершён!')
 }
 
-export { seedCities, seedAirports, seedAirlines }
+export { seedCities, seedAirports, seedAirlines, seedCountries }

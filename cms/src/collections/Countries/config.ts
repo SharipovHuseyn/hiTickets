@@ -105,12 +105,91 @@ export const Countries: CollectionConfig = {
       ],
     },
 
-    // Медиа
+    // Географическая информация
     {
-      name: 'image',
-      type: 'upload',
-      relationTo: 'media',
-      label: 'Изображение страны',
+      name: 'geography',
+      type: 'group',
+      label: 'География',
+      fields: [
+        {
+          name: 'capital',
+          type: 'array',
+          label: 'Столица (столицы)',
+          localized: true,
+          fields: [
+            {
+              name: 'city',
+              type: 'text',
+              required: true,
+            },
+          ],
+        },
+        {
+          name: 'region',
+          type: 'text',
+          label: 'Регион',
+          localized: true,
+          admin: {
+            description: 'Например: Europe, Asia, Americas',
+          },
+        },
+        {
+          name: 'subregion',
+          type: 'text',
+          label: 'Подрегион',
+          localized: true,
+          admin: {
+            description: 'Например: Western Europe, Southern Asia',
+          },
+        },
+        {
+          name: 'area',
+          type: 'number',
+          label: 'Площадь (км²)',
+          admin: {
+            description: 'Географическая площадь страны в квадратных километрах',
+          },
+        },
+        {
+          name: 'population',
+          type: 'number',
+          label: 'Население',
+          admin: {
+            description: 'Численность населения страны',
+          },
+        },
+      ],
+    },
+
+    // Медиа и флаги
+    {
+      name: 'media',
+      type: 'group',
+      label: 'Медиа',
+      fields: [
+        {
+          name: 'image',
+          type: 'upload',
+          relationTo: 'media',
+          label: 'Изображение страны',
+        },
+        {
+          name: 'flagSvg',
+          type: 'text',
+          label: 'URL флага (SVG)',
+          admin: {
+            description: 'Ссылка на SVG флаг страны',
+          },
+        },
+        {
+          name: 'flagPng',
+          type: 'text',
+          label: 'URL флага (PNG)',
+          admin: {
+            description: 'Ссылка на PNG флаг страны',
+          },
+        },
+      ],
     },
   ],
 }
