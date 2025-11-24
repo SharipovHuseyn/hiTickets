@@ -9,6 +9,7 @@
 	import CurrencyModal from './CurrencyModal.svelte';
 	import { currencyData } from '$lib/utils';
 	import { activeCurrency, modalWindowsState } from '$lib/share.svelte';
+	import MainMenuFlights from '../MainMenuFlights.svelte';
 
 	interface Props {
 		class?: string;
@@ -29,7 +30,7 @@
 	];
 </script>
 
-<header class={cn('w-full border-b border-white/20 bg-transparent', className)}>
+<header class={cn('relative w-full border-b border-white/20 bg-transparent', className)}>
 	<div
 		class="tablet:h-[95px] tablet:px-5 desktop:max-w-[1200px] mx-auto flex h-[70px] max-w-full items-center justify-between px-4"
 	>
@@ -90,6 +91,9 @@
 			</div>
 		</div>
 	</div>
+	{#if modalWindowsState.mainMenu.show}
+		<MainMenuFlights></MainMenuFlights>
+	{/if}
 </header>
 
 {#snippet navLink(href: string, title: string, IconComp?: Component)}
