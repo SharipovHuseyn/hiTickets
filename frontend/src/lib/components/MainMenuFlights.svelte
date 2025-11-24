@@ -1,16 +1,15 @@
 <script lang="ts">
+	import { mainMenuData } from '$lib/placeholder.data';
+	import { modalWindowsState } from '$lib/share.svelte';
 	import type { Snippet } from 'svelte';
 	import { quintOut } from 'svelte/easing';
 	import { slide } from 'svelte/transition';
-	import SectionRoot from './SectionRoot.svelte';
-	import { mainMenuData } from '$lib/placeholder.data';
-	import { modalWindowsState } from '$lib/share.svelte';
-	import IconTelegram from './icons/IconTelegram.svelte';
 	import IconDzen from './icons/IconDzen.svelte';
-	import IconVK from './icons/IconVK.svelte';
 	import IconTelegramBig from './icons/IconTelegramBig.svelte';
 	import IconTelegramHuge from './icons/IconTelegramHuge.svelte';
+	import IconVK from './icons/IconVK.svelte';
 	import InputEmail from './InputEmail.svelte';
+	import SectionRoot from './SectionRoot.svelte';
 
 	let { children }: { children?: Snippet } = $props();
 
@@ -56,9 +55,21 @@
 					<span class="text-lg font-medium">Будьте в курсе всех новостей!</span>
 					<InputEmail bind:value={emailValue} />
 					<div class="flex gap-5">
-						<a href="http://telegram.org" target="_blank" rel="noopener noreferrer" class="cursor-pointer"><IconTelegramBig /></a>
-						<a href="http://vk.ru" target="_blank" rel="noopener noreferrer" class="cursor-pointer"><IconVK /></a>
-						<a href="http://dzen.ru" target="_blank" rel="noopener noreferrer" class="cursor-pointer"><IconDzen /></a>						
+						<a
+							href="http://telegram.org"
+							target="_blank"
+							rel="noopener noreferrer"
+							class="cursor-pointer"><IconTelegramBig /></a
+						>
+						<a href="http://vk.ru" target="_blank" rel="noopener noreferrer" class="cursor-pointer"
+							><IconVK /></a
+						>
+						<a
+							href="http://dzen.ru"
+							target="_blank"
+							rel="noopener noreferrer"
+							class="cursor-pointer"><IconDzen /></a
+						>
 					</div>
 				</div>
 				<a

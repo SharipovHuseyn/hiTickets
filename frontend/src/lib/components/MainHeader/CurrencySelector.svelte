@@ -26,7 +26,8 @@
 		'rounded-default gap-1.75 flex h-10 w-[77px] cursor-pointer items-center justify-center',
 		'border border-white/20 bg-transparent px-3.5 transition-all duration-200 ease-in-out',
 		'hover:border-white/30 hover:bg-white/10 active:bg-white/15',
-		modalWindowsState.currency.show && 'bg-white/15 border-white/30',
+		modalWindowsState.currency.show && 'border-white/30 bg-white/15',
+		modalWindowsState.mainMenu.show && 'border-menu-text-variable/20',
 		className
 	)}
 	onclick={onClick}
@@ -39,5 +40,10 @@
 	{#if Icon}
 		<span class="text-sm font-normal leading-[1.4] text-white"><Icon /></span>
 	{/if}
-	<span class="text-sm font-normal leading-[1.4] text-white">{currency}</span>
+	<span
+		class={cn(
+			'text-sm font-normal leading-[1.4] text-white',
+			modalWindowsState.mainMenu.show && 'text-menu-text-variable'
+		)}>{currency}</span
+	>
 </button>

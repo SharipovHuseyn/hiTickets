@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { activeCurrency, modalWindowsState } from '$lib/share.svelte';
 	import type { Currency } from '$lib/types';
-	import { initialCurrency, localStorageKeys } from '$lib/utils';
-	import { onMount, type Component } from 'svelte';
+	import { localStorageKeys } from '$lib/utils';
+	import { type Component } from 'svelte';
 	import { fade } from 'svelte/transition';
 	import IconCheckmark from '../icons/IconCheckmark.svelte';
 	import IconModalCloseX from '../icons/IconModalCloseX.svelte';
