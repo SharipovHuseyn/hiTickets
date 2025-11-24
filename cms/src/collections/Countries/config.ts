@@ -1,32 +1,116 @@
-import type { GlobalConfig } from 'payload'
+import type { CollectionConfig } from 'payload'
 
-export const Countries: GlobalConfig = {
-	slug: 'countries',
-	admin: {
-		description: 'Страны',
-	},
-	access: {
-		read: () => true,
-	},
-	fields: [
-		{
-			name: 'countries',
-			type: 'array',
-			label: 'Страны',
-			fields: [
-				{
-					name: 'name',
-					type: 'text',
-					required: true,
-					label: 'Название страны',
-				},
-				{
-					name: 'slug',
-					type: 'text',
-					required: true,
-					label: 'Slug',
-				},
-			],
-		},
-	],
+export const Countries: CollectionConfig = {
+  slug: 'countries',
+  admin: {
+    description: 'Страны',
+    useAsTitle: 'name',
+    group: 'Авиабилеты',
+  },
+  access: {
+    read: () => true,
+  },
+  fields: [
+    // Основная информация
+    {
+      name: 'name',
+      type: 'text',
+      required: true,
+      label: 'Название страны',
+      localized: true,
+    },
+    {
+      name: 'slug',
+      type: 'text',
+      required: true,
+      label: 'Slug',
+      unique: true,
+      index: true,
+    },
+    {
+      name: 'isoCode',
+      type: 'text',
+      required: true,
+      label: 'ISO код страны',
+      admin: {
+        description: 'Двухбуквенный код ISO 3166-1 alpha-2. Например: RU, US, DE',
+      },
+    },
+
+    // Статистика
+    {
+      name: 'statistics',
+      type: 'group',
+      label: 'Статистика',
+      fields: [
+        {
+          name: 'directFlights',
+          type: 'number',
+          label: 'Количество прямых рейсов',
+          admin: {
+            description: 'Например: 142 прямых рейса в Таиланд',
+          },
+        },
+        {
+          name: 'directFlightsFromCities',
+          type: 'number',
+          label: 'Прямых рейсов из городов',
+          admin: {
+            description: 'Например: Прямые рейсы в Таиланд летают из 142 городов',
+          },
+        },
+        {
+          name: 'airlinesCount',
+          type: 'number',
+          label: 'Количество авиакомпаний',
+          admin: {
+            description: 'Например: В Таиланд летает 121 авиакомпания',
+          },
+        },
+        {
+          name: 'airportsCount',
+          type: 'number',
+          label: 'Количество аэропортов',
+          admin: {
+            description: 'Например: 27 аэропортов Таиланда',
+          },
+        },
+      ],
+    },
+
+    // Контент "Самое интересное о стране"
+    {
+      name: 'about',
+      type: 'group',
+      label: 'О стране',
+      fields: [
+        {
+          name: 'title',
+          type: 'text',
+          label: 'Заголовок',
+          localized: true,
+          admin: {
+            placeholder: 'Самое интересное о стране {countryName}',
+          },
+        },
+        {
+          name: 'description',
+          type: 'richText',
+          label: 'Описание',
+          localized: true,
+          admin: {
+            description: 'Основной текст о стране',
+          },
+        },
+      ],
+    },
+
+    // Медиа
+    {
+      name: 'image',
+      type: 'upload',
+      relationTo: 'media',
+      label: 'Изображение страны',
+    },
+  ],
 }

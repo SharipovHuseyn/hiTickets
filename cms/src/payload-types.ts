@@ -73,6 +73,8 @@ export interface Config {
     'direction-slides': DirectionSlide;
     'blog-categories': BlogCategory;
     'blog-articles': BlogArticle;
+    cities: City;
+    countries: Country;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
     'payload-migrations': PayloadMigration;
@@ -85,6 +87,8 @@ export interface Config {
     'direction-slides': DirectionSlidesSelect<false> | DirectionSlidesSelect<true>;
     'blog-categories': BlogCategoriesSelect<false> | BlogCategoriesSelect<true>;
     'blog-articles': BlogArticlesSelect<false> | BlogArticlesSelect<true>;
+    cities: CitiesSelect<false> | CitiesSelect<true>;
+    countries: CountriesSelect<false> | CountriesSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
     'payload-migrations': PayloadMigrationsSelect<false> | PayloadMigrationsSelect<true>;
@@ -98,8 +102,6 @@ export interface Config {
     'terms-of-use': TermsOfUse;
     'flight-navigation': FlightNavigation;
     'air-routes': AirRoute;
-    countries: Country;
-    cities: City;
     airlines: Airline;
     airports: Airport;
   };
@@ -109,8 +111,6 @@ export interface Config {
     'terms-of-use': TermsOfUseSelect<false> | TermsOfUseSelect<true>;
     'flight-navigation': FlightNavigationSelect<false> | FlightNavigationSelect<true>;
     'air-routes': AirRoutesSelect<false> | AirRoutesSelect<true>;
-    countries: CountriesSelect<false> | CountriesSelect<true>;
-    cities: CitiesSelect<false> | CitiesSelect<true>;
     airlines: AirlinesSelect<false> | AirlinesSelect<true>;
     airports: AirportsSelect<false> | AirportsSelect<true>;
   };
@@ -289,6 +289,133 @@ export interface BlogArticle {
   createdAt: string;
 }
 /**
+ * Города
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "cities".
+ */
+export interface City {
+  id: string;
+  name: string;
+  slug: string;
+  /**
+   * Например: HKT
+   */
+  iataCode: string;
+  /**
+   * Например: Phuket International Airport
+   */
+  fullName?: string | null;
+  country?: string | null;
+  statistics?: {
+    /**
+     * Например: Прямые рейсы на Пхукет летают из 57 городов
+     */
+    directFlightsFromCities?: number | null;
+    /**
+     * Например: На Пхукет летает 46 авиакомпаний
+     */
+    airlinesCount?: number | null;
+  };
+  about?: {
+    title?: string | null;
+    /**
+     * Основной текст о городе
+     */
+    description?: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    } | null;
+  };
+  image?: (string | null) | Media;
+  meta?: {
+    title?: string | null;
+    description?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (string | null) | Media;
+  };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Страны
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "countries".
+ */
+export interface Country {
+  id: string;
+  name: string;
+  slug: string;
+  /**
+   * Двухбуквенный код ISO 3166-1 alpha-2. Например: RU, US, DE
+   */
+  isoCode: string;
+  statistics?: {
+    /**
+     * Например: 142 прямых рейса в Таиланд
+     */
+    directFlights?: number | null;
+    /**
+     * Например: Прямые рейсы в Таиланд летают из 142 городов
+     */
+    directFlightsFromCities?: number | null;
+    /**
+     * Например: В Таиланд летает 121 авиакомпания
+     */
+    airlinesCount?: number | null;
+    /**
+     * Например: 27 аэропортов Таиланда
+     */
+    airportsCount?: number | null;
+  };
+  about?: {
+    title?: string | null;
+    /**
+     * Основной текст о стране
+     */
+    description?: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    } | null;
+  };
+  image?: (string | null) | Media;
+  meta?: {
+    title?: string | null;
+    description?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (string | null) | Media;
+  };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-locked-documents".
  */
@@ -318,6 +445,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'blog-articles';
         value: string | BlogArticle;
+      } | null)
+    | ({
+        relationTo: 'cities';
+        value: string | City;
+      } | null)
+    | ({
+        relationTo: 'countries';
+        value: string | Country;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -447,6 +582,72 @@ export interface BlogArticlesSelect<T extends boolean = true> {
   excerpt?: T;
   slug?: T;
   content?: T;
+  meta?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "cities_select".
+ */
+export interface CitiesSelect<T extends boolean = true> {
+  name?: T;
+  slug?: T;
+  iataCode?: T;
+  fullName?: T;
+  country?: T;
+  statistics?:
+    | T
+    | {
+        directFlightsFromCities?: T;
+        airlinesCount?: T;
+      };
+  about?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+      };
+  image?: T;
+  meta?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "countries_select".
+ */
+export interface CountriesSelect<T extends boolean = true> {
+  name?: T;
+  slug?: T;
+  isoCode?: T;
+  statistics?:
+    | T
+    | {
+        directFlights?: T;
+        directFlightsFromCities?: T;
+        airlinesCount?: T;
+        airportsCount?: T;
+      };
+  about?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+      };
+  image?: T;
   meta?:
     | T
     | {
@@ -703,42 +904,6 @@ export interface AirRoute {
   createdAt?: string | null;
 }
 /**
- * Страны
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "countries".
- */
-export interface Country {
-  id: string;
-  countries?:
-    | {
-        name: string;
-        slug: string;
-        id?: string | null;
-      }[]
-    | null;
-  updatedAt?: string | null;
-  createdAt?: string | null;
-}
-/**
- * Города
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "cities".
- */
-export interface City {
-  id: string;
-  cities?:
-    | {
-        name: string;
-        slug: string;
-        id?: string | null;
-      }[]
-    | null;
-  updatedAt?: string | null;
-  createdAt?: string | null;
-}
-/**
  * Авиакомпании
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -924,38 +1089,6 @@ export interface FlightNavigationSelect<T extends boolean = true> {
  */
 export interface AirRoutesSelect<T extends boolean = true> {
   routes?:
-    | T
-    | {
-        name?: T;
-        slug?: T;
-        id?: T;
-      };
-  updatedAt?: T;
-  createdAt?: T;
-  globalType?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "countries_select".
- */
-export interface CountriesSelect<T extends boolean = true> {
-  countries?:
-    | T
-    | {
-        name?: T;
-        slug?: T;
-        id?: T;
-      };
-  updatedAt?: T;
-  createdAt?: T;
-  globalType?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "cities_select".
- */
-export interface CitiesSelect<T extends boolean = true> {
-  cities?:
     | T
     | {
         name?: T;
