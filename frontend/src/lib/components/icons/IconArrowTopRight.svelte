@@ -1,6 +1,6 @@
 <script lang="ts">
 	interface Props {
-		color: string | null;
+		color?: string;
 	}
 
 	let { color = '#1A63FF', ...props }: Props = $props();

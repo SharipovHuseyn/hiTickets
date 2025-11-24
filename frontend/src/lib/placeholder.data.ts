@@ -386,7 +386,7 @@ export const mainMenuData = [
 	{
 		title: 'Полезное',
 		url: '/flights',
-		image: { url: '/menu-placeholder.png', alt: 'Полезное' },
+		image: { url: '/menu-usefull.png', alt: 'Полезное' },
 		items: [
 			{ name: 'О сервисе', url: '/about' },
 			{ name: 'Реклама', url: '/advertising' },
@@ -400,7 +400,7 @@ export const mainMenuData = [
 	{
 		title: 'Авиабилеты',
 		url: '/flights',
-		image: { url: '/menu-placeholder.png', alt: 'Авиабилеты' },
+		image: { url: '/menu-flights.png', alt: 'Авиабилеты' },
 		items: [
 			{ name: 'Авиакомпании', url: '/airlines' },
 			{ name: 'Страны', url: '/countries' },
@@ -412,7 +412,7 @@ export const mainMenuData = [
 	{
 		title: 'Отели',
 		url: '/hotels',
-		image: { url: '/menu-placeholder.png', alt: 'Отели' },
+		image: { url: '/menu-hotels.png', alt: 'Отели' },
 		items: [
 			{ name: 'Отели по странам', url: '/hotels/countries' },
 			{ name: 'Отели по городам', url: '/hotels/cities' }
@@ -421,13 +421,13 @@ export const mainMenuData = [
 	{
 		title: 'Автобусы',
 		url: '/buses',
-		image: { url: '/menu-placeholder.png', alt: 'Автобусы' },
+		image: { url: '/menu-bus.png', alt: 'Автобусы' },
 		items: [{ name: 'Маршруты', url: '/buses/routes' }]
 	},
 	{
 		title: 'Ж/Д билеты',
 		url: '/trains',
-		image: { url: '/menu-placeholder.png', alt: 'Ж/Д билеты' },
+		image: { url: '/menu-railways.png', alt: 'Ж/Д билеты' },
 		items: [
 			{ name: 'Поезда', url: '/trains/list' },
 			{ name: 'Маршруты', url: '/trains/routes' },
@@ -437,7 +437,7 @@ export const mainMenuData = [
 	{
 		title: 'Как добраться?',
 		url: '/routes',
-		image: { url: '/menu-placeholder.png', alt: 'Как добраться?' },
+		image: { url: '/menu-routes.png', alt: 'Как добраться?' },
 		items: [{ name: 'Маршруты', url: '/routes' }]
 	}
 ];

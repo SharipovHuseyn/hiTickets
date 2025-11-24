@@ -137,6 +137,7 @@
 	--radius-default: var(--radius-default);
 
 	/* Font Size */
+	--text-13: 13px;
 	--text-22: 22px;
 	--text-23: 23px;
 	--text-28: 28px;
