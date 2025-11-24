@@ -286,10 +286,11 @@ export const seoDataAirports = {
 
 export const seoDataAirportSherem = {
 	title: 'Аэропорт Шереметьево (SVO), Россия',
-	content: 'Аэропорт Шереметьево — один из крупнейших и самых загруженных аэропортов России, обеспечивающий как внутренние, так и международные перелёты. Он расположен всего в 29 км к северо-западу от центра Москвы и соединяет столицу с более чем 200 направлениями по всему миру. Шереметьево имеет несколько современных терминалов с удобной инфраструктурой: магазины, рестораны, лаунж-зоны и бизнес-залы. Аэропорт обслуживает более 36 авиакомпаний, среди которых',
+	content:
+		'Аэропорт Шереметьево — один из крупнейших и самых загруженных аэропортов России, обеспечивающий как внутренние, так и международные перелёты. Он расположен всего в 29 км к северо-западу от центра Москвы и соединяет столицу с более чем 200 направлениями по всему миру. Шереметьево имеет несколько современных терминалов с удобной инфраструктурой: магазины, рестораны, лаунж-зоны и бизнес-залы. Аэропорт обслуживает более 36 авиакомпаний, среди которых',
 	imgUrl: '/seo-airport.png',
 	imgAlt: 'Аэропорт Шереметьево'
-}
+};
 
 export const seoDataFlights = {
 	title: 'Купить авиабилеты онлайн — быстрый поиск по всем авиакомпаниям',
@@ -376,5 +377,67 @@ export const cardsData = [
 		description: 'Планируйте поездку легко — финальная стоимость известна сразу, без комиссий',
 		icon: IconStarWithMark,
 		link: { title: null, url: null }
+	}
+];
+
+// ----- MAIN MENU -----
+
+export const mainMenuData = [
+	{
+		title: 'Полезное',
+		url: '/flights',
+		image: { url: '/menu-placeholder.png', alt: 'Полезное' },
+		items: [
+			{ name: 'О сервисе', url: '/about' },
+			{ name: 'Реклама', url: '/advertising' },
+			{ name: 'Журнал', url: '/blog' },
+			{ name: 'Способы оплаты', url: '/payment-methods' },
+			{ name: 'Вакансии', url: '/careers' },
+			{ name: 'Наши парнёры', url: '/partners' },
+			{ name: 'Контакты', url: '/contacts' }
+		]
+	},
+	{
+		title: 'Авиабилеты',
+		url: '/flights',
+		image: { url: '/menu-placeholder.png', alt: 'Авиабилеты' },
+		items: [
+			{ name: 'Авиакомпании', url: '/airlines' },
+			{ name: 'Страны', url: '/countries' },
+			{ name: 'Города', url: '/cities' },
+			{ name: 'Аэропорты', url: '/airports' },
+			{ name: 'Маршруты', url: '/routes' }
+		]
+	},
+	{
+		title: 'Отели',
+		url: '/hotels',
+		image: { url: '/menu-placeholder.png', alt: 'Отели' },
+		items: [
+			{ name: 'Отели по странам', url: '/hotels/countries' },
+			{ name: 'Отели по городам', url: '/hotels/cities' }
+		]
+	},
+	{
+		title: 'Автобусы',
+		url: '/buses',
+		image: { url: '/menu-placeholder.png', alt: 'Автобусы' },
+		items: [{ name: 'Маршруты', url: '/buses/routes' }]
+	},
+	{
+		title: 'Ж/Д билеты',
+		url: '/trains',
+		image: { url: '/menu-placeholder.png', alt: 'Ж/Д билеты' },
+		items: [
+			{ name: 'Поезда', url: '/trains/list' },
+			{ name: 'Маршруты', url: '/trains/routes' },
+			{ name: 'Вокзалы', url: '/trains/stations' }
+		]
+	},
+	{
+		title: 'Как добраться?',
+		url: '/routes',
+		image: { url: '/menu-placeholder.png', alt: 'Как добраться?' },
+		items: [{ name: 'Маршруты', url: '/routes' }]
 	}
 ];

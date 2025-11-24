@@ -26,7 +26,7 @@
 
 <!-- DESKTOP POPUP LIST -->
 <div
-	class="tablet:block tablet:right-0 tablet:top-12.5 tablet:w-86 bg-gray-bg absolute z-20 hidden w-full overflow-hidden rounded-sm text-sm"
+	class="tablet:block tablet:right-0 tablet:top-12.5 tablet:w-86 bg-gray-bg absolute z-120 hidden w-full overflow-hidden rounded-sm text-sm"
 	transition:fade={{ delay: 50, duration: 300 }}
 >
 	{@render modalContent()}
