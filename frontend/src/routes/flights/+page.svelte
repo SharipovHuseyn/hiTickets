@@ -86,7 +86,7 @@ import IconArrowRight from '$lib/components/icons/IconArrowRight.svelte';
 			class=" tablet:gap-4 tablet:grid-cols-2 desktop:grid-cols-4 mb-2.5 grid grid-cols-1 gap-2.5"
 		>
 			{#each countryCards as card}
-				<CountryCard href="/" country={card.name} imgSrc={card.img} price={card.price} />
+				<CountryCard href="/" name={card.name} imgSrc={card.img} price={card.price} />
 			{/each}
 			<CountriesButton class="grow" href="/countries" />
 		</div>
