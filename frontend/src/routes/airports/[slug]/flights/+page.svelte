@@ -140,35 +140,35 @@
 					class="rounded-default desktop:h-[200px] group flex flex-col border border-gray-100 p-4"
 				>
 					<span class="mb-8"><IconAirplateWithClock /></span>
-					<span class="group-hover:text-accent-blue text-31 mb-1 font-semibold">68</span>
+					<span class="group-hover:text-accent-blue text-31 mb-1 font-semibold">{data.airport.statistics?.countriesCount ?? '-'}</span>
 					<span>стран летают в {data.airport?.iataCode ?? '-'}</span>
 				</div>
 				<div
 					class="rounded-default desktop:h-[200px] group flex flex-col border border-gray-100 p-4"
 				>
 					<span class="mb-8"><IconArrowDownWithPercent /></span>
-					<span class="group-hover:text-accent-blue text-31 mb-1 font-semibold">36</span>
+					<span class="group-hover:text-accent-blue text-31 mb-1 font-semibold">{data.airport.statistics?.airlinesCount ?? '-'}</span>
 					<span>Авиакомпании летящие в {data.airport?.iataCode ?? '-'}</span>
 				</div>
 				<div
 					class="rounded-default desktop:h-[200px] group flex flex-col border border-gray-100 p-4"
 				>
 					<span class="mb-8"><IconCurrencySymbolCircle /></span>
-					<span class="group-hover:text-accent-blue text-31 mb-1 font-semibold">230</span>
+					<span class="group-hover:text-accent-blue text-31 mb-1 font-semibold">{data.airport.statistics?.directFlightsFrom ?? '-'}</span>
 					<span>Прямые рейсы из {data.airport?.name ?? '-'}</span>
 				</div>
 				<div
 					class="rounded-default desktop:h-[200px] group flex flex-col border border-gray-100 p-4"
 				>
 					<span class="mb-8"><IconSunFilled45 /></span>
-					<span class="group-hover:text-accent-blue text-31 mb-1 font-semibold">194</span>
+					<span class="group-hover:text-accent-blue text-31 mb-1 font-semibold">{data.airport.statistics?.directFlightsTo ?? '-'}</span>
 					<span>Прямые рейсы в {data.airport?.name ?? '-'}</span>
 				</div>
 				<div
 					class="rounded-default desktop:h-[200px] group flex flex-col border border-gray-100 p-4"
 				>
 					<span class="mb-8"><IconMoonFilled45 /></span>
-					<span class="group-hover:text-accent-blue text-31 mb-1 font-semibold">139</span>
+					<span class="group-hover:text-accent-blue text-31 mb-1 font-semibold">{data.airport.statistics?.citiesCount ?? '-'}</span>
 					<span>городов летают в {data.airport?.iataCode ?? '-'}</span>
 				</div>
 			</div>
