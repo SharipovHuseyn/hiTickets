@@ -9,13 +9,21 @@
 		className?: string;
 	}
 	let { href, name, code, logo }: Props = $props();
+	let showFallback = $state(false);
+	const imgUrl = logo ? logo : `https://pics.avs.io/200/200/${code}.png`;
 </script>
 
 <MicroCardRoot {href} className="flex flex-row gap-3 px-6.25 py-5 desktop:px-5.25 desktop:py-4.25">
 	<div class="relative size-10 shrink-0">
-		{#if logo}
-			<img src={logo} alt={name} class="absolute inset-0 h-full w-full rounded-full object-cover" />
-		{:else}
+		{#if imgUrl}
+			<img
+				src={imgUrl}
+				alt={name}
+				class="absolute inset-0 h-full w-full rounded-full object-cover"
+				onerror={() => (showFallback = true)}
+			/>
+		{/if}
+		{#if showFallback || !imgUrl}
 			<div
 				class="bg-active-blue absolute inset-0 flex h-full w-full items-center justify-center rounded-full object-cover font-normal text-white"
 			>
@@ -25,12 +33,12 @@
 	</div>
 	<div class="relative flex min-h-px min-w-px flex-1 flex-col items-start">
 		<p
-			class="p4 text-left text-base-text group-hover:text-hover-blue group-active:text-active-blue overflow-hidden overflow-ellipsis text-sm font-medium leading-[22px]"
+			class="p4 text-base-text group-hover:text-hover-blue group-active:text-active-blue overflow-hidden overflow-ellipsis text-left text-sm font-medium leading-[22px]"
 		>
 			{name}
 		</p>
 		<span
-			class="overflow-hidden overflow-ellipsis text-sm font-normal leading-[22px] text-gray-500 text-left"
+			class="overflow-hidden overflow-ellipsis text-left text-sm font-normal leading-[22px] text-gray-500"
 		>
 			{code}
 		</span>
