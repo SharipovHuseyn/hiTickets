@@ -3,12 +3,15 @@
 	import AlphaLink from './AlphaLink.svelte';
 	import { englishAlphabetUpper, russianAlphabetUpper } from './constant';
 
-	let { selectedValue = $bindable(), onClick }: { selectedValue: string; onClick?: () => void } =
-		$props();
+	let {
+		selectedValue = $bindable(),
+		onClick,
+		values
+	}: { selectedValue: string; onClick?: () => void; values: any[] } = $props();
 	let selectedName = $derived<string | undefined>(selectedValue);
 </script>
 
-<div class="gap-1.75 flex max-w-full flex-col overflow-x-auto custom-scrollbar pb-2.75">
+<div class="gap-1.75 custom-scrollbar pb-2.75 flex max-w-full flex-col overflow-x-auto">
 	<AlphabetLine>
 		{#each russianAlphabetUpper as char}
 			<AlphaLink
@@ -17,6 +20,7 @@
 				onClick={() => {
 					((selectedValue = char), onClick?.());
 				}}
+				disabled={!values.some((v) => v[0].toLowerCase() === char.toLowerCase())}
 			/>
 		{/each}
 	</AlphabetLine>
@@ -34,19 +38,19 @@
 </div>
 
 <style>
-    .custom-scrollbar:global(::-webkit-scrollbar) {
-        height: 4px; 
-        width: 4px;
-    }
+	.custom-scrollbar:global(::-webkit-scrollbar) {
+		height: 4px;
+		width: 4px;
+	}
 
-    .custom-scrollbar:global(::-webkit-scrollbar-track) {
-        background: #DCE9FF;
-        border-radius: 2px;
+	.custom-scrollbar:global(::-webkit-scrollbar-track) {
+		background: #dce9ff;
+		border-radius: 2px;
 		margin-top: 11px;
-    }
+	}
 
-    .custom-scrollbar:global(::-webkit-scrollbar-thumb) {
-        background-color: var(--accent-blue, #007bff); 
-        border-radius: 6px;
-    }
+	.custom-scrollbar:global(::-webkit-scrollbar-thumb) {
+		background-color: var(--accent-blue, #007bff);
+		border-radius: 6px;
+	}
 </style>
