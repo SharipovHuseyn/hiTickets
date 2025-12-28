@@ -58,7 +58,10 @@
 		<MicroCardsGrid>
 			{#if filteredCountries}
 				{#each filteredCountries.slice(0, visibleCount) as country (country.id)}
-					<CountryCard countryName={country.name} />
+					<CountryCard
+						href={`/countries/${country.slug}/flights`}
+						countryName={country.name}
+					/>
 				{/each}
 			{/if}
 		</MicroCardsGrid>

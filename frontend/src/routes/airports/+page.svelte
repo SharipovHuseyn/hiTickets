@@ -57,7 +57,11 @@
 			<MicroCardsGrid>
 			{#if filteredAirports}
 				{#each filteredAirports.slice(0, visibleCount) as airport (airport.id)}
-					<AirportCard airportCity={airport.city} airportName={airport.name} />
+					<AirportCard
+						href={`/airports/${airport.slug}/flights`}
+						airportCity={airport.city}
+						airportName={airport.name}
+					/>
 				{/each}
 			{/if}
 			</MicroCardsGrid>
