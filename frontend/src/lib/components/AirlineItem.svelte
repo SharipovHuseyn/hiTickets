@@ -12,6 +12,8 @@
 	}
 
 	let { href, name, code, logo, showArrow = false, className }: Props = $props();
+	let showFallback = $state(false);
+	const imgUrl = logo ? logo : `https://pics.avs.io/200/200/${code}.png`;
 </script>
 
 <a
@@ -21,16 +23,24 @@
 		className
 	)}
 >
-	<div class="relative size-10 shrink-0">
-		{#if logo}
-			<img src={logo} alt={name} class="absolute inset-0 h-full w-full rounded-full object-cover" />
-		{:else}
-			<div
-				class="bg-active-blue absolute inset-0 flex h-full w-full items-center justify-center rounded-full object-cover font-normal text-white"
-			>
-				{code}
-			</div>
-		{/if}
+	<div class="relative flex size-10 shrink-0 items-center justify-center">
+		<div class="relative size-10 shrink-0">
+			{#if imgUrl}
+				<img
+					src={imgUrl}
+					alt={name}
+					class="absolute inset-0 h-full w-full rounded-full object-cover"
+					onerror={() => (showFallback = true)}
+				/>
+			{/if}
+			{#if showFallback || !imgUrl}
+				<div
+					class="bg-active-blue absolute inset-0 flex h-full w-full items-center justify-center rounded-full object-cover font-normal text-white"
+				>
+					{code}
+				</div>
+			{/if}
+		</div>
 	</div>
 	<div class="relative flex min-h-px min-w-px flex-1 flex-col">
 		<p
