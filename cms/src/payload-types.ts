@@ -519,6 +519,10 @@ export interface Airport {
     lon?: number | null;
   };
   flightable?: boolean | null;
+  /**
+   * Внутренний код станции в Яндекс.Расписаниях. Автоматически запрашивается при первом обращении к аэропорту через API.
+   */
+  yandexCode?: string | null;
   meta?: {
     title?: string | null;
     description?: string | null;
@@ -871,6 +875,7 @@ export interface AirportsSelect<T extends boolean = true> {
         lon?: T;
       };
   flightable?: T;
+  yandexCode?: T;
   meta?:
     | T
     | {

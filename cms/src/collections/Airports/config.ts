@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { fetchYandexStationCode } from './utils/fetchYandexCode'
 
 export const Airports: CollectionConfig = {
 	slug: 'airports',
@@ -9,6 +10,37 @@ export const Airports: CollectionConfig = {
 	},
 	access: {
 		read: () => true,
+	},
+	hooks: {
+		afterRead: [
+			async ({ doc, req }) => {
+				// Проверяем, есть ли уже код Яндекса
+				if (!doc.yandexCode && doc.iataCode) {
+					try {
+						// Запрашиваем код у Яндекса
+						const yandexCode = await fetchYandexStationCode(doc.iataCode)
+
+						if (yandexCode && req.payload) {
+							// Сохраняем код в базе данных
+							await req.payload.update({
+								collection: 'airports',
+								id: doc.id,
+								data: {
+									yandexCode,
+								},
+							})
+
+							// Обновляем текущий документ
+							doc.yandexCode = yandexCode
+						}
+					} catch (error) {
+						console.error(`Ошибка при получении кода Яндекса для аэропорта ${doc.iataCode}:`, error)
+					}
+				}
+
+				return doc
+			},
+		],
 	},
 	fields: [
 		{
@@ -87,6 +119,15 @@ export const Airports: CollectionConfig = {
 			type: 'checkbox',
 			label: 'Доступен для полётов',
 			defaultValue: true,
+		},
+		{
+			name: 'yandexCode',
+			type: 'text',
+			label: 'Яндекс код станции',
+			admin: {
+				description: 'Внутренний код станции в Яндекс.Расписаниях. Автоматически запрашивается при первом обращении к аэропорту через API.',
+				readOnly: true,
+			},
 		},
 	],
 }
