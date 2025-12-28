@@ -29,7 +29,8 @@ async function getCountryBySlug(slug: string, locale?: LocaleOption): Promise<Co
 				equals: slug
 			}
 		},
-		limit: 1
+		limit: 1,
+		pagination: false
 	});
 }
 

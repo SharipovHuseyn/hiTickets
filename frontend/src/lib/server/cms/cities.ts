@@ -30,7 +30,8 @@ async function getCityBySlug(slug: string, locale?: LocaleOption): Promise<City 
 				equals: slug
 			}
 		},
-		limit: 1
+		limit: 1,
+		pagination: false
 	});
 }
 

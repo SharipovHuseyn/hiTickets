@@ -27,7 +27,8 @@ async function getAirportBySlug(slug: string, locale?: LocaleOption): Promise<Ai
 				equals: slug
 			}
 		},
-		limit: 1
+		limit: 1,
+		pagination: false
 	});
 }
 
