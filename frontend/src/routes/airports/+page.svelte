@@ -1,5 +1,6 @@
 <script lang="ts">
 	import AlphabetFilter from '$lib/components/AlphabetSearch/AlphabetFilter.svelte';
+	import BoundaryError from '$lib/components/BoundaryError.svelte';
 	import Breadcrumbs from '$lib/components/Breadcrumbs.svelte';
 	import FlightsNavigationBlock from '$lib/components/FlightsNavigationBlock.svelte';
 	import GhostButton from '$lib/components/GhostButton.svelte';
