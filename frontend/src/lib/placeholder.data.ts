@@ -285,11 +285,12 @@ export const seoDataAirports = {
 };
 
 export const seoDataAirportSherem = {
-	title: 'Аэропорт Шереметьево (SVO), Россия',
+	title: ({ airport, iataCode, country }: { airport: string; iataCode: string; country: string }) =>
+		`Аэропорт ${airport} (${iataCode}), ${country}`,
 	content:
 		'Аэропорт Шереметьево — один из крупнейших и самых загруженных аэропортов России, обеспечивающий как внутренние, так и международные перелёты. Он расположен всего в 29 км к северо-западу от центра Москвы и соединяет столицу с более чем 200 направлениями по всему миру. Шереметьево имеет несколько современных терминалов с удобной инфраструктурой: магазины, рестораны, лаунж-зоны и бизнес-залы. Аэропорт обслуживает более 36 авиакомпаний, среди которых',
 	imgUrl: '/seo-airport.png',
-	imgAlt: 'Аэропорт Шереметьево'
+	imgAlt: ({ airport }: { airport: string }) => `Аэропорт ${airport}`
 };
 
 export const seoDataFlights = {
