@@ -9,6 +9,8 @@ services:
       PAYLOAD_SECRET: ${PAYLOAD_SECRET}
       PAYLOAD_HOST: ${PAYLOAD_HOST}
       PAYLOAD_LOADBALANCER_PORT: ${PAYLOAD_LOADBALANCER_PORT}
+      YANDEX_RASP_API_KEY: ${YANDEX_RASP_API_KEY}
+    restart: unless-stopped
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.payload=Host(`${PAYLOAD_HOST}`)"
