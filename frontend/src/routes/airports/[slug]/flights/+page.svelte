@@ -10,6 +10,7 @@
 	import SearchTicketsButton from '$lib/components/SearchTicketsButton.svelte';
 	import SectionRoot from '$lib/components/SectionRoot.svelte';
 	import SectionTitle from '$lib/components/SectionTitle.svelte';
+	import BoundaryError from '$lib/components/BoundaryError.svelte';
 	import {
 		airlines,
 		airports,
@@ -29,7 +30,11 @@
 	const flightNavItems = [countries, cities, airlines, airports, routes];
 </script>
 
-<MainRoot>
+<svelte:boundary>
+	{#snippet onerror(error)}
+		<BoundaryError {error}/>
+	{/snippet}
+	<MainRoot>
 	<SectionRoot className="flex justify-center">
 		<PageTitle
 			title={`Онлайн табло аэропорта ${data.slug}: вылет и прилет`}
@@ -178,4 +183,5 @@
 			]}
 		/>
 	</SectionRoot>
-</MainRoot>
+	</MainRoot>
+</svelte:boundary>

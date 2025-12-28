@@ -18,6 +18,7 @@ import IconArrowRight from '$lib/components/icons/IconArrowRight.svelte';
 	import InfoBlockSEO from '$lib/components/MainPageSeoBlock.svelte';
 	import FlightsNavigationBlock from '$lib/components/FlightsNavigationBlock.svelte';
 	import Breadcrumbs from '$lib/components/Breadcrumbs.svelte';
+	import BoundaryError from '$lib/components/BoundaryError.svelte';
 	import {
 		seoDataFlights,
 		countries,
@@ -35,10 +36,14 @@ import IconArrowRight from '$lib/components/icons/IconArrowRight.svelte';
 
 </script>
 
-<!-- gap-[80px] -->
-<main
-	class="tablet:px-5 tablet:space-y-13.75 desktop:px-0 desktop:pt-20 mx-auto flex flex-col space-y-20 px-4 pt-12"
->
+<svelte:boundary>
+	{#snippet onerror(error)}
+		<BoundaryError {error}/>
+	{/snippet}
+	<!-- gap-[80px] -->
+	<main
+		class="tablet:px-5 tablet:space-y-13.75 desktop:px-0 desktop:pt-20 mx-auto flex flex-col space-y-20 px-4 pt-12"
+	>
 	<!-- Преимущества -->
 	<SectionRoot aria-labelledby="title-benefits">
 		<div class="mb-[25px] flex flex-col gap-[13px] text-center">
@@ -174,7 +179,8 @@ import IconArrowRight from '$lib/components/icons/IconArrowRight.svelte';
 			]}
 		/>
 	</SectionRoot>
-</main>
+	</main>
+</svelte:boundary>
 
 {#snippet qaItem(id: string | number, title: string, content: string)}
 	<div class="flex flex-col gap-2.5 py-5">

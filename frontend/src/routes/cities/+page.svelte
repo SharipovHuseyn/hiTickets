@@ -11,6 +11,7 @@
 	import PictureSeoBlock from '$lib/components/PictureSeoBlock.svelte';
 	import SearchSimple from '$lib/components/SearchFormSimple/SearchSimple.svelte';
 	import SectionRoot from '$lib/components/SectionRoot.svelte';
+	import BoundaryError from '$lib/components/BoundaryError.svelte';
 	import {
 		airlines,
 		airports,
@@ -31,7 +32,11 @@
 	const flightNavItems = [countries, cities, airlines, airports, routes];
 </script>
 
-<MainRoot>
+<svelte:boundary>
+	{#snippet onerror(error)}
+		<BoundaryError {error}/>
+	{/snippet}
+	<MainRoot>
 	<PageTitle title="Все города мира" />
 	<SectionRoot className="flex flex-col gap-6.25">
 		<SearchSimple placeholder={'Укажите город'} bind:value={searchValue}
@@ -63,4 +68,5 @@
 			]}
 		/>
 	</SectionRoot>
-</MainRoot>
+	</MainRoot>
+</svelte:boundary>
