@@ -1,33 +1,35 @@
 <script lang="ts">
+	import BoundaryError from '$lib/components/BoundaryError.svelte';
 	import Breadcrumbs from '$lib/components/Breadcrumbs.svelte';
 	import FlightsNavigationBlock from '$lib/components/FlightsNavigationBlock.svelte';
+	import IconAirplane45 from '$lib/components/icons/IconAirplane45.svelte';
+	import IconAirplateWithClock from '$lib/components/icons/IconAirplateWithClock.svelte';
+	import IconArrowDownWithPercent from '$lib/components/icons/IconArrowDownWithPercent.svelte';
 	import IconChevronDown from '$lib/components/icons/IconChevronDown.svelte';
+	import IconClocks45 from '$lib/components/icons/IconClocks45.svelte';
+	import IconCurrencySymbolCircle from '$lib/components/icons/IconCurrencySymbolCircle.svelte';
+	import IconMoonFilled45 from '$lib/components/icons/IconMoonFilled45.svelte';
+	import IconRouteAndPoints from '$lib/components/icons/IconRouteAndPoints.svelte';
+	import IconSunFilled45 from '$lib/components/icons/IconSunFilled45.svelte';
 	import InfoButton from '$lib/components/InfoButton.svelte';
 	import MainRoot from '$lib/components/MainRoot.svelte';
 	import PageTitle from '$lib/components/PageTitle.svelte';
 	import PictureSeoBlock from '$lib/components/PictureSeoBlock.svelte';
-	import SearchButton from '$lib/components/SearchButton.svelte';
 	import SearchTicketsButton from '$lib/components/SearchTicketsButton.svelte';
 	import SectionRoot from '$lib/components/SectionRoot.svelte';
 	import SectionTitle from '$lib/components/SectionTitle.svelte';
-	import BoundaryError from '$lib/components/BoundaryError.svelte';
+	import TicketPreviewItem from '$lib/components/TicketPreviewItem.svelte';
 	import {
 		airlines,
 		airports,
 		cities,
 		countries,
 		routes,
-		seoDataAirports,
 		seoDataAirportSherem
 	} from '$lib/placeholder.data';
 	import type { PageProps } from './$types';
 
 	const { data }: PageProps = $props();
-
-	let airpot = $derived(data.airport);
-
-	let selectedChar = $state<string>('');
-	let searchValue = $state<string>('');
 
 	const flightNavItems = [countries, cities, airlines, airports, routes];
 </script>
@@ -85,38 +87,14 @@
 
 			<ul class="mb-3">
 				<li>
-					<div class="p-7.5 rounded-default flex bg-white">
-						<div class="w-1/7 flex flex-col">
-							<span>ЛОГО</span>
-							<div class="text-sm">
-								<span class="font-medium">EasyJet</span>
-								<span class="text-gray-500">U2</span>
-							</div>
-						</div>
-						<div class="me-10 flex grow flex-col">
-							<div class="text-29 border-b-gray-82/20 flex justify-between border-b font-medium">
-								<span>19:15</span>
-								<span>8:30</span>
-							</div>
-							<div class="flex justify-between text-gray-500">
-								<span>19 мая, ср</span>
-								<span>20 мая, чт</span>
-							</div>
-							<div class="flex justify-between text-gray-500">
-								<span>Москва, Шереметьево</span>
-								<span>Пхукет, Пхукет</span>
-							</div>
-						</div>
-						<div class="border-l-gray-82/20 w-2/7 flex flex-col items-end border-l">
-							<div><span class="text-28 font-medium">от 21 135 ₽</span></div>
-							<div class="flex items-end gap-2">
-								<InfoButton />
-								<SearchTicketsButton className="h-[37px] tablet:h-12.5 desktop:h-12.5"
-									>Найти билеты</SearchTicketsButton
-								>
-							</div>
-						</div>
-					</div>
+					<TicketPreviewItem
+						imgUrl="https://pics.avs.io/200/200/U2.png"
+						airline="EasyJet"
+						iataCode="U2"
+						start={{ city: 'Москва', airport: 'Шереметьево', time: '19:15', date: '2024-06-19' }}
+						end={{ city: 'Дубай', airport: 'Дубай', time: '8:30', date: '2024-06-20' }}
+						price={21135}
+					/>
 				</li>
 			</ul>
 			<div
@@ -126,12 +104,15 @@
 			</div>
 		</SectionRoot>
 		<SectionRoot className="bg-white rounded-default px-11.25 py-10">
-			<SectionTitle title="Аэропорт Шереметьево (SVO)" classTitle="mb-5" />
+			<SectionTitle
+				title={`Аэропорт ${data.airport?.name ?? 'неизвестен'} (${data.airport?.iataCode ?? '-'})`}
+				classTitle="mb-5"
+			/>
 			<div class="grid grid-cols-4 gap-8">
 				<div
 					class="rounded-default desktop:h-[200px] group flex flex-col border border-gray-100 p-4"
 				>
-					<span class="mb-8">ICON</span>
+					<span class="mb-8"><IconAirplane45 /></span>
 					<span class="group-hover:text-accent-blue text-31 mb-1 font-semibold"
 						>{data.airport?.country?.name ?? '-'}</span
 					>
@@ -140,7 +121,7 @@
 				<div
 					class="rounded-default desktop:h-[200px] group flex flex-col border border-gray-100 p-4"
 				>
-					<span class="mb-8">ICON</span>
+					<span class="mb-8"><IconRouteAndPoints /></span>
 					<span class="group-hover:text-accent-blue text-31 mb-1 font-semibold"
 						>{data.airport?.city?.name ?? '-'}</span
 					>
@@ -149,7 +130,7 @@
 				<div
 					class="rounded-default desktop:h-[200px] group flex flex-col border border-gray-100 p-4"
 				>
-					<span class="mb-8">ICON</span>
+					<span class="mb-8"><IconClocks45 /></span>
 					<span class="group-hover:text-accent-blue text-31 mb-1 font-semibold"
 						>{data.airport?.iataCode ?? '-'}</span
 					>
@@ -158,35 +139,35 @@
 				<div
 					class="rounded-default desktop:h-[200px] group flex flex-col border border-gray-100 p-4"
 				>
-					<span class="mb-8">ICON</span>
+					<span class="mb-8"><IconAirplateWithClock /></span>
 					<span class="group-hover:text-accent-blue text-31 mb-1 font-semibold">68</span>
 					<span>стран летают в {data.airport?.iataCode ?? '-'}</span>
 				</div>
 				<div
 					class="rounded-default desktop:h-[200px] group flex flex-col border border-gray-100 p-4"
 				>
-					<span class="mb-8">ICON</span>
+					<span class="mb-8"><IconArrowDownWithPercent /></span>
 					<span class="group-hover:text-accent-blue text-31 mb-1 font-semibold">36</span>
 					<span>Авиакомпании летящие в {data.airport?.iataCode ?? '-'}</span>
 				</div>
 				<div
 					class="rounded-default desktop:h-[200px] group flex flex-col border border-gray-100 p-4"
 				>
-					<span class="mb-8">ICON</span>
+					<span class="mb-8"><IconCurrencySymbolCircle /></span>
 					<span class="group-hover:text-accent-blue text-31 mb-1 font-semibold">230</span>
 					<span>Прямые рейсы из {data.airport?.name ?? '-'}</span>
 				</div>
 				<div
 					class="rounded-default desktop:h-[200px] group flex flex-col border border-gray-100 p-4"
 				>
-					<span class="mb-8">ICON</span>
+					<span class="mb-8"><IconSunFilled45 /></span>
 					<span class="group-hover:text-accent-blue text-31 mb-1 font-semibold">194</span>
 					<span>Прямые рейсы в {data.airport?.name ?? '-'}</span>
 				</div>
 				<div
 					class="rounded-default desktop:h-[200px] group flex flex-col border border-gray-100 p-4"
 				>
-					<span class="mb-8">ICON</span>
+					<span class="mb-8"><IconMoonFilled45 /></span>
 					<span class="group-hover:text-accent-blue text-31 mb-1 font-semibold">139</span>
 					<span>городов летают в {data.airport?.iataCode ?? '-'}</span>
 				</div>
