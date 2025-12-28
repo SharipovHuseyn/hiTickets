@@ -503,9 +503,17 @@ export interface Airport {
    */
   iataCode: string;
   /**
+   * Связь с коллекцией Cities (автоматически устанавливается по cityCode)
+   */
+  city?: (string | null) | City;
+  /**
    * Трёхбуквенный код города. Например: MOW, NYC
    */
   cityCode?: string | null;
+  /**
+   * Связь с коллекцией Countries (автоматически устанавливается по countryCode)
+   */
+  country?: (string | null) | Country;
   /**
    * Двухбуквенный код страны. Например: US, RU, GB
    */
@@ -865,7 +873,9 @@ export interface AirportsSelect<T extends boolean = true> {
   name?: T;
   slug?: T;
   iataCode?: T;
+  city?: T;
   cityCode?: T;
+  country?: T;
   countryCode?: T;
   timeZone?: T;
   coordinates?:

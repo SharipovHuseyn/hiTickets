@@ -12,6 +12,42 @@ export const Airports: CollectionConfig = {
 		read: () => true,
 	},
 	hooks: {
+		// Автоматическая привязка city и country по кодам
+		beforeChange: [
+			async ({ data, req }) => {
+				// Привязываем city по cityCode
+				if (data.cityCode && !data.city) {
+					const cityResult = await req.payload.find({
+						collection: 'cities',
+						where: {
+							iataCode: { equals: data.cityCode },
+						},
+						limit: 1,
+					})
+					if (cityResult.docs.length > 0) {
+						data.city = cityResult.docs[0].id
+						console.log(`🔗 Привязан город ${data.cityCode} → ${cityResult.docs[0].name}`)
+					}
+				}
+
+				// Привязываем country по countryCode
+				if (data.countryCode && !data.country) {
+					const countryResult = await req.payload.find({
+						collection: 'countries',
+						where: {
+							isoCode: { equals: data.countryCode },
+						},
+						limit: 1,
+					})
+					if (countryResult.docs.length > 0) {
+						data.country = countryResult.docs[0].id
+						console.log(`🔗 Привязана страна ${data.countryCode} → ${countryResult.docs[0].name}`)
+					}
+				}
+
+				return data
+			},
+		],
 		// Обогащение при создании новых аэропортов (фоновый режим)
 		afterChange: [
 			async ({ doc, operation, req }) => {
@@ -90,11 +126,29 @@ export const Airports: CollectionConfig = {
 			},
 		},
 		{
+			name: 'city',
+			type: 'relationship',
+			relationTo: 'cities',
+			label: 'Город',
+			admin: {
+				description: 'Связь с коллекцией Cities (автоматически устанавливается по cityCode)',
+			},
+		},
+		{
 			name: 'cityCode',
 			type: 'text',
 			label: 'IATA код города',
 			admin: {
 				description: 'Трёхбуквенный код города. Например: MOW, NYC',
+			},
+		},
+		{
+			name: 'country',
+			type: 'relationship',
+			relationTo: 'countries',
+			label: 'Страна',
+			admin: {
+				description: 'Связь с коллекцией Countries (автоматически устанавливается по countryCode)',
 			},
 		},
 		{
