@@ -10,6 +10,8 @@
 	import PageTitle from '$lib/components/PageTitle.svelte';
 	import SearchSimple from '$lib/components/SearchFormSimple/SearchSimple.svelte';
 	import SectionRoot from '$lib/components/SectionRoot.svelte';
+	import BoundaryError from '$lib/components/BoundaryError.svelte';
+	import { filterAndSearch } from '$lib/helpers';
 	import {
 		airlines,
 		airlinesData,
@@ -19,52 +21,82 @@
 		routes,
 		seoDataFlights
 	} from '$lib/placeholder.data';
+	import type { Airline } from '$lib/server/cms/payload-types';
+	import type { PageData, ActionData } from './$types';
+
+	const { data, form }: { data: PageData; form: ActionData } = $props();
 
 	let searchValue = $state<string>('');
-	let selectedChar = $state<string>('');
+	let selectedChar = $state<string>('А');
+	let visibleCount = $state<number>(12);
+
+	let filteredAirlines = $derived.by<Airline[] | undefined>(() => {
+		const airlines = data.slugs.docs as Airline[];
+		if (!airlines) return;
+		return filterAndSearch<Airline>(airlines, selectedChar, searchValue);
+	});
 
 	const flightNavItems = [countries, cities, airlines, airports, routes];
 </script>
 
-<MainRoot>
-	<div class="flex flex-col gap-3.5">
-		<PageTitle title="Все авиакомпании мира" />
-		<p class="p3 text-center">
-			Выберите страну через поиск или с помощью сортировки, чтобы увидеть цены на авиабилеты в
-			популярные города
-		</p>
-	</div>
-	<SectionRoot className="flex flex-col gap-6.25">
-		<SearchSimple
-			placeholder={'Укажите название или IATA-код авиакомпании'}
-			bind:value={searchValue}
-		></SearchSimple>
-		<AlphabetFilter bind:selectedValue={selectedChar}></AlphabetFilter>
-		<GhostButton className="self-center">Показать еще</GhostButton>
-	</SectionRoot>
-	<SectionRoot>
-		<MicroCardsGrid>
-			{#each airlinesData as airline}
-				<AirlineCard href="" name={airline.name} code={airline.code} logo={airline.logo} />
-			{/each}
-		</MicroCardsGrid>
-	</SectionRoot>
-	<SectionRoot>
-		<MainPageSeoBlock
-			title={seoDataFlights.title}
-			subTitle={seoDataFlights.subTitle}
-			content={seoDataFlights.content}
-		></MainPageSeoBlock>
-	</SectionRoot>
-	<SectionRoot>
-		<FlightsNavigationBlock menuData={flightNavItems}></FlightsNavigationBlock>
-	</SectionRoot>
-	<SectionRoot className="mb-6.75">
-		<Breadcrumbs
-			items={[
-				{ label: 'Главная', href: '/flights', current: false },
-				{ label: 'Авиакомпании', href: '/', current: true }
-			]}
-		/>
-	</SectionRoot>
-</MainRoot>
+<svelte:boundary>
+	{#snippet onerror(error)}
+		<BoundaryError {error}/>
+	{/snippet}
+	<MainRoot>
+		<div class="flex flex-col gap-3.5">
+			<PageTitle title="Все авиакомпании мира" />
+			<p class="p3 text-center">
+				Выберите страну через поиск или с помощью сортировки, чтобы увидеть цены на авиабилеты в
+				популярные города
+			</p>
+		</div>
+		<SectionRoot className="flex flex-col gap-6.25">
+			<SearchSimple
+				placeholder={'Укажите название или IATA-код авиакомпании'}
+				bind:value={searchValue}
+				onKeyDown={() => ((selectedChar = ''), (visibleCount = 12))}
+			></SearchSimple>
+			<AlphabetFilter
+				bind:selectedValue={selectedChar}
+				values={data.slugs.docs.map((doc) => doc.name)}
+				onClick={() => ((searchValue = ''), (visibleCount = 12))}
+			></AlphabetFilter>
+			<MicroCardsGrid>
+				{#if filteredAirlines}
+					{#each filteredAirlines.slice(0, visibleCount) as airline (airline.id)}
+						<AirlineCard
+							href={`/airlines/${airline.slug}/flights`}
+							name={airline.name}
+							code={airline.iataCode}
+							logo={airline?.logo}
+						/>
+					{/each}
+				{/if}
+			</MicroCardsGrid>
+			{#if filteredAirlines && filteredAirlines.length > visibleCount}
+				<GhostButton className="self-center" onClick={() => (visibleCount += 12)}
+					>Показать еще</GhostButton
+				>
+			{/if}
+		</SectionRoot>
+		<SectionRoot>
+			<MainPageSeoBlock
+				title={seoDataFlights.title}
+				subTitle={seoDataFlights.subTitle}
+				content={seoDataFlights.content}
+			></MainPageSeoBlock>
+		</SectionRoot>
+		<SectionRoot>
+			<FlightsNavigationBlock menuData={flightNavItems}></FlightsNavigationBlock>
+		</SectionRoot>
+		<SectionRoot className="mb-6.75">
+			<Breadcrumbs
+				items={[
+					{ label: 'Главная', href: '/flights', current: false },
+					{ label: 'Авиакомпании', href: '/', current: true }
+				]}
+			/>
+		</SectionRoot>
+	</MainRoot>
+</svelte:boundary>
