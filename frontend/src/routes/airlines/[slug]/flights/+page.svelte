@@ -20,9 +20,21 @@
 		routes,
 		seoDataFlights
 	} from '$lib/placeholder.data';
+	import type { PageData } from './$types';
+	import { anchorsButtons } from '$lib/placeholder.data';
+	import AnchorButton from '$lib/components/AnchorButton.svelte';
+	import BaseButton from '$lib/components/BaseButton.svelte';
+	import FilterCategoryButton from '$lib/components/FilterCategoryButton.svelte';
+	import InfoButton from '$lib/components/InfoButton.svelte';
+	import SearchTicketsButton from '$lib/components/SearchTicketsButton.svelte';
 
-	let searchValue = $state<string>('');
-	let selectedChar = $state<string>('');
+	interface Props {
+		data: PageData;
+	}
+
+	let { data }: Props = $props();
+
+	let selectedButtonState = $state<string>('direct-flight');
 
 	const flightNavItems = [countries, cities, airlines, airports, routes];
 </script>
@@ -32,27 +44,71 @@
 		<BoundaryError {error} />
 	{/snippet}
 	<MainRoot>
-		<div class="flex flex-col gap-3.5">
-			<PageTitle title="Все авиакомпании мира" />
-			<p class="p3 text-center">
-				Выберите страну через поиск или с помощью сортировки, чтобы увидеть цены на авиабилеты в
-				популярные города
+		<SectionRoot class="mb-7.5">
+			<div class="gap-2.75 mb-10 flex justify-center">
+				{#each anchorsButtons.airlines as anchor}
+					<AnchorButton href={`#${anchor.anchor}`} ariaLabel={anchor.label}
+						>{anchor.label}</AnchorButton
+					>
+				{/each}
+			</div>
+			<PageTitle title={`Билеты на самолеты ${data.airline.name}`} />
+			<p class="p3 max-w-2/3 mt-5 mx-auto text-center">
+				Выбирайте авиабилеты {data.airline.name} онлайн — прямые рейсы и маршруты с пересадками доступны
+				ниже. Сравните цены, время в пути и выберите оптимальный вариант перелёта без комиссии. При необходимости
+				вы можете оформить покупку билетов на официальном сайте {data.airline.name} на русском языке
+				или связаться с поддержкой по контактам ниже.
 			</p>
-		</div>
-		<SectionRoot className="flex flex-col gap-6.25">
-			<SearchSimple
-				placeholder={'Укажите название или IATA-код авиакомпании'}
-				bind:value={searchValue}
-			></SearchSimple>
-			<AlphabetFilter bind:selectedValue={selectedChar}></AlphabetFilter>
-			<GhostButton className="self-center">Показать еще</GhostButton>
+			<div class="flex justify-center gap-2.5 mt-5">
+				{#each [{ label: 'Прямой рейс', id: 'direct-flight' }, { label: 'С пересадкой', id: 'with-stop' }] as item}
+					<BaseButton
+						type="button"
+						className={selectedButtonState === item.id ? 'bg-selected-blue' : ''}
+						onclick={() => (console.log(item.label), (selectedButtonState = item.id))}
+						data-selected={item.id}>{item.label}</BaseButton
+					>
+				{/each}
+			</div>
 		</SectionRoot>
 		<SectionRoot>
-			<MicroCardsGrid>
-				{#each airlinesData as airline}
-					<AirlineCard href="" name={airline.name} code={airline.code} logo={airline.logo} />
-				{/each}
-			</MicroCardsGrid>
+			<div>
+				<ul class="mb-3">
+				<li>
+					<div class="p-7.5 rounded-default flex bg-white">
+						<div class="w-1/7 flex flex-col">
+							<span>ЛОГО</span>
+							<div class="text-sm">
+								<span class="font-medium">EasyJet</span>
+								<span class="text-gray-500">U2</span>
+							</div>
+						</div>
+						<div class="me-10 flex grow flex-col">
+							<div class="text-29 border-b-gray-82/20 flex justify-between border-b font-medium">
+								<span>19:15</span>
+								<span>8:30</span>
+							</div>
+							<div class="flex justify-between text-gray-500">
+								<span>19 мая, ср</span>
+								<span>20 мая, чт</span>
+							</div>
+							<div class="flex justify-between text-gray-500">
+								<span>Москва, Шереметьево</span>
+								<span>Пхукет, Пхукет</span>
+							</div>
+						</div>
+						<div class="border-l-gray-82/20 w-2/7 flex flex-col items-end border-l">
+							<div><span class="text-28 font-medium">от 21 135 ₽</span></div>
+							<div class="flex items-end gap-2">
+								<InfoButton />
+								<SearchTicketsButton className="h-[37px] tablet:h-12.5 desktop:h-12.5"
+									>Найти билеты</SearchTicketsButton
+								>
+							</div>
+						</div>
+					</div>
+				</li>
+			</ul>
+			</div>
 		</SectionRoot>
 		<SectionRoot>
 			<MainPageSeoBlock
