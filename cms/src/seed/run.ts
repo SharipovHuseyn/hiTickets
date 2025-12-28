@@ -1,7 +1,7 @@
 import 'dotenv/config'
 import { getPayload } from 'payload'
 import config from '../payload.config'
-import { seed } from './index'
+import { seed, seedAirportsYandexCodes } from './index'
 
 /**
  * Standalone скрипт для запуска seed
@@ -24,6 +24,7 @@ const COUNTRIES_API_URL = process.env.COUNTRIES_API_URL || 'https://restcountrie
 // Парсинг CLI аргументов
 const args = process.argv.slice(2)
 const entities = new Set<string>()
+let isPatchYandexCodes = false
 
 if (args.length === 0) {
 	// Если аргументов нет, импортируем все
@@ -34,7 +35,9 @@ if (args.length === 0) {
 } else {
 	// Обрабатываем аргументы
 	for (const arg of args) {
-		if (arg.startsWith('--only=')) {
+		if (arg === 'patch:yandex-codes') {
+			isPatchYandexCodes = true
+		} else if (arg.startsWith('--only=')) {
 			const list = arg.replace('--only=', '').split(',')
 			list.forEach((item) => entities.add(item.trim()))
 		} else if (!arg.startsWith('-')) {
@@ -43,7 +46,11 @@ if (args.length === 0) {
 	}
 }
 
-console.log('🎯 Выбранные сущности для импорта:', Array.from(entities).join(', '))
+if (isPatchYandexCodes) {
+	console.log('🎯 Режим: Обогащение аэропортов кодами Яндекс')
+} else {
+	console.log('🎯 Выбранные сущности для импорта:', Array.from(entities).join(', '))
+}
 
 async function run() {
 	console.log('🔧 Инициализация Payload...')
@@ -51,12 +58,18 @@ async function run() {
 	const payload = await getPayload({ config })
 
 	try {
-		await seed(payload, {
-			countries: entities.has('countries') ? COUNTRIES_API_URL : undefined,
-			cities: entities.has('cities') ? CITIES_API_URL : undefined,
-			airports: entities.has('airports') ? AIRPORTS_API_URL : undefined,
-			airlines: entities.has('airlines') ? AIRLINES_API_URL : undefined,
-		})
+		if (isPatchYandexCodes) {
+			// Режим обогащения Яндекс кодами
+			await seedAirportsYandexCodes(payload)
+		} else {
+			// Обычный импорт данных
+			await seed(payload, {
+				countries: entities.has('countries') ? COUNTRIES_API_URL : undefined,
+				cities: entities.has('cities') ? CITIES_API_URL : undefined,
+				airports: entities.has('airports') ? AIRPORTS_API_URL : undefined,
+				airlines: entities.has('airlines') ? AIRLINES_API_URL : undefined,
+			})
+		}
 	} catch (error) {
 		console.error('❌ Ошибка при выполнении seed:', error)
 		process.exit(1)

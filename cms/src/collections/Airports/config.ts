@@ -12,16 +12,40 @@ export const Airports: CollectionConfig = {
 		read: () => true,
 	},
 	hooks: {
+		// Обогащение при создании новых аэропортов (фоновый режим)
+		afterChange: [
+			async ({ doc, operation, req }) => {
+				if (operation === 'create' && doc.iataCode && !doc.yandexCode) {
+					// Запускаем обогащение в фоне, не блокируя ответ клиенту
+					setTimeout(async () => {
+						try {
+							const yandexCode = await fetchYandexStationCode(doc.iataCode)
+							if (yandexCode) {
+								await req.payload.update({
+									collection: 'airports',
+									id: doc.id,
+									data: {
+										yandexCode,
+									},
+								})
+								console.log(`✅ [afterChange] Обогащён аэропорт ${doc.iataCode} → ${yandexCode}`)
+							}
+						} catch (error) {
+							console.error(`❌ [afterChange] Ошибка при обогащении ${doc.iataCode}:`, error)
+						}
+					}, 0)
+				}
+				return doc
+			},
+		],
+		// Ленивое обогащение для старых записей (при чтении)
 		afterRead: [
 			async ({ doc, req }) => {
-				// Проверяем, есть ли уже код Яндекса
+				// Только для старых записей без yandexCode
 				if (!doc.yandexCode && doc.iataCode) {
 					try {
-						// Запрашиваем код у Яндекса
 						const yandexCode = await fetchYandexStationCode(doc.iataCode)
-
 						if (yandexCode && req.payload) {
-							// Сохраняем код в базе данных
 							await req.payload.update({
 								collection: 'airports',
 								id: doc.id,
@@ -29,15 +53,13 @@ export const Airports: CollectionConfig = {
 									yandexCode,
 								},
 							})
-
-							// Обновляем текущий документ
 							doc.yandexCode = yandexCode
+							console.log(`✅ [afterRead] Обогащён аэропорт ${doc.iataCode} → ${yandexCode}`)
 						}
 					} catch (error) {
-						console.error(`Ошибка при получении кода Яндекса для аэропорта ${doc.iataCode}:`, error)
+						console.error(`❌ [afterRead] Ошибка при обогащении ${doc.iataCode}:`, error)
 					}
 				}
-
 				return doc
 			},
 		],

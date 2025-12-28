@@ -1,4 +1,5 @@
 import type { Payload } from 'payload'
+import { fetchYandexStationCode } from '../collections/Airports/utils/fetchYandexCode'
 
 interface CityApiData {
 	name_translations: { en: string }
@@ -558,6 +559,86 @@ async function seedCountries(payload: Payload, apiUrl: string): Promise<void> {
 }
 
 /**
+ * Обогащает существующие аэропорты кодами Яндекс.Расписаний
+ */
+async function seedAirportsYandexCodes(payload: Payload): Promise<void> {
+	console.log('🔍 Начинаю обогащение аэропортов кодами Яндекс...')
+
+	let processed = 0
+	let updated = 0
+	let skipped = 0
+	let errors = 0
+
+	try {
+		// Получаем все аэропорты без yandexCode
+		const { docs: airports } = await payload.find({
+			collection: 'airports',
+			limit: 10000,
+			where: {
+				and: [
+					{
+						yandexCode: {
+							exists: false,
+						},
+					},
+					{
+						iataCode: {
+							exists: true,
+						},
+					},
+				],
+			},
+		})
+
+		console.log(`📊 Найдено аэропортов без Яндекс кода: ${airports.length}`)
+
+		for (const airport of airports) {
+			processed++
+			try {
+				if (!airport.iataCode) {
+					skipped++
+					continue
+				}
+
+				console.log(
+					`\n[${processed}/${airports.length}] Обрабатываю аэропорт ${airport.name?.ru || airport.name?.en} (${airport.iataCode})...`,
+				)
+
+				const yandexCode = await fetchYandexStationCode(airport.iataCode)
+
+				if (yandexCode) {
+					await payload.update({
+						collection: 'airports',
+						id: airport.id,
+						data: {
+							yandexCode,
+						},
+					})
+					updated++
+					console.log(`✅ Обновлён: ${airport.iataCode} → ${yandexCode}`)
+				} else {
+					skipped++
+					console.log(`⚠️  Код не найден для ${airport.iataCode}`)
+				}
+
+				// Задержка между запросами для избежания rate limiting
+				await new Promise((resolve) => setTimeout(resolve, 500))
+			} catch (error) {
+				errors++
+				console.error(`❌ Ошибка при обработке аэропорта ${airport.iataCode}:`, error)
+			}
+		}
+	} catch (error) {
+		console.error('❌ Ошибка при получении аэропортов:', error)
+		throw error
+	}
+
+	console.log(
+		`\n✈️  Обогащение аэропортов завершено: обработано ${processed}, обновлено ${updated}, пропущено ${skipped}, ошибок ${errors}`,
+	)
+}
+
+/**
  * Главная функция seed
  */
 export async function seed(
@@ -590,4 +671,4 @@ export async function seed(
 	console.log('✅ Импорт данных завершён!')
 }
 
-export { seedCities, seedAirports, seedAirlines, seedCountries }
+export { seedCities, seedAirports, seedAirlines, seedCountries, seedAirportsYandexCodes }
