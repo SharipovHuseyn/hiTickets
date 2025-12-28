@@ -12,22 +12,29 @@
 	import SearchSimple from '$lib/components/SearchFormSimple/SearchSimple.svelte';
 	import SectionRoot from '$lib/components/SectionRoot.svelte';
 	import BoundaryError from '$lib/components/BoundaryError.svelte';
+	import { filterAndSearch } from '$lib/helpers';
 	import {
 		airlines,
 		airports,
 		cities,
 		countries,
 		routes,
-		seoDataAirports,
-		airportData,
-		popularCities
+		seoDataAirports
 	} from '$lib/placeholder.data';
-	import type { PageProps } from './$types';
+	import type { City } from '$lib/server/cms/payload-types';
+	import type { PageData } from './$types';
 
-	const { data }: PageProps = $props();
+	const { data }: { data: PageData } = $props();
 
-	let selectedChar = $state<string>('');
 	let searchValue = $state<string>('');
+	let selectedChar = $state<string>('А');
+	let visibleCount = $state<number>(12);
+
+	let filteredCities = $derived.by<City[] | undefined>(() => {
+		const cities = data.slugs.docs as City[];
+		if (!cities) return;
+		return filterAndSearch<City>(cities, selectedChar, searchValue);
+	});
 
 	const flightNavItems = [countries, cities, airlines, airports, routes];
 </script>
@@ -39,15 +46,28 @@
 	<MainRoot>
 	<PageTitle title="Все города мира" />
 	<SectionRoot className="flex flex-col gap-6.25">
-		<SearchSimple placeholder={'Укажите город'} bind:value={searchValue}
+		<SearchSimple
+			placeholder={'Укажите город'}
+			bind:value={searchValue}
+			onKeyDown={() => ((selectedChar = ''), (visibleCount = 12))}
 		></SearchSimple>
-		<AlphabetFilter bind:selectedValue={selectedChar}></AlphabetFilter>
+		<AlphabetFilter
+			bind:selectedValue={selectedChar}
+			values={data.slugs.docs.map((doc) => doc.name)}
+			onClick={() => ((searchValue = ''), (visibleCount = 12))}
+		></AlphabetFilter>
 		<MicroCardsGrid>
-			{#each popularCities.slice(0, 12) as item}
-				<CitiyCard city={item.city} country={item.country} />
-			{/each}
+			{#if filteredCities}
+				{#each filteredCities.slice(0, visibleCount) as city (city.id)}
+					<CitiyCard city={city.name} country={city.country} />
+				{/each}
+			{/if}
 		</MicroCardsGrid>
-		<GhostButton className="self-center">Показать еще</GhostButton>
+		{#if filteredCities && filteredCities.length > visibleCount}
+			<GhostButton className="self-center" onClick={() => (visibleCount += 12)}
+				>Показать еще</GhostButton
+			>
+		{/if}
 	</SectionRoot>
 	<SectionRoot>
 		<PictureSeoBlock

@@ -17,27 +17,24 @@
 		cities,
 		countries,
 		routes,
-		seoDataAirports,
-		airportData
+		seoDataAirports
 	} from '$lib/placeholder.data';
-	import type { PageProps } from './$types';
-	import type { Airline } from '$lib/server/cms/payload-types';
+	import type { Airport } from '$lib/server/cms/payload-types';
+	import type { PageData } from './$types';
 
-	const { data }: PageProps = $props();
+	const { data }: { data: PageData } = $props();
 
 	let searchValue = $state<string>('');
 	let selectedChar = $state<string>('А');
 	let visibleCount = $state<number>(12);
 
-	const flightNavItems = [countries, cities, airlines, airports, routes];
-
-	let filteredAirports = $derived.by<Airline[] | undefined>(() => {
-		const airlines = data.slugs.docs as Airline[];
-
-		if (!airlines) return;
-
-		return filterAndSearch<Airline>(airlines, selectedChar, searchValue);
+	let filteredAirports = $derived.by<Airport[] | undefined>(() => {
+		const airports = data.slugs.docs as Airport[];
+		if (!airports) return;
+		return filterAndSearch<Airport>(airports, selectedChar, searchValue);
 	});
+
+	const flightNavItems = [countries, cities, airlines, airports, routes];
 </script>
 
 <svelte:boundary>
@@ -58,11 +55,17 @@
 				onClick={() => ((searchValue = ''), (visibleCount = 12))}
 			></AlphabetFilter>
 			<MicroCardsGrid>
-				{#each airportData as airport}
+			{#if filteredAirports}
+				{#each filteredAirports.slice(0, visibleCount) as airport (airport.id)}
 					<AirportCard airportCity={airport.city} airportName={airport.name} />
 				{/each}
+			{/if}
 			</MicroCardsGrid>
-			<GhostButton className="self-center">Показать еще</GhostButton>
+			{#if filteredAirports && filteredAirports.length > visibleCount}
+			<GhostButton className="self-center" onClick={() => (visibleCount += 12)}
+				>Показать еще</GhostButton
+			>
+		{/if}
 		</SectionRoot>
 		<SectionRoot>
 			<PictureSeoBlock

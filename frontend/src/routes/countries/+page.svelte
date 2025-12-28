@@ -11,49 +11,28 @@
 	import SearchSimple from '$lib/components/SearchFormSimple/SearchSimple.svelte';
 	import SectionRoot from '$lib/components/SectionRoot.svelte';
 	import BoundaryError from '$lib/components/BoundaryError.svelte';
+	import { filterAndSearch } from '$lib/helpers';
 	import {
 		airlines,
 		airports,
 		cities,
 		countries,
 		routes,
-		seoDataAirports,
-		countryAlphabetical
+		seoDataAirports
 	} from '$lib/placeholder.data';
-	import type { PageProps } from './$types';
+	import type { Country } from '$lib/server/cms/payload-types';
+	import type { PageData } from './$types';
 
-	const { data }: PageProps = $props();
+	const { data }: { data: PageData } = $props();
 
 	let selectedChar = $state<string>('А');
 	let searchValue = $state<string>('');
 	let visibleCount = $state<number>(12);
 
-	// Фильтрация стран по букве и поисковому запросу
-	let filteredCountries = $derived.by(() => {
-		let countries = countryAlphabetical;
-
-		// Фильтр по первой букве
-		if (selectedChar) {
-			countries = countries.filter(
-				(country) => country[0].toUpperCase() === selectedChar.toUpperCase()
-			);
-		}
-
-		// Поиск по совпадению без учета регистра
-		if (searchValue) {
-			countries = countries.filter((country) =>
-				country.toLowerCase().includes(searchValue.toLowerCase())
-			);
-		}
-
-		return { values: countries, count: countries.length };
-	});
-
-	// Сброс пагинации при изменении фильтров
-	$effect(() => {
-		selectedChar;
-		searchValue;
-		visibleCount = 12;
+	let filteredCountries = $derived.by<Country[] | undefined>(() => {
+		const countries = data.slugs.docs as Country[];
+		if (!countries) return;
+		return filterAndSearch<Country>(countries, selectedChar, searchValue);
 	});
 
 	const flightNavItems = [countries, cities, airlines, airports, routes];
@@ -69,18 +48,25 @@
 		<SearchSimple
 			placeholder={'Укажите страну'}
 			bind:value={searchValue}
-			onKeyDown={() => (selectedChar = '')}
+			onKeyDown={() => ((selectedChar = ''), (visibleCount = 12))}
 		></SearchSimple>
-		<AlphabetFilter bind:selectedValue={selectedChar} onClick={() => (visibleCount = 12)}
+		<AlphabetFilter
+			bind:selectedValue={selectedChar}
+			values={data.slugs.docs.map((doc) => doc.name)}
+			onClick={() => ((searchValue = ''), (visibleCount = 12))}
 		></AlphabetFilter>
 		<MicroCardsGrid>
-			{#each filteredCountries.values.slice(0, visibleCount) as country}
-				<CountryCard countryName={country} />
-			{/each}
+			{#if filteredCountries}
+				{#each filteredCountries.slice(0, visibleCount) as country (country.id)}
+					<CountryCard countryName={country.name} />
+				{/each}
+			{/if}
 		</MicroCardsGrid>
-		<GhostButton className="self-center" onClick={() => ((visibleCount += 12), (selectedChar = ''))}
-			>Показать еще</GhostButton
-		>
+		{#if filteredCountries && filteredCountries.length > visibleCount}
+			<GhostButton className="self-center" onClick={() => (visibleCount += 12)}
+				>Показать еще</GhostButton
+			>
+		{/if}
 	</SectionRoot>
 	<SectionRoot>
 		<PictureSeoBlock

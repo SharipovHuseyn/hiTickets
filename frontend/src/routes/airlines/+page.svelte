@@ -1,5 +1,6 @@
 <script lang="ts">
 	import AlphabetFilter from '$lib/components/AlphabetSearch/AlphabetFilter.svelte';
+	import BoundaryError from '$lib/components/BoundaryError.svelte';
 	import Breadcrumbs from '$lib/components/Breadcrumbs.svelte';
 	import FlightsNavigationBlock from '$lib/components/FlightsNavigationBlock.svelte';
 	import GhostButton from '$lib/components/GhostButton.svelte';
@@ -10,11 +11,9 @@
 	import PageTitle from '$lib/components/PageTitle.svelte';
 	import SearchSimple from '$lib/components/SearchFormSimple/SearchSimple.svelte';
 	import SectionRoot from '$lib/components/SectionRoot.svelte';
-	import BoundaryError from '$lib/components/BoundaryError.svelte';
 	import { filterAndSearch } from '$lib/helpers';
 	import {
 		airlines,
-		airlinesData,
 		airports,
 		cities,
 		countries,
@@ -22,7 +21,7 @@
 		seoDataFlights
 	} from '$lib/placeholder.data';
 	import type { Airline } from '$lib/server/cms/payload-types';
-	import type { PageData, ActionData } from './$types';
+	import type { ActionData, PageData } from './$types';
 
 	const { data, form }: { data: PageData; form: ActionData } = $props();
 
