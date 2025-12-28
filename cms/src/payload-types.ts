@@ -531,6 +531,31 @@ export interface Airport {
    * Внутренний код станции в Яндекс.Расписаниях. Автоматически запрашивается при первом обращении к аэропорту через API.
    */
   yandexCode?: string | null;
+  /**
+   * Статистические данные об аэропорте
+   */
+  statistics?: {
+    /**
+     * Число стран, из которых есть прямые рейсы в этот аэропорт
+     */
+    countriesCount?: number | null;
+    /**
+     * Число авиакомпаний, обслуживающих рейсы в/из этого аэропорта
+     */
+    airlinesCount?: number | null;
+    /**
+     * Число направлений с прямыми рейсами из аэропорта
+     */
+    directFlightsFrom?: number | null;
+    /**
+     * Число направлений с прямыми рейсами в аэропорт
+     */
+    directFlightsTo?: number | null;
+    /**
+     * Число городов, из которых есть прямые рейсы в этот аэропорт
+     */
+    citiesCount?: number | null;
+  };
   meta?: {
     title?: string | null;
     description?: string | null;
@@ -886,6 +911,15 @@ export interface AirportsSelect<T extends boolean = true> {
       };
   flightable?: T;
   yandexCode?: T;
+  statistics?:
+    | T
+    | {
+        countriesCount?: T;
+        airlinesCount?: T;
+        directFlightsFrom?: T;
+        directFlightsTo?: T;
+        citiesCount?: T;
+      };
   meta?:
     | T
     | {

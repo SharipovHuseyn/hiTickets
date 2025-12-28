@@ -503,9 +503,17 @@ export interface Airport {
    */
   iataCode: string;
   /**
+   * Связь с коллекцией Cities (автоматически устанавливается по cityCode)
+   */
+  city?: (string | null) | City;
+  /**
    * Трёхбуквенный код города. Например: MOW, NYC
    */
   cityCode?: string | null;
+  /**
+   * Связь с коллекцией Countries (автоматически устанавливается по countryCode)
+   */
+  country?: (string | null) | Country;
   /**
    * Двухбуквенный код страны. Например: US, RU, GB
    */
@@ -523,6 +531,31 @@ export interface Airport {
    * Внутренний код станции в Яндекс.Расписаниях. Автоматически запрашивается при первом обращении к аэропорту через API.
    */
   yandexCode?: string | null;
+  /**
+   * Статистические данные об аэропорте
+   */
+  statistics?: {
+    /**
+     * Число стран, из которых есть прямые рейсы в этот аэропорт
+     */
+    countriesCount?: number | null;
+    /**
+     * Число авиакомпаний, обслуживающих рейсы в/из этого аэропорта
+     */
+    airlinesCount?: number | null;
+    /**
+     * Число направлений с прямыми рейсами из аэропорта
+     */
+    directFlightsFrom?: number | null;
+    /**
+     * Число направлений с прямыми рейсами в аэропорт
+     */
+    directFlightsTo?: number | null;
+    /**
+     * Число городов, из которых есть прямые рейсы в этот аэропорт
+     */
+    citiesCount?: number | null;
+  };
   meta?: {
     title?: string | null;
     description?: string | null;
@@ -865,7 +898,9 @@ export interface AirportsSelect<T extends boolean = true> {
   name?: T;
   slug?: T;
   iataCode?: T;
+  city?: T;
   cityCode?: T;
+  country?: T;
   countryCode?: T;
   timeZone?: T;
   coordinates?:
@@ -876,6 +911,15 @@ export interface AirportsSelect<T extends boolean = true> {
       };
   flightable?: T;
   yandexCode?: T;
+  statistics?:
+    | T
+    | {
+        countriesCount?: T;
+        airlinesCount?: T;
+        directFlightsFrom?: T;
+        directFlightsTo?: T;
+        citiesCount?: T;
+      };
   meta?:
     | T
     | {

@@ -205,5 +205,55 @@ export const Airports: CollectionConfig = {
 				readOnly: true,
 			},
 		},
+		{
+			name: 'statistics',
+			type: 'group',
+			label: 'Статистика',
+			admin: {
+				description: 'Статистические данные об аэропорте',
+			},
+			fields: [
+				{
+					name: 'countriesCount',
+					type: 'number',
+					label: 'Количество стран летающих в аэропорт',
+					admin: {
+						description: 'Число стран, из которых есть прямые рейсы в этот аэропорт',
+					},
+				},
+				{
+					name: 'airlinesCount',
+					type: 'number',
+					label: 'Количество авиакомпаний летающих в аэропорт',
+					admin: {
+						description: 'Число авиакомпаний, обслуживающих рейсы в/из этого аэропорта',
+					},
+				},
+				{
+					name: 'directFlightsFrom',
+					type: 'number',
+					label: 'Количество прямых рейсов из этого аэропорта',
+					admin: {
+						description: 'Число направлений с прямыми рейсами из аэропорта',
+					},
+				},
+				{
+					name: 'directFlightsTo',
+					type: 'number',
+					label: 'Количество прямых рейсов в этот аэропорт',
+					admin: {
+						description: 'Число направлений с прямыми рейсами в аэропорт',
+					},
+				},
+				{
+					name: 'citiesCount',
+					type: 'number',
+					label: 'Количество городов летающих в этот аэропорт',
+					admin: {
+						description: 'Число городов, из которых есть прямые рейсы в этот аэропорт',
+					},
+				},
+			],
+		},
 	],
 }
