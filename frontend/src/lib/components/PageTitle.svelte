@@ -4,14 +4,15 @@
 	interface Props {
 		title: string;
 		subTitle?: string;
+		classDiv?: string;
 		classTitle?: string;
 		classSubTitle?: string;
 	}
-	let { title, subTitle, classTitle, classSubTitle }: Props = $props();
+	let { title, subTitle, classDiv, classTitle, classSubTitle }: Props = $props();
 </script>
 
 {#if title && subTitle}
-	<div class="gap-3.25 tablet:gap-5 tablet:max-w-8/10 flex flex-col items-center justify-center">
+	<div class={cn("gap-4 tablet:gap-5 tablet:max-w-8/10 grid grid-cols-1 mx-auto", classDiv)}>
 		{@render titleSnip(title)}
 		<p class={cn('tablet:text-sm/[140%] text-center text-sm/[135%]', classSubTitle)}>
 			{subTitle}

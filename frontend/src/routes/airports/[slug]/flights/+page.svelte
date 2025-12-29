@@ -2,22 +2,13 @@
 	import BoundaryError from '$lib/components/BoundaryError.svelte';
 	import Breadcrumbs from '$lib/components/Breadcrumbs.svelte';
 	import FlightsNavigationBlock from '$lib/components/FlightsNavigationBlock.svelte';
-	import IconAirplane45 from '$lib/components/icons/IconAirplane45.svelte';
-	import IconAirplateWithClock from '$lib/components/icons/IconAirplateWithClock.svelte';
-	import IconArrowDownWithPercent from '$lib/components/icons/IconArrowDownWithPercent.svelte';
 	import IconChevronDown from '$lib/components/icons/IconChevronDown.svelte';
-	import IconClocks45 from '$lib/components/icons/IconClocks45.svelte';
-	import IconCurrencySymbolCircle from '$lib/components/icons/IconCurrencySymbolCircle.svelte';
-	import IconMoonFilled45 from '$lib/components/icons/IconMoonFilled45.svelte';
-	import IconRouteAndPoints from '$lib/components/icons/IconRouteAndPoints.svelte';
-	import IconSunFilled45 from '$lib/components/icons/IconSunFilled45.svelte';
-	import InfoButton from '$lib/components/InfoButton.svelte';
 	import MainRoot from '$lib/components/MainRoot.svelte';
 	import PageTitle from '$lib/components/PageTitle.svelte';
 	import PictureSeoBlock from '$lib/components/PictureSeoBlock.svelte';
-	import SearchTicketsButton from '$lib/components/SearchTicketsButton.svelte';
 	import SectionRoot from '$lib/components/SectionRoot.svelte';
 	import SectionTitle from '$lib/components/SectionTitle.svelte';
+	import AirportStatsGrid from '$lib/components/StatsGrid/AirportStatsGrid.svelte';
 	import TicketPreviewItem from '$lib/components/TicketPreviewItem.svelte';
 	import {
 		airlines,
@@ -39,16 +30,16 @@
 		<BoundaryError {error} />
 	{/snippet}
 	<MainRoot>
-		<SectionRoot className="flex justify-center">
+		<SectionRoot className="grid grid-cols-1">
 			<PageTitle
+				classDiv="mb-10 mx-auto"
 				title={`Онлайн табло аэропорта ${data.airport.name}: вылет и прилет`}
 				subTitle={`Здесь вы можете просмотреть актуальное расписание рейсов в ${data.airport.name} и из него. Узнайте точное время вылета и прилёта, сравните предложения разных авиакомпаний и спланируйте поездку заранее. Все данные обновляются в реальном времени, а подробная информация о задержках и отменах рейсов доступна на официальном сайте аэропорта.`}
 			/>
-		</SectionRoot>
-		<SectionRoot>
 			{#if data.airport?.yandexCode}
 				<iframe
-					title="Онлайн табло аэропорта"
+					title={'Онлайн табло аэропорта ' + data.airport.name}
+					sandbox="allow-scripts allow-same-origin"
 					frameborder="0"
 					style="border-radius: 13px; overflow: hidden; border: 0; width: 100%; height: 302px;"
 					src={`https://rasp.yandex.ru/informers/station/${data.airport?.yandexCode?.slice(1)}/?size=5&amp;color=1&amp;type=tablo`}
@@ -84,7 +75,6 @@
 					>
 				</li>
 			</ul>
-
 			<ul class="mb-3">
 				<li>
 					<TicketPreviewItem
@@ -108,70 +98,7 @@
 				title={`Аэропорт ${data.airport?.name ?? 'неизвестен'} (${data.airport?.iataCode ?? '-'})`}
 				classTitle="mb-5"
 			/>
-			<div class="grid grid-cols-4 gap-8">
-				<div
-					class="rounded-default desktop:h-[200px] group flex flex-col border border-gray-100 p-4"
-				>
-					<span class="mb-8"><IconAirplane45 /></span>
-					<span class="group-hover:text-accent-blue text-31 mb-1 font-semibold"
-						>{data.airport?.country?.name ?? '-'}</span
-					>
-					<span>Страна аэропорта</span>
-				</div>
-				<div
-					class="rounded-default desktop:h-[200px] group flex flex-col border border-gray-100 p-4"
-				>
-					<span class="mb-8"><IconRouteAndPoints /></span>
-					<span class="group-hover:text-accent-blue text-31 mb-1 font-semibold"
-						>{data.airport?.city?.name ?? '-'}</span
-					>
-					<span>Город аэропорта</span>
-				</div>
-				<div
-					class="rounded-default desktop:h-[200px] group flex flex-col border border-gray-100 p-4"
-				>
-					<span class="mb-8"><IconClocks45 /></span>
-					<span class="group-hover:text-accent-blue text-31 mb-1 font-semibold"
-						>{data.airport?.iataCode ?? '-'}</span
-					>
-					<span>IATA</span>
-				</div>
-				<div
-					class="rounded-default desktop:h-[200px] group flex flex-col border border-gray-100 p-4"
-				>
-					<span class="mb-8"><IconAirplateWithClock /></span>
-					<span class="group-hover:text-accent-blue text-31 mb-1 font-semibold">{data.airport.statistics?.countriesCount ?? '-'}</span>
-					<span>стран летают в {data.airport?.iataCode ?? '-'}</span>
-				</div>
-				<div
-					class="rounded-default desktop:h-[200px] group flex flex-col border border-gray-100 p-4"
-				>
-					<span class="mb-8"><IconArrowDownWithPercent /></span>
-					<span class="group-hover:text-accent-blue text-31 mb-1 font-semibold">{data.airport.statistics?.airlinesCount ?? '-'}</span>
-					<span>Авиакомпании летящие в {data.airport?.iataCode ?? '-'}</span>
-				</div>
-				<div
-					class="rounded-default desktop:h-[200px] group flex flex-col border border-gray-100 p-4"
-				>
-					<span class="mb-8"><IconCurrencySymbolCircle /></span>
-					<span class="group-hover:text-accent-blue text-31 mb-1 font-semibold">{data.airport.statistics?.directFlightsFrom ?? '-'}</span>
-					<span>Прямые рейсы из {data.airport?.name ?? '-'}</span>
-				</div>
-				<div
-					class="rounded-default desktop:h-[200px] group flex flex-col border border-gray-100 p-4"
-				>
-					<span class="mb-8"><IconSunFilled45 /></span>
-					<span class="group-hover:text-accent-blue text-31 mb-1 font-semibold">{data.airport.statistics?.directFlightsTo ?? '-'}</span>
-					<span>Прямые рейсы в {data.airport?.name ?? '-'}</span>
-				</div>
-				<div
-					class="rounded-default desktop:h-[200px] group flex flex-col border border-gray-100 p-4"
-				>
-					<span class="mb-8"><IconMoonFilled45 /></span>
-					<span class="group-hover:text-accent-blue text-31 mb-1 font-semibold">{data.airport.statistics?.citiesCount ?? '-'}</span>
-					<span>городов летают в {data.airport?.iataCode ?? '-'}</span>
-				</div>
-			</div>
+			<AirportStatsGrid airport={data.airport} />
 		</SectionRoot>
 		<SectionRoot>
 			<PictureSeoBlock
