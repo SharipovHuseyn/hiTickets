@@ -24,7 +24,7 @@
 		title={airport?.city?.name ?? '-'}
 		subtitle="Город аэропорта"
 	/>
-	<StatGridItem Icon={IconClocks45} title={airport?.iataCode ?? '-'} subtitle="IATA" />
+	<StatGridItem Icon={IconClocks45} title={airport?.iataCode.toUpperCase() ?? '-'} subtitle="IATA" />
 	<StatGridItem
 		Icon={IconAirplateWithClock}
 		title={airport.statistics?.countriesCount ?? '-'}
