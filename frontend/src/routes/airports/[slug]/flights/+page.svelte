@@ -1,7 +1,10 @@
 <script lang="ts">
+	import AirlineItem from '$lib/components/AirlineItem.svelte';
 	import BoundaryError from '$lib/components/BoundaryError.svelte';
 	import Breadcrumbs from '$lib/components/Breadcrumbs.svelte';
+	import CondensedSectionGrid from '$lib/components/CondensedSectionGrid.svelte';
 	import FlightsNavigationBlock from '$lib/components/FlightsNavigationBlock.svelte';
+	import GhostButton from '$lib/components/GhostButton.svelte';
 	import IconChevronDown from '$lib/components/icons/IconChevronDown.svelte';
 	import MainRoot from '$lib/components/MainRoot.svelte';
 	import PageTitle from '$lib/components/PageTitle.svelte';
@@ -21,7 +24,7 @@
 	import type { PageProps } from './$types';
 
 	const { data }: PageProps = $props();
-
+	let visibleCount = $state<number>(10);
 	const flightNavItems = [countries, cities, airlines, airports, routes];
 </script>
 
@@ -93,13 +96,72 @@
 				<span>Показать ещё</span><IconChevronDown />
 			</div>
 		</SectionRoot>
-		<SectionRoot className="bg-white rounded-default px-11.25 py-10">
-			<SectionTitle
-				title={`Аэропорт ${data.airport?.name ?? 'неизвестен'} (${data.airport?.iataCode ?? '-'})`}
-				classTitle="mb-5"
-			/>
-			<AirportStatsGrid airport={data.airport} />
-		</SectionRoot>
+		<CondensedSectionGrid>
+			<SectionRoot className="bg-white rounded-default px-11.25 py-10">
+				<SectionTitle
+					title={`Аэропорт ${data.airport?.name ?? 'неизвестен'} (${data.airport?.iataCode ?? '-'})`}
+					classTitle="mb-5"
+				/>
+				<AirportStatsGrid airport={data.airport} />
+			</SectionRoot>
+			<SectionRoot className="bg-white rounded-default px-11.25 py-10 flex flex-col items-center">
+				<SectionTitle
+					title={`36 авиакомпаний, летающие в аэропорт ${data.airport?.name ?? 'неизвестен'} (${data.airport?.iataCode ?? '-'})`}
+					subTitle={`Долететь до ${data.airport?.name ?? 'неизвестен'} можно на рейсах более 36 авиакомпаний. Среди ведущих перевозчиков с прямым сообщением выделяются: Аэрофлот, Победа, Turkish Airlines и другие. Самый короткий перелёт по маршруту Череповец – Москва выполняет авиакомпания Аэрофлот, рейс D2 151. Самолёт Bombardier CRJ200 преодолевает расстояние между аэропортами примерно за 00:50 мин.`}
+					classContainer="mb-7.5"
+				/>
+				<div class="mb-7.5 grid grid-cols-5 gap-4">
+					<AirlineItem href={`/airlines/SU`} name="Аэрофлот" code="SU"></AirlineItem>
+					<AirlineItem href={`/airlines/SU`} name="Аэрофлот" code="SU"></AirlineItem>
+					<AirlineItem href={`/airlines/SU`} name="Аэрофлот" code="SU"></AirlineItem>
+					<AirlineItem href={`/airlines/SU`} name="Аэрофлот" code="SU"></AirlineItem>
+					<AirlineItem href={`/airlines/SU`} name="Аэрофлот" code="SU"></AirlineItem>
+					<AirlineItem href={`/airlines/SU`} name="Аэрофлот" code="SU"></AirlineItem>
+					<AirlineItem href={`/airlines/SU`} name="Аэрофлот" code="SU"></AirlineItem>
+					<AirlineItem href={`/airlines/SU`} name="Аэрофлот" code="SU"></AirlineItem>
+					<AirlineItem href={`/airlines/SU`} name="Аэрофлот" code="SU"></AirlineItem>
+					<AirlineItem href={`/airlines/SU`} name="Аэрофлот" code="SU"></AirlineItem>
+				</div>
+				<GhostButton className="self-center" onClick={() => (visibleCount += 5)}>
+					Все авиакомпании
+				</GhostButton>
+			</SectionRoot>
+			<SectionRoot className="bg-white rounded-default px-11.25 py-10 flex flex-col items-center">
+				<SectionTitle
+					title={`Прямые рейсы из ${data.airport?.name ?? 'неизвестен'} (230 рейсов) `}
+					classContainer="mb-7.5"
+				/>
+				<div class="mb-7.5 grid w-full grid-cols-1 gap-4">
+					<TicketPreviewItem
+						variant="bordered"
+						imgUrl="https://pics.avs.io/200/200/U2.png"
+						airline="EasyJet"
+						iataCode="U2"
+						start={{ city: 'Москва', airport: 'Шереметьево', time: '19:15', date: '2024-06-19' }}
+						end={{ city: 'Дубай', airport: 'Дубай', time: '8:30', date: '2024-06-20' }}
+						price={21135}
+					/>
+					<TicketPreviewItem
+						variant="bordered"
+						imgUrl="https://pics.avs.io/200/200/U2.png"
+						airline="EasyJet"
+						iataCode="U2"
+						start={{ city: 'Москва', airport: 'Шереметьево', time: '19:15', date: '2024-06-19' }}
+						end={{ city: 'Дубай', airport: 'Дубай', time: '8:30', date: '2024-06-20' }}
+						price={21135}
+					/>
+					<TicketPreviewItem
+						variant="bordered"
+						imgUrl="https://pics.avs.io/200/200/U2.png"
+						airline="EasyJet"
+						iataCode="U2"
+						start={{ city: 'Москва', airport: 'Шереметьево', time: '19:15', date: '2024-06-19' }}
+						end={{ city: 'Дубай', airport: 'Дубай', time: '8:30', date: '2024-06-20' }}
+						price={21135}
+					/>
+				</div>
+			</SectionRoot>
+		</CondensedSectionGrid>
 		<SectionRoot>
 			<PictureSeoBlock
 				title={seoDataAirportSherem.title({
