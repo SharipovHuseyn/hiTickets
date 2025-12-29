@@ -19,7 +19,7 @@ import { seed, seedAirportsYandexCodes } from './index'
 const CITIES_API_URL = process.env.CITIES_API_URL || 'https://api.travelpayouts.com/data/ru/cities.json?_gl=1*132vfpi*_ga*MjEyODQwNTgzMS4xNzYxMDQ2NDM3*_ga_1WLL0NEBEH*czE3NjQwMjIzOTQkbzYkZzEkdDE3NjQwMjMyODYkajYwJGwwJGgw'
 const AIRPORTS_API_URL = process.env.AIRPORTS_API_URL || 'https://api.travelpayouts.com/data/ru/airports.json?_gl=1*p9jy3u*_ga*MjEyODQwNTgzMS4xNzYxMDQ2NDM3*_ga_1WLL0NEBEH*czE3NjQwMjIzOTQkbzYkZzEkdDE3NjQwMjMyODYkajYwJGwwJGgw'
 const AIRLINES_API_URL = process.env.AIRLINES_API_URL || 'https://api.travelpayouts.com/data/ru/airlines.json?_gl=1*p9jy3u*_ga*MjEyODQwNTgzMS4xNzYxMDQ2NDM3*_ga_1WLL0NEBEH*czE3NjQwMjIzOTQkbzYkZzEkdDE3NjQwMjMyODYkajYwJGwwJGgw'
-const COUNTRIES_API_URL = process.env.COUNTRIES_API_URL || 'https://restcountries.com/v3.1/all?fields=name,cca2,cca3,capital,region,subregion,population,area,flags'
+const COUNTRIES_API_URL = process.env.COUNTRIES_API_URL || 'https://restcountries.com/v3.1/all?fields=name,cca2,cca3,capital,region,subregion,population,area,flags,translations'
 
 // Парсинг CLI аргументов
 const args = process.argv.slice(2)

@@ -45,7 +45,7 @@ interface CountryApiData {
 		nativeName?: Record<string, { official: string; common: string }>
 	}
 	cca2: string
-	cca3: string
+	cca3: string // ISO 3166-1 alpha-3 трёхбуквенный код страны (например: RUS, USA, GBR)
 	capital?: string[]
 	region: string
 	subregion: string
@@ -55,6 +55,7 @@ interface CountryApiData {
 		svg: string
 		png: string
 	}
+	translations?: Record<string, { official: string; common: string }>
 }
 
 /**
@@ -442,19 +443,11 @@ async function seedAirlines(payload: Payload, apiUrl: string): Promise<void> {
  * API: https://restcountries.com/v3.1/all
  * Документация полей: https://gitlab.com/restcountries/restcountries/-/blob/master/FIELDS.md
  *
- * Используемые поля (макс. 10):
- * - name (common, official, nativeName)
- * - cca2 (ISO 3166-1 alpha-2)
- * - cca3 (ISO 3166-1 alpha-3)
- * - capital
- * - region
- * - subregion
- * - population
- * - area
- * - flags (svg, png)
+ * Обновляет ВСЕ существующие страны и добавляет новые
+ * Работает с RU локалью (извлекает русские названия из поля translations.rus)
  */
 async function seedCountries(payload: Payload, apiUrl: string): Promise<void> {
-	console.log('🌍 Начинаю импорт стран...')
+	console.log('🌍 Начинаю импорт/обновление стран...')
 
 	const response = await fetch(apiUrl)
 	const countries: CountryApiData[] = await response.json()
@@ -463,7 +456,6 @@ async function seedCountries(payload: Payload, apiUrl: string): Promise<void> {
 
 	let created = 0
 	let updated = 0
-	let skipped = 0
 	let errors = 0
 
 	for (const country of countries) {
@@ -477,10 +469,24 @@ async function seedCountries(payload: Payload, apiUrl: string): Promise<void> {
 
 			const capitalCities = country.capital || []
 
-			// Данные для создания/обновления
+			// Получаем русское краткое название из translations (при использовании /all)
+			// При этом API возвращает структуру: "translations": { "rus": { "official": "...", "common": "..." } }
+			// Используем common (краткое название: "Италия"), а не official ("Итальянская Республика")
+			const ruCommon = country.translations?.rus?.common || country.name.nativeName?.rus?.common || country.name.common
+
+			// Отладка для первой страны
+			if (created + updated === 0) {
+				console.log(`\n🔍 Отладка первой страны (${country.cca2}):`)
+				console.log(`   name.common: ${country.name.common}`)
+				console.log(`   name.nativeName?.rus?.common: ${country.name.nativeName?.rus?.common}`)
+				console.log(`   translations?.rus?.common: ${country.translations?.rus?.common}`)
+				console.log(`   ✓ Выбранное название: ${ruCommon}\n`)
+			}
+
+			// Данные для создания/обновления (RU локаль, так как API возвращает русский перевод)
 			const countryData = {
-				name: country.name.common,
-				slug: generateSlug(country.name.common),
+				name: ruCommon,
+				slug: country.cca3.toLowerCase(), // Используем CCA3 код как slug (например: rus, usa, gbr)
 				isoCode: country.cca2,
 				geography: {
 					capital: capitalCities.map((city) => ({ city })),
@@ -496,52 +502,26 @@ async function seedCountries(payload: Payload, apiUrl: string): Promise<void> {
 			}
 
 			if (existing.docs.length > 0) {
-				// Обновляем существующую страну
+				// ОБНОВЛЯЕМ существующую страну
 				await payload.update({
 					collection: 'countries',
 					id: existing.docs[0].id,
 					data: countryData,
-					locale: 'en',
-				})
-
-				// Обновляем русскую локализацию
-				await payload.update({
-					collection: 'countries',
-					id: existing.docs[0].id,
-					data: {
-						name: country.name.common, // Можно добавить перевод при необходимости
-					},
 					locale: 'ru',
 				})
 
 				updated++
+				console.log(`🔄 Обновлена страна: ${country.cca2} - ${ruCommon}`)
 			} else {
-				// Создаём новую страну
+				// СОЗДАЁМ новую страну
 				await payload.create({
 					collection: 'countries',
 					data: countryData,
-					locale: 'en',
+					locale: 'ru',
 				})
-
-				// Добавляем русскую локализацию
-				const createdCountry = await payload.find({
-					collection: 'countries',
-					where: { isoCode: { equals: country.cca2 } },
-					limit: 1,
-				})
-
-				if (createdCountry.docs.length > 0) {
-					await payload.update({
-						collection: 'countries',
-						id: createdCountry.docs[0].id,
-						data: {
-							name: country.name.common,
-						},
-						locale: 'ru',
-					})
-				}
 
 				created++
+				console.log(`✨ Создана страна: ${country.cca2} - ${ruCommon}`)
 			}
 
 			if ((created + updated) % 50 === 0) {
@@ -554,7 +534,7 @@ async function seedCountries(payload: Payload, apiUrl: string): Promise<void> {
 	}
 
 	console.log(
-		`🌍 Импорт стран завершён: создано ${created}, обновлено ${updated}, пропущено ${skipped}, ошибок ${errors}`,
+		`🌍 Импорт стран завершён: создано ${created}, обновлено ${updated}, ошибок ${errors}`,
 	)
 }
 
