@@ -19,15 +19,15 @@ export function cn(...inputs: ClassValue[]) {
 // ----- CURRENCY DATA -----
 
 export const currencyData: Currency[] = [
-	{ name: 'Российский рубль', code: 'RUB', Icon: IconRUB },
-	{ name: 'Армянский драм', code: 'AMD', Icon: IconAMD },
-	{ name: 'Азербайджанский манат', code: 'AZN', Icon: IconAZN },
-	{ name: 'Киргизский сом', code: 'KGS', Icon: IconKGS },
-	{ name: 'Казахстанский тенге', code: 'KZT', Icon: IconKZT },
-	{ name: 'Белорусский рубль', code: 'BYN', Icon: IconBYN },
-	{ name: 'Украинская гривна', code: 'UAH', Icon: IconUAH },
-	{ name: 'Узбекский сом', code: 'UZS', Icon: IconUZS },
-	{ name: 'Турецкая лира', code: 'TRY', Icon: IconTRY }
+	{ name: 'Российский рубль', code: 'RUB', Icon: IconRUB, symbol: '₽' },
+	{ name: 'Армянский драм', code: 'AMD', Icon: IconAMD, symbol: '֏' },
+	{ name: 'Азербайджанский манат', code: 'AZN', Icon: IconAZN, symbol: '₼' },
+	{ name: 'Киргизский сом', code: 'KGS', Icon: IconKGS, symbol: 'с' },
+	{ name: 'Казахстанский тенге', code: 'KZT', Icon: IconKZT, symbol: '₸' },
+	{ name: 'Белорусский рубль', code: 'BYN', Icon: IconBYN, symbol: 'Br' },
+	{ name: 'Украинская гривна', code: 'UAH', Icon: IconUAH, symbol: '₴' },
+	{ name: 'Узбекский сом', code: 'UZS', Icon: IconUZS, symbol: 'с' },
+	{ name: 'Турецкая лира', code: 'TRY', Icon: IconTRY, symbol: '₺' }
 ];
 
 // ----- LOCAL STORAGE -----

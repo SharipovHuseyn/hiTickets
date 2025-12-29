@@ -4,4 +4,5 @@ export type Currency = {
 	name: string;
 	code: string;
 	Icon: Component;
+	symbol: string;
 };
