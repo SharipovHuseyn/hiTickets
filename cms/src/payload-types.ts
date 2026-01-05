@@ -77,6 +77,7 @@ export interface Config {
     countries: Country;
     airports: Airport;
     airlines: Airline;
+    'travelpayouts-cache': TravelpayoutsCache;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
     'payload-migrations': PayloadMigration;
@@ -93,6 +94,7 @@ export interface Config {
     countries: CountriesSelect<false> | CountriesSelect<true>;
     airports: AirportsSelect<false> | AirportsSelect<true>;
     airlines: AirlinesSelect<false> | AirlinesSelect<true>;
+    'travelpayouts-cache': TravelpayoutsCacheSelect<false> | TravelpayoutsCacheSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
     'payload-migrations': PayloadMigrationsSelect<false> | PayloadMigrationsSelect<true>;
@@ -602,6 +604,27 @@ export interface Airline {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "travelpayouts-cache".
+ */
+export interface TravelpayoutsCache {
+  id: string;
+  key: string;
+  provider: string;
+  data:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  expiresAt: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-locked-documents".
  */
 export interface PayloadLockedDocument {
@@ -646,6 +669,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'airlines';
         value: string | Airline;
+      } | null)
+    | ({
+        relationTo: 'travelpayouts-cache';
+        value: string | TravelpayoutsCache;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -947,6 +974,18 @@ export interface AirlinesSelect<T extends boolean = true> {
         description?: T;
         image?: T;
       };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "travelpayouts-cache_select".
+ */
+export interface TravelpayoutsCacheSelect<T extends boolean = true> {
+  key?: T;
+  provider?: T;
+  data?: T;
+  expiresAt?: T;
   updatedAt?: T;
   createdAt?: T;
 }

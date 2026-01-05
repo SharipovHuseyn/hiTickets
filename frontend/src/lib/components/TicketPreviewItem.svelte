@@ -1,5 +1,4 @@
 <script lang="ts">
-	import type { Snippet } from 'svelte';
 	import InfoButton from './InfoButton.svelte';
 	import SearchTicketsButton from './SearchTicketsButton.svelte';
 	import { cn, currencyData } from '$lib/utils';
@@ -13,9 +12,55 @@
 		end: { city: string; airport: string; time: string; date: string };
 		price: number;
 		variant?: 'bordered' | 'default';
+		transfers?: number;
+		tripClass?: 0 | 1 | 2;
+		duration?: number; // в минутах
+		isCheapest?: boolean;
 	}
 
-	let { imgUrl, airline, iataCode, start, end, price, variant = 'default' }: Props = $props();
+	let {
+		imgUrl,
+		airline,
+		iataCode,
+		start,
+		end,
+		price,
+		variant = 'default',
+		transfers = 0,
+		tripClass = 0,
+		duration,
+		isCheapest = false
+	}: Props = $props();
+
+	// Рассчитать длительность полета из дат, если не указана
+	const calculatedDuration = $derived.by(() => {
+		if (duration) return duration;
+		const startDate = new Date(start.date);
+		const endDate = new Date(end.date);
+		return Math.floor((endDate.getTime() - startDate.getTime()) / (1000 * 60));
+	});
+
+	// Форматировать длительность
+	const formattedDuration = $derived.by(() => {
+		const mins = calculatedDuration;
+		const hours = Math.floor(mins / 60);
+		const minutes = mins % 60;
+		return `${hours} ч ${minutes} мин в пути`;
+	});
+
+	// Текст пересадок
+	const transfersText = $derived.by(() => {
+		if (transfers === 0) return 'Без пересадок';
+		if (transfers === 1) return '1 пересадка';
+		return `${transfers} пересадки`;
+	});
+
+	// Класс билета
+	const tripClassText = $derived.by(() => {
+		if (tripClass === 0) return 'Эконом';
+		if (tripClass === 1) return 'Бизнес';
+		return 'Первый класс';
+	});
 </script>
 
 <div
@@ -24,7 +69,9 @@
 		variant === 'bordered' && 'border-gray-82/20 border'
 	)}
 >
-	{@render badgeCheapest('top-left')}
+	{#if isCheapest}
+		{@render badgeCheapest('top-left')}
+	{/if}
 	<div class="w-1/7 flex flex-col">
 		{#if imgUrl}
 			<img src={imgUrl} alt={airline} class="mb-2.5 h-12 w-12 object-contain" />
@@ -45,11 +92,11 @@
 			</div>
 			<!-- TIMELINE -->
 			<div class="flex flex-col items-center justify-center gap-0.5 text-gray-500">
-				<span class="text-base">9 ч 15 мин в пути</span>
+				<span class="text-base">{formattedDuration}</span>
 				<div class="timeline">
 					<div class="timeline__track"></div>
 				</div>
-				<span class=" text-xs">Без пересадок | Эконом</span>
+				<span class=" text-xs">{transfersText} | {tripClassText}</span>
 			</div>
 		</div>
 		<div class="flex justify-between text-gray-500">

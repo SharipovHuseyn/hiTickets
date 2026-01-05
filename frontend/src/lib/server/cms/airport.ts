@@ -19,7 +19,10 @@ async function getAirports(locale?: LocaleOption): Promise<PaginatedDocs<Airport
 	});
 }
 
-async function getAirportBySlug(slug: string, locale?: LocaleOption): Promise<Airport | null> {
+async function getAirportBySlug(
+	slug: string,
+	locale?: LocaleOption
+): Promise<PaginatedDocs<Airport>> {
 	return findInCollection('airports', {
 		locale,
 		depth: 1,

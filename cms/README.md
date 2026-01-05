@@ -1,20 +1,84 @@
-# Payload Blank Template
+# Ramis Travel CMS
 
-This template comes configured with the bare minimum to get started on anything you need.
+Payload CMS для проекта Ramis Travel — платформы для бронирования авиабилетов.
 
-## Quick start
+## Быстрый старт
 
-This template can be deployed directly from our Cloud hosting and it will setup MongoDB and cloud S3 object storage for media.
+### Локальная установка
 
-## Quick Start - local setup
+1. **Клонировать репозиторий** (если еще не сделано)
 
-To spin up this template locally, follow these steps:
+2. **Настроить переменные окружения:**
+   ```bash
+   cp .env.example .env
+   ```
+   
+   Обязательные переменные:
+   ```env
+   DATABASE_URI=mongodb://127.0.0.1:27017/ramis-travel
+   PAYLOAD_SECRET=your_secret_here
+   YANDEX_RASP_API_KEY=your_yandex_api_key_here
+   ```
 
-### Clone
+3. **Установить зависимости и запустить:**
+   ```bash
+   pnpm install && pnpm dev
+   ```
 
-After you click the `Deploy` button above, you'll want to have standalone copy of this repo on your machine. If you've already cloned this repo, skip to [Development](#development).
+4. **Открыть в браузере:**
+   ```
+   http://localhost:3000
+   ```
 
-### Development
+## Импорт данных (Seed)
+
+### Базовое использование
+
+```bash
+# Импорт всех сущностей
+pnpm seed
+
+# Импорт только стран
+pnpm seed countries
+
+# Импорт городов и аэропортов
+pnpm seed cities airports
+
+# Альтернативный синтаксис
+pnpm seed --only=airlines,countries
+```
+
+### Доступные сущности
+
+- `countries` — Страны из REST Countries API
+- `cities` — Города из Travelpayouts API
+- `airports` — Аэропорты из Travelpayouts API
+- `airlines` — Авиакомпании из Travelpayouts API
+
+📖 **Подробнее:** [SEED_AND_ENRICHMENT_GUIDE.md](./SEED_AND_ENRICHMENT_GUIDE.md)
+
+## Автоматическое обогащение данных
+
+### Коды Яндекс.Расписаний для аэропортов
+
+При первом запросе аэропорта через API автоматически:
+- Запрашивается код станции из Яндекс.Расписаний
+- Сохраняется в поле `yandexCode`
+- Возвращается в ответе API
+
+**Требования:**
+- API ключ Яндекс.Расписаний в `.env`
+- Получить ключ: https://developer.tech.yandex.ru/
+
+📖 **Подробнее:** [SEED_AND_ENRICHMENT_GUIDE.md](./SEED_AND_ENRICHMENT_GUIDE.md)
+
+## Дополнительная документация
+
+- [Импорт стран из REST Countries API](./COUNTRIES_SEED_GUIDE.md)
+- [REST Countries API Reference](./REST_COUNTRIES_API_REFERENCE.md)
+- [Seed и обогащение данных](./SEED_AND_ENRICHMENT_GUIDE.md)
+
+## Разработка
 
 1. First [clone the repo](#clone) if you have not done so already
 2. `cd my-project && cp .env.example .env` to copy the example environment variables. You'll need to add the `MONGODB_URI` from your Cloud project to your `.env` if you want to use S3 storage and the MongoDB database that was created for you.

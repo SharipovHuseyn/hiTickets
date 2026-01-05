@@ -23,6 +23,7 @@ import { BlogArticles } from './collections/Blog/Articles/config'
 import { PrivacyPolicy } from './collections/PrivacyPolicy/config'
 import { TermsOfUse } from './collections/TermsOfUse/config'
 import { FlightNavigation } from './collections/FlightNavigation/config'
+import { TravelpayoutsCache } from './collections/TravelpayoutsCache/config'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -48,7 +49,7 @@ export default buildConfig({
     defaultLocale: 'ru',
     fallback: true,
   },
-  collections: [Users, Media, DirectionCategories, DirectionSlides, BlogCategories, BlogArticles, Cities, Countries, Airports, Airlines],
+  collections: [Users, Media, DirectionCategories, DirectionSlides, BlogCategories, BlogArticles, Cities, Countries, Airports, Airlines, TravelpayoutsCache],
   globals: [
     AirTicketsPage,
     PrivacyPolicy,
