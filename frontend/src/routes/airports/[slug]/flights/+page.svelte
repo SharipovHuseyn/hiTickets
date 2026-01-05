@@ -132,13 +132,13 @@
 						<li>
 							<TicketPreviewItem
 								imgUrl={flight.airline
-									? `https://pics.avs.io/200/200/${flight.airline}.png`
+									? `https://pics.avs.io/200/200/${flight.airline.code}.png`
 									: ''}
-								airline={flight.airline || 'Неизвестная авиакомпания'}
-								iataCode={flight.airline || '-'}
+								airline={flight.airline?.name || 'Неизвестная авиакомпания'}
+								iataCode={flight.airline?.code || '-'}
 								start={{
-									city: flight.origin,
-									airport: flight.origin,
+									city: flight.origin.name || flight.origin.code,
+									airport: flight.origin.code,
 									time: new Date(flight.departDate).toLocaleTimeString('ru-RU', {
 										hour: '2-digit',
 										minute: '2-digit'
@@ -146,15 +146,8 @@
 									date: flight.departDate
 								}}
 								end={{
-									city: flight.destination,
-									airport: flight.destination,
-									time: flight.returnDate
-										? new Date(flight.returnDate).toLocaleTimeString('ru-RU', {
-												hour: '2-digit',
-												minute: '2-digit'
-								end={{
-									city: flight.destination,
-									airport: flight.destination,
+									city: flight.destination.name || flight.destination.code,
+									airport: flight.destination.code,
 									time: flight.arrivalDate
 										? new Date(flight.arrivalDate).toLocaleTimeString('ru-RU', {
 												hour: '2-digit',
@@ -167,6 +160,7 @@
 								transfers={flight.transfers}
 								duration={flight.duration}
 								isCheapest={flight.price === minPrice}
+								bookingUrl={flight.bookingUrl}
 							/>
 						</li>
 					{/each}

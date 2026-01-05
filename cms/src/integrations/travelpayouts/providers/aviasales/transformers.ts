@@ -138,6 +138,14 @@ export function transformNearestPlace(
 ): NormalizedFlight {
   const now = new Date();
 
+  // Рассчитать время прибытия
+  let arrivalDate: string | undefined;
+  if (raw.depart_date && raw.duration) {
+    const departTime = new Date(raw.depart_date);
+    const arrivalTime = new Date(departTime.getTime() + raw.duration * 60 * 1000);
+    arrivalDate = arrivalTime.toISOString();
+  }
+
   return {
     id: generateFlightId(raw.origin, raw.destination, raw.depart_date, raw.value),
 
@@ -154,6 +162,7 @@ export function transformNearestPlace(
 
     transfers: raw.number_of_changes,
     duration: raw.duration || undefined,
+    arrivalDate,
     gate: raw.gate,
 
     actual: raw.actual,
@@ -365,31 +374,42 @@ export function transformPricesForDates(
 ): NormalizedFlight[] {
   const now = new Date();
 
-  return raw.map((price) => ({
-    id: generateFlightId(
-      price.origin,
-      price.destination,
-      price.departure_at.split('T')[0],
-      price.price,
-    ),
-    origin: price.origin,
-    originAirport: price.origin_airport,
-    destination: price.destination,
-    destinationAirport: price.destination_airport,
-    departDate: price.departure_at,
-    returnDate: price.return_at || null,
-    price: price.price,
-    currency,
-    tripClass: 0 as const,
-    airline: price.airline,
-    flightNumber: price.flight_number,
-    transfers: price.transfers,
-    duration: price.duration,
-    actual: true,
-    foundAt: now,
-    fetchedAt: now,
-    bookingUrl: buildBookingUrl(price.link, marker),
-  }));
+  return raw.map((price) => {
+    // Рассчитать время прибытия на основе departDate + duration (в минутах)
+    let arrivalDate: string | undefined;
+    if (price.departure_at && price.duration) {
+      const departTime = new Date(price.departure_at);
+      const arrivalTime = new Date(departTime.getTime() + price.duration * 60 * 1000);
+      arrivalDate = arrivalTime.toISOString();
+    }
+
+    return {
+      id: generateFlightId(
+        price.origin,
+        price.destination,
+        price.departure_at.split('T')[0],
+        price.price,
+      ),
+      origin: price.origin,
+      originAirport: price.origin_airport,
+      destination: price.destination,
+      destinationAirport: price.destination_airport,
+      departDate: price.departure_at,
+      returnDate: price.return_at || null,
+      price: price.price,
+      currency,
+      tripClass: 0 as const,
+      airline: price.airline,
+      flightNumber: price.flight_number,
+      transfers: price.transfers,
+      duration: price.duration,
+      arrivalDate,
+      actual: true,
+      foundAt: now,
+      fetchedAt: now,
+      bookingUrl: buildBookingUrl(price.link, marker),
+    };
+  });
 }
 
 /**
@@ -427,34 +447,45 @@ export function transformLatestPricesV3(
 ): NormalizedFlight[] {
   const now = new Date();
 
-  return raw.map((price) => ({
-    id: generateFlightId(
-      price.origin,
-      price.destination,
-      price.depart_date,
-      price.value,
-    ),
-    origin: price.origin,
-    destination: price.destination,
-    distance: price.distance,
-    departDate: price.depart_date,
-    returnDate: price.return_date || null,
-    price: price.value,
-    currency,
-    tripClass: price.trip_class || 0,
-    transfers: price.number_of_changes,
-    duration: price.duration,
-    actual: price.actual,
-    foundAt: new Date(price.found_at),
-    fetchedAt: now,
-    bookingUrl: buildSearchUrl(
-      price.origin,
-      price.destination,
-      price.depart_date,
-      price.return_date || null,
-      marker,
-    ),
-  }));
+  return raw.map((price) => {
+    // Рассчитать время прибытия
+    let arrivalDate: string | undefined;
+    if (price.depart_date && price.duration) {
+      const departTime = new Date(price.depart_date);
+      const arrivalTime = new Date(departTime.getTime() + price.duration * 60 * 1000);
+      arrivalDate = arrivalTime.toISOString();
+    }
+
+    return {
+      id: generateFlightId(
+        price.origin,
+        price.destination,
+        price.depart_date,
+        price.value,
+      ),
+      origin: price.origin,
+      destination: price.destination,
+      distance: price.distance,
+      departDate: price.depart_date,
+      returnDate: price.return_date || null,
+      price: price.value,
+      currency,
+      tripClass: price.trip_class || 0,
+      transfers: price.number_of_changes,
+      duration: price.duration,
+      arrivalDate,
+      actual: price.actual,
+      foundAt: new Date(price.found_at),
+      fetchedAt: now,
+      bookingUrl: buildSearchUrl(
+        price.origin,
+        price.destination,
+        price.depart_date,
+        price.return_date || null,
+        marker,
+      ),
+    };
+  });
 }
 
 /**
@@ -467,31 +498,42 @@ export function transformSpecialOffers(
 ): NormalizedFlight[] {
   const now = new Date();
 
-  return raw.map((offer) => ({
-    id: generateFlightId(
-      offer.origin,
-      offer.destination,
-      offer.departure_at.split('T')[0],
-      offer.price,
-    ),
-    origin: offer.origin,
-    originAirport: offer.origin_airport,
-    destination: offer.destination,
-    destinationAirport: offer.destination_airport,
-    departDate: offer.departure_at,
-    returnDate: offer.return_at || null,
-    price: offer.price,
-    currency,
-    tripClass: 0 as const,
-    airline: offer.airline,
-    flightNumber: offer.flight_number,
-    transfers: 0,
-    duration: offer.duration,
-    actual: true,
-    foundAt: now,
-    fetchedAt: now,
-    bookingUrl: buildBookingUrl(offer.link, marker),
-  }));
+  return raw.map((offer) => {
+    // Рассчитать время прибытия
+    let arrivalDate: string | undefined;
+    if (offer.departure_at && offer.duration) {
+      const departTime = new Date(offer.departure_at);
+      const arrivalTime = new Date(departTime.getTime() + offer.duration * 60 * 1000);
+      arrivalDate = arrivalTime.toISOString();
+    }
+
+    return {
+      id: generateFlightId(
+        offer.origin,
+        offer.destination,
+        offer.departure_at.split('T')[0],
+        offer.price,
+      ),
+      origin: offer.origin,
+      originAirport: offer.origin_airport,
+      destination: offer.destination,
+      destinationAirport: offer.destination_airport,
+      departDate: offer.departure_at,
+      returnDate: offer.return_at || null,
+      price: offer.price,
+      currency,
+      tripClass: 0 as const,
+      airline: offer.airline,
+      flightNumber: offer.flight_number,
+      transfers: 0,
+      duration: offer.duration,
+      arrivalDate,
+      actual: true,
+      foundAt: now,
+      fetchedAt: now,
+      bookingUrl: buildBookingUrl(offer.link, marker),
+    };
+  });
 }
 
 /**
@@ -550,27 +592,38 @@ export function transformSearchByPriceRange(
 ): NormalizedFlight[] {
   const now = new Date();
 
-  return raw.map((price) => ({
-    id: generateFlightId(
-      price.origin_code,
-      price.destination_code,
-      price.departure_at.split('T')[0],
-      price.price,
-    ),
-    origin: price.origin_code,
-    originAirport: price.origin_airport,
-    destination: price.destination_code,
-    destinationAirport: price.destination_airport,
-    departDate: price.departure_at,
-    returnDate: null,
-    price: price.price,
-    currency,
-    tripClass: 0 as const,
-    transfers: price.transfers,
-    duration: price.duration,
-    actual: true,
-    foundAt: now,
-    fetchedAt: now,
-    bookingUrl: buildBookingUrl(price.link, marker),
-  }));
+  return raw.map((price) => {
+    // Рассчитать время прибытия
+    let arrivalDate: string | undefined;
+    if (price.departure_at && price.duration) {
+      const departTime = new Date(price.departure_at);
+      const arrivalTime = new Date(departTime.getTime() + price.duration * 60 * 1000);
+      arrivalDate = arrivalTime.toISOString();
+    }
+
+    return {
+      id: generateFlightId(
+        price.origin_code,
+        price.destination_code,
+        price.departure_at.split('T')[0],
+        price.price,
+      ),
+      origin: price.origin_code,
+      originAirport: price.origin_airport,
+      destination: price.destination_code,
+      destinationAirport: price.destination_airport,
+      departDate: price.departure_at,
+      returnDate: null,
+      price: price.price,
+      currency,
+      tripClass: 0 as const,
+      transfers: price.transfers,
+      duration: price.duration,
+      arrivalDate,
+      actual: true,
+      foundAt: now,
+      fetchedAt: now,
+      bookingUrl: buildBookingUrl(price.link, marker),
+    };
+  });
 }

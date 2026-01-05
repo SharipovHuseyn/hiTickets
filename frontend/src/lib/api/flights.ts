@@ -6,21 +6,30 @@ const API_BASE = import.meta.env.VITE_CMS_URL || 'http://localhost:3000';
 // TYPES
 // ============================================
 
+/**
+ * Обогащённая информация о сущности (город, аэропорт, авиакомпания)
+ */
+export interface EnrichedEntity {
+  code: string;
+  name: string | null;
+}
+
 export interface NormalizedFlight {
   id: string;
-  origin: string;
-  originAirport?: string;
-  destination: string;
-  destinationAirport?: string;
+  origin: EnrichedEntity;
+  originAirport?: EnrichedEntity;
+  destination: EnrichedEntity;
+  destinationAirport?: EnrichedEntity;
   departDate: string;
   returnDate: string | null;
   price: number;
   currency: string;
   tripClass: 0 | 1 | 2;
-  airline?: string;
+  airline?: EnrichedEntity;
   flightNumber?: string;
   transfers: number;
   duration?: number;
+  arrivalDate?: string;
   distance?: number;
   gate?: string;
   actual: boolean;
@@ -31,11 +40,11 @@ export interface NormalizedFlight {
 
 export interface NormalizedDirection {
   id: string;
-  origin: string;
-  destination: string;
+  origin: EnrichedEntity;
+  destination: EnrichedEntity;
   price: number;
   currency: string;
-  airline?: string;
+  airline?: EnrichedEntity;
   transfers: number;
   departDate: string;
   returnDate: string | null;
@@ -43,6 +52,7 @@ export interface NormalizedDirection {
   arrivalDate?: string;
   expiresAt: string;
   fetchedAt: string;
+  bookingUrl?: string;
 }
 
 export interface CalendarPrice {

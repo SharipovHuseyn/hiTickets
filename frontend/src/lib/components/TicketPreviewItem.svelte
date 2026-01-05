@@ -16,6 +16,7 @@
 		tripClass?: 0 | 1 | 2;
 		duration?: number; // в минутах
 		isCheapest?: boolean;
+		bookingUrl?: string;
 	}
 
 	let {
@@ -29,7 +30,8 @@
 		transfers = 0,
 		tripClass = 0,
 		duration,
-		isCheapest = false
+		isCheapest = false,
+		bookingUrl
 	}: Props = $props();
 
 	// Рассчитать длительность полета из дат, если не указана
@@ -129,7 +131,7 @@
 		</div>
 		<div class="flex items-end gap-2">
 			<InfoButton />
-			<SearchTicketsButton className="h-[37px] tablet:h-12.5 desktop:h-12.5"
+			<SearchTicketsButton href={bookingUrl} className="h-[37px] tablet:h-12.5 desktop:h-12.5"
 				>Найти билеты</SearchTicketsButton
 			>
 		</div>

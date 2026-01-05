@@ -623,6 +623,7 @@ export interface NormalizedFlight {
   // Даты
   departDate: string; // YYYY-MM-DD
   returnDate: string | null; // YYYY-MM-DD или null для one-way
+  arrivalDate?: string; // ISO datetime расчётное время прибытия (departDate + duration)
 
   // Цена
   price: number; // Цена в указанной валюте

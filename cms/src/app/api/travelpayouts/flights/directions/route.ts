@@ -3,6 +3,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { aviasalesProvider } from '@/integrations/travelpayouts/providers/aviasales';
 import { parseGeoHeaders, getCityFromGeo } from '@/integrations/travelpayouts/utils/geo';
+import { enrichFlights } from '@/integrations/travelpayouts/enrichment';
+import { getPayload } from 'payload';
+import config from '@payload-config';
 
 export const dynamic = 'force-dynamic';
 
@@ -70,10 +73,15 @@ export async function GET(request: NextRequest) {
     return NextResponse.json(result, { status: 500 });
   }
 
+  // 🌟 Обогатить данные полными названиями из БД
+  const payload = await getPayload({ config });
+  const enrichedData = await enrichFlights(payload, result.data);
+
   // Добавить метаданные о геолокации в ответ
   return NextResponse.json(
     {
-      ...result,
+      success: true,
+      data: enrichedData,
       geo: {
         detected: !searchParams.get('origin') && mode === 'from',
         origin: detectedOrigin,
