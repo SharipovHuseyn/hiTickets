@@ -1,6 +1,12 @@
 // cms/src/integrations/travelpayouts/providers/aviasales/types.ts
 
 // ============================================
+// BADGE TYPES (для маркировки билетов)
+// ============================================
+
+export type TicketBadge = 'cheapest' | 'fastest' | 'long_layover';
+
+// ============================================
 // RAW API RESPONSES (согласно документации API v2)
 // https://travelpayouts.github.io/slate/?shell#flight-data-access-api-v2
 // ============================================
@@ -644,6 +650,9 @@ export interface NormalizedFlight {
 
   // Ссылки
   bookingUrl?: string; // Ссылка на бронирование (если доступна)
+
+  // Бейджи (маркеры)
+  badges: TicketBadge[]; // Массив бейджей (cheapest, fastest, long_layover)
 }
 
 /**
@@ -664,6 +673,7 @@ export interface NormalizedDirection {
   arrivalDate?: string; // Рассчитанное время прибытия (departDate + duration)
   expiresAt: Date;
   fetchedAt: Date;
+  badges: TicketBadge[]; // Массив бейджей (cheapest, fastest, long_layover)
 }
 
 /**

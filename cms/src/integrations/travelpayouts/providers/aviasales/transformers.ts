@@ -1,6 +1,7 @@
 // cms/src/integrations/travelpayouts/providers/aviasales/transformers.ts
 
 import { buildBookingUrl, buildSearchUrl } from './endpoints';
+import { enrichWithBadges } from '../../utils/badges';
 import type {
   // API v2 types
   RawLatestPrice,
@@ -80,6 +81,7 @@ export function transformLatestPrice(
       raw.return_date || null,
       marker,
     ),
+    badges: [], // Будет заполнено позже через enrichWithBadges
   };
 }
 
@@ -91,7 +93,9 @@ export function transformLatestPrices(
   currency: string,
   marker?: string,
 ): NormalizedFlight[] {
-  return raw.map((price) => transformLatestPrice(price, currency, marker));
+  const flights = raw.map((price) => transformLatestPrice(price, currency, marker));
+  // Обогащаем бейджами
+  return enrichWithBadges(flights);
 }
 
 /**
@@ -319,6 +323,7 @@ export function transformCityDirection(
     returnDate: raw.return_at,
     expiresAt: new Date(raw.expires_at),
     fetchedAt: new Date(),
+    badges: [],
   };
 }
 
@@ -330,9 +335,12 @@ export function transformCityDirections(
   currency: string,
   _marker?: string,
 ): NormalizedDirection[] {
-  return Object.values(raw)
+  const directions = Object.values(raw)
     .map((dir) => transformCityDirection(dir, currency, _marker))
     .sort((a, b) => a.price - b.price);
+  
+  // Обогащаем бейджами
+  return enrichWithBadges(directions);
 }
 
 /**
@@ -374,7 +382,7 @@ export function transformPricesForDates(
 ): NormalizedFlight[] {
   const now = new Date();
 
-  return raw.map((price) => {
+  const flights = raw.map((price) => {
     // Рассчитать время прибытия на основе departDate + duration (в минутах)
     let arrivalDate: string | undefined;
     if (price.departure_at && price.duration) {
@@ -408,8 +416,12 @@ export function transformPricesForDates(
       foundAt: now,
       fetchedAt: now,
       bookingUrl: buildBookingUrl(price.link, marker),
+      badges: [], // Будет заполнено позже
     };
   });
+
+  // Обогащаем бейджами
+  return enrichWithBadges(flights);
 }
 
 /**
@@ -547,7 +559,7 @@ export function transformPopularDirections(
 ): NormalizedDirection[] {
   const now = new Date();
 
-  return raw
+  const directions = raw
     .map((dir) => {
       // Рассчитать время прибытия на основе времени вылета и средней длительности
       // Для популярных направлений duration обычно недоступен, используем returnDate как примерную дату прибытия
@@ -577,9 +589,13 @@ export function transformPopularDirections(
         arrivalDate,
         expiresAt: new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000), // +7 дней
         fetchedAt: now,
+        badges: [],
       };
     })
     .sort((a, b) => a.price - b.price);
+
+  // Обогащаем бейджами
+  return enrichWithBadges(directions);
 }
 
 /**
