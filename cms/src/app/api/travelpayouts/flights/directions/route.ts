@@ -23,7 +23,10 @@ export const dynamic = 'force-dynamic';
  *
  * Query params:
  * - origin: IATA код (для mode=from, опционально — определяется по гео)
- * - destination: IATA код (для mode=to)
+ * - destination: IATA код (для mode=from — направление В, для mode=to — откуда)
+ * - departDate: дата вылета YYYY-MM-DD (для mode=from)
+ * - direct: true/false (только прямые рейсы)
+ * - sorting: price/route (сортировка)
  * - mode: from | to (default: from)
  * - currency: RUB, USD, EUR (default: RUB)
  * - limit: number (default: 10)
@@ -35,13 +38,16 @@ export async function GET(request: NextRequest) {
   const mode = searchParams.get('mode') || 'from';
   const currency = searchParams.get('currency') || 'RUB';
   const limit = searchParams.get('limit') ? parseInt(searchParams.get('limit')!, 10) : 10;
+  const destination = searchParams.get('destination')?.toUpperCase();
+  const departDate = searchParams.get('departDate');
+  const direct = searchParams.get('direct') === 'true';
+  const sorting = searchParams.get('sorting') || 'route';
 
   let result;
   let detectedOrigin = '';
 
   if (mode === 'to') {
     // 🌟 Направления В город — v3/get_popular_directions
-    const destination = searchParams.get('destination')?.toUpperCase();
     if (!destination) {
       return NextResponse.json(
         {
@@ -55,15 +61,18 @@ export async function GET(request: NextRequest) {
     console.log(`[directions] Directions TO ${destination} from ${geo.ip}`);
     result = await aviasalesProvider.getPopularDirectionsTo({ destination, currency, limit });
   } else {
-    // 🌟 Направления ИЗ города — v3/prices_for_dates с sorting=route
+    // 🌟 Направления ИЗ города — v3/prices_for_dates
     const origin = searchParams.get('origin')?.toUpperCase() || getCityFromGeo(geo);
     detectedOrigin = origin;
 
-    console.log(`[directions] Directions FROM ${origin} from ${geo.ip}`);
+    console.log(`[directions] Directions FROM ${origin} TO ${destination || 'any'} depart=${departDate || 'any'} direct=${direct}`);
     result = await aviasalesProvider.getPricesForDates({
       origin,
+      destination, // может быть undefined
+      departure_at: departDate, // может быть undefined
+      direct: direct || undefined,
       currency,
-      sorting: 'route',
+      sorting,
       unique: true,
       limit,
     });

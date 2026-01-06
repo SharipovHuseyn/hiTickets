@@ -442,7 +442,7 @@ export class AviasalesProvider extends BaseProvider {
    * Определить местоположение пользователя по IP
    * Endpoint: /whereami
    */
-  async getGeoLocation(): Promise<ApiResponse<GeoContext>> {
+  async getWhereAmI(): Promise<ApiResponse<GeoContext>> {
     return this.cachedRequest<GeoContext>(
       AVIASALES_ENDPOINTS.WHEREAMI,
       'flights.geo',
