@@ -1,0 +1,86 @@
+import { json } from '@sveltejs/kit';
+import type { RequestHandler } from './$types';
+import { getFlightDirections, getUserGeolocation } from '$lib/server/cms/flights';
+
+/**
+ * API endpoint для получения данных о рейсах
+ * GET /api/flights/directions?origin=LED&mode=cheapest&destination=BUS&limit=10
+ */
+export const GET: RequestHandler = async ({ url }) => {
+	try {
+		// Валидация обязательных параметров
+		const origin = url.searchParams.get('origin');
+		if (!origin) {
+			return json(
+				{ success: false, error: { message: 'Missing required parameter: origin' } },
+				{ status: 400 }
+			);
+		}
+
+		// Извлекаем параметры
+		const mode = url.searchParams.get('mode') || 'upcoming';
+		const destination = url.searchParams.get('destination') || undefined;
+		const limit = parseInt(url.searchParams.get('limit') || '10');
+		const departDate = url.searchParams.get('departDate') || new Date().toISOString().split('T')[0];
+
+		// Базовые параметры
+		const baseParams = {
+			origin,
+			destination,
+			departDate,
+			mode: 'from' as const,
+			limit
+		};
+
+		// Параметры в зависимости от режима
+		let requestParams = { ...baseParams };
+
+		switch (mode) {
+			case 'upcoming':
+				// Ближайшие даты: без дополнительных параметров
+				break;
+
+			case 'cheapest':
+				// Самые дешевые: сортировка по цене
+				requestParams.sorting = 'price';
+				break;
+
+			case 'direct':
+				// Только прямые рейсы
+				requestParams.direct = true;
+				break;
+
+			default:
+				return json(
+					{ success: false, error: { message: `Invalid mode: ${mode}` } },
+					{ status: 400 }
+				);
+		}
+
+		console.log('[API] Flight directions request:', requestParams);
+
+		// Загружаем данные рейсов
+		const flights = await getFlightDirections(requestParams);
+
+		// Возвращаем результат
+		return json({
+			success: true,
+			data: {
+				flights,
+				mode,
+				timestamp: Date.now()
+			}
+		});
+	} catch (error) {
+		console.error('[API] Error loading flight directions:', error);
+		return json(
+			{
+				success: false,
+				error: {
+					message: error instanceof Error ? error.message : 'Unknown error'
+				}
+			},
+			{ status: 500 }
+		);
+	}
+};

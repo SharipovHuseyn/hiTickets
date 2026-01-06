@@ -23,6 +23,8 @@
 	import { cn } from '$lib/utils';
 	import type { PageProps } from './$types';
 	import type { NormalizedDirection } from '$lib/api/flights';
+	import { fetchFlightDirections } from '$lib/api/flights-client';
+	import { browser } from '$app/environment';
 
 	const { data }: PageProps = $props();
 	let visibleCount = $state<number>(10);
@@ -32,29 +34,73 @@
 	// Защита от null
 	const airport = $derived(data.airport);
 
-	// Реактивные данные рейсов
-	let flights = $derived<NormalizedDirection[]>(
+	// Мутабельные данные рейсов (для client-side обновлений)
+	let flights = $state<NormalizedDirection[]>(
 		data.flights?.success && data.flights.data ? data.flights.data : []
 	);
 
-	// Реактивные данные прямых рейсов
-	let directFlights = $derived<NormalizedDirection[]>(
+	// Реактивные данные прямых рейсов (не обновляются при переключении mode)
+	const directFlights = $derived<NormalizedDirection[]>(
 		data.directFlights?.success && data.directFlights.data ? data.directFlights.data : []
 	);
+
+	// Текущий режим фильтрации
+	let currentMode = $state<'upcoming' | 'cheapest' | 'direct'>(data.filters?.mode || 'upcoming');
+
+	// Loading и error состояния
+	let loading = $state(false);
+	let error = $state<string | null>(null);
 
 	// Найти минимальную цену для определения самого дешевого билета
 	const minPrice = $derived(
 		flights.length > 0 ? Math.min(...flights.map((f) => f.price)) : Infinity
 	);
 
-	// Текущий режим фильтрации
-	const currentMode = $derived(data.filters?.mode || 'upcoming');
+	// Функция для переключения режимов (client-side)
+	async function setMode(mode: 'upcoming' | 'cheapest' | 'direct') {
+		if (!airport || !browser) return;
 
-	// Функция для переключения режимов
-	function setMode(mode: 'upcoming' | 'cheapest' | 'direct') {
+		// Если уже в этом режиме - ничего не делаем
+		if (mode === currentMode) return;
+
+		try {
+			loading = true;
+			error = null;
+
+			// Загружаем данные с кешированием
+			const result = await fetchFlightDirections({
+				origin: airport.iataCode,
+				mode,
+				destination: data.userGeo || undefined,
+				limit: 10
+			});
+
+			// Обновляем данные
+			if (result.flights.success && result.flights.data) {
+				flights = result.flights.data;
+				currentMode = mode;
+				visibleCount = 10; // Сброс пагинации
+
+				// Обновляем URL без перезагрузки
+				const url = new URL(window.location.href);
+				url.searchParams.set('mode', mode);
+				window.history.replaceState({}, '', url.toString());
+			} else {
+				throw new Error(result.flights.error?.message || 'Не удалось загрузить рейсы');
+			}
+		} catch (err) {
+			console.error('[FLIGHTS] Error switching mode:', err);
+			error = err instanceof Error ? err.message : 'Произошла ошибка при загрузке данных';
+		} finally {
+			loading = false;
+			}
+	}
+
+	// Fallback для no-JS: обычные ссылки
+	function getFallbackHref(mode: 'upcoming' | 'cheapest' | 'direct'): string {
 		const url = new URL(window.location.href);
 		url.searchParams.set('mode', mode);
-		window.location.href = url.toString();
+		return url.toString();
 	}
 
 
@@ -131,7 +177,25 @@
 					>Прямые рейсы</button>
 				</li>
 			</ul>
-			{#if flights.length === 0}
+			
+			{#if loading}
+				<!-- Loading spinner -->
+				<div class="flex justify-center items-center py-10">
+					<div class="animate-spin rounded-full h-12 w-12 border-b-2 border-accent-blue"></div>
+				</div>
+			{:else if error}
+				<!-- Inline error -->
+				<div class="bg-red-50 border border-red-200 rounded-default px-6 py-4 mb-5">
+					<p class="text-red-700 text-center">{error}</p>
+					<button
+						type="button"
+						onclick={() => setMode(currentMode)}
+						class="mt-3 mx-auto block text-accent-blue hover:underline"
+					>
+						Попробовать снова
+					</button>
+				</div>
+			{:else if flights.length === 0}
 				<p class="mb-3 text-center text-gray-500">Билеты не найдены</p>
 			{:else}
 				<ul class="mb-3 flex flex-col gap-3">
@@ -175,7 +239,13 @@
 				{#if flights.length > visibleCount}
 					<button
 						onclick={() => (visibleCount += 10)}
-						class="rounded-default inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 bg-white font-medium hover:bg-selected-blue hover:text-accent-blue transition-default"
+						disabled={loading}
+						class={cn(
+							'rounded-default inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2',
+							'font-medium transition-default border border-gray-200',
+							'hover:bg-selected-blue hover:text-accent-blue',
+							loading ? 'opacity-50 cursor-not-allowed bg-gray-100' : 'bg-white'
+						)}
 					>
 						<span>Показать ещё</span><IconChevronDown />
 					</button>
