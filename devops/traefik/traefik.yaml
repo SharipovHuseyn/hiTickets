@@ -14,8 +14,16 @@ entryPoints:
         entryPoint:
           to: websecure
           scheme: https
+    # Передача реального IP клиента
+    forwardedHeaders:
+      trustedIPs:
+        - "0.0.0.0/0"  # Доверять всем (для production укажите конкретные IP прокси)
   websecure:
     address: ":443"
+    # Передача реального IP клиента
+    forwardedHeaders:
+      trustedIPs:
+        - "0.0.0.0/0"  # Доверять всем (для production укажите конкретные IP прокси)
 
 providers:
   docker:
