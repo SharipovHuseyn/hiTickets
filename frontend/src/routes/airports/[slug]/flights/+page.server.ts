@@ -1,5 +1,5 @@
 import { getAirportBySlug } from '$lib/server/cms/airport';
-import { getFlightDirections } from '$lib/server/cms/flights';
+import { getFlightDirections, getUserGeolocation } from '$lib/server/cms/flights';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ params, url }) => {
@@ -16,25 +16,57 @@ export const load: PageServerLoad = async ({ params, url }) => {
 
 	const airportData = airport.docs[0];
 
-	// Параметры фильтрации из URL
-	const sorting = url.searchParams.get('sorting') || 'price';
-	const direct = url.searchParams.get('direct') === 'true';
+	// Определяем режим фильтрации
+	const mode = url.searchParams.get('mode') || 'upcoming';
 	const limit = parseInt(url.searchParams.get('limit') || '10');
+
+	// Получаем геолокацию пользователя
+	const userGeo = await getUserGeolocation();
+	console.log('[FLIGHTS] User geolocation:', userGeo);
+
+	// Дата вылета: сегодня
+	const today = new Date().toISOString().split('T')[0]; // YYYY-MM-DD
+
+	// Базовые параметры для всех режимов
+	const baseParams = {
+		origin: airportData.iataCode,
+		destination: userGeo || undefined,
+		departDate: today,
+		mode: 'from' as const,
+		limit
+	};
+
+	// Параметры в зависимости от режима
+	let requestParams = { ...baseParams };
+
+	switch (mode) {
+		case 'upcoming':
+			// Ближайшие даты: без дополнительных параметров
+			break;
+
+		case 'cheapest':
+			// Самые дешевые: сортировка по цене
+			requestParams.sorting = 'price';
+			break;
+
+		case 'direct':
+			// Прямые рейсы: фильтр direct=true
+			requestParams.direct = true;
+			break;
+	}
+
+	console.log('[FLIGHTS] Request params:', requestParams);
 
 	// Загружаем популярные направления из аэропорта
 	try {
-		const flights = await getFlightDirections({
-			origin: airportData.iataCode,
-			mode: 'from',
-			limit,
-			direct: direct || undefined
-		});
+		const flights = await getFlightDirections(requestParams);
 
 		return {
 			slug,
 			airport: airportData,
 			flights,
-			filters: { sorting, direct, limit }
+			filters: { mode, limit },
+			userGeo
 		};
 	} catch (error) {
 		console.error('[FLIGHTS] Error loading flights:', error);
@@ -42,7 +74,8 @@ export const load: PageServerLoad = async ({ params, url }) => {
 			slug,
 			airport: airportData,
 			flights: { success: false, error: { message: 'Не удалось загрузить рейсы' } },
-			filters: { sorting, direct, limit }
+			filters: { mode, limit },
+			userGeo: null
 		};
 	}
 };

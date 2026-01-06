@@ -20,6 +20,7 @@
 		routes,
 		seoDataAirportSherem
 	} from '$lib/placeholder.data';
+	import { cn } from '$lib/utils';
 	import type { PageProps } from './$types';
 	import type { NormalizedDirection } from '$lib/api/flights';
 
@@ -40,26 +41,16 @@
 		flights.length > 0 ? Math.min(...flights.map((f) => f.price)) : Infinity
 	);
 
-	// Функция для переключения фильтров
-	function applyFilter(filter: 'date' | 'price' | 'direct') {
+	// Текущий режим фильтрации
+	const currentMode = $derived(data.filters?.mode || 'upcoming');
+
+	// Функция для переключения режимов
+	function setMode(mode: 'upcoming' | 'cheapest' | 'direct') {
 		const url = new URL(window.location.href);
-		if (filter === 'direct') {
-			const currentDirect = url.searchParams.get('direct') === 'true';
-			if (currentDirect) {
-				url.searchParams.delete('direct');
-			} else {
-				url.searchParams.set('direct', 'true');
-			}
-		} else if (filter === 'price') {
-			url.searchParams.set('sorting', 'price');
-		} else if (filter === 'date') {
-			url.searchParams.set('sorting', 'route');
-		}
+		url.searchParams.set('mode', mode);
 		window.location.href = url.toString();
 	}
 
-	// Проверка активности фильтра
-	let isDirectActive = $derived(data.filters?.direct === true);
 
 </script>
 
@@ -89,43 +80,53 @@
 		<SectionRoot>
 			<h3 class="text-22 tablet:text-23 desktop:text-29 mb-5 text-center">
 				Авиабилеты из аэропорта {airport.name} ({airport.iataCode})
+				{#if data.userGeo}
+					в {data.userGeo}
+				{/if}
 			</h3>
 			<ul class="mb-7.5 flex max-w-full justify-center gap-2.5 overflow-x-auto">
 				<li>
 					<button
 						type="button"
-						onclick={() => applyFilter('date')}
-						class="rounded-default hover:text-accent-blue hover:bg-selected-blue hover:border-blue-stroke transition-default px-4.5 h-10 border border-white bg-white"
-						>На ближайшие даты</button
-					>
+						onclick={() => setMode('upcoming')}
+						class={cn(
+							'rounded-default transition-default px-4.5 h-10 border',
+							'hover:text-accent-blue hover:bg-selected-blue hover:border-blue-stroke',
+							currentMode === 'upcoming'
+								? 'border-blue-stroke bg-selected-blue text-accent-blue'
+								: 'border-white bg-white'
+						)}
+					>На ближайшие даты</button>
 				</li>
 				<li>
 					<button
 						type="button"
-						onclick={() => applyFilter('price')}
-						class="rounded-default hover:text-accent-blue hover:bg-selected-blue hover:border-blue-stroke transition-default px-4.5 h-10 border border-white bg-white"
-						>Самые дешевые</button
-					>
+						onclick={() => setMode('cheapest')}
+						class={cn(
+							'rounded-default transition-default px-4.5 h-10 border',
+							'hover:text-accent-blue hover:bg-selected-blue hover:border-blue-stroke',
+							currentMode === 'cheapest'
+								? 'border-blue-stroke bg-selected-blue text-accent-blue'
+								: 'border-white bg-white'
+						)}
+					>Самые дешевые</button>
 				</li>
 				<li>
 					<button
 						type="button"
-						onclick={() => applyFilter('direct')}
-						class="rounded-default hover:text-accent-blue hover:bg-selected-blue hover:border-blue-stroke transition-default px-4.5 h-10 border {isDirectActive
-							? 'border-blue-stroke bg-selected-blue text-accent-blue'
-							: 'border-white bg-white'}"
-						>Прямые рейсы</button
-					>
+						onclick={() => setMode('direct')}
+						class={cn(
+							'rounded-default transition-default px-4.5 h-10 border',
+							'hover:text-accent-blue hover:bg-selected-blue hover:border-blue-stroke',
+							currentMode === 'direct'
+								? 'border-blue-stroke bg-selected-blue text-accent-blue'
+								: 'border-white bg-white'
+						)}
+					>Прямые рейсы</button>
 				</li>
 			</ul>
 			{#if flights.length === 0}
-				<p class="mb-3 text-center text-gray-500">
-					{#if data.flights?.error}
-						Ошибка загрузки данных: {data.flights.error.message}
-					{:else}
-						Нет доступных рейсов
-					{/if}
-				</p>
+				<p class="mb-3 text-center text-gray-500">Билеты не найдены</p>
 			{:else}
 				<ul class="mb-3 flex flex-col gap-3">
 					{#each flights.slice(0, visibleCount) as flight (flight.id)}
