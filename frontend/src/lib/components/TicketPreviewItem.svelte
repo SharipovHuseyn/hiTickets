@@ -16,6 +16,8 @@
 		tripClass?: 0 | 1 | 2;
 		duration?: number; // в минутах
 		isCheapest?: boolean;
+		isFastest?: boolean;
+		isLongLayover?: boolean;
 		bookingUrl?: string;
 	}
 
@@ -31,6 +33,8 @@
 		tripClass = 0,
 		duration,
 		isCheapest = false,
+		isFastest = false,
+		isLongLayover = false,
 		bookingUrl
 	}: Props = $props();
 
@@ -73,6 +77,12 @@
 >
 	{#if isCheapest}
 		{@render badgeCheapest('top-left')}
+	{/if}
+	{#if isFastest}
+		{@render badgeFastest('top-right')}
+	{/if}
+	{#if isLongLayover}
+		{@render badgeLongOver('bottom-left')}
 	{/if}
 	<div class="w-1/7 flex flex-col">
 		{#if imgUrl}

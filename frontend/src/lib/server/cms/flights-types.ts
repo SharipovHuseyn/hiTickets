@@ -1,6 +1,11 @@
 // frontend/src/lib/server/cms/flights-types.ts
 
 /**
+ * Типы бейджей (маркеров) билетов
+ */
+export type TicketBadge = 'cheapest' | 'fastest' | 'long_layover';
+
+/**
  * Обогащённая информация о сущности (город, аэропорт, авиакомпания)
  */
 export interface EnrichedEntity {
@@ -30,6 +35,7 @@ export interface NormalizedFlight {
 	foundAt: string;
 	fetchedAt: string;
 	bookingUrl?: string;
+	badges: TicketBadge[];
 }
 
 export interface NormalizedDirection {
@@ -47,6 +53,7 @@ export interface NormalizedDirection {
 	expiresAt: string;
 	fetchedAt: string;
 	bookingUrl?: string;
+	badges: TicketBadge[];
 }
 
 export interface CalendarPrice {

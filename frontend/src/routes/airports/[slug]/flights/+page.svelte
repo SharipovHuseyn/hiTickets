@@ -51,11 +51,6 @@
 	let loading = $state(false);
 	let error = $state<string | null>(null);
 
-	// Найти минимальную цену для определения самого дешевого билета
-	const minPrice = $derived(
-		flights.length > 0 ? Math.min(...flights.map((f) => f.price)) : Infinity
-	);
-
 	// Функция для переключения режимов (client-side)
 	async function setMode(mode: 'upcoming' | 'cheapest' | 'direct') {
 		if (!airport || !browser) return;
@@ -230,7 +225,9 @@
 								price={flight.price}
 								transfers={flight.transfers}
 								duration={flight.duration}
-								isCheapest={flight.price === minPrice}
+								isCheapest={flight.badges?.includes('cheapest') ?? false}
+								isFastest={flight.badges?.includes('fastest') ?? false}
+								isLongLayover={flight.badges?.includes('long_layover') ?? false}
 								bookingUrl={flight.bookingUrl}
 							/>
 						</li>
@@ -324,6 +321,9 @@
 								price={flight.price}
 								transfers={flight.transfers}
 								duration={flight.duration}
+								isCheapest={flight.badges?.includes('cheapest') ?? false}
+								isFastest={flight.badges?.includes('fastest') ?? false}
+								isLongLayover={flight.badges?.includes('long_layover') ?? false}
 								bookingUrl={flight.bookingUrl}
 							/>
 						{/each}
