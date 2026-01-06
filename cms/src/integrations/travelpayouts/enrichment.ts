@@ -152,8 +152,8 @@ async function getAirlineName(
 export async function enrichFlights(
   payload: Payload,
   flights: NormalizedFlight[],
-): Promise<EnrichedFlight[]> {
-  const cache: EnrichmentCache = {
+): Promise<EnrichedFlight[]> {  console.log('[ENRICHMENT] Starting enrichment for', flights.length, 'flights');
+    const cache: EnrichmentCache = {
     airports: new Map(),
     cities: new Map(),
     airlines: new Map(),
@@ -174,12 +174,14 @@ export async function enrichFlights(
 
   // Предзагрузить все города пакетно
   if (cityCodes.size > 0) {
+    console.log('[ENRICHMENT] Loading cities:', Array.from(cityCodes));
     const citiesResult = await payload.find({
       collection: 'cities',
       where: { iataCode: { in: Array.from(cityCodes) } },
       limit: cityCodes.size,
       locale: 'ru',
-    })
+    });
+    console.log('[ENRICHMENT] Found cities:', citiesResult.docs.length);
     citiesResult.docs.forEach((city) => {
       if (city.iataCode) {
         cache.cities.set(city.iataCode, city.name)

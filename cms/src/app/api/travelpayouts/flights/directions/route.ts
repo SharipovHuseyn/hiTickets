@@ -74,8 +74,33 @@ export async function GET(request: NextRequest) {
   }
 
   // 🌟 Обогатить данные полными названиями из БД
-  const payload = await getPayload({ config });
-  const enrichedData = await enrichFlights(payload, result.data);
+  let enrichedData;
+  try {
+    console.log('[directions] Enriching data with', result.data.length, 'flights');
+    const payload = await getPayload({ config });
+    enrichedData = await enrichFlights(payload, result.data);
+    console.log('[directions] Enrichment successful');
+  } catch (error) {
+    console.error('[directions] Enrichment failed:', error);
+    // В случае ошибки обогащения, вернуть необогащённые данные
+    return NextResponse.json(
+      {
+        success: true,
+        data: result.data,
+        error: { code: 'ENRICHMENT_FAILED', message: 'Data enrichment failed, returning raw data' },
+        geo: {
+          detected: !searchParams.get('origin') && mode === 'from',
+          origin: detectedOrigin,
+          visitorCountry: geo.country,
+        },
+      },
+      {
+        headers: {
+          'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=7200',
+        },
+      },
+    );
+  }
 
   // Добавить метаданные о геолокации в ответ
   return NextResponse.json(

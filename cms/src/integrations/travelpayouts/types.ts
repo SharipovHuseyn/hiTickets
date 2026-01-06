@@ -75,6 +75,7 @@ export const CACHE_TTL = {
   'flights.prices.cheap': 60 * 60 * 2,        // 2 часа
   'flights.directions.popular': 60 * 60 * 12, // 12 часов
   'flights.directions.city': 60 * 60 * 24,    // 24 часа
+  'flights.geo': 60 * 60 * 24,                // 24 часа (geolocation)
   
   // Railways (Tutu)
   'railways.directions.popular': 60 * 60 * 12, // 12 часов
