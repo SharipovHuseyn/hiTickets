@@ -1,0 +1,67 @@
+import { findInCollection, type LocaleOption } from './api';
+import type { PaginatedDocs } from './custom-types';
+import type { City, Airport } from './payload-types';
+
+/**
+ * Получить все города (с пагинацией)
+ */
+async function getCities(locale?: LocaleOption): Promise<PaginatedDocs<City>> {
+	return findInCollection('cities', {
+		locale
+	});
+}
+
+/**
+ * Получить slugs городов (для static paths)
+ */
+async function getCitiesSlugs(locale?: LocaleOption): Promise<PaginatedDocs<City>> {
+	return findInCollection('cities', {
+		locale,
+		select: {
+			name: true,
+			slug: true
+		},
+		pagination: false
+	});
+}
+
+/**
+ * Получить город по slug с depth=1 (связанные данные)
+ */
+async function getCityBySlug(
+	slug: string,
+	locale?: LocaleOption
+): Promise<PaginatedDocs<City>> {
+	return findInCollection('cities', {
+		locale,
+		depth: 1,
+		where: {
+			slug: {
+				equals: slug
+			}
+		},
+		limit: 1,
+		pagination: false
+	});
+}
+
+/**
+ * Получить все аэропорты города по IATA коду города
+ */
+async function getAirportsByCity(
+	cityIataCode: string,
+	locale?: LocaleOption
+): Promise<PaginatedDocs<Airport>> {
+	return findInCollection('airports', {
+		locale,
+		depth: 1,
+		where: {
+			cityCode: {
+				equals: cityIataCode
+			}
+		},
+		pagination: false
+	});
+}
+
+export { getCities, getCitiesSlugs, getCityBySlug, getAirportsByCity };
