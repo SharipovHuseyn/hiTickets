@@ -61,10 +61,23 @@ export const load: PageServerLoad = async ({ params, url }) => {
 	try {
 		const flights = await getFlightDirections(requestParams);
 
+		// Параллельно загружаем прямые рейсы для отдельного раздела
+		const directFlightsParams = {
+			origin: airportData.iataCode,
+			mode: 'from' as const,
+			departDate: today,
+			direct: true,
+			limit: 30 // Больше лимит для раздела "Прямые рейсы"
+		};
+
+		console.log('[FLIGHTS] Direct flights params:', directFlightsParams);
+		const directFlights = await getFlightDirections(directFlightsParams);
+
 		return {
 			slug,
 			airport: airportData,
 			flights,
+			directFlights,
 			filters: { mode, limit },
 			userGeo
 		};
@@ -74,6 +87,7 @@ export const load: PageServerLoad = async ({ params, url }) => {
 			slug,
 			airport: airportData,
 			flights: { success: false, error: { message: 'Не удалось загрузить рейсы' } },
+			directFlights: { success: false, error: { message: 'Не удалось загрузить прямые рейсы' } },
 			filters: { mode, limit },
 			userGeo: null
 		};

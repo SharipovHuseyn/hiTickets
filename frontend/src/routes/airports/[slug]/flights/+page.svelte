@@ -26,6 +26,7 @@
 
 	const { data }: PageProps = $props();
 	let visibleCount = $state<number>(10);
+	let directFlightsVisibleCount = $state<number>(10);
 	const flightNavItems = [countries, cities, airlines, airports, routes];
 
 	// Защита от null
@@ -34,6 +35,11 @@
 	// Реактивные данные рейсов
 	let flights = $derived<NormalizedDirection[]>(
 		data.flights?.success && data.flights.data ? data.flights.data : []
+	);
+
+	// Реактивные данные прямых рейсов
+	let directFlights = $derived<NormalizedDirection[]>(
+		data.directFlights?.success && data.directFlights.data ? data.directFlights.data : []
 	);
 
 	// Найти минимальную цену для определения самого дешевого билета
@@ -210,38 +216,57 @@
 			</SectionRoot>
 			<SectionRoot className="bg-white rounded-default px-11.25 py-10 flex flex-col items-center">
 				<SectionTitle
-					title={`Прямые рейсы из ${airport.name} (230 рейсов) `}
+					title={`Прямые рейсы из ${airport.name} (${directFlights.length} рейсов)`}
 					classContainer="mb-7.5"
 				/>
-				<div class="mb-7.5 grid w-full grid-cols-1 gap-4">
-					<TicketPreviewItem
-						variant="bordered"
-						imgUrl="https://pics.avs.io/200/200/U2.png"
-						airline="EasyJet"
-						iataCode="U2"
-						start={{ city: 'Москва', airport: 'Шереметьево', time: '19:15', date: '2024-06-19' }}
-						end={{ city: 'Дубай', airport: 'Дубай', time: '8:30', date: '2024-06-20' }}
-						price={21135}
-					/>
-					<TicketPreviewItem
-						variant="bordered"
-						imgUrl="https://pics.avs.io/200/200/U2.png"
-						airline="EasyJet"
-						iataCode="U2"
-						start={{ city: 'Москва', airport: 'Шереметьево', time: '19:15', date: '2024-06-19' }}
-						end={{ city: 'Дубай', airport: 'Дубай', time: '8:30', date: '2024-06-20' }}
-						price={21135}
-					/>
-					<TicketPreviewItem
-						variant="bordered"
-						imgUrl="https://pics.avs.io/200/200/U2.png"
-						airline="EasyJet"
-						iataCode="U2"
-						start={{ city: 'Москва', airport: 'Шереметьево', time: '19:15', date: '2024-06-19' }}
-						end={{ city: 'Дубай', airport: 'Дубай', time: '8:30', date: '2024-06-20' }}
-						price={21135}
-					/>
-				</div>
+				{#if directFlights.length === 0}
+					<p class="mb-3 text-center text-gray-500">Прямые рейсы не найдены</p>
+				{:else}
+					<div class="mb-7.5 grid w-full grid-cols-1 gap-4">
+						{#each directFlights.slice(0, directFlightsVisibleCount) as flight (flight.id)}
+							<TicketPreviewItem
+								variant="bordered"
+								imgUrl={flight.airline
+									? `https://pics.avs.io/200/200/${flight.airline.code}.png`
+									: ''}
+								airline={flight.airline?.name || 'Неизвестная авиакомпания'}
+								iataCode={flight.airline?.code || '-'}
+								start={{
+									city: flight.origin.name || flight.origin.code,
+									airport: flight.origin.code,
+									time: new Date(flight.departDate).toLocaleTimeString('ru-RU', {
+										hour: '2-digit',
+										minute: '2-digit'
+									}),
+									date: flight.departDate
+								}}
+								end={{
+									city: flight.destination.name || flight.destination.code,
+									airport: flight.destination.code,
+									time: flight.arrivalDate
+										? new Date(flight.arrivalDate).toLocaleTimeString('ru-RU', {
+												hour: '2-digit',
+												minute: '2-digit'
+											})
+										: '—',
+									date: flight.arrivalDate || flight.departDate
+								}}
+								price={flight.price}
+								transfers={flight.transfers}
+								duration={flight.duration}
+								bookingUrl={flight.bookingUrl}
+							/>
+						{/each}
+					</div>
+					{#if directFlights.length > directFlightsVisibleCount}
+						<button
+							onclick={() => (directFlightsVisibleCount += 10)}
+							class="rounded-default inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 bg-white font-medium hover:bg-selected-blue hover:text-accent-blue transition-default border border-gray-200"
+						>
+							<span>Показать ещё</span><IconChevronDown />
+						</button>
+					{/if}
+				{/if}
 			</SectionRoot>
 		</CondensedSectionGrid>
 		<SectionRoot>
