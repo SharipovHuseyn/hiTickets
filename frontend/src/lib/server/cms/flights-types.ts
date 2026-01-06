@@ -1,0 +1,126 @@
+// frontend/src/lib/server/cms/flights-types.ts
+
+/**
+ * Обогащённая информация о сущности (город, аэропорт, авиакомпания)
+ */
+export interface EnrichedEntity {
+	code: string;
+	name: string | null;
+}
+
+export interface NormalizedFlight {
+	id: string;
+	origin: EnrichedEntity;
+	originAirport?: EnrichedEntity;
+	destination: EnrichedEntity;
+	destinationAirport?: EnrichedEntity;
+	departDate: string;
+	returnDate: string | null;
+	price: number;
+	currency: string;
+	tripClass: 0 | 1 | 2;
+	airline?: EnrichedEntity;
+	flightNumber?: string;
+	transfers: number;
+	duration?: number;
+	arrivalDate?: string;
+	distance?: number;
+	gate?: string;
+	actual: boolean;
+	foundAt: string;
+	fetchedAt: string;
+	bookingUrl?: string;
+}
+
+export interface NormalizedDirection {
+	id: string;
+	origin: EnrichedEntity;
+	destination: EnrichedEntity;
+	price: number;
+	currency: string;
+	airline?: EnrichedEntity;
+	transfers: number;
+	departDate: string;
+	returnDate: string | null;
+	duration?: number;
+	arrivalDate?: string;
+	expiresAt: string;
+	fetchedAt: string;
+	bookingUrl?: string;
+}
+
+export interface CalendarPrice {
+	date: string;
+	price: number;
+	currency: string;
+	origin: string;
+	destination: string;
+	airline?: string;
+	transfers: number;
+	tripClass: 0 | 1 | 2;
+	distance?: number;
+	returnDate: string | null;
+	actual: boolean;
+	fetchedAt: string;
+}
+
+export interface ApiResponse<T> {
+	success: boolean;
+	data?: T;
+	error?: { code: string; message: string };
+	meta?: { fromCache: boolean; duration: number; requestId: string; provider: string };
+}
+
+export interface GeoInfo {
+	origin: string;
+	detected: boolean;
+}
+
+export interface FlightSearchParams {
+	origin: string;
+	destination?: string;
+	departDate?: string;
+	returnDate?: string;
+	currency?: string;
+	direct?: boolean;
+	oneWay?: boolean;
+	sorting?: 'price' | 'route' | 'distance_unit_price';
+	limit?: number;
+}
+
+export interface DirectionsParams {
+	origin?: string;
+	destination?: string;
+	mode?: 'from' | 'to';
+	currency?: string;
+	limit?: number;
+	direct?: boolean;
+}
+
+export interface CalendarParams {
+	origin: string;
+	destination: string;
+	departure_at?: string; // YYYY-MM
+	group_by?: 'departure_at' | 'month';
+	min_trip_duration?: number;
+	max_trip_duration?: number;
+	currency?: string;
+}
+
+export interface SpecialOffersParams {
+	origin?: string;
+	destination?: string;
+	locale?: 'ru' | 'en';
+	currency?: string;
+}
+
+export interface PriceRangeParams {
+	origin: string;
+	destination: string;
+	value_min: number;
+	value_max: number;
+	one_way?: boolean;
+	direct?: boolean;
+	currency?: string;
+	limit?: number;
+}
