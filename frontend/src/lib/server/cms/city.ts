@@ -64,4 +64,23 @@ async function getAirportsByCity(
 	});
 }
 
-export { getCities, getCitiesSlugs, getCityBySlug, getAirportsByCity };
+/**
+ * Получить все города страны по ISO коду страны
+ */
+async function getCitiesByCountry(
+	countryCode: string,
+	locale?: LocaleOption
+): Promise<PaginatedDocs<City>> {
+	return findInCollection('cities', {
+		locale,
+		where: {
+			countryCode: {
+				equals: countryCode
+			}
+		},
+		limit: 100,
+		pagination: false
+	});
+}
+
+export { getCities, getCitiesSlugs, getCityBySlug, getAirportsByCity, getCitiesByCountry };

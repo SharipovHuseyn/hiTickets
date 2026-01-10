@@ -21,6 +21,8 @@
  * ```
  */
 
+import { SvelteMap } from 'svelte/reactivity';
+
 export interface CacheEntry<T> {
 	data: T;
 	timestamp: number;
@@ -39,8 +41,8 @@ export interface CacheOptions {
 export function createCache<T>(options: CacheOptions = {}) {
 	const { ttl = 5 * 60 * 1000, maxSize = 100 } = options;
 	
-	const cache = $state(new Map<string, CacheEntry<T>>());
-
+	// Используем SvelteMap для автоматической реактивности
+	const cache = new SvelteMap<string, CacheEntry<T>>();
 	/**
 	 * Проверяет валидность записи по TTL
 	 */
