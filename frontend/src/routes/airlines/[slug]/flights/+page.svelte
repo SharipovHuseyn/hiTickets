@@ -27,12 +27,24 @@
 	import FilterCategoryButton from '$lib/components/FilterCategoryButton.svelte';
 	import InfoButton from '$lib/components/InfoButton.svelte';
 	import SearchTicketsButton from '$lib/components/SearchTicketsButton.svelte';
+	import { setSearchFormContext, getUserGeoContext } from '$lib/contexts/search-form.svelte';
 
 	interface Props {
 		data: PageData;
 	}
 
 	let { data }: Props = $props();
+
+	// Получаем геолокацию из root layout context
+	const userGeo = getUserGeoContext();
+
+	// Устанавливаем контекст для SearchForm
+	// from: геолокация пользователя
+	// to: пустое (страница авиакомпании - не знаем куда пользователь хочет лететь)
+	setSearchFormContext({
+		from: userGeo ? { name: userGeo.city, iataCode: userGeo.iataCode } : null,
+		to: null
+	});
 
 	let selectedButtonState = $state<string>('direct-flight');
 

@@ -30,7 +30,8 @@ export const load: PageServerLoad = async ({ params, url }) => {
 
 	// Определяем местоположение пользователя для показа релевантных направлений
 	const userGeo = await getUserGeolocation();
-	console.log('[FLIGHTS] User geolocation:', userGeo);
+	const userGeoCode = userGeo?.iataCode || null;
+	console.log('[FLIGHTS] User geolocation:', userGeoCode);
 
 	// Текущая дата для запроса билетов
 	const today = new Date().toISOString().split('T')[0];
@@ -38,7 +39,7 @@ export const load: PageServerLoad = async ({ params, url }) => {
 	// Базовые параметры для всех режимов
 	const baseParams = {
 		origin: countryData.isoCode, // IATA код страны (например, RU, US)
-		destination: userGeo || undefined,
+		destination: userGeoCode || undefined,
 		departDate: today,
 		mode: 'from' as const,
 		limit
@@ -98,6 +99,6 @@ export const load: PageServerLoad = async ({ params, url }) => {
 		flights,
 		directFlights,
 		filters: { mode, limit },
-		userGeo
+		userGeo: userGeoCode
 	};
 };

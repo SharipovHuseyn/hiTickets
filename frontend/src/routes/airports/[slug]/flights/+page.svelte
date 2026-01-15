@@ -25,11 +25,26 @@
 	import type { NormalizedDirection } from '$lib/api/flights';
 	import { fetchFlightDirections } from '$lib/api/flights-client';
 	import { browser } from '$app/environment';
+	import { setSearchFormContext, getUserGeoContext } from '$lib/contexts/search-form.svelte';
 
 	const { data }: PageProps = $props();
 	let visibleCount = $state<number>(10);
 	let directFlightsVisibleCount = $state<number>(10);
 	const flightNavItems = [countries, cities, airlines, airports, routes];
+
+	// Защита от null
+	const airport = $derived(data.airport);
+
+	// Получаем геолокацию из root layout context
+	const userGeo = getUserGeoContext();
+
+	// Устанавливаем контекст для SearchForm
+	// from: геолокация пользователя
+	// to: аэропорт который открыл пользователь
+	setSearchFormContext({
+		from: userGeo ? { name: userGeo.city, iataCode: userGeo.iataCode } : null,
+		to: airport ? { name: airport.name, iataCode: airport.iataCode } : null
+	});
 
 	// Защита от null
 	const airport = $derived(data.airport);

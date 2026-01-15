@@ -1,23 +1,27 @@
 <script lang="ts">
-	import type { Snippet } from 'svelte';
-	import { cn } from '$lib/utils';
-	import { SearchForm } from './SearchForm';
+	import IconQuestionBubbles from '$lib/assets/figma/icons/IconQuestionBubbles.svelte';
 	import IconShield from '$lib/assets/figma/icons/IconShield.svelte';
 	import IconWallet from '$lib/assets/figma/icons/IconWallet.svelte';
-	import IconQuestionBubbles from '$lib/assets/figma/icons/IconQuestionBubbles.svelte';
+	import { cn } from '$lib/utils';
+	import type { Snippet } from 'svelte';
+	import { SearchForm } from './SearchForm';
 
 	interface Props {
-		children?: Snippet;
 		className?: string;
 	}
 
-	let { children, className }: Props = $props();
+	let { className }: Props = $props();
 </script>
 
-<section class={cn('desktop:max-w-[1200px] rounded-b-default relative mx-auto flex w-full bg-amber-700', className)}>
-	<div class="flex flex-col justify-between h-full bg-amber-400 my-10">
-		<div class="text-white mb-7.5">
-			<h1 class="text-[50px] font-semibold mb-[15px]">Популярные направления для авиаперелётов</h1>
+<section
+	class={cn(
+		'desktop:max-w-[1200px] rounded-b-default relative mx-auto flex w-full bg-amber-700',
+		className
+	)}
+>
+	<div class="my-10 flex h-full flex-col justify-between bg-amber-400">
+		<div class="mb-7.5 text-white">
+			<h1 class="mb-[15px] text-[50px] font-semibold">Популярные направления для авиаперелётов</h1>
 			<p>
 				Выбирайте направление — мы покажем авиабилеты всех авиакомпаний. Найдите выгодный рейс за
 				пару секунд. Укажите дату вылета и смотрите, где дешевле!
@@ -25,6 +29,9 @@
 		</div>
 		<div>
 			<SearchForm />
+
+			<!-- TODO: Как именно или откуда берем данные о "часто ищут?" -->
+			 <!-- TODO: Что происходит при клике на этот объект? -->
 			<div class="mt-4 flex items-center gap-2.5 text-white">
 				<span>Часто ищут</span>
 				<div class="flex gap-2">

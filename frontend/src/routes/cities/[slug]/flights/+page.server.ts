@@ -25,9 +25,10 @@ export const load: PageServerLoad = async ({ params, url }) => {
 	const mode = url.searchParams.get('mode') || 'upcoming';
 	const limit = parseInt(url.searchParams.get('limit') || '10');
 
-	// Получаем геолокацию пользователя
+	// Получаем геолокацию пользователя (только IATA код для API запроса)
 	const userGeo = await getUserGeolocation();
-	console.log('[FLIGHTS] User geolocation:', userGeo);
+	const userGeoCode = userGeo?.iataCode || null;
+	console.log('[FLIGHTS] User geolocation:', userGeoCode);
 
 	// Дата вылета: сегодня
 	const today = new Date().toISOString().split('T')[0]; // YYYY-MM-DD
@@ -35,7 +36,7 @@ export const load: PageServerLoad = async ({ params, url }) => {
 	// Базовые параметры для всех режимов
 	const baseParams = {
 		origin: cityData.iataCode, // IATA код города (например, MOW)
-		destination: userGeo || undefined,
+		destination: userGeoCode || undefined,
 		departDate: today,
 		mode: 'from' as const,
 		limit
@@ -95,6 +96,6 @@ export const load: PageServerLoad = async ({ params, url }) => {
 		flights,
 		directFlights,
 		filters: { mode, limit },
-		userGeo
+		userGeo: userGeoCode
 	};
 };

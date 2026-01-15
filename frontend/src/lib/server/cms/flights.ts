@@ -19,15 +19,25 @@ const CMS_URL = PAYLOAD_API_URL.replace(/\/api$/, '');
 console.log('[FLIGHTS_SERVER][INIT] CMS URL:', CMS_URL);
 
 /**
- * Получить геолокацию пользователя (IATA код ближайшего аэропорта)
+ * Получить геолокацию пользователя
+ * Возвращает полную информацию: IATA код и название города
+ * Вызывается один раз на уровне root layout
  */
-export async function getUserGeolocation(): Promise<string | null> {
+export async function getUserGeolocation(): Promise<{ iataCode: string; city: string } | null> {
 	try {
-		const response = await fetchFlightsApi<{ iataCode: string; country?: string; city?: string; detected: boolean }>('/geo');
+		const response = await fetchFlightsApi<{ 
+			iataCode: string; 
+			country?: string; 
+			city?: string; 
+			detected: boolean 
+		}>('/geo');
 		
 		if (response.success && response.data?.iataCode) {
 			console.log('[FLIGHTS_SERVER] User geolocation:', response.data);
-			return response.data.iataCode;
+			return {
+				iataCode: response.data.iataCode,
+				city: response.data.city || response.data.iataCode
+			};
 		}
 		
 		console.warn('[FLIGHTS_SERVER] Geolocation failed, using fallback');

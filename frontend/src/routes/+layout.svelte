@@ -6,10 +6,16 @@
 	import { activeCurrency } from '$lib/share.svelte';
 	import { currencyData, initialCurrency, localStorageKeys } from '$lib/utils';
 	import { ModeWatcher } from 'mode-watcher';
-	import { onMount } from 'svelte';
+	import { onMount, setContext } from 'svelte';
+	import type { LayoutData } from './$types';
 	import '../app.css';
 
-	let { children } = $props();
+	let { children, data }: { children: any; data: LayoutData } = $props();
+	
+	// Устанавливаем контекст геолокации для всего приложения
+	// Этот контекст доступен всем дочерним компонентам
+	setContext('userGeo', data.userGeo);
+	
 	// on first load check if there any local vars set up
 	// if now ls values set new ones
 	onMount(() => {

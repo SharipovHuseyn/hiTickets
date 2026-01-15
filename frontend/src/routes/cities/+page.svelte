@@ -1,17 +1,16 @@
 <script lang="ts">
 	import AlphabetFilter from '$lib/components/AlphabetSearch/AlphabetFilter.svelte';
+	import BoundaryError from '$lib/components/BoundaryError.svelte';
 	import Breadcrumbs from '$lib/components/Breadcrumbs.svelte';
 	import FlightsNavigationBlock from '$lib/components/FlightsNavigationBlock.svelte';
 	import GhostButton from '$lib/components/GhostButton.svelte';
 	import MainRoot from '$lib/components/MainRoot.svelte';
-	import AirportCard from '$lib/components/MicroCards/AirportCard.svelte';
 	import CitiyCard from '$lib/components/MicroCards/CitiyCard.svelte';
 	import MicroCardsGrid from '$lib/components/MicroCards/MicroCardsGrid.svelte';
 	import PageTitle from '$lib/components/PageTitle.svelte';
 	import PictureSeoBlock from '$lib/components/PictureSeoBlock.svelte';
 	import SearchSimple from '$lib/components/SearchFormSimple/SearchSimple.svelte';
 	import SectionRoot from '$lib/components/SectionRoot.svelte';
-	import BoundaryError from '$lib/components/BoundaryError.svelte';
 	import { filterAndSearch } from '$lib/helpers';
 	import {
 		airlines,
@@ -23,8 +22,20 @@
 	} from '$lib/placeholder.data';
 	import type { City } from '$lib/server/cms/payload-types';
 	import type { PageData } from './$types';
+	import { setSearchFormContext, getUserGeoContext } from '$lib/contexts/search-form.svelte';
 
 	const { data }: { data: PageData } = $props();
+
+	// Получаем геолокацию из root layout context
+	const userGeo = getUserGeoContext();
+
+	// Устанавливаем контекст для SearchForm
+	// from: геолокация пользователя
+	// to: пустое (страница списка городов)
+	setSearchFormContext({
+		from: userGeo ? { name: userGeo.city, iataCode: userGeo.iataCode } : null,
+		to: null
+	});
 
 	let searchValue = $state<string>('');
 	let selectedChar = $state<string>('А');

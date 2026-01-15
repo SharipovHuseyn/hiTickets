@@ -4,6 +4,7 @@
 	import PassengerSelector from './PassengerSelector.svelte';
 	import IconCompareArrows from '$lib/assets/figma/icons/IconCompareArrows.svelte';
 	import { cn } from '$lib/utils';
+	import { getSearchFormContext } from '$lib/contexts/search-form.svelte';
 
 	interface SearchFormProps {
 		class?: string;
@@ -11,10 +12,17 @@
 
 	let { class: className = '' }: SearchFormProps = $props();
 
-	let from = $state('Москва');
-	let fromCode = $state('MOW');
-	let to = $state('');
-	let toCode = $state('');
+	// Получаем контекст с данными геолокации
+	const context = getSearchFormContext();
+
+	// Инициализируем from/fromCode из контекста (геолокация пользователя)
+	let from = $state(context?.from?.name || '');
+	let fromCode = $state(context?.from?.iataCode || '');
+	
+	// Инициализируем to/toCode из контекста (зависит от страницы)
+	let to = $state(context?.to?.name || '');
+	let toCode = $state(context?.to?.iataCode || '');
+	
 	let departureDate = $state('12 сентября, ср');
 	let returnDate = $state('');
 	let passengers = $state(1);
