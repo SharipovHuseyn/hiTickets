@@ -23,7 +23,6 @@
 	import type { NormalizedDirection } from '$lib/api/flights';
 	import { fetchFlightDirections } from '$lib/api/flights-client';
 	import { browser } from '$app/environment';
-	import { setSearchFormContext, getUserGeoContext } from '$lib/contexts/search-form.svelte';
 
 	const { data }: PageProps = $props();
 	const flightNavItems = [countries, cities, airlines, airports, routes];
@@ -32,19 +31,6 @@
 	const slug = $derived(data.slug);
 	const city = $derived(data.city);
 	const cityAirports = $derived(data.cityAirports || []);
-
-	// Получаем геолокацию из root layout context
-	const userGeo = getUserGeoContext();
-
-	// Устанавливаем контекст для SearchForm реактивно
-	// from: геолокация пользователя
-	// to: город который открыл пользователь
-	$effect(() => {
-		setSearchFormContext({
-			from: userGeo ? { name: userGeo.city, iataCode: userGeo.iataCode } : null,
-			to: city ? { name: city.name, iataCode: city.iataCode } : null
-		});
-	});
 
 	// Мутабельные данные рейсов (для client-side обновлений)
 	let flights = $state<NormalizedDirection[]>(

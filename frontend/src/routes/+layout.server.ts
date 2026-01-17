@@ -9,6 +9,8 @@ export const load: LayoutServerLoad = async () => {
 	// Единственный запрос геолокации для всего приложения
 	const userGeo = await getUserGeolocation();
 	
+	console.log('[+layout.server] User geolocation loaded:', userGeo);
+	
 	return {
 		userGeo
 	};

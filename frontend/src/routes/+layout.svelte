@@ -6,16 +6,12 @@
 	import { activeCurrency } from '$lib/share.svelte';
 	import { currencyData, initialCurrency, localStorageKeys } from '$lib/utils';
 	import { ModeWatcher } from 'mode-watcher';
-	import { onMount, setContext } from 'svelte';
+	import { onMount } from 'svelte';
 	import type { LayoutData } from './$types';
 	import '../app.css';
 
 	let { children, data }: { children: any; data: LayoutData } = $props();
-	
-	// Устанавливаем контекст геолокации для всего приложения
-	// Этот контекст доступен всем дочерним компонентам
-	setContext('userGeo', data.userGeo);
-	
+
 	// on first load check if there any local vars set up
 	// if now ls values set new ones
 	onMount(() => {
@@ -29,7 +25,6 @@
 			localStorage.setItem(localStorageKeys.currency, activeCurrency.value.code);
 		}
 	});
-	
 </script>
 
 <svelte:head>
@@ -61,20 +56,21 @@
 
 <ModeWatcher />
 
-<div class="desktop:h-[660px] rounded-b-default relative h-[752px] overflow-hidden">
+<div class="desktop:h-[660px] rounded-b-default relative h-[752px]">
 	<!-- bg picture -->
-	<picture class="absolute inset-0 z-0 h-full w-full">
-		<img
-			srcset=""
-			src="header-placeholder.webp"
-			alt=""
-			aria-hidden="true"
-			fetchpriority="high"
-			decoding="async"
-			class="absolute inset-0 h-full w-full object-cover"
-		/>
-	</picture>
-
+	<div class="rounded-b-default overflow-hidden">
+		<picture class="absolute inset-0 z-0 h-full w-full">
+			<img
+				srcset=""
+				src="header-placeholder.webp"
+				alt=""
+				aria-hidden="true"
+				fetchpriority="high"
+				decoding="async"
+				class="inset-0 h-full w-full object-cover"
+			/>
+		</picture>
+	</div>
 	<!-- darkness overlay -->
 	<div class="pointer-events-none absolute inset-0 z-10 bg-black/80"></div>
 

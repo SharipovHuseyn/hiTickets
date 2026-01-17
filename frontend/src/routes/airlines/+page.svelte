@@ -22,20 +22,8 @@
 	} from '$lib/placeholder.data';
 	import type { Airline } from '$lib/server/cms/payload-types';
 	import type { ActionData, PageData } from './$types';
-	import { setSearchFormContext, getUserGeoContext } from '$lib/contexts/search-form.svelte';
 
 	const { data, form }: { data: PageData; form: ActionData } = $props();
-
-	// Получаем геолокацию из root layout context
-	const userGeo = getUserGeoContext();
-
-	// Устанавливаем контекст для SearchForm
-	// from: геолокация пользователя
-	// to: пустое (страница списка авиакомпаний)
-	setSearchFormContext({
-		from: userGeo ? { name: userGeo.city, iataCode: userGeo.iataCode } : null,
-		to: null
-	});
 
 	let searchValue = $state<string>('');
 	let selectedChar = $state<string>('А');

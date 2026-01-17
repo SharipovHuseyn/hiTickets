@@ -22,20 +22,8 @@
 	} from '$lib/placeholder.data';
 	import type { City } from '$lib/server/cms/payload-types';
 	import type { PageData } from './$types';
-	import { setSearchFormContext, getUserGeoContext } from '$lib/contexts/search-form.svelte';
 
 	const { data }: { data: PageData } = $props();
-
-	// Получаем геолокацию из root layout context
-	const userGeo = getUserGeoContext();
-
-	// Устанавливаем контекст для SearchForm
-	// from: геолокация пользователя
-	// to: пустое (страница списка городов)
-	setSearchFormContext({
-		from: userGeo ? { name: userGeo.city, iataCode: userGeo.iataCode } : null,
-		to: null
-	});
 
 	let searchValue = $state<string>('');
 	let selectedChar = $state<string>('А');
