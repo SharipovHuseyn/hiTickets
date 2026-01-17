@@ -145,7 +145,7 @@
 
 	function handleCalendarChange(newRange: DateRange | undefined) {
 		dateRange = newRange;
-		
+
 		// Закрываем календарь после выбора обеих дат
 		if (newRange?.start && newRange?.end) {
 			showCalendar = false;
@@ -184,7 +184,7 @@
 		children = data.children;
 		infants = data.infants;
 		cabinClassType = data.cabinClass;
-		
+
 		// Обновляем общее количество пассажиров и текстовое представление класса
 		passengers = adults + children + infants;
 		cabinClass = data.cabinClass === 'economy' ? 'Эконом класс' : 'Бизнес класс';
@@ -267,69 +267,67 @@
 
 <div class={cn('relative w-full', className)}>
 	<!-- Main Search Form -->
-	<div
-		class="bg-white/17 rounded-default w-full border border-gray-400 p-5 backdrop-blur-[3px]"
-	>
+	<div class="bg-white/17 rounded-default w-full border border-gray-400 p-5 backdrop-blur-[3px]">
 		<div class="flex w-full items-center gap-2">
 			<!-- From/To Section -->
 			<div class="relative inline-grid flex-none grid-cols-[max-content] grid-rows-[max-content]">
-			<!-- From Input Wrapper -->
-			<div
-				class="relative col-1 row-1"
-				use:clickOutside={() => {
-					if (activeField === 'from') {
-						activeField = null;
-						fromAutocomplete.clear();
-					}
-				}}
-			>
-				<SearchInput
-					bind:value={from}
-					bind:code={fromCode}
-					placeholder="Откуда"
-					class="w-[180px]"
-					loading={fromAutocomplete.loading}
-					oninput={handleFromInput}
-					onkeydown={handleFromKeyDown}
-				/>
-				{#if activeField === 'from' && fromAutocomplete.searched && !fromAutocomplete.loading}
-					<AutocompleteDropdown
-						results={fromAutocomplete.results}
-						query={from}
-						selectedIndex={fromAutocomplete.selectedIndex}
-						onselect={handleFromSelect}
+				<!-- From Input Wrapper -->
+				<div
+					class="col-1 row-1 relative"
+					use:clickOutside={() => {
+						if (activeField === 'from') {
+							activeField = null;
+							fromAutocomplete.clear();
+						}
+					}}
+				>
+					<SearchInput
+						bind:value={from}
+						bind:code={fromCode}
+						placeholder="Откуда"
+						class="w-[180px]"
+						loading={fromAutocomplete.loading}
+						oninput={handleFromInput}
+						onkeydown={handleFromKeyDown}
 					/>
-				{/if}
-			</div>
+					{#if activeField === 'from' && fromAutocomplete.searched && !fromAutocomplete.loading}
+						<AutocompleteDropdown
+							results={fromAutocomplete.results}
+							query={from}
+							selectedIndex={fromAutocomplete.selectedIndex}
+							onselect={handleFromSelect}
+						/>
+					{/if}
+				</div>
 
-			<!-- To Input Wrapper -->
-			<div
-				class="relative col-1 row-1 ml-[188px]"
-				use:clickOutside={() => {
-					if (activeField === 'to') {
-						activeField = null;
-						toAutocomplete.clear();
-					}
-				}}
-			>
-				<SearchInput
-					bind:value={to}
-					bind:code={toCode}
-					placeholder="Куда"
-					class="w-[180px]"
-					loading={toAutocomplete.loading}
-					oninput={handleToInput}
-					onkeydown={handleToKeyDown}
-				/>
-				{#if activeField === 'to' && toAutocomplete.searched && !toAutocomplete.loading}
-					<AutocompleteDropdown
-						results={toAutocomplete.results}
-						query={to}
-						selectedIndex={toAutocomplete.selectedIndex}
-						onselect={handleToSelect}
+				<!-- To Input Wrapper -->
+				<div
+					class="col-1 row-1 relative ml-[188px]"
+					use:clickOutside={() => {
+						if (activeField === 'to') {
+							activeField = null;
+							toAutocomplete.clear();
+						}
+					}}
+				>
+					<SearchInput
+						bind:value={to}
+						bind:code={toCode}
+						placeholder="Куда"
+						class="w-[180px]"
+						loading={toAutocomplete.loading}
+						oninput={handleToInput}
+						onkeydown={handleToKeyDown}
 					/>
-				{/if}
-			</div>
+					{#if activeField === 'to' && toAutocomplete.searched && !toAutocomplete.loading}
+						<AutocompleteDropdown
+							results={toAutocomplete.results}
+							query={to}
+							selectedIndex={toAutocomplete.selectedIndex}
+							onselect={handleToSelect}
+						/>
+					{/if}
+				</div>
 				<button
 					type="button"
 					onclick={swapCities}
@@ -342,7 +340,7 @@
 
 			<!-- Dates Section with Calendar Wrapper -->
 			<div
-				class="relative flex-1 min-w-0"
+				class="relative min-w-0 flex-1"
 				use:clickOutside={() => {
 					if (showCalendar) {
 						showCalendar = false;
@@ -350,20 +348,20 @@
 					}
 				}}
 			>
-				<div class="rounded-sm h-[65px] overflow-hidden bg-white">
+				<div class="h-[65px] overflow-hidden rounded-sm bg-white">
 					<div class="flex h-full w-full items-center justify-between">
 						<DateInput
 							bind:value={departureDate}
 							placeholder="Туда"
 							showClose={!!departureDate}
-							class="border-gray-100 rounded-l-sm flex-1 min-w-0 border-r"
+							class="min-w-0 flex-1 rounded-l-sm border-r border-gray-100"
 							onOpenCalendar={() => handleOpenCalendar('departure')}
 						/>
 						<DateInput
 							bind:value={returnDate}
 							placeholder="Обратно"
 							showClose={!!returnDate}
-							class="flex-1 min-w-0"
+							class="min-w-0 flex-1"
 							onOpenCalendar={() => handleOpenCalendar('return')}
 						/>
 					</div>
@@ -376,7 +374,7 @@
 						onValueChange={handleCalendarChange}
 						onNoReturnClick={handleNoReturn}
 						class={cn(
-							'absolute top-full z-9999',
+							'z-9999 absolute top-full',
 							calendarInitiator === 'return' ? 'right-0' : 'left-0'
 						)}
 					/>
@@ -385,18 +383,14 @@
 
 			<!-- Passengers Section -->
 			<div
-				class="relative flex-none w-[150px]"
+				class="relative w-[150px] flex-none"
 				use:clickOutside={() => {
 					if (showPassengerSelector) {
 						showPassengerSelector = false;
 					}
 				}}
 			>
-				<PassengerSelector
-					bind:passengers
-					bind:cabinClass
-					onOpen={handleOpenPassengerSelector}
-				/>
+				<PassengerSelector bind:passengers bind:cabinClass onOpen={handleOpenPassengerSelector} />
 
 				<!-- Passenger Selector Dropdown -->
 				{#if showPassengerSelector}
@@ -406,7 +400,7 @@
 						bind:infants
 						bind:cabinClass={cabinClassType}
 						onUpdate={handlePassengerUpdate}
-						class="absolute top-full right-0 z-[9999] mt-1"
+						class="absolute right-0 top-full z-[9999] mt-1"
 					/>
 				{/if}
 			</div>
@@ -415,39 +409,41 @@
 			<button
 				type="button"
 				onclick={handleSearch}
-				class="cursor-pointer rounded-sm bg-accent-blue hover:bg-hover-blue active:bg-active-blue border-accent-blue flex-none flex items-center justify-center whitespace-nowrap border px-5 py-[21px] text-base font-medium leading-[1.4] text-white transition-all"
+				class="bg-accent-blue hover:bg-hover-blue active:bg-active-blue border-accent-blue flex flex-none cursor-pointer items-center justify-center whitespace-nowrap rounded-sm border px-5 py-[21px] text-base font-medium leading-[1.4] text-white transition-all"
 			>
 				Найти билеты
 			</button>
 		</div>
 	</div>
 
-	<!-- Popular Routes -->
-	<div class="mt-5 flex items-center gap-[11px]">
-		<p class="text-base font-medium leading-[1.2] text-white">Часто ищут</p>
-		<div class="flex items-center gap-2">
-			{#each popularRoutes as route}
-				<button
-					type="button"
-					onclick={() => handlePopularRouteClick(route.label)}
-					class="rounded-full border border-white/20 px-[10px] py-1 text-sm font-normal leading-[22px] text-white transition-all hover:border-white/40 hover:bg-white/10"
-				>
-					{route.label}
-				</button>
-			{/each}
+	<div class="mt-5 flex w-full items-center justify-between ">
+		<!-- Popular Routes -->
+		<div class="flex items-center gap-[11px]">
+			<p class="text-base font-medium leading-[1.2] text-white">Часто ищут</p>
+			<div class="flex items-center gap-2">
+				{#each popularRoutes as route}
+					<button
+						type="button"
+						onclick={() => handlePopularRouteClick(route.label)}
+						class="rounded-full border border-white/20 px-2.5 py-1 text-sm font-normal leading-[22px] text-white transition-all hover:border-white/40 hover:bg-white/10"
+					>
+						{route.label}
+					</button>
+				{/each}
+			</div>
 		</div>
-	</div>
 
-	<!-- Aviasales Toggle -->
-	<div class="mt-3 flex items-center gap-3">
-		<button
-			type="button"
-			onclick={() => (checkOnAviasales = !checkOnAviasales)}
-			class="flex items-center gap-3 transition-opacity hover:opacity-80"
-			aria-label="Проверить на Aviasales"
-		>
-			<IconToggle class="h-[18px] w-[34px]" active={checkOnAviasales} />
-			<p class="text-base font-normal leading-[22px] text-white">Проверить на Aviasales</p>
-		</button>
+		<!-- Aviasales Toggle -->
+		<div class="flex items-center gap-3">
+			<button
+				type="button"
+				onclick={() => (checkOnAviasales = !checkOnAviasales)}
+				class="flex items-center gap-3 transition-opacity hover:opacity-80"
+				aria-label="Проверить на Aviasales"
+			>
+				<IconToggle class="h-[18px] w-[34px]" active={checkOnAviasales} />
+				<p class="text-base font-normal leading-[22px] text-white">Проверить на Aviasales</p>
+			</button>
+		</div>
 	</div>
 </div>

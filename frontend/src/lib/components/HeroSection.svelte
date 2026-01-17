@@ -7,24 +7,20 @@
 	import { cn } from '$lib/utils';
 	import { SearchForm } from './SearchForm';
 
-
 	interface Props {
 		className?: string;
 	}
 
 	let { className }: Props = $props();
-	
+
 	// Получаем searchForm данные из page.data
 	const searchFormData = $derived(page.data.searchForm);
 </script>
 
 <section
-	class={cn(
-		'desktop:max-w-[1200px] rounded-b-default relative mx-auto flex w-full bg-amber-700',
-		className
-	)}
+	class={cn('desktop:max-w-[1200px] rounded-b-default relative mx-auto flex w-full ', className)}
 >
-	<div class="my-10 flex h-full flex-col justify-between bg-amber-400">
+	<div class="my-10 flex h-full flex-col justify-between">
 		<div class="mb-7.5 text-white">
 			<h1 class="mb-[15px] text-[50px] font-semibold">Популярные направления для авиаперелётов</h1>
 			<p>
@@ -37,7 +33,7 @@
 			<!-- <SearchForm from={searchFormData?.from} to={searchFormData?.to} /> -->
 
 			<!-- TODO: Как именно или откуда берем данные о "часто ищут?" -->
-			 <!-- TODO: Что происходит при клике на этот объект? -->
+			<!-- TODO: Что происходит при клике на этот объект? -->
 			<!-- <div class="mt-4 flex items-center gap-2.5 text-white">
 				<span>Часто ищут</span>
 				<div class="flex gap-2">
