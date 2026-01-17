@@ -23,6 +23,7 @@ interface AutocompleteState {
 	results: AutocompleteResult[];
 	loading: boolean;
 	error: string | null;
+	searched: boolean;
 	search: (term: string) => Promise<void>;
 	clear: () => void;
 	selectedIndex: number;
@@ -46,6 +47,7 @@ export function createAutocomplete(options: AutocompleteOptions = {}): Autocompl
 	let results = $state<AutocompleteResult[]>([]);
 	let loading = $state(false);
 	let error = $state<string | null>(null);
+	let searched = $state(false);
 	let selectedIndex = $state(-1);
 
 	// Кеш результатов
@@ -87,6 +89,7 @@ export function createAutocomplete(options: AutocompleteOptions = {}): Autocompl
 			results = [];
 			loading = false;
 			error = null;
+			searched = false;
 			return;
 		}
 
@@ -97,6 +100,7 @@ export function createAutocomplete(options: AutocompleteOptions = {}): Autocompl
 			results = cached;
 			loading = false;
 			error = null;
+			searched = true;
 			return;
 		}
 
@@ -129,6 +133,7 @@ export function createAutocomplete(options: AutocompleteOptions = {}): Autocompl
 
 				results = data;
 				error = null;
+				searched = true;
 			} catch (err) {
 				if (err instanceof Error && err.name === 'AbortError') {
 					// Запрос отменен, игнорируем
@@ -137,6 +142,7 @@ export function createAutocomplete(options: AutocompleteOptions = {}): Autocompl
 				console.error('[AUTOCOMPLETE] Search error:', err);
 				error = err instanceof Error ? err.message : 'Ошибка поиска';
 				results = [];
+				searched = true;
 			} finally {
 				loading = false;
 				abortController = null;
@@ -151,6 +157,7 @@ export function createAutocomplete(options: AutocompleteOptions = {}): Autocompl
 		results = [];
 		loading = false;
 		error = null;
+		searched = false;
 		selectedIndex = -1;
 
 		if (debounceTimer) {
@@ -180,6 +187,9 @@ export function createAutocomplete(options: AutocompleteOptions = {}): Autocompl
 		},
 		get error() {
 			return error;
+		},
+		get searched() {
+			return searched;
 		},
 		get selectedIndex() {
 			return selectedIndex;

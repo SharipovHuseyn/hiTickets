@@ -4,14 +4,14 @@
 	interface PassengerSelectorProps {
 		passengers: number;
 		cabinClass: string;
+		onOpen?: () => void;
 		class?: string;
 	}
 
-	let { passengers = $bindable(), cabinClass = $bindable(), class: className = '' }: PassengerSelectorProps = $props();
+	let { passengers = $bindable(), cabinClass = $bindable(), onOpen, class: className = '' }: PassengerSelectorProps = $props();
 
-	function openPassengerModal() {
-		// TODO: Open modal to select passengers and cabin class
-		console.log('Open passenger selector modal');
+	function handleClick() {
+		onOpen?.();
 	}
 
 	const passengerText = $derived(`${passengers} пассажир${passengers > 1 ? 'а' : ''}`);
@@ -19,7 +19,7 @@
 
 <button
 	type="button"
-	onclick={openPassengerModal}
+	onclick={handleClick}
 	class="bg-white h-[65px] rounded-sm flex items-center justify-between px-5 py-4 border-2 border-transparent hover:bg-gray-100 active:bg-gray-200 focus:outline-none focus:border-accent-blue transition-all {className}"
 >
 	<div class="flex gap-[7px] items-center">

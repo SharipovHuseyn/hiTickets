@@ -2,6 +2,7 @@
 	import type { AutocompleteResult } from '$lib/api/autocomplete-client';
 	import AutocompleteCityItem from './AutocompleteCityItem.svelte';
 	import AutocompleteAirportItem from './AutocompleteAirportItem.svelte';
+	import IconMagnifier from '$lib/components/icons/IconMagnifier.svelte';
 	import { cn } from '$lib/utils';
 
 	interface Props {
@@ -57,27 +58,41 @@
 
 <div
 	class={cn(
-		'absolute left-0 right-0 top-full z-70 mt-1 max-h-[400px] lg:w-[380px] overflow-y-auto rounded-sm bg-white shadow-[0px_8px_24px_0px_rgba(149,157,165,0.2)]',
+		'absolute left-0 right-0 top-full z-[9999] mt-1 lg:w-[380px] overflow-hidden rounded-sm bg-white shadow-[0px_8px_24px_0px_rgba(149,157,165,0.2)]',
 		className
 	)}
 >
-	{#each groupedResults as { result, flatIndex }}
-		{#if result.type === 'city' || result.type === 'country'}
-			<AutocompleteCityItem
-				name={result.name}
-				country={result.country_name}
-				iataCode={result.code}
-				{query}
-				isSelected={flatIndex === selectedIndex}
-				onclick={() => handleSelect(result)}
-			/>
-		{:else if result.type === 'airport'}
-			<AutocompleteAirportItem
-				name={result.name}
-				iataCode={result.code}
-				isSelected={flatIndex === selectedIndex}
-				onclick={() => handleSelect(result)}
-			/>
-		{/if}
-	{/each}
+	{#if groupedResults.length === 0}
+		<!-- Empty State -->
+		<div class="flex h-[88px] items-center gap-[13px] px-5 py-[17px]">
+			<IconMagnifier class="size-6 shrink-0" />
+			<div class="flex flex-col gap-[3px]">
+				<p class="text-lg font-medium leading-normal text-black">Мы ничего не нашли</p>
+				<p class="p4 text-gray-400">Проверьте корректность введённого текста</p>
+			</div>
+		</div>
+	{:else}
+		<!-- Results List -->
+		<div class="max-h-[400px] overflow-y-auto">
+			{#each groupedResults as { result, flatIndex }}
+				{#if result.type === 'city' || result.type === 'country'}
+					<AutocompleteCityItem
+						name={result.name}
+						country={result.country_name}
+						iataCode={result.code}
+						{query}
+						isSelected={flatIndex === selectedIndex}
+						onclick={() => handleSelect(result)}
+					/>
+				{:else if result.type === 'airport'}
+					<AutocompleteAirportItem
+						name={result.name}
+						iataCode={result.code}
+						isSelected={flatIndex === selectedIndex}
+						onclick={() => handleSelect(result)}
+					/>
+				{/if}
+			{/each}
+		</div>
+	{/if}
 </div>

@@ -7,12 +7,29 @@
 		placeholder: string;
 		showClose?: boolean;
 		class?: string;
+		onOpenCalendar?: () => void;
 	}
 
-	let { value = $bindable(), placeholder, showClose = false, class: className = '' }: DateInputProps = $props();
+	let {
+		value = $bindable(),
+		placeholder,
+		showClose = false,
+		class: className = '',
+		onOpenCalendar
+	}: DateInputProps = $props();
 
-	function clearDate() {
+	function clearDate(event: MouseEvent) {
+		event.stopPropagation();
 		value = '';
+	}
+
+	function handleInputClick() {
+		onOpenCalendar?.();
+	}
+
+	function handleCalendarClick(event: MouseEvent) {
+		event.stopPropagation();
+		onOpenCalendar?.();
 	}
 </script>
 
@@ -21,7 +38,9 @@
 		type="text"
 		bind:value
 		{placeholder}
-		class="w-full h-full px-5 py-[23px] text-base font-normal border-2 border-transparent bg-transparent focus:outline-none focus:border-accent-blue rounded-inherit"
+		readonly
+		onclick={handleInputClick}
+		class="w-full h-full px-5 py-[23px] text-base font-normal border-2 border-transparent bg-transparent focus:outline-none focus:border-accent-blue rounded-inherit cursor-pointer"
 		class:text-black={value}
 		class:text-gray-500={!value}
 	/>
@@ -39,6 +58,7 @@
 	
 	<button
 		type="button"
+		onclick={handleCalendarClick}
 		class="absolute right-5 top-[23px] size-[19px] flex items-center justify-center text-gray-500 hover:text-accent-blue transition-colors"
 		aria-label="Выбрать дату"
 	>

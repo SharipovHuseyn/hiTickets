@@ -2,11 +2,19 @@
 	import SearchInput from './SearchInput.svelte';
 	import DateInput from './DateInput.svelte';
 	import PassengerSelector from './PassengerSelector.svelte';
+	import PassengerSelectorDropdown from './PassengerSelectorDropdown.svelte';
+	import AutocompleteDropdown from './AutocompleteDropdown.svelte';
+	import DateRangeCalendar from './DateRangeCalendar.svelte';
 	import SwithCircleHorizontalArrows from '$lib/components/icons/SwithCircleHorizontalArrows.svelte';
 	import IconToggle from '$lib/assets/figma/icons/IconToggle.svelte';
 	import { cn } from '$lib/utils';
+	import { clickOutside } from '$lib/utils/clickOutside';
 	import { createAutocomplete } from '$lib/utils/autocomplete.svelte';
+	import { formatDateDisplay } from '$lib/utils/dateFormat';
 	import type { AutocompleteResult } from '$lib/api/autocomplete-client';
+	import type { DateRange } from 'bits-ui';
+	import { today, getLocalTimeZone } from '@internationalized/date';
+	import { browser } from '$app/environment';
 
 	interface LocationData {
 		name: string;
@@ -33,8 +41,13 @@
 	let departureDate = $state('12 сентября, ср');
 	let returnDate = $state('');
 	let passengers = $state(1);
+	let adults = $state(1);
+	let children = $state(0);
+	let infants = $state(0);
 	let cabinClass = $state('Эконом класс');
+	let cabinClassType = $state<'economy' | 'business'>('economy');
 	let checkOnAviasales = $state(false);
+	let showPassengerSelector = $state(false);
 
 	// Autocomplete instances
 	const fromAutocomplete = createAutocomplete({
@@ -51,6 +64,33 @@
 		debounceMs: 300,
 		cacheTTL: 5 * 60 * 1000,
 		groupByCity: true // Группируем города с аэропортами
+	});
+
+	// Отслеживание активного поля для управления видимостью dropdown
+	let activeField = $state<'from' | 'to' | null>(null);
+
+	// Управление календарём
+	let showCalendar = $state(false);
+	let calendarInitiator = $state<'departure' | 'return' | null>(null);
+	let dateRange = $state<DateRange | undefined>(
+		browser
+			? {
+					start: today(getLocalTimeZone()),
+					end: undefined
+				}
+			: undefined
+	);
+
+	// Синхронизация отображаемых дат с dateRange
+	$effect(() => {
+		if (dateRange?.start) {
+			departureDate = formatDateDisplay(dateRange.start);
+		}
+		if (dateRange?.end) {
+			returnDate = formatDateDisplay(dateRange.end);
+		} else {
+			returnDate = '';
+		}
 	});
 
 	// Популярные направления
@@ -94,14 +134,72 @@
 		// TODO: Implement route parsing and search
 	}
 
+	// Calendar handlers
+	function handleOpenCalendar(initiator: 'departure' | 'return') {
+		calendarInitiator = initiator;
+		showCalendar = true;
+		// Закрываем autocomplete dropdowns и passenger selector
+		activeField = null;
+		showPassengerSelector = false;
+	}
+
+	function handleCalendarChange(newRange: DateRange | undefined) {
+		dateRange = newRange;
+		
+		// Закрываем календарь после выбора обеих дат
+		if (newRange?.start && newRange?.end) {
+			showCalendar = false;
+			calendarInitiator = null;
+		}
+	}
+
+	function handleNoReturn() {
+		// Убираем дату возврата
+		if (dateRange) {
+			dateRange = {
+				start: dateRange.start,
+				end: undefined
+			};
+		}
+		showCalendar = false;
+		calendarInitiator = null;
+	}
+
+	// Passenger selector handlers
+	function handleOpenPassengerSelector() {
+		showPassengerSelector = !showPassengerSelector;
+		// Закрываем другие dropdowns
+		activeField = null;
+		showCalendar = false;
+		calendarInitiator = null;
+	}
+
+	function handlePassengerUpdate(data: {
+		adults: number;
+		children: number;
+		infants: number;
+		cabinClass: 'economy' | 'business';
+	}) {
+		adults = data.adults;
+		children = data.children;
+		infants = data.infants;
+		cabinClassType = data.cabinClass;
+		
+		// Обновляем общее количество пассажиров и текстовое представление класса
+		passengers = adults + children + infants;
+		cabinClass = data.cabinClass === 'economy' ? 'Эконом класс' : 'Бизнес класс';
+	}
+
 	// From autocomplete handlers
 	function handleFromInput(value: string) {
+		activeField = 'from';
 		fromAutocomplete.search(value);
 	}
 
 	function handleFromSelect(result: AutocompleteResult) {
 		from = result.name;
 		fromCode = result.code;
+		activeField = null;
 		fromAutocomplete.clear();
 	}
 
@@ -124,18 +222,21 @@
 			}
 		} else if (event.key === 'Escape') {
 			event.preventDefault();
+			activeField = null;
 			fromAutocomplete.clear();
 		}
 	}
 
 	// To autocomplete handlers
 	function handleToInput(value: string) {
+		activeField = 'to';
 		toAutocomplete.search(value);
 	}
 
 	function handleToSelect(result: AutocompleteResult) {
 		to = result.name;
 		toCode = result.code;
+		activeField = null;
 		toAutocomplete.clear();
 	}
 
@@ -158,6 +259,7 @@
 			}
 		} else if (event.key === 'Escape') {
 			event.preventDefault();
+			activeField = null;
 			toAutocomplete.clear();
 		}
 	}
@@ -171,32 +273,63 @@
 		<div class="flex w-full items-center gap-2">
 			<!-- From/To Section -->
 			<div class="relative inline-grid flex-none grid-cols-[max-content] grid-rows-[max-content]">
+			<!-- From Input Wrapper -->
+			<div
+				class="relative col-1 row-1"
+				use:clickOutside={() => {
+					if (activeField === 'from') {
+						activeField = null;
+						fromAutocomplete.clear();
+					}
+				}}
+			>
 				<SearchInput
 					bind:value={from}
 					bind:code={fromCode}
 					placeholder="Откуда"
-					class="col-1 row-1 w-[180px]"
-					autocompleteResults={fromAutocomplete.results}
+					class="w-[180px]"
 					loading={fromAutocomplete.loading}
-					selectedIndex={fromAutocomplete.selectedIndex}
 					oninput={handleFromInput}
-					onselect={handleFromSelect}
 					onkeydown={handleFromKeyDown}
 				/>
+				{#if activeField === 'from' && fromAutocomplete.searched && !fromAutocomplete.loading}
+					<AutocompleteDropdown
+						results={fromAutocomplete.results}
+						query={from}
+						selectedIndex={fromAutocomplete.selectedIndex}
+						onselect={handleFromSelect}
+					/>
+				{/if}
+			</div>
+
+			<!-- To Input Wrapper -->
+			<div
+				class="relative col-1 row-1 ml-[188px]"
+				use:clickOutside={() => {
+					if (activeField === 'to') {
+						activeField = null;
+						toAutocomplete.clear();
+					}
+				}}
+			>
 				<SearchInput
 					bind:value={to}
 					bind:code={toCode}
 					placeholder="Куда"
-					class="col-1 row-1 ml-[188px] w-[180px]"
-					autocompleteResults={toAutocomplete.results}
+					class="w-[180px]"
 					loading={toAutocomplete.loading}
-					selectedIndex={toAutocomplete.selectedIndex}
 					oninput={handleToInput}
-					onselect={handleToSelect}
 					onkeydown={handleToKeyDown}
 				/>
-
-				<!-- Swap Button -->
+				{#if activeField === 'to' && toAutocomplete.searched && !toAutocomplete.loading}
+					<AutocompleteDropdown
+						results={toAutocomplete.results}
+						query={to}
+						selectedIndex={toAutocomplete.selectedIndex}
+						onselect={handleToSelect}
+					/>
+				{/if}
+			</div>
 				<button
 					type="button"
 					onclick={swapCities}
@@ -207,26 +340,76 @@
 				</button>
 			</div>
 
-			<!-- Dates Section -->
-			<div class="rounded-sm h-[65px] flex-1 min-w-0 overflow-hidden bg-white">
-				<div class="flex h-full w-full items-center justify-between">
-					<DateInput
-						bind:value={departureDate}
-						placeholder="Туда"
-						showClose={!!departureDate}
-						class="border-gray-100 rounded-l-sm flex-1 min-w-0 border-r"
-					/>
-					<DateInput
-						bind:value={returnDate}
-						placeholder="Обратно"
-						showClose={!!returnDate}
-						class="flex-1 min-w-0"
-					/>
+			<!-- Dates Section with Calendar Wrapper -->
+			<div
+				class="relative flex-1 min-w-0"
+				use:clickOutside={() => {
+					if (showCalendar) {
+						showCalendar = false;
+						calendarInitiator = null;
+					}
+				}}
+			>
+				<div class="rounded-sm h-[65px] overflow-hidden bg-white">
+					<div class="flex h-full w-full items-center justify-between">
+						<DateInput
+							bind:value={departureDate}
+							placeholder="Туда"
+							showClose={!!departureDate}
+							class="border-gray-100 rounded-l-sm flex-1 min-w-0 border-r"
+							onOpenCalendar={() => handleOpenCalendar('departure')}
+						/>
+						<DateInput
+							bind:value={returnDate}
+							placeholder="Обратно"
+							showClose={!!returnDate}
+							class="flex-1 min-w-0"
+							onOpenCalendar={() => handleOpenCalendar('return')}
+						/>
+					</div>
 				</div>
+
+				<!-- Calendar Dropdown -->
+				{#if showCalendar}
+					<DateRangeCalendar
+						bind:value={dateRange}
+						onValueChange={handleCalendarChange}
+						onNoReturnClick={handleNoReturn}
+						class={cn(
+							'absolute top-full z-9999',
+							calendarInitiator === 'return' ? 'right-0' : 'left-0'
+						)}
+					/>
+				{/if}
 			</div>
 
 			<!-- Passengers Section -->
-			<PassengerSelector bind:passengers bind:cabinClass class="flex-none w-[150px]" />
+			<div
+				class="relative flex-none w-[150px]"
+				use:clickOutside={() => {
+					if (showPassengerSelector) {
+						showPassengerSelector = false;
+					}
+				}}
+			>
+				<PassengerSelector
+					bind:passengers
+					bind:cabinClass
+					onOpen={handleOpenPassengerSelector}
+				/>
+
+				<!-- Passenger Selector Dropdown -->
+				{#if showPassengerSelector}
+					<PassengerSelectorDropdown
+						bind:adults
+						bind:children
+						bind:infants
+						bind:cabinClass={cabinClassType}
+						onUpdate={handlePassengerUpdate}
+						class="absolute top-full right-0 z-[9999] mt-1"
+					/>
+				{/if}
+			</div>
 
 			<!-- Search Button -->
 			<button
