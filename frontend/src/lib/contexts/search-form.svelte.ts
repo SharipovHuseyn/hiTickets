@@ -27,6 +27,10 @@ const SEARCH_FORM_CONTEXT_KEY = Symbol('searchFormContext');
  * Установить контекст SearchForm (вызывается в page)
  */
 export function setSearchFormContext(context: SearchFormContext): void {
+	console.log('[setSearchFormContext] Setting context:', {
+		from: context.from,
+		to: context.to
+	});
 	setContext(SEARCH_FORM_CONTEXT_KEY, context);
 }
 
@@ -42,5 +46,7 @@ export function getSearchFormContext(): SearchFormContext | null {
  * Эта функция используется на страницах для получения userGeo из layout
  */
 export function getUserGeoContext(): { iataCode: string; city: string } | null {
-	return getContext<{ iataCode: string; city: string } | null>('userGeo') || null;
+	const userGeo = getContext<{ iataCode: string; city: string } | null>('userGeo') || null;
+	console.log('[getUserGeoContext] Retrieved from context:', userGeo);
+	return userGeo;
 }

@@ -20,7 +20,7 @@
 <button
 	type="button"
 	onclick={openPassengerModal}
-	class="bg-white h-[65px] rounded-small flex items-center justify-between px-5 py-4 hover:bg-gray-100 active:bg-gray-200 transition-all {className}"
+	class="bg-white h-[65px] rounded-sm flex items-center justify-between px-5 py-4 border-2 border-transparent hover:bg-gray-100 active:bg-gray-200 focus:outline-none focus:border-accent-blue transition-all {className}"
 >
 	<div class="flex gap-[7px] items-center">
 		<div class="flex flex-col gap-px items-start">
@@ -31,8 +31,8 @@
 				{cabinClass}
 			</p>
 		</div>
-		<div class="rotate-90">
-			<IconChevronRight class="size-6 text-gray-500" aria-hidden="true" />
+		<div class="rotate-90 flex items-center justify-center">
+			<IconChevronRight class="size-6 text-accent-blue" aria-hidden="true" />
 		</div>
 	</div>
 </button>

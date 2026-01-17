@@ -1,0 +1,159 @@
+// frontend/src/lib/api/autocomplete-client.ts
+// Travelpayouts Autocomplete API client
+
+export interface AutocompleteResult {
+	code: string;
+	name: string;
+	type: 'city' | 'airport' | 'country';
+	country_name: string;
+	country_code: string;
+	coordinates: {
+		lat: number;
+		lon: number;
+	};
+	main_airport_name?: string | null;
+	state_code?: string | null;
+	cases?: Record<string, string>;
+	index_strings?: string[];
+	weight?: number;
+	airports?: Array<{
+		code: string; // IATA код аэропорта
+		name: string; // Название аэропорта
+	}>;
+}
+
+export interface AutocompleteParams {
+	term: string;
+	locale?: string;
+	types?: ('city' | 'airport' | 'country')[];
+}
+
+const API_BASE_URL = 'https://autocomplete.travelpayouts.com/places2';
+
+/**
+ * Запрос к Travelpayouts Autocomplete API
+ * @param params - параметры запроса
+ * @returns массив результатов автокомплита
+ */
+export async function fetchAutocomplete(
+	params: AutocompleteParams
+): Promise<AutocompleteResult[]> {
+	const { term, locale = 'ru', types = ['city', 'airport'] } = params;
+
+	// Минимальная длина запроса
+	if (term.length < 2) {
+		return [];
+	}
+
+	try {
+		// Формируем URL с параметрами
+		const url = new URL(API_BASE_URL);
+		url.searchParams.set('term', term);
+		url.searchParams.set('locale', locale);
+		
+		// Добавляем types[] как отдельные параметры
+		types.forEach((type) => {
+			url.searchParams.append('types[]', type);
+		});
+
+		const response = await fetch(url.toString(), {
+			method: 'GET',
+			headers: {
+				'Content-Type': 'application/json'
+			}
+		});
+
+		if (!response.ok) {
+			throw new Error(`Autocomplete API error: ${response.statusText}`);
+		}
+
+		const data: AutocompleteResult[] = await response.json();
+		return data || [];
+	} catch (error) {
+		console.error('[AUTOCOMPLETE] Fetch error:', error);
+		throw error;
+	}
+}
+
+/**
+ * Группирует результаты по типам
+ */
+export function groupByType(results: AutocompleteResult[]): Record<string, AutocompleteResult[]> {
+	return results.reduce(
+		(acc, result) => {
+			if (!acc[result.type]) {
+				acc[result.type] = [];
+			}
+			acc[result.type].push(result);
+			return acc;
+		},
+		{} as Record<string, AutocompleteResult[]>
+	);
+}
+
+/**
+ * Получить readable название типа
+ */
+export function getTypeLabel(type: string): string {
+	const labels: Record<string, string> = {
+		country: 'Страны',
+		city: 'Города',
+		airport: 'Аэропорты'
+	};
+	return labels[type] || type;
+}
+
+/**
+ * Получает список аэропортов города через SvelteKit API
+ * @param cityCode - IATA код города (например: MOW, NYC)
+ * @returns массив аэропортов города
+ */
+export async function fetchCityAirports(
+	cityCode: string
+): Promise<Array<{ code: string; name: string }>> {
+	try {
+		// Используем SvelteKit API вместо прямого доступа к CMS
+		const url = `/api/cities/${cityCode.toUpperCase()}/airports`;
+
+		const response = await fetch(url);
+
+		if (!response.ok) {
+			console.error(`[AUTOCOMPLETE] City airports fetch failed: ${response.status}`);
+			return [];
+		}
+
+		const result: { success: boolean; data?: Array<{ code: string; name: string }> } =
+			await response.json();
+
+		return result.success && result.data ? result.data : [];
+	} catch (error) {
+		console.error(`[AUTOCOMPLETE] Error fetching airports for ${cityCode}:`, error);
+		return [];
+	}
+}
+
+/**
+ * Группирует результаты: города с их аэропортами
+ * @param results - результаты автокомплита
+ * @returns города с массивом аэропортов
+ */
+export async function groupCitiesWithAirports(
+	results: AutocompleteResult[]
+): Promise<AutocompleteResult[]> {
+	// Фильтруем только города
+	const cities = results.filter((r) => r.type === 'city');
+
+	// Для каждого города загружаем список аэропортов
+	const enrichedCities = await Promise.all(
+		cities.map(async (city) => {
+			const airports = await fetchCityAirports(city.code);
+			return {
+				...city,
+				airports
+			};
+		})
+	);
+
+	return enrichedCities;
+}
+

@@ -4,29 +4,45 @@
 	import PassengerSelector from './PassengerSelector.svelte';
 	import IconCompareArrows from '$lib/assets/figma/icons/IconCompareArrows.svelte';
 	import { cn } from '$lib/utils';
-	import { getSearchFormContext } from '$lib/contexts/search-form.svelte';
+
+	interface LocationData {
+		name: string;
+		iataCode: string;
+	}
 
 	interface SearchFormProps {
 		class?: string;
+		from?: LocationData | null;
+		to?: LocationData | null;
 	}
 
-	let { class: className = '' }: SearchFormProps = $props();
+	let { 
+		class: className = '',
+		from: fromProp = null,
+		to: toProp = null
+	}: SearchFormProps = $props();
 
-	// Получаем контекст с данными геолокации
-	const context = getSearchFormContext();
-
-	// Инициализируем from/fromCode из контекста (геолокация пользователя)
-	let from = $state(context?.from?.name || '');
-	let fromCode = $state(context?.from?.iataCode || '');
-	
-	// Инициализируем to/toCode из контекста (зависит от страницы)
-	let to = $state(context?.to?.name || '');
-	let toCode = $state(context?.to?.iataCode || '');
-	
+	// Инициализируем поля формы из props
+	let from = $state(fromProp?.name || '');
+	let fromCode = $state(fromProp?.iataCode || '');
+	let to = $state(toProp?.name || '');
+	let toCode = $state(toProp?.iataCode || '');
 	let departureDate = $state('12 сентября, ср');
 	let returnDate = $state('');
 	let passengers = $state(1);
 	let cabinClass = $state('Эконом класс');
+
+	// Реактивно обновляем поля при изменении props
+	$effect(() => {
+		if (fromProp) {
+			from = fromProp.name;
+			fromCode = fromProp.iataCode;
+		}
+		if (toProp) {
+			to = toProp.name;
+			toCode = toProp.iataCode;
+		}
+	});
 
 	function swapCities() {
 		[from, to] = [to, from];

@@ -35,4 +35,33 @@ async function getCityBySlug(slug: string, locale?: LocaleOption): Promise<City 
 	});
 }
 
-export { getCitiesSlugs, getCities, getCityBySlug };
+/**
+ * Получить список аэропортов города по IATA коду
+ * @param cityCode - IATA код города (например: MOW, NYC)
+ * @returns массив аэропортов с кодом и названием
+ */
+async function getCityAirports(
+	cityCode: string
+): Promise<Array<{ code: string; name: string }>> {
+	const PAYLOAD_API_URL = process.env.PAYLOAD_API_URL || 'http://localhost:3000/api';
+	const url = `${PAYLOAD_API_URL}/cities/${cityCode.toUpperCase()}/airports`;
+
+	try {
+		const response = await fetch(url);
+
+		if (!response.ok) {
+			console.error(`[CITIES_SERVER] Airports fetch failed: ${response.status}`);
+			return [];
+		}
+
+		const result: { success: boolean; data?: Array<{ code: string; name: string }> } =
+			await response.json();
+
+		return result.success && result.data ? result.data : [];
+	} catch (error) {
+		console.error(`[CITIES_SERVER] Error fetching airports for ${cityCode}:`, error);
+		return [];
+	}
+}
+
+export { getCitiesSlugs, getCities, getCityBySlug, getCityAirports };

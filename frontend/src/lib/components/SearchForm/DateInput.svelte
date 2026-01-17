@@ -16,12 +16,12 @@
 	}
 </script>
 
-<div class="relative h-full {className} overflow-hidden">
+<div class="relative h-full overflow-hidden {className}">
 	<input
 		type="text"
 		bind:value
 		{placeholder}
-		class="w-full h-full px-5 py-[23px] text-base font-normal border-0 focus:outline-none focus:ring-2 focus:ring-accent-blue rounded-inherit"
+		class="w-full h-full px-5 py-[23px] text-base font-normal border-2 border-transparent bg-transparent focus:outline-none focus:border-accent-blue rounded-inherit"
 		class:text-black={value}
 		class:text-gray-500={!value}
 	/>

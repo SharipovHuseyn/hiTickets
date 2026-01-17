@@ -5,12 +5,16 @@
 	import { cn } from '$lib/utils';
 	import type { Snippet } from 'svelte';
 	import { SearchForm } from './SearchForm';
+	import { page } from '$app/stores';
 
 	interface Props {
 		className?: string;
 	}
 
 	let { className }: Props = $props();
+	
+	// Получаем searchForm данные из $page.data
+	const searchFormData = $derived($page.data.searchForm);
 </script>
 
 <section
@@ -28,7 +32,7 @@
 			</p>
 		</div>
 		<div>
-			<SearchForm />
+			<SearchForm from={searchFormData?.from} to={searchFormData?.to} />
 
 			<!-- TODO: Как именно или откуда берем данные о "часто ищут?" -->
 			 <!-- TODO: Что происходит при клике на этот объект? -->
