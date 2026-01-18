@@ -255,7 +255,6 @@
 	}
 </script>
 
-
 <!-- TODO: Как именно или откуда берем данные о "часто ищут?" -->
 <!-- TODO: Что происходит при клике на этот объект часто ищут? -->
 <div class={cn('relative w-full', className)}>
@@ -263,7 +262,7 @@
 	<div
 		class="bg-white/17 rounded-default tablet:p-5 w-full border border-gray-400 p-2.5 backdrop-blur-[3px]"
 	>
-		<div class="tablet:flex-row flex w-full flex-col items-center gap-2">
+		<div class="desktop:flex-row flex w-full flex-col items-center gap-2">
 			<!-- From/To Section -->
 			<div class="tablet:flex-row tablet:gap-2 relative flex w-full flex-col items-center gap-0">
 				<!-- Departure From Input Wrapper -->
@@ -333,86 +332,90 @@
 				</button>
 			</div>
 
-			<!-- Dates Section with Calendar Wrapper -->
-			<div
-				class="relative w-full min-w-0 flex-1"
-				use:clickOutside={() => {
-					if (showCalendar) {
-						showCalendar = false;
-						calendarInitiator = null;
-					}
-				}}
-			>
+			<div class="tablet:flex-row flex w-full flex-col gap-2">
+				<!-- Dates Section with Calendar Wrapper -->
 				<div
-					class="w-full items-center flex h-[65px] justify-between overflow-hidden rounded-sm bg-white"
+					class="relative w-full min-w-0 tablet:flex-1"
+					use:clickOutside={() => {
+						if (showCalendar) {
+							showCalendar = false;
+							calendarInitiator = null;
+						}
+					}}
 				>
-					<DateInput
-						bind:value={departureDate}
-						placeholder="Туда"
-						name="departure"
-						showClose={!!departureDate}
-						className="rounded-l-sm border-r"
-						onOpenCalendar={() => handleOpenCalendar('departure')}
-					/>
-					<DateInput
-						bind:value={returnDate}
-						placeholder="Обратно"
-						name="return"
-						showClose={!!returnDate}
-						className="rounded-r-sm border-l"
-						onOpenCalendar={() => handleOpenCalendar('return')}
-					/>
+					<div
+						class="flex h-[65px] w-full items-center justify-between overflow-hidden rounded-sm bg-white"
+					>
+						<DateInput
+							bind:value={departureDate}
+							placeholder="Туда"
+							name="departure"
+							showClose={!!departureDate}
+							className="rounded-l-sm border-r"
+							onOpenCalendar={() => handleOpenCalendar('departure')}
+						/>
+						<DateInput
+							bind:value={returnDate}
+							placeholder="Обратно"
+							name="return"
+							showClose={!!returnDate}
+							className="rounded-r-sm border-l"
+							onOpenCalendar={() => handleOpenCalendar('return')}
+						/>
+					</div>
+
+					<!-- Calendar Dropdown -->
+					{#if showCalendar}
+						<DateRangeCalendar
+							bind:value={dateRange}
+							onValueChange={handleCalendarChange}
+							onNoReturnClick={handleNoReturn}
+							class={cn(
+								'z-9999 absolute top-full',
+								calendarInitiator === 'return' ? '-right-17 translate-x-1/2' : 'left-0'
+							)}
+						/>
+					{/if}
 				</div>
 
-				<!-- Calendar Dropdown -->
-				{#if showCalendar}
-					<DateRangeCalendar
-						bind:value={dateRange}
-						onValueChange={handleCalendarChange}
-						onNoReturnClick={handleNoReturn}
-						class={cn(
-							'z-9999 absolute top-full',
-							calendarInitiator === 'return' ? '-right-17 translate-x-1/2' : 'left-0'
-						)}
+				<div class="flex flex-col tablet:flex-row gap-2 tablet:flex-1">
+				<!-- Passengers Section -->
+				<div
+					class="relative w-full"
+					use:clickOutside={() => {
+						if (showPassengerSelector) {
+							showPassengerSelector = false;
+						}
+					}}
+				>
+					<PassengerSelector
+						bind:passengers
+						bind:cabinClass
+						onOpen={handleOpenPassengerSelector}
+						visible={showPassengerSelector}
 					/>
-				{/if}
+
+					<!-- Passenger Selector Dropdown -->
+					{#if showPassengerSelector}
+						<PassengerSelectorDropdown
+							bind:adults
+							bind:children
+							bind:infants
+							bind:cabinClass={cabinClassType}
+							class="z-9999 absolute left-0 top-full mt-1"
+						/>
+					{/if}
+				</div>
+
+				<!-- Search Button -->
+				<button
+					onclick={handleSearch}
+					class="bg-accent-blue hover:bg-hover-blue active:bg-active-blue border-accent-blue tablet:w-fit flex w-full cursor-pointer items-center justify-center whitespace-nowrap rounded-sm border px-5 py-[21px] text-base font-medium leading-[1.4] text-white transition-all"
+				>
+					Найти билеты
+				</button>
+				</div>
 			</div>
-
-			<!-- Passengers Section -->
-			<div
-				class="relative w-full"
-				use:clickOutside={() => {
-					if (showPassengerSelector) {
-						showPassengerSelector = false;
-					}
-				}}
-			>
-				<PassengerSelector
-					bind:passengers
-					bind:cabinClass
-					onOpen={handleOpenPassengerSelector}
-					visible={showPassengerSelector}
-				/>
-
-				<!-- Passenger Selector Dropdown -->
-				{#if showPassengerSelector}
-					<PassengerSelectorDropdown
-						bind:adults
-						bind:children
-						bind:infants
-						bind:cabinClass={cabinClassType}
-						class="z-9999 absolute left-0 top-full mt-1"
-					/>
-				{/if}
-			</div>
-
-			<!-- Search Button -->
-			<button
-				onclick={handleSearch}
-				class="bg-accent-blue hover:bg-hover-blue active:bg-active-blue border-accent-blue flex w-full flex-none cursor-pointer items-center justify-center whitespace-nowrap rounded-sm border px-5 py-[21px] text-base font-medium leading-[1.4] text-white transition-all"
-			>
-				Найти билеты
-			</button>
 		</div>
 	</div>
 
