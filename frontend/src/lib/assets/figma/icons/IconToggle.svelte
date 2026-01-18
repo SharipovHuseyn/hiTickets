@@ -1,10 +1,10 @@
 <script lang="ts">
-	interface IconToggleProps {
-		class?: string;
+	interface Props {
+		className?: string;
 		active?: boolean;
 	}
 
-	let { class: className = '', active = false }: IconToggleProps = $props();
+	let { className = '', active = false }: Props = $props();
 </script>
 
 <svg
@@ -15,6 +15,6 @@
 	fill="none"
 	xmlns="http://www.w3.org/2000/svg"
 >
-	<rect width="34" height="18" rx="9" fill={active ? '#1A63FF' : '#989898'} />
-	<circle cx={active ? '23' : '11'} cy="9" r="7" fill="white" />
+	<rect width="34" height="18" rx="9" fill={active ? '#FFFFFF' : '#1A63FF'} />
+	<circle cx={active ? '23' : '11'} cy="9" r="7" fill={active ? '#1A63FF' : '#FFFFFF'} />
 </svg>

@@ -1,22 +1,25 @@
 <script lang="ts">
 	import IconClose from '$lib/assets/figma/icons/IconClose.svelte';
 	import IconCalendar from '$lib/assets/figma/icons/IconCalendar.svelte';
+	import { cn } from '$lib/utils';
 
-	interface DateInputProps {
+	interface Props {
 		value: string;
 		placeholder: string;
 		showClose?: boolean;
-		class?: string;
+		className?: string;
 		onOpenCalendar?: () => void;
+		name?: string;
 	}
 
 	let {
 		value = $bindable(),
 		placeholder,
 		showClose = false,
-		class: className = '',
+		name,
+		className = '',
 		onOpenCalendar
-	}: DateInputProps = $props();
+	}: Props = $props();
 
 	function clearDate(event: MouseEvent) {
 		event.stopPropagation();
@@ -33,35 +36,36 @@
 	}
 </script>
 
-<div class="relative h-full overflow-hidden {className}">
+<div class={cn('relative h-full min-w-0 flex-1 overflow-hidden border-gray-100', className)}>
 	<input
 		type="text"
 		bind:value
 		{placeholder}
 		readonly
+		{name}
 		onclick={handleInputClick}
-		class="w-full h-full px-5 py-[23px] text-base font-normal border-2 border-transparent bg-transparent focus:outline-none focus:border-accent-blue rounded-inherit cursor-pointer"
+		class="focus:border-accent-blue rounded-inherit h-full w-full cursor-pointer border-2 border-transparent bg-transparent px-5 py-[23px] focus:outline-none"
 		class:text-black={value}
 		class:text-gray-500={!value}
 	/>
-	
-	{#if showClose && value}
+
+	{#if value}
 		<button
 			type="button"
 			onclick={clearDate}
-			class="absolute left-[151px] top-1/2 -translate-y-1/2 size-[17px] flex items-center justify-center text-gray-500 hover:text-black transition-colors"
+			class="absolute right-5 top-1/2 flex size-[17px] -translate-y-1/2 items-center justify-center text-gray-500 transition-colors hover:text-black"
 			aria-label="Очистить дату"
 		>
 			<IconClose class="size-full" aria-hidden="true" />
 		</button>
+	{:else}
+		<button
+			type="button"
+			onclick={handleCalendarClick}
+			class="hover:text-accent-blue absolute right-5 top-1/2 flex size-[19px] -translate-y-1/2 items-center justify-center text-gray-500 transition-colors"
+			aria-label="Выбрать дату"
+		>
+			<IconCalendar class="size-full" aria-hidden="true" />
+		</button>
 	{/if}
-	
-	<button
-		type="button"
-		onclick={handleCalendarClick}
-		class="absolute right-5 top-[23px] size-[19px] flex items-center justify-center text-gray-500 hover:text-accent-blue transition-colors"
-		aria-label="Выбрать дату"
-	>
-		<IconCalendar class="size-full" aria-hidden="true" />
-	</button>
 </div>

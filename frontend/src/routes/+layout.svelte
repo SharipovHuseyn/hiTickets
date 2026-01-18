@@ -56,7 +56,7 @@
 
 <ModeWatcher />
 
-<div class="desktop:h-[660px] rounded-b-default relative h-[752px]">
+<div class="desktop:h-[660px] relative">
 	<!-- bg picture -->
 	<div class="rounded-b-default overflow-hidden">
 		<picture class="absolute inset-0 z-0 h-full w-full">

@@ -81,6 +81,12 @@
 			: undefined
 	);
 
+	// Автоматический пересчет passengers и cabinClass при изменении
+	$effect(() => {
+		passengers = adults + children + infants;
+		cabinClass = cabinClassType === 'economy' ? 'Эконом класс' : 'Бизнес класс';
+	});
+
 	// Синхронизация отображаемых дат с dateRange
 	$effect(() => {
 		if (dateRange?.start) {
@@ -174,22 +180,6 @@
 		calendarInitiator = null;
 	}
 
-	function handlePassengerUpdate(data: {
-		adults: number;
-		children: number;
-		infants: number;
-		cabinClass: 'economy' | 'business';
-	}) {
-		adults = data.adults;
-		children = data.children;
-		infants = data.infants;
-		cabinClassType = data.cabinClass;
-
-		// Обновляем общее количество пассажиров и текстовое представление класса
-		passengers = adults + children + infants;
-		cabinClass = data.cabinClass === 'economy' ? 'Эконом класс' : 'Бизнес класс';
-	}
-
 	// From autocomplete handlers
 	function handleFromInput(value: string) {
 		activeField = 'from';
@@ -265,15 +255,20 @@
 	}
 </script>
 
+
+<!-- TODO: Как именно или откуда берем данные о "часто ищут?" -->
+<!-- TODO: Что происходит при клике на этот объект часто ищут? -->
 <div class={cn('relative w-full', className)}>
 	<!-- Main Search Form -->
-	<div class="bg-white/17 rounded-default w-full border border-gray-400 p-5 backdrop-blur-[3px]">
-		<div class="flex w-full items-center gap-2">
+	<div
+		class="bg-white/17 rounded-default tablet:p-5 w-full border border-gray-400 p-2.5 backdrop-blur-[3px]"
+	>
+		<div class="tablet:flex-row flex w-full flex-col items-center gap-2">
 			<!-- From/To Section -->
-			<div class="relative inline-grid flex-none grid-cols-[max-content] grid-rows-[max-content]">
-				<!-- From Input Wrapper -->
+			<div class="tablet:flex-row tablet:gap-2 relative flex w-full flex-col items-center gap-0">
+				<!-- Departure From Input Wrapper -->
 				<div
-					class="col-1 row-1 relative"
+					class="tablet:border-none relative w-full border-b border-b-gray-200"
 					use:clickOutside={() => {
 						if (activeField === 'from') {
 							activeField = null;
@@ -285,7 +280,7 @@
 						bind:value={from}
 						bind:code={fromCode}
 						placeholder="Откуда"
-						class="w-[180px]"
+						className="rounded-t-sm tablet:rounded-sm"
 						loading={fromAutocomplete.loading}
 						oninput={handleFromInput}
 						onkeydown={handleFromKeyDown}
@@ -300,9 +295,9 @@
 					{/if}
 				</div>
 
-				<!-- To Input Wrapper -->
+				<!-- Arrival To Input Wrapper -->
 				<div
-					class="col-1 row-1 relative ml-[188px]"
+					class="relative w-full"
 					use:clickOutside={() => {
 						if (activeField === 'to') {
 							activeField = null;
@@ -314,7 +309,7 @@
 						bind:value={to}
 						bind:code={toCode}
 						placeholder="Куда"
-						class="w-[180px]"
+						className="rounded-b-sm tablet:rounded-sm"
 						loading={toAutocomplete.loading}
 						oninput={handleToInput}
 						onkeydown={handleToKeyDown}
@@ -331,8 +326,8 @@
 				<button
 					type="button"
 					onclick={swapCities}
-					class="col-1 row-1 z-10 ml-[169px] mt-[18px] flex size-[30px] items-center justify-center rounded-full transition-all hover:opacity-90 active:opacity-80"
-					aria-label="Поменять города местами"
+					class="tablet:left-1/2 tablet:-translate-x-1/2 absolute right-2 top-1/2 flex size-[30px] -translate-y-1/2 items-center justify-center rounded-full transition-all hover:opacity-90 active:opacity-80"
+					aria-label="Поменять пункты прибытия и отправления местами"
 				>
 					<SwithCircleHorizontalArrows aria-hidden="true" />
 				</button>
@@ -340,7 +335,7 @@
 
 			<!-- Dates Section with Calendar Wrapper -->
 			<div
-				class="relative min-w-0 flex-1"
+				class="relative w-full min-w-0 flex-1"
 				use:clickOutside={() => {
 					if (showCalendar) {
 						showCalendar = false;
@@ -348,23 +343,25 @@
 					}
 				}}
 			>
-				<div class="h-[65px] overflow-hidden rounded-sm bg-white">
-					<div class="flex h-full w-full items-center justify-between">
-						<DateInput
-							bind:value={departureDate}
-							placeholder="Туда"
-							showClose={!!departureDate}
-							class="min-w-0 flex-1 rounded-l-sm border-r border-gray-100"
-							onOpenCalendar={() => handleOpenCalendar('departure')}
-						/>
-						<DateInput
-							bind:value={returnDate}
-							placeholder="Обратно"
-							showClose={!!returnDate}
-							class="min-w-0 flex-1"
-							onOpenCalendar={() => handleOpenCalendar('return')}
-						/>
-					</div>
+				<div
+					class="w-full items-center flex h-[65px] justify-between overflow-hidden rounded-sm bg-white"
+				>
+					<DateInput
+						bind:value={departureDate}
+						placeholder="Туда"
+						name="departure"
+						showClose={!!departureDate}
+						className="rounded-l-sm border-r"
+						onOpenCalendar={() => handleOpenCalendar('departure')}
+					/>
+					<DateInput
+						bind:value={returnDate}
+						placeholder="Обратно"
+						name="return"
+						showClose={!!returnDate}
+						className="rounded-r-sm border-l"
+						onOpenCalendar={() => handleOpenCalendar('return')}
+					/>
 				</div>
 
 				<!-- Calendar Dropdown -->
@@ -375,7 +372,7 @@
 						onNoReturnClick={handleNoReturn}
 						class={cn(
 							'z-9999 absolute top-full',
-							calendarInitiator === 'return' ? 'right-0' : 'left-0'
+							calendarInitiator === 'return' ? '-right-17 translate-x-1/2' : 'left-0'
 						)}
 					/>
 				{/if}
@@ -383,14 +380,19 @@
 
 			<!-- Passengers Section -->
 			<div
-				class="relative w-[150px] flex-none"
+				class="relative w-full"
 				use:clickOutside={() => {
 					if (showPassengerSelector) {
 						showPassengerSelector = false;
 					}
 				}}
 			>
-				<PassengerSelector bind:passengers bind:cabinClass onOpen={handleOpenPassengerSelector} />
+				<PassengerSelector
+					bind:passengers
+					bind:cabinClass
+					onOpen={handleOpenPassengerSelector}
+					visible={showPassengerSelector}
+				/>
 
 				<!-- Passenger Selector Dropdown -->
 				{#if showPassengerSelector}
@@ -399,26 +401,24 @@
 						bind:children
 						bind:infants
 						bind:cabinClass={cabinClassType}
-						onUpdate={handlePassengerUpdate}
-						class="absolute right-0 top-full z-[9999] mt-1"
+						class="z-9999 absolute left-0 top-full mt-1"
 					/>
 				{/if}
 			</div>
 
 			<!-- Search Button -->
 			<button
-				type="button"
 				onclick={handleSearch}
-				class="bg-accent-blue hover:bg-hover-blue active:bg-active-blue border-accent-blue flex flex-none cursor-pointer items-center justify-center whitespace-nowrap rounded-sm border px-5 py-[21px] text-base font-medium leading-[1.4] text-white transition-all"
+				class="bg-accent-blue hover:bg-hover-blue active:bg-active-blue border-accent-blue flex w-full flex-none cursor-pointer items-center justify-center whitespace-nowrap rounded-sm border px-5 py-[21px] text-base font-medium leading-[1.4] text-white transition-all"
 			>
 				Найти билеты
 			</button>
 		</div>
 	</div>
 
-	<div class="mt-5 flex w-full items-center justify-between ">
+	<div class="mt-5 flex w-full items-center justify-between">
 		<!-- Popular Routes -->
-		<div class="flex items-center gap-[11px]">
+		<div class="tablet:flex hidden items-center gap-[11px]">
 			<p class="text-base font-medium leading-[1.2] text-white">Часто ищут</p>
 			<div class="flex items-center gap-2">
 				{#each popularRoutes as route}
@@ -437,13 +437,19 @@
 		<div class="flex items-center gap-3">
 			<button
 				type="button"
+				id="aviasales-toggle"
 				onclick={() => (checkOnAviasales = !checkOnAviasales)}
 				class="flex items-center gap-3 transition-opacity hover:opacity-80"
 				aria-label="Проверить на Aviasales"
 			>
-				<IconToggle class="h-[18px] w-[34px]" active={checkOnAviasales} />
-				<p class="text-base font-normal leading-[22px] text-white">Проверить на Aviasales</p>
+				<IconToggle
+					className="h-[25px] w-12 tablet:h-[18px] tablet:w-[34px]"
+					active={checkOnAviasales}
+				/>
 			</button>
+			<label for="aviasales-toggle" class="text-sm text-white md:text-base"
+				>Проверить на Aviasales</label
+			>
 		</div>
 	</div>
 </div>
