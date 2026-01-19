@@ -448,13 +448,13 @@ export const mainMenuData = [
 
 export const anchorsButtons = {
 	airlines: [
-		{ label: 'Билеты на самолёт', anchor: 'flight-tickets' },
-		{ label: 'Направления', anchor: 'directions' },
-		{ label: 'Факты', anchor: 'facts' },
-		{ label: 'Города', anchor: 'cities' },
-		{ label: 'Страны', anchor: 'countries' },
-		{ label: 'Аэропорты', anchor: 'airports' },
-		{ label: 'Багаж', anchor: 'baggage' },
-		{ label: 'Контакты', anchor: 'contacts' }
+		{ name: 'Билеты на самолёт', url: 'flight-tickets' },
+		{ name: 'Направления', url: 'directions' },
+		{ name: 'Факты', url: 'facts' },
+		{ name: 'Города', url: 'cities' },
+		{ name: 'Страны', url: 'countries' },
+		{ name: 'Аэропорты', url: 'airports' },
+		{ name: 'Багаж', url: 'baggage' },
+		{ name: 'Контакты', url: 'contacts' }
 	]
 }
