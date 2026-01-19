@@ -16,9 +16,20 @@
 	// Инициализируем searchFormState данными с сервера
 	$effect(() => {
 		const formData = page.data.searchFormData;
+		const userGeo = page.data.userGeo;
+
+		// Инициализировать from из searchFormData или userGeo
 		if (formData?.from) {
 			searchFormState.from = formData.from;
+		} else if (userGeo?.iataCode && !searchFormState.from) {
+			// Если нет searchFormData.from, использовать userGeo
+			searchFormState.from = {
+				name: userGeo.city || userGeo.iataCode,
+				iataCode: userGeo.iataCode
+			};
 		}
+
+		// Инициализировать to из searchFormData
 		if (formData?.to) {
 			searchFormState.to = formData.to;
 		}
