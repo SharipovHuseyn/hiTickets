@@ -7,6 +7,7 @@
 		PriceCategory,
 		TicketsPriceCalendarProps
 	} from '$lib/types/tickets-calendar';
+	import IconCalendar from '$lib/assets/figma/icons/IconCalendar.svelte';
 
 	let {
 		monthName = 'Август 2025',
@@ -33,11 +34,11 @@
 	const getCategoryClass = (category: PriceCategory | undefined) => {
 		switch (category) {
 			case 'cheap':
-				return 'bg-[var(--ticket-cheap)] text-white';
+				return 'bg-(--ticket-cheap) text-white';
 			case 'fastest':
-				return 'bg-[var(--ticket-fastest)] text-white';
+				return 'bg-(--ticket-fastest) text-white';
 			case 'expensive':
-				return 'bg-[var(--ticket-expensive)] text-white';
+				return 'bg-(--ticket-expensive) text-white';
 			default:
 				return 'bg-white/50 text-[var(--black)]';
 		}
@@ -52,21 +53,9 @@
 			<button
 				type="button"
 				onclick={onNextMonth}
-				class="flex items-center gap-2.5 text-accent-blue transition-colors hover:text-hover-blue"
+				class="text-accent-blue hover:text-hover-blue flex items-center gap-2.5 transition-colors"
 			>
-				<svg
-					width="28"
-					height="29"
-					viewBox="0 0 28 29"
-					fill="none"
-					xmlns="http://www.w3.org/2000/svg"
-					class="h-[29px] w-7"
-				>
-					<path
-						d="M1 0C0.447715 0 0 0.447715 0 1V28C0 28.5523 0.447715 29 1 29H27C27.5523 29 28 28.5523 28 28V1C28 0.447715 27.5523 0 27 0H1Z"
-						fill="currentColor"
-					/>
-				</svg>
+				<IconCalendar />
 				<span class="text-[19px] font-medium leading-[120%]">{monthName}</span>
 				<IconChevronRight class="h-6 w-6" />
 			</button>
@@ -79,17 +68,17 @@
 				<div class="flex cursor-pointer items-center gap-2.5">
 					<RadioGroup.Item
 						value="one-way"
-						class="flex h-5 w-5 items-center justify-center rounded-full border-2 transition-colors data-[state=checked]:border-accent-blue data-[state=unchecked]:border-gray-400"
+						class="data-[state=checked]:border-accent-blue flex h-5 w-5 items-center justify-center rounded-full border-2 transition-colors data-[state=unchecked]:border-gray-400"
 					>
 						{#snippet children({ checked })}
 							{#if checked}
-								<div class="h-2.5 w-2.5 rounded-full bg-accent-blue"></div>
+								<div class="bg-accent-blue h-2.5 w-2.5 rounded-full"></div>
 							{/if}
 						{/snippet}
 					</RadioGroup.Item>
 					<label
 						for="one-way"
-						class="cursor-pointer text-base leading-[140%] data-[state=checked]:text-accent-blue data-[state=unchecked]:text-black"
+						class="data-[state=checked]:text-accent-blue cursor-pointer text-base leading-[140%] data-[state=unchecked]:text-black"
 					>
 						В одну сторону
 					</label>
@@ -98,11 +87,11 @@
 				<div class="flex cursor-pointer items-center gap-2.5">
 					<RadioGroup.Item
 						value="round-trip"
-						class="flex h-5 w-5 items-center justify-center rounded-full border-2 transition-colors data-[state=checked]:border-accent-blue data-[state=unchecked]:border-gray-400"
+						class="data-[state=checked]:border-accent-blue flex h-5 w-5 items-center justify-center rounded-full border-2 transition-colors data-[state=unchecked]:border-gray-400"
 					>
 						{#snippet children({ checked })}
 							{#if checked}
-								<div class="h-2.5 w-2.5 rounded-full bg-accent-blue"></div>
+								<div class="bg-accent-blue h-2.5 w-2.5 rounded-full"></div>
 							{/if}
 						{/snippet}
 					</RadioGroup.Item>
@@ -114,11 +103,11 @@
 				<div class="flex cursor-pointer items-center gap-2.5">
 					<RadioGroup.Item
 						value="direct-only"
-						class="flex h-5 w-5 items-center justify-center rounded-full border-2 transition-colors data-[state=checked]:border-accent-blue data-[state=unchecked]:border-gray-400"
+						class="data-[state=checked]:border-accent-blue flex h-5 w-5 items-center justify-center rounded-full border-2 transition-colors data-[state=unchecked]:border-gray-400"
 					>
 						{#snippet children({ checked })}
 							{#if checked}
-								<div class="h-2.5 w-2.5 rounded-full bg-accent-blue"></div>
+								<div class="bg-accent-blue h-2.5 w-2.5 rounded-full"></div>
 							{/if}
 						{/snippet}
 					</RadioGroup.Item>
@@ -153,9 +142,7 @@
 		<!-- Week Day Headers -->
 		<div class="flex gap-[9px]">
 			{#each weekDays as day}
-				<div
-					class="flex h-[54px] w-32 items-center justify-center rounded-2xl bg-[#F7F8FA]"
-				>
+				<div class="flex h-[54px] w-32 items-center justify-center rounded-2xl bg-[#F7F8FA]">
 					<span class="text-lg font-medium leading-[140%] text-gray-500">{day}</span>
 				</div>
 			{/each}
@@ -169,7 +156,9 @@
 					{@const dayData = calendarGrid()[cellIndex]}
 
 					<div
-						class="relative h-[68px] w-32 rounded-2xl {getCategoryClass(dayData?.category)} px-[15px] py-2.5"
+						class="relative h-[68px] w-32 rounded-2xl {getCategoryClass(
+							dayData?.category
+						)} px-[15px] py-2.5"
 					>
 						{#if dayData?.day}
 							<div class="text-base font-medium leading-[140%]">
