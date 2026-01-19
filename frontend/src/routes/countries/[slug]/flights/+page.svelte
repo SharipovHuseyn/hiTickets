@@ -64,7 +64,7 @@
 			const result = await fetchFlightDirections({
 				origin: country.isoCode, // IATA код страны (RU, US и т.д.)
 				mode,
-				destination: data.userGeo || undefined,
+				destination: typeof data.userGeo === 'string' ? data.userGeo : undefined, // Ensure destination is a valid string
 				limit: 10
 			});
 
