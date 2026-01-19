@@ -7,7 +7,6 @@
 	import MainRoot from '$lib/components/MainRoot.svelte';
 	import AirportCard from '$lib/components/MicroCards/AirportCard.svelte';
 	import MicroCardsGrid from '$lib/components/MicroCards/MicroCardsGrid.svelte';
-	import Section.TitleGroup from '$lib/components/Section.TitleGroup.svelte';
 	import PictureSeoBlock from '$lib/components/PictureSeoBlock.svelte';
 	import SearchSimple from '$lib/components/SearchFormSimple/SearchSimple.svelte';
 	import * as Section from '$lib/components/Section';
