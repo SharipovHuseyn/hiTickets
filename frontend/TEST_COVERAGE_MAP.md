@@ -244,12 +244,12 @@
 
 | Компонент | Путь | Статус | Тип | Описание теста | Приоритет |
 |-----------|------|--------|-----|----------------|-----------|
-| `SectionRoot` | `SectionRoot.svelte` | ❌ | C | Корневая секция | Низкий |
-| `SectionTitle` | `SectionTitle.svelte` | ❌ | C | Заголовок секции | Низкий |
+| `Section.Root` | `Section.Root.svelte` | ❌ | C | Корневая секция | Низкий |
+| `Section.TitleGroup` | `Section.TitleGroup.svelte` | ❌ | C | Заголовок секции | Низкий |
 | `SectionsNavGroup` | `SectionsNavGroup.svelte` | ❌ | C | Группа навигации | Средний |
 | `MainRoot` | `MainRoot.svelte` | ❌ | C | Корневой контейнер | Низкий |
 | `CondensedSectionGrid` | `CondensedSectionGrid.svelte` | ❌ | C | Сетка секций | Низкий |
-| `PageTitle` | `PageTitle.svelte` | ❌ | C | Заголовок страницы | Низкий |
+| `Section.TitleGroup` | `Section.TitleGroup.svelte` | ❌ | C | Заголовок страницы | Низкий |
 
 ### 2.9 SEO и информационные блоки
 

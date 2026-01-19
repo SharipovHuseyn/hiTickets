@@ -11,42 +11,17 @@
 	import { clickOutside } from '$lib/utils/clickOutside';
 	import { createAutocomplete } from '$lib/utils/autocomplete.svelte';
 	import { formatDateDisplay } from '$lib/utils/dateFormat';
+	import { searchFormState } from '$lib/states/search-form.svelte';
 	import type { AutocompleteResult } from '$lib/api/autocomplete-client';
 	import type { DateRange } from 'bits-ui';
 	import { today, getLocalTimeZone } from '@internationalized/date';
 	import { browser } from '$app/environment';
 
-	interface LocationData {
-		name: string;
-		iataCode: string;
-	}
-
-	interface SearchFormDesktopProps {
+	interface Props {
 		class?: string;
-		from?: LocationData | null;
-		to?: LocationData | null;
 	}
 
-	let {
-		class: className = '',
-		from: fromProp = null,
-		to: toProp = null
-	}: SearchFormDesktopProps = $props();
-
-	// Инициализируем поля формы из props
-	let from = $state(fromProp?.name || 'Москва');
-	let fromCode = $state(fromProp?.iataCode || 'MOW');
-	let to = $state(toProp?.name || 'Пхукет');
-	let toCode = $state(toProp?.iataCode || '');
-	let departureDate = $state('12 сентября, ср');
-	let returnDate = $state('');
-	let passengers = $state(1);
-	let adults = $state(1);
-	let children = $state(0);
-	let infants = $state(0);
-	let cabinClass = $state('Эконом класс');
-	let cabinClassType = $state<'economy' | 'business'>('economy');
-	let checkOnAviasales = $state(false);
+	let { class: className = '' }: Props = $props();
 	let showPassengerSelector = $state(false);
 
 	// Autocomplete instances
@@ -55,7 +30,7 @@
 		types: ['city', 'airport'],
 		debounceMs: 300,
 		cacheTTL: 5 * 60 * 1000,
-		groupByCity: true // Группируем города с аэропортами
+		groupByCity: true
 	});
 
 	const toAutocomplete = createAutocomplete({
@@ -63,7 +38,7 @@
 		types: ['city', 'airport'],
 		debounceMs: 300,
 		cacheTTL: 5 * 60 * 1000,
-		groupByCity: true // Группируем города с аэропортами
+		groupByCity: true
 	});
 
 	// Отслеживание активного поля для управления видимостью dropdown
@@ -81,24 +56,6 @@
 			: undefined
 	);
 
-	// Автоматический пересчет passengers и cabinClass при изменении
-	$effect(() => {
-		passengers = adults + children + infants;
-		cabinClass = cabinClassType === 'economy' ? 'Эконом класс' : 'Бизнес класс';
-	});
-
-	// Синхронизация отображаемых дат с dateRange
-	$effect(() => {
-		if (dateRange?.start) {
-			departureDate = formatDateDisplay(dateRange.start);
-		}
-		if (dateRange?.end) {
-			returnDate = formatDateDisplay(dateRange.end);
-		} else {
-			returnDate = '';
-		}
-	});
-
 	// Популярные направления
 	const popularRoutes = [
 		{ label: 'Москва — Астана' },
@@ -106,32 +63,39 @@
 		{ label: 'Москва — Париж' }
 	];
 
-	// Реактивно обновляем поля при изменении props
+	// Автоматический пересчет passengers
 	$effect(() => {
-		if (fromProp) {
-			from = fromProp.name;
-			fromCode = fromProp.iataCode;
+		searchFormState.passengers =
+			searchFormState.adults + searchFormState.children + searchFormState.infants;
+	});
+
+	// Синхронизация dateRange с searchFormState
+	$effect(() => {
+		if (dateRange?.start) {
+			searchFormState.departureDate = formatDateDisplay(dateRange.start);
 		}
-		if (toProp) {
-			to = toProp.name;
-			toCode = toProp.iataCode;
+		if (dateRange?.end) {
+			searchFormState.returnDate = formatDateDisplay(dateRange.end);
+		} else {
+			searchFormState.returnDate = null;
 		}
 	});
 
 	function swapCities() {
-		[from, to] = [to, from];
-		[fromCode, toCode] = [toCode, fromCode];
+		const temp = searchFormState.from;
+		searchFormState.from = searchFormState.to;
+		searchFormState.to = temp;
 	}
 
 	function handleSearch() {
 		console.log('Search:', {
-			from,
-			to,
-			departureDate,
-			returnDate,
-			passengers,
-			cabinClass,
-			checkOnAviasales
+			from: searchFormState.from,
+			to: searchFormState.to,
+			departureDate: searchFormState.departureDate,
+			returnDate: searchFormState.returnDate,
+			passengers: searchFormState.passengers,
+			cabinClass: searchFormState.cabinClass,
+			checkOnAviasales: searchFormState.checkOnAviasales
 		});
 	}
 
@@ -187,8 +151,7 @@
 	}
 
 	function handleFromSelect(result: AutocompleteResult) {
-		from = result.name;
-		fromCode = result.code;
+		searchFormState.from = { name: result.name, iataCode: result.code };
 		activeField = null;
 		fromAutocomplete.clear();
 	}
@@ -224,8 +187,7 @@
 	}
 
 	function handleToSelect(result: AutocompleteResult) {
-		to = result.name;
-		toCode = result.code;
+		searchFormState.to = { name: result.name, iataCode: result.code };
 		activeField = null;
 		toAutocomplete.clear();
 	}
@@ -276,8 +238,8 @@
 					}}
 				>
 					<SearchInput
-						bind:value={from}
-						bind:code={fromCode}
+						value={searchFormState.from?.name || ''}
+						code={searchFormState.from?.iataCode || ''}
 						placeholder="Откуда"
 						className="rounded-t-sm tablet:rounded-sm"
 						loading={fromAutocomplete.loading}
@@ -287,7 +249,7 @@
 					{#if activeField === 'from' && fromAutocomplete.searched && !fromAutocomplete.loading}
 						<AutocompleteDropdown
 							results={fromAutocomplete.results}
-							query={from}
+							query={searchFormState.from?.name || ''}
 							selectedIndex={fromAutocomplete.selectedIndex}
 							onselect={handleFromSelect}
 						/>
@@ -305,8 +267,8 @@
 					}}
 				>
 					<SearchInput
-						bind:value={to}
-						bind:code={toCode}
+						value={searchFormState.to?.name || ''}
+						code={searchFormState.to?.iataCode || ''}
 						placeholder="Куда"
 						className="rounded-b-sm tablet:rounded-sm"
 						loading={toAutocomplete.loading}
@@ -316,7 +278,7 @@
 					{#if activeField === 'to' && toAutocomplete.searched && !toAutocomplete.loading}
 						<AutocompleteDropdown
 							results={toAutocomplete.results}
-							query={to}
+							query={searchFormState.to?.name || ''}
 							selectedIndex={toAutocomplete.selectedIndex}
 							onselect={handleToSelect}
 						/>
@@ -347,18 +309,18 @@
 						class="flex h-[65px] w-full items-center justify-between overflow-hidden rounded-sm bg-white"
 					>
 						<DateInput
-							bind:value={departureDate}
+							value={searchFormState.departureDate}
 							placeholder="Туда"
 							name="departure"
-							showClose={!!departureDate}
+							showClose={!!searchFormState.departureDate}
 							className="rounded-l-sm border-r"
 							onOpenCalendar={() => handleOpenCalendar('departure')}
 						/>
 						<DateInput
-							bind:value={returnDate}
+							value={searchFormState.returnDate || ''}
 							placeholder="Обратно"
 							name="return"
-							showClose={!!returnDate}
+							showClose={!!searchFormState.returnDate}
 							className="rounded-r-sm border-l"
 							onOpenCalendar={() => handleOpenCalendar('return')}
 						/>
@@ -389,8 +351,8 @@
 					}}
 				>
 					<PassengerSelector
-						bind:passengers
-						bind:cabinClass
+						passengers={searchFormState.passengers}
+						cabinClass={searchFormState.cabinClass === 'economy' ? 'Эконом класс' : 'Бизнес класс'}
 						onOpen={handleOpenPassengerSelector}
 						visible={showPassengerSelector}
 					/>
@@ -398,10 +360,10 @@
 					<!-- Passenger Selector Dropdown -->
 					{#if showPassengerSelector}
 						<PassengerSelectorDropdown
-							bind:adults
-							bind:children
-							bind:infants
-							bind:cabinClass={cabinClassType}
+							bind:adults={searchFormState.adults}
+							bind:children={searchFormState.children}
+							bind:infants={searchFormState.infants}
+							bind:cabinClass={searchFormState.cabinClass}
 							class="z-9999 absolute left-0 top-full mt-1"
 						/>
 					{/if}
@@ -441,13 +403,13 @@
 			<button
 				type="button"
 				id="aviasales-toggle"
-				onclick={() => (checkOnAviasales = !checkOnAviasales)}
+				onclick={() => (searchFormState.checkOnAviasales = !searchFormState.checkOnAviasales)}
 				class="flex items-center gap-3 transition-opacity hover:opacity-80"
 				aria-label="Проверить на Aviasales"
 			>
 				<IconToggle
 					className="h-[25px] w-12 tablet:h-[18px] tablet:w-[34px]"
-					active={checkOnAviasales}
+					active={searchFormState.checkOnAviasales}
 				/>
 			</button>
 			<label for="aviasales-toggle" class="text-sm text-white md:text-base"

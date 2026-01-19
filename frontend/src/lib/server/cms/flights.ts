@@ -6,7 +6,6 @@ import type {
 	CalendarPrice,
 	DirectionsParams,
 	FlightSearchParams,
-	GeoInfo,
 	NormalizedDirection,
 	NormalizedFlight,
 	PriceRangeParams,
@@ -17,36 +16,6 @@ const PAYLOAD_API_URL = process.env.PAYLOAD_API_URL || 'http://localhost:3000/ap
 const CMS_URL = PAYLOAD_API_URL.replace(/\/api$/, '');
 
 console.log('[FLIGHTS_SERVER][INIT] CMS URL:', CMS_URL);
-
-/**
- * Получить геолокацию пользователя
- * Возвращает полную информацию: IATA код и название города
- * Вызывается один раз на уровне root layout
- */
-export async function getUserGeolocation(): Promise<{ iataCode: string; city: string } | null> {
-	try {
-		const response = await fetchFlightsApi<{ 
-			iataCode: string; 
-			country?: string; 
-			city?: string; 
-			detected: boolean 
-		}>('/geo');
-		
-		if (response.success && response.data?.iataCode) {
-			console.log('[FLIGHTS_SERVER] User geolocation:', response.data);
-			return {
-				iataCode: response.data.iataCode,
-				city: response.data.city || response.data.iataCode
-			};
-		}
-		
-		console.warn('[FLIGHTS_SERVER] Geolocation failed, using fallback');
-		return null;
-	} catch (error) {
-		console.error('[FLIGHTS_SERVER] Geolocation error:', error);
-		return null;
-	}
-}
 
 /**
  * Внутренняя функция для запросов к Travelpayouts API через CMS

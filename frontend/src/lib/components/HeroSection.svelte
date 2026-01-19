@@ -4,8 +4,8 @@
 	import IconShield from '$lib/assets/figma/icons/IconShield.svelte';
 	import IconWallet from '$lib/assets/figma/icons/IconWallet.svelte';
 	import SearchFormDesktop from '$lib/components/SearchForm/SearchFormDesktop.svelte';
+	import { searchFormState } from '$lib/states/search-form.svelte';
 	import { cn } from '$lib/utils';
-	import { SearchForm } from './SearchForm';
 
 	interface Props {
 		className?: string;
@@ -13,8 +13,27 @@
 
 	let { className }: Props = $props();
 
-	// Получаем searchForm данные из page.data
-	const searchFormData = $derived(page.data.searchForm);
+	// Инициализируем searchFormState данными с сервера
+	$effect(() => {
+		const formData = page.data.searchFormData;
+		const userGeo = page.data.userGeo;
+
+		// Инициализировать from из searchFormData или userGeo
+		if (formData?.from) {
+			searchFormState.from = formData.from;
+		} else if (userGeo?.iataCode && !searchFormState.from) {
+			// Если нет searchFormData.from, использовать userGeo
+			searchFormState.from = {
+				name: userGeo.city || userGeo.iataCode,
+				iataCode: userGeo.iataCode
+			};
+		}
+
+		// Инициализировать to из searchFormData
+		if (formData?.to) {
+			searchFormState.to = formData.to;
+		}
+	});
 </script>
 
 <section

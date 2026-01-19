@@ -83,4 +83,30 @@ async function getCitiesByCountry(
 	});
 }
 
-export { getCities, getCitiesSlugs, getCityBySlug, getAirportsByCity, getCitiesByCountry };
+/**
+ * Получить город по IATA коду
+ */
+async function getCityByIataCode(
+	iataCode: string,
+	locale?: LocaleOption
+): Promise<PaginatedDocs<City>> {
+	return findInCollection('cities', {
+		locale,
+		where: {
+			iataCode: {
+				equals: iataCode
+			}
+		},
+		limit: 1,
+		pagination: false
+	});
+}
+
+export {
+	getCities,
+	getCitiesSlugs,
+	getCityBySlug,
+	getAirportsByCity,
+	getCitiesByCountry,
+	getCityByIataCode
+};

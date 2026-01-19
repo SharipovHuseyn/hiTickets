@@ -251,14 +251,14 @@
 		{#if airport}
 		<CondensedSectionGrid>
 			<Section.Root className="bg-white rounded-default px-11.25 py-10">
-				<SectionTitle
+				<Section.TitleGroup
 					title={`Аэропорт ${airport.name} (${airport.iataCode})`}
 					classTitle="mb-5"
 				/>
 				<AirportStatsGrid {airport} />
 			</Section.Root>
 			<Section.Root className="bg-white rounded-default px-11.25 py-10 flex flex-col items-center">
-				<SectionTitle
+				<Section.TitleGroup
 					title={`36 авиакомпаний, летающие в аэропорт ${airport.name} (${airport.iataCode})`}
 					subTitle={`Долететь до ${airport.name} можно на рейсах более 36 авиакомпаний. Среди ведущих перевозчиков с прямым сообщением выделяются: Аэрофлот, Победа, Turkish Airlines и другие. Самый короткий перелёт по маршруту Череповец – Москва выполняет авиакомпания Аэрофлот, рейс D2 151. Самолёт Bombardier CRJ200 преодолевает расстояние между аэропортами примерно за 00:50 мин.`}
 					classContainer="mb-7.5"
@@ -280,7 +280,7 @@
 				</GhostButton>
 			</Section.Root>
 			<Section.Root className="bg-white rounded-default px-11.25 py-10 flex flex-col items-center">
-				<SectionTitle
+				<Section.TitleGroup
 					title={`Прямые рейсы из ${airport.name} (${directFlights.length} рейсов)`}
 					classContainer="mb-7.5"
 				/>

@@ -1,8 +1,9 @@
 import { getAirportBySlug } from '$lib/server/cms/airport';
-import { getFlightDirections, getUserGeolocation } from '$lib/server/cms/flights';
+import { getCityByIataCode } from '$lib/server/cms/city';
+import { getFlightDirections } from '$lib/server/cms/flights';
 import type { PageServerLoad } from './$types';
 
-export const load: PageServerLoad = async ({ params, url }) => {
+export const load: PageServerLoad = async ({ params, url, locals }) => {
 	const slug = params.slug;
 	const airport = await getAirportBySlug(slug);
 
@@ -10,7 +11,8 @@ export const load: PageServerLoad = async ({ params, url }) => {
 		return {
 			slug,
 			airport: null,
-			flights: { success: false, data: [] }
+			flights: { success: false, data: [] },
+			searchFormData: { from: null, to: null }
 		};
 	}
 
@@ -20,10 +22,26 @@ export const load: PageServerLoad = async ({ params, url }) => {
 	const mode = url.searchParams.get('mode') || 'upcoming';
 	const limit = parseInt(url.searchParams.get('limit') || '10');
 
-	// Получаем геолокацию пользователя (только IATA код для API запроса)
-	const userGeo = await getUserGeolocation();
-	const userGeoCode = userGeo?.iataCode || null;
-	console.log('[FLIGHTS] User geolocation:', userGeoCode);
+	// Получаем геолокацию пользователя из locals (установлено в hooks)
+	const userGeo = locals.userGeo.iataCode;
+	const userGeoCity = locals.userGeo.city;
+	console.log('[FLIGHTS] User geolocation from locals:', userGeo);
+
+	// Получаем название города пользователя из CMS, если не указано
+	let fromCityName = userGeoCity;
+	if (!fromCityName && userGeo) {
+		const cityResponse = await getCityByIataCode(userGeo);
+		const fromCity = cityResponse?.docs?.[0];
+		if (fromCity) {
+			fromCityName = fromCity.name;
+		}
+	}
+
+	// Формируем данные для SearchForm
+	const searchFormData = {
+		from: fromCityName && userGeo ? { name: fromCityName, iataCode: userGeo } : null,
+		to: { name: airportData.name, iataCode: airportData.iataCode }
+	};
 
 	// Дата вылета: сегодня
 	const today = new Date().toISOString().split('T')[0]; // YYYY-MM-DD
@@ -31,7 +49,7 @@ export const load: PageServerLoad = async ({ params, url }) => {
 	// Базовые параметры для всех режимов
 	const baseParams = {
 		origin: airportData.iataCode,
-		destination: userGeoCode || undefined,
+		destination: userGeo || undefined,
 		departDate: today,
 		mode: 'from' as const,
 		limit
@@ -80,7 +98,8 @@ export const load: PageServerLoad = async ({ params, url }) => {
 			flights,
 			directFlights,
 			filters: { mode, limit },
-			userGeo: userGeoCode
+			userGeo,
+			searchFormData
 		};
 	} catch (error) {
 		console.error('[FLIGHTS] Error loading flights:', error);
@@ -90,7 +109,11 @@ export const load: PageServerLoad = async ({ params, url }) => {
 			flights: { success: false, error: { message: 'Не удалось загрузить рейсы' } },
 			directFlights: { success: false, error: { message: 'Не удалось загрузить прямые рейсы' } },
 			filters: { mode, limit },
-			userGeo: null
+			userGeo,
+			searchFormData: {
+				from: null,
+				to: { name: airportData.name, iataCode: airportData.iataCode }
+			}
 		};
 	}
 };

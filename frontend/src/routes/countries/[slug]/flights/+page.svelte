@@ -64,7 +64,7 @@
 			const result = await fetchFlightDirections({
 				origin: country.isoCode, // IATA код страны (RU, US и т.д.)
 				mode,
-				destination: data.userGeo || undefined,
+				destination: typeof data.userGeo === 'string' ? data.userGeo : undefined, // Ensure destination is a valid string
 				limit: 10
 			});
 
@@ -237,14 +237,14 @@
 		{#if country && countryCities.length > 0}
 			<CondensedSectionGrid>
 				<Section.Root className="bg-white rounded-default px-11.25 py-10">
-					<SectionTitle title={`Страна ${country.name} (${country.isoCode})`} classTitle="mb-5" />
+					<Section.TitleGroup title={`Страна ${country.name} (${country.isoCode})`} classTitle="mb-5" />
 					<div class="space-y-3">
 						<p class="text-gray-700">Код страны: <strong>{country.isoCode}</strong></p>
 						<p class="text-gray-700">Городов: <strong>{countryCities.length}</strong></p>
 					</div>
 				</Section.Root>
 				<Section.Root className="bg-white rounded-default px-11.25 py-10 flex flex-col items-center">
-					<SectionTitle
+					<Section.TitleGroup
 						title={`36 авиакомпаний, летающие из ${country.name} (${country.isoCode})`}
 						subTitle={`Долететь из ${country.name} можно на рейсах более 36 авиакомпаний. Среди ведущих перевозчиков с прямым сообщением выделяются: Аэрофлот, Победа, Turkish Airlines и другие. Самый короткий перелёт по маршруту Череповец – Москва выполняет авиакомпания Аэрофлот, рейс D2 151. Самолёт Bombardier CRJ200 преодолевает расстояние между аэропортами примерно за 00:50 мин.`}
 						classContainer="mb-7.5"
@@ -266,7 +266,7 @@
 					</GhostButton>
 				</Section.Root>
 				<Section.Root className="bg-white rounded-default px-11.25 py-10 flex flex-col items-center">
-					<SectionTitle
+					<Section.TitleGroup
 						title={`Прямые рейсы из ${country.name} (${directFlights.length} рейсов)`}
 						classContainer="mb-7.5"
 					/>
@@ -328,7 +328,7 @@
 		<!-- Список городов страны -->
 		{#if countryCities.length > 0}
 			<Section.Root>
-				<SectionTitle title={`Города ${country?.name || ''}`} classContainer="mb-5" />
+				<Section.TitleGroup title={`Города ${country?.name || ''}`} classContainer="mb-5" />
 				<div class="tablet:grid-cols-2 desktop:grid-cols-3 grid grid-cols-1 gap-4">
 					{#each countryCities as city}
 						<a
