@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { cn } from '$lib/utils';
-	import type { Snippet } from 'svelte';
 	import { quintOut } from 'svelte/easing';
 	import { slide } from 'svelte/transition';
 	import IconArrowBottom from '../icons/IconArrowBottom.svelte';
@@ -11,7 +10,7 @@
 	import IconInfoBubble from '../icons/IconInfoBubble.svelte';
 	import IconTelegramBig from '../icons/IconTelegramBig.svelte';
 	import IconVK from '../icons/IconVK.svelte';
-	import SectionRoot from '../SectionRoot.svelte';
+	import * as Section from '../Section';
 
 	let selectedMenuItem = $state<string | null>(null);
 
@@ -69,7 +68,7 @@
 	desktop:px-0 desktop:pt-12.25 desktop:pb-10.25
 	flex flex-col gap-2.5 px-4 pb-0 pt-4"
 >
-	<SectionRoot>
+	<Section.Root>
 		<div
 			class="desktop:p-7.5 desktop:bg-footer-section-bg rounded-default desktop:flex-row desktop:gap-0 flex flex-col justify-between gap-2.5"
 		>
@@ -77,12 +76,12 @@
 				{@render menuListTransformer(menu.title, menu.items)}
 			{/each}
 		</div>
-	</SectionRoot>
+	</Section.Root>
 
 	<!-- SUBSCRIBE TO NEWS -->
-	<SectionRoot className="flex flex-col-reverse gap-2.5 desktop:flex-row-reverse desktop:gap-2">
+	<Section.Root className="flex flex-col-reverse gap-2.5 desktop:flex-row-reverse desktop:gap-2">
 		<div class="bg-footer-section-bg rounded-default tablet:p-7.5 desktop:basis-2/5 p-5">
-			<h2 class="tablet:mb-[17px] desktop:mb-[12px] mb-[14px] text-white">
+			<h2 class="tablet:mb-[17px] desktop:mb-3 mb-3.5 text-white">
 				Будьте в курсе всех новостей!
 			</h2>
 			<div
@@ -90,7 +89,7 @@
 			>
 				<form action="" method="post" class="relative w-full">
 					<input
-						class="rounded-default w-fulls h-[59px] w-full py-[7px] pe-[80px] ps-[27px] text-black"
+						class="rounded-default w-fulls h-[59px] w-full py-[7px] pe-20 ps-[27px] text-black"
 						type="email"
 						name="email"
 						id="email"
@@ -121,9 +120,9 @@
 				оформление, покупка и оплата происходят на сайтах наших партнёров.
 			</p>
 		</div>
-	</SectionRoot>
+	</Section.Root>
 	<!-- LOGO -->
-	<SectionRoot>
+	<Section.Root>
 		<div
 			class="bg-footer-section-bg tablet:px-8.75 tablet:py-6 tablet:flex tablet:items-center tablet:justify-between rounded-[13px] p-5"
 		>
@@ -141,9 +140,9 @@
 				>
 			</div>
 		</div>
-	</SectionRoot>
+	</Section.Root>
 	<!-- copyright -->
-	<SectionRoot className="flex flex-col tablet:block">
+	<Section.Root className="flex flex-col tablet:block">
 		<div class="mb-7.5 tablet:mb-8.75 desktop:mb-0">
 			<p class="tablet:text-[15px] desktop:text-sm text-xs dark:text-white">
 				© 2019-2025 Gettrip. При цитировании материалов gettrip.com ссылка на сайт обязательна.
@@ -156,7 +155,7 @@
 			{@render linksToDocs('Политика конфиденциальности', '/')}
 			{@render linksToDocs('Правила использования', '/')}
 		</div>
-	</SectionRoot>
+	</Section.Root>
 </footer>
 
 {#snippet linksToDocs(title: string, href: string)}
