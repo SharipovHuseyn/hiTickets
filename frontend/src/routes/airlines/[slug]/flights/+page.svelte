@@ -1,31 +1,23 @@
 <script lang="ts">
-	import AlphabetFilter from '$lib/components/AlphabetSearch/AlphabetFilter.svelte';
+	import BaseButton from '$lib/components/BaseButton.svelte';
 	import BoundaryError from '$lib/components/BoundaryError.svelte';
 	import Breadcrumbs from '$lib/components/Breadcrumbs.svelte';
 	import FlightsNavigationBlock from '$lib/components/FlightsNavigationBlock.svelte';
-	import GhostButton from '$lib/components/GhostButton.svelte';
+	import InfoButton from '$lib/components/InfoButton.svelte';
 	import MainPageSeoBlock from '$lib/components/MainPageSeoBlock.svelte';
 	import MainRoot from '$lib/components/MainRoot.svelte';
-	import AirlineCard from '$lib/components/MicroCards/AirlineCard.svelte';
-	import MicroCardsGrid from '$lib/components/MicroCards/MicroCardsGrid.svelte';
-	import SearchSimple from '$lib/components/SearchFormSimple/SearchSimple.svelte';
+	import SearchTicketsButton from '$lib/components/SearchTicketsButton.svelte';
 	import * as Section from '$lib/components/Section';
 	import {
 		airlines,
-		airlinesData,
 		airports,
+		anchorsButtons,
 		cities,
 		countries,
 		routes,
 		seoDataFlights
 	} from '$lib/placeholder.data';
 	import type { PageData } from './$types';
-	import { anchorsButtons } from '$lib/placeholder.data';
-	import AnchorButton from '$lib/components/AnchorButton.svelte';
-	import BaseButton from '$lib/components/BaseButton.svelte';
-	import FilterCategoryButton from '$lib/components/FilterCategoryButton.svelte';
-	import InfoButton from '$lib/components/InfoButton.svelte';
-	import SearchTicketsButton from '$lib/components/SearchTicketsButton.svelte';
 
 	interface Props {
 		data: PageData;
@@ -44,12 +36,8 @@
 	{/snippet}
 	<MainRoot>
 		<Section.Root class="mb-7.5">
-			<div class="gap-2.75 mb-10 flex justify-center">
-				{#each anchorsButtons.airlines as anchor}
-					<AnchorButton href={`#${anchor.anchor}`} ariaLabel={anchor.label}
-						>{anchor.label}</AnchorButton
-					>
-				{/each}
+			<div class="gap-2.75 mb-10 overflow-x-auto tablet:overflow-auto grid place-items-center">
+				<Section.NavGroup menuItems={anchorsButtons.airlines} />
 			</div>
 			<Section.TitleGroup title={`Билеты на самолеты ${data.airline.name}`} />
 			<p class="p3 max-w-2/3 mt-5 mx-auto text-center">
