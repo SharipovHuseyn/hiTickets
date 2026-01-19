@@ -2,7 +2,7 @@ import { getCityBySlug, getAirportsByCity } from '$lib/server/cms/city';
 import { getFlightDirections } from '$lib/server/cms/flights';
 import type { PageServerLoad } from './$types';
 
-export const load: PageServerLoad = async ({ params, url, parent }) => {
+export const load: PageServerLoad = async ({ params, url, locals }) => {
 	const slug = params.slug;
 	const city = await getCityBySlug(slug);
 
@@ -25,9 +25,9 @@ export const load: PageServerLoad = async ({ params, url, parent }) => {
 	const mode = url.searchParams.get('mode') || 'upcoming';
 	const limit = parseInt(url.searchParams.get('limit') || '10');
 
-	// Получаем геолокацию пользователя из parent layout (из cookie)
-	const { userGeo } = await parent();
-	console.log('[FLIGHTS] User geolocation from cookie:', userGeo);
+	// Получаем геолокацию пользователя из locals (установлено в hooks)
+	const userGeo = locals.userGeo.iataCode;
+	console.log('[FLIGHTS] User geolocation from locals:', userGeo);
 
 	// Дата вылета: сегодня
 	const today = new Date().toISOString().split('T')[0]; // YYYY-MM-DD

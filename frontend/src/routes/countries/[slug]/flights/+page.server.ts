@@ -4,7 +4,7 @@ import { getCitiesByCountry } from '$lib/server/cms/city';
 import { getFlightDirections } from '$lib/server/cms/flights';
 import { error } from '@sveltejs/kit';
 
-export const load: PageServerLoad = async ({ params, url, parent }) => {
+export const load: PageServerLoad = async ({ params, url, locals }) => {
 	const { slug } = params;
 
 	// Получаем данные страны из CMS
@@ -28,9 +28,9 @@ export const load: PageServerLoad = async ({ params, url, parent }) => {
 	const mode = (url.searchParams.get('mode') as 'upcoming' | 'cheapest' | 'direct') || 'upcoming';
 	const limit = 10;
 
-	// Получаем геолокацию пользователя из parent layout (из cookie)
-	const { userGeo } = await parent();
-	console.log('[FLIGHTS] User geolocation from cookie:', userGeo);
+	// Получаем геолокацию пользователя из locals (установлено в hooks)
+	const userGeo = locals.userGeo.iataCode;
+	console.log('[FLIGHTS] User geolocation from locals:', userGeo);
 
 	// Текущая дата для запроса билетов
 	const today = new Date().toISOString().split('T')[0];
