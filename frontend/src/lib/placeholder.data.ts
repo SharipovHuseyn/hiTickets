@@ -443,7 +443,6 @@ export const mainMenuData = [
 	}
 ];
 
-
 // ANCHORS
 
 export const anchorsButtons = {
@@ -456,5 +455,36 @@ export const anchorsButtons = {
 		{ name: 'Аэропорты', url: 'airports' },
 		{ name: 'Багаж', url: 'baggage' },
 		{ name: 'Контакты', url: 'contacts' }
+	],
+	airports: [
+		{ name: 'Онлайн табло', url: 'online-board' },
+		{ name: 'Билеты на самолёт', url: 'flight-tickets' },
+		{ name: 'Факты', url: 'facts' },
+		{ name: 'Авиакомпании', url: 'airlines' },
+		{ name: 'Прямые рейсы', url: 'direct-flights' }
+	],
+	cities: [
+		{ name: 'Календарь цен', url: 'price-calendar' },
+		{ name: 'Билеты на самолёт', url: 'flight-tickets' },
+		{ name: 'Расписание рейсов', url: 'flight-schedule' },
+		{ name: 'Факты', url: 'facts' },
+		{ name: 'Авиакомпании', url: 'airlines' },
+		{ name: 'Аэропорты', url: 'airports' }
+	],
+	countries: [
+		{ name: 'Календарь цен', url: 'price-calendar' },
+		{ name: 'Билеты на самолёт', url: 'flight-tickets' },
+		{ name: 'Расписание рейсов', url: 'flight-schedule' },
+		{ name: 'Факты', url: 'facts' },
+		{ name: 'Авиакомпании', url: 'airlines' },
+		{ name: 'Аэропорты', url: 'airports' }
+	],
+	routes: [
+		{ name: 'Календарь цен', url: 'price-calendar' },
+		{ name: 'Билеты на самолёт', url: 'flight-tickets' },
+		{ name: 'Расписание рейсов', url: 'flight-schedule' },
+		{ name: 'Факты', url: 'facts' },
+		{ name: 'Авиакомпании', url: 'airlines' },
+		{ name: 'Аэропорты', url: 'airports' }
 	]
-}
+};
