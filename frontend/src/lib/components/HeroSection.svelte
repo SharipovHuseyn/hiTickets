@@ -4,6 +4,7 @@
 	import IconShield from '$lib/assets/figma/icons/IconShield.svelte';
 	import IconWallet from '$lib/assets/figma/icons/IconWallet.svelte';
 	import SearchFormDesktop from '$lib/components/SearchForm/SearchFormDesktop.svelte';
+	import { searchFormState } from '$lib/states/search-form.svelte';
 	import { cn } from '$lib/utils';
 	import { SearchForm } from './SearchForm';
 
@@ -13,8 +14,16 @@
 
 	let { className }: Props = $props();
 
-	// Получаем searchFormData из page.data (если есть)
-	const searchFormData = $derived(page.data.searchFormData || null);
+	// Инициализируем searchFormState данными с сервера
+	$effect(() => {
+		const formData = page.data.searchFormData;
+		if (formData?.from) {
+			searchFormState.from = formData.from;
+		}
+		if (formData?.to) {
+			searchFormState.to = formData.to;
+		}
+	});
 </script>
 
 <section
@@ -33,10 +42,7 @@
 				пару секунд. Укажите дату вылета и смотрите, где дешевле!
 			</p>
 		</div>
-		<SearchFormDesktop 
-			from={searchFormData?.from}
-			to={searchFormData?.to}
-		/>
+		<SearchFormDesktop />
 
 		<!-- benefits -->
 		<div class="overflow-x-auto max-w-screen -mx-4 px-4">
