@@ -83,8 +83,8 @@ async function fetchTravelpayoutsGeo(ip: string): Promise<GeoInfo | null> {
 
 		const data: TravelpayoutsWhereAmI = await response.json();
 
-		// Валидация ответа
-		if (!data.iata || !data.country_code) {
+		// Валидация ответа - проверяем только обязательное поле iata
+		if (!data.iata) {
 			console.error('[GEO] Invalid Travelpayouts response:', data);
 			return null;
 		}
@@ -95,7 +95,7 @@ async function fetchTravelpayoutsGeo(ip: string): Promise<GeoInfo | null> {
 		return {
 			iataCode,
 			city: data.name || null,
-			country: data.country_code,
+			country: data.country_code || null,
 			detected: true,
 			method: 'travelpayouts'
 		};

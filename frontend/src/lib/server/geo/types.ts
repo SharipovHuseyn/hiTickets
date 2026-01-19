@@ -41,8 +41,8 @@ export interface TravelpayoutsWhereAmI {
 	iata: string;
 	/** Название города */
 	name: string;
-	/** Код страны (ISO 3166-1 alpha-2) */
-	country_code: string;
+	/** Код страны (ISO 3166-1 alpha-2) - опционально */
+	country_code?: string;
 	/** Название страны */
 	country_name: string;
 	/** Координаты */
