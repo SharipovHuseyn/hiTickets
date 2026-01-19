@@ -21,8 +21,30 @@
 
 	let { class: className = '', onMenuClick, onCurrencyClick }: Props = $props();
 
+	const flightUrls = ['/flights', '/cities', '/countries', '/airlines', '/airports', '/routes'];
+	const railUrls = ['/railways', '/railways/routes', '/railways/stations', '/railways/trains'];
+	const hotelsUrls = ['/hotels', '/hotel-deals', '/hotel-chains'];
+
+	const menuUrlMap: Record<string, string[]> = {
+		'/flights': flightUrls,
+		'/hotels': hotelsUrls,
+		'/trains': railUrls
+	};
+
+	function isActiveMenu(url: string, currentPath: string): boolean {
+		const urlList = menuUrlMap[url];
+		if (urlList) {
+			return urlList.includes(currentPath);
+		}
+		return url === currentPath;
+	}
+
 	const navLinks = [
-		{ url: '/how-to-get', title: 'Как добраться?', icon: IconNavArrow },
+		{
+			url: '/how-to-get',
+			title: 'Как добраться?',
+			icon: IconNavArrow
+		},
 		{ url: '/flights', title: 'Авиабилеты', icon: IconAirplaneSmallUp },
 		{ url: '/hotels', title: 'Отели', icon: IconHotels },
 		{ url: '/trains', title: 'Ж/д билеты', icon: IconRailways }
@@ -61,7 +83,12 @@
 				<ul class="m-0 flex list-none items-center gap-2.5 p-0">
 					{#each navLinks as item (item.url)}
 						<li>
-							{@render navLink(item.url, item.title, item.icon)}
+							{@render navLink(
+								item.url,
+								item.title,
+								isActiveMenu(item.url, page.url.pathname),
+								item.icon
+							)}
 						</li>
 					{/each}
 					<li>
@@ -104,22 +131,24 @@
 	{/if}
 </header>
 
-{#snippet navLink(href: string, title: string, IconComp?: Component)}
-	{@const isCurrent = href === page.url.pathname}
+{#snippet navLink(href: string, title: string, isActive: boolean, IconComp?: Component)}
 	<a
 		{href}
 		class={cn(
 			'rounded-default flex h-10 items-center gap-[9px] whitespace-nowrap border border-white/20 px-4 py-[9px] text-[16px] font-normal leading-[1.4] text-white no-underline',
 			'transition-all duration-200 hover:border-white/30 hover:bg-white/10 active:bg-white/15',
-			href === page.url.pathname &&
-				'border-[rgba(255,255,255,0.3)] bg-[rgba(255,255,255,0.17)] backdrop-blur-sm',
+			isActive && 'border-[rgba(255,255,255,0.3)] bg-[rgba(255,255,255,0.17)] backdrop-blur-sm',
 			modalWindowsState.mainMenu.show &&
-				'text-menu-text-variable border-menu-text-variable/20 hover:border-menu-text-variable/30 hover:bg-menu-text-variable/10 active:bg-menu-text-variable/15',
+				'text-menu-text-variable border-menu-text-variable/20 hover:border-menu-text-variable/30 hover:bg-menu-text-variable/10 active:bg-menu-text-variable/15'
 		)}
-		aria-current={isCurrent ? 'page' : undefined}
+		aria-current={isActive ? 'page' : undefined}
 	>
-		{#if IconComp && isCurrent}
-			<IconComp aria-hidden="true" class="h-4 w-4" color={modalWindowsState.mainMenu.show ? "var(--color-menu-text-variable)" : "white"} />
+		{#if IconComp && isActive}
+			<IconComp
+				aria-hidden="true"
+				class="h-4 w-4"
+				color={modalWindowsState.mainMenu.show ? 'var(--color-menu-text-variable)' : 'white'}
+			/>
 		{/if}
 		<span>{title}</span>
 	</a>
