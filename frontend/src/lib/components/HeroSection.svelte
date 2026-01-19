@@ -13,8 +13,8 @@
 
 	let { className }: Props = $props();
 
-	// Получаем searchForm данные из page.data
-	const searchFormData = $derived(page.data.searchForm);
+	// Получаем searchFormData из page.data (если есть)
+	const searchFormData = $derived(page.data.searchFormData || null);
 </script>
 
 <section
@@ -33,7 +33,10 @@
 				пару секунд. Укажите дату вылета и смотрите, где дешевле!
 			</p>
 		</div>
-		<SearchFormDesktop />
+		<SearchFormDesktop 
+			from={searchFormData?.from}
+			to={searchFormData?.to}
+		/>
 
 		<!-- benefits -->
 		<div class="overflow-x-auto max-w-screen -mx-4 px-4">

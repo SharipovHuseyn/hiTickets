@@ -1,4 +1,5 @@
 import { getAirportBySlug } from '$lib/server/cms/airport';
+import { getCityByIataCode } from '$lib/server/cms/city';
 import { getFlightDirections } from '$lib/server/cms/flights';
 import type { PageServerLoad } from './$types';
 
@@ -10,7 +11,8 @@ export const load: PageServerLoad = async ({ params, url, locals }) => {
 		return {
 			slug,
 			airport: null,
-			flights: { success: false, data: [] }
+			flights: { success: false, data: [] },
+			searchFormData: { from: null, to: null }
 		};
 	}
 
@@ -22,7 +24,24 @@ export const load: PageServerLoad = async ({ params, url, locals }) => {
 
 	// Получаем геолокацию пользователя из locals (установлено в hooks)
 	const userGeo = locals.userGeo.iataCode;
+	const userGeoCity = locals.userGeo.city;
 	console.log('[FLIGHTS] User geolocation from locals:', userGeo);
+
+	// Получаем название города пользователя из CMS, если не указано
+	let fromCityName = userGeoCity;
+	if (!fromCityName && userGeo) {
+		const cityResponse = await getCityByIataCode(userGeo);
+		const fromCity = cityResponse?.docs?.[0];
+		if (fromCity) {
+			fromCityName = fromCity.name;
+		}
+	}
+
+	// Формируем данные для SearchForm
+	const searchFormData = {
+		from: fromCityName && userGeo ? { name: fromCityName, iataCode: userGeo } : null,
+		to: { name: airportData.name, iataCode: airportData.iataCode }
+	};
 
 	// Дата вылета: сегодня
 	const today = new Date().toISOString().split('T')[0]; // YYYY-MM-DD
@@ -79,7 +98,8 @@ export const load: PageServerLoad = async ({ params, url, locals }) => {
 			flights,
 			directFlights,
 			filters: { mode, limit },
-			userGeo
+			userGeo,
+			searchFormData
 		};
 	} catch (error) {
 		console.error('[FLIGHTS] Error loading flights:', error);
@@ -89,7 +109,11 @@ export const load: PageServerLoad = async ({ params, url, locals }) => {
 			flights: { success: false, error: { message: 'Не удалось загрузить рейсы' } },
 			directFlights: { success: false, error: { message: 'Не удалось загрузить прямые рейсы' } },
 			filters: { mode, limit },
-			userGeo: null
+			userGeo,
+			searchFormData: {
+				from: null,
+				to: { name: airportData.name, iataCode: airportData.iataCode }
+			}
 		};
 	}
 };

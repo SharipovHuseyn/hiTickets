@@ -1,6 +1,6 @@
 import type { PageServerLoad } from './$types';
 import { getCountryBySlug } from '$lib/server/cms/countries';
-import { getCitiesByCountry } from '$lib/server/cms/city';
+import { getCitiesByCountry, getCityByIataCode } from '$lib/server/cms/city';
 import { getFlightDirections } from '$lib/server/cms/flights';
 import { error } from '@sveltejs/kit';
 
@@ -24,13 +24,33 @@ export const load: PageServerLoad = async ({ params, url, locals }) => {
 	const citiesResponse = await getCitiesByCountry(countryData.isoCode);
 	const countryCities = citiesResponse?.docs || [];
 
+	// Находим главный город страны (первый в списке считаем главным)
+	const mainCity = countryCities[0];
+
 	// Параметры из URL
 	const mode = (url.searchParams.get('mode') as 'upcoming' | 'cheapest' | 'direct') || 'upcoming';
 	const limit = 10;
 
 	// Получаем геолокацию пользователя из locals (установлено в hooks)
 	const userGeo = locals.userGeo.iataCode;
+	const userGeoCity = locals.userGeo.city;
 	console.log('[FLIGHTS] User geolocation from locals:', userGeo);
+
+	// Получаем название города пользователя из CMS, если не указано
+	let fromCityName = userGeoCity;
+	if (!fromCityName && userGeo) {
+		const cityResponse = await getCityByIataCode(userGeo);
+		const city = cityResponse?.docs?.[0];
+		if (city) {
+			fromCityName = city.name;
+		}
+	}
+
+	// Формируем данные для SearchForm
+	const searchFormData = {
+		from: fromCityName && userGeo ? { name: fromCityName, iataCode: userGeo } : null,
+		to: mainCity ? { name: mainCity.name, iataCode: mainCity.iataCode } : null
+	};
 
 	// Текущая дата для запроса билетов
 	const today = new Date().toISOString().split('T')[0];
@@ -98,6 +118,7 @@ export const load: PageServerLoad = async ({ params, url, locals }) => {
 		flights,
 		directFlights,
 		filters: { mode, limit },
-		userGeo
+		userGeo,
+		searchFormData
 	};
 };

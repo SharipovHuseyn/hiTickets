@@ -1,4 +1,4 @@
-import { getCityBySlug, getAirportsByCity } from '$lib/server/cms/city';
+import { getCityBySlug, getAirportsByCity, getCityByIataCode } from '$lib/server/cms/city';
 import { getFlightDirections } from '$lib/server/cms/flights';
 import type { PageServerLoad } from './$types';
 
@@ -11,7 +11,8 @@ export const load: PageServerLoad = async ({ params, url, locals }) => {
 			slug,
 			city: null,
 			cityAirports: [],
-			flights: { success: false, data: [] }
+			flights: { success: false, data: [] },
+			searchFormData: { from: null, to: null }
 		};
 	}
 
@@ -27,7 +28,24 @@ export const load: PageServerLoad = async ({ params, url, locals }) => {
 
 	// Получаем геолокацию пользователя из locals (установлено в hooks)
 	const userGeo = locals.userGeo.iataCode;
+	const userGeoCity = locals.userGeo.city;
 	console.log('[FLIGHTS] User geolocation from locals:', userGeo);
+
+	// Получаем название города пользователя из CMS, если не указано
+	let fromCityName = userGeoCity;
+	if (!fromCityName && userGeo) {
+		const cityResponse = await getCityByIataCode(userGeo);
+		const fromCity = cityResponse?.docs?.[0];
+		if (fromCity) {
+			fromCityName = fromCity.name;
+		}
+	}
+
+	// Формируем данные для SearchForm
+	const searchFormData = {
+		from: fromCityName && userGeo ? { name: fromCityName, iataCode: userGeo } : null,
+		to: { name: cityData.name, iataCode: cityData.iataCode }
+	};
 
 	// Дата вылета: сегодня
 	const today = new Date().toISOString().split('T')[0]; // YYYY-MM-DD
@@ -95,6 +113,7 @@ export const load: PageServerLoad = async ({ params, url, locals }) => {
 		flights,
 		directFlights,
 		filters: { mode, limit },
-		userGeo
+		userGeo,
+		searchFormData
 	};
 };

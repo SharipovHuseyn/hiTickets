@@ -21,7 +21,7 @@
 		iataCode: string;
 	}
 
-	interface SearchFormDesktopProps {
+	interface Props {
 		class?: string;
 		from?: LocationData | null;
 		to?: LocationData | null;
@@ -31,7 +31,7 @@
 		class: className = '',
 		from: fromProp = null,
 		to: toProp = null
-	}: SearchFormDesktopProps = $props();
+	}: Props = $props();
 
 	// Инициализируем поля формы из props
 	let from = $state(fromProp?.name || 'Москва');
