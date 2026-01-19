@@ -79,7 +79,7 @@ export const load: PageServerLoad = async ({ params, url, parent }) => {
 			flights,
 			directFlights,
 			filters: { mode, limit },
-			userGeo: userGeoCode
+			userGeo
 		};
 	} catch (error) {
 		console.error('[FLIGHTS] Error loading flights:', error);

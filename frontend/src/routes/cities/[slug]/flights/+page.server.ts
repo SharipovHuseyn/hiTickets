@@ -95,6 +95,6 @@ export const load: PageServerLoad = async ({ params, url, parent }) => {
 		flights,
 		directFlights,
 		filters: { mode, limit },
-		userGeo: userGeoCode
+		userGeo
 	};
 };
