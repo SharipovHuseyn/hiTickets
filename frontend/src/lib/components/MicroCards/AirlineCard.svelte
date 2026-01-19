@@ -1,5 +1,6 @@
 <script lang="ts">
 	import MicroCardRoot from './MicroCardRoot.svelte';
+	import { getAirlineLogoUrl } from '$lib/utils/airline-logo';
 	interface Props {
 		name: string;
 		code: string;
@@ -10,7 +11,7 @@
 	}
 	let { href, name, code, logo }: Props = $props();
 	let showFallback = $state(false);
-	const imgUrl = logo ? logo : `https://pics.avs.io/200/200/${code}.png`;
+	const imgUrl = logo ? logo : getAirlineLogoUrl(code);
 </script>
 
 <MicroCardRoot {href} className="flex flex-row gap-3 px-6.25 py-5 desktop:px-5.25 desktop:py-4.25">

@@ -14,6 +14,7 @@
 	import TicketsPriceCalendar from '$lib/components/TicketsPriceCalendar.svelte';
 	import { airlines, airports, cities, countries, routes } from '$lib/placeholder.data';
 	import { cn } from '$lib/utils';
+	import { getAirlineLogoUrl } from '$lib/utils/airline-logo';
 	import type { PageProps } from './$types';
 
 	const { data }: PageProps = $props();
@@ -181,9 +182,7 @@
 						{#each flights.slice(0, visibleCount) as flight (flight.id)}
 							<li>
 								<TicketPreviewItem
-									imgUrl={flight.airline
-										? `https://pics.avs.io/200/200/${flight.airline.code}.png`
-										: ''}
+									imgUrl={flight.airline ? getAirlineLogoUrl(flight.airline.code) : ''}
 									airline={flight.airline?.name || 'Неизвестная авиакомпания'}
 									iataCode={flight.airline?.code || '-'}
 									start={{
@@ -277,9 +276,7 @@
 							{#each directFlights.slice(0, directFlightsVisibleCount) as flight (flight.id)}
 								<TicketPreviewItem
 									variant="bordered"
-									imgUrl={flight.airline
-										? `https://pics.avs.io/200/200/${flight.airline.code}.png`
-										: ''}
+									imgUrl={flight.airline ? getAirlineLogoUrl(flight.airline.code) : ''}
 									airline={flight.airline?.name || 'Неизвестная авиакомпания'}
 									iataCode={flight.airline?.code || '-'}
 									start={{

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import ArrowForwardIos from '$lib/assets/figma/icons/ArrowForwardIos.svelte';
 	import { cn } from '$lib/utils';
+	import { getAirlineLogoUrl } from '$lib/utils/airline-logo';
 
 	interface Props {
 		name: string;
@@ -13,7 +14,7 @@
 
 	let { href, name, code, logo, showArrow = false, className }: Props = $props();
 	let showFallback = $state(false);
-	const imgUrl = logo ? logo : `https://pics.avs.io/200/200/${code}.png`;
+	const imgUrl = logo ? logo : getAirlineLogoUrl(code);
 </script>
 
 <a

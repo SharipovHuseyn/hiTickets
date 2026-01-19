@@ -22,7 +22,7 @@
 {#if title && subTitle}
 	<div
 		class={cn(
-			'gap-3.25 tablet:gap-5 tablet:max-w-8/10 flex flex-col items-center justify-center',
+			'gap-3.25 tablet:gap-5 tablet:max-w-8/10 flex flex-col items-center justify-center mx-auto',
 			classContainer
 		)}
 	>
