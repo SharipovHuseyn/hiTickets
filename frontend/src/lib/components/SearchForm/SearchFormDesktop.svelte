@@ -63,20 +63,22 @@
 		{ label: 'Москва — Париж' }
 	];
 
-	// Computed значения для отображения
-	const displayFrom = $derived(searchFormState.from?.name || '');
-	const displayTo = $derived(searchFormState.to?.name || '');
-	const displayDepartureDate = $derived(
-		dateRange?.start ? formatDateDisplay(dateRange.start) : ''
-	);
-	const displayReturnDate = $derived(dateRange?.end ? formatDateDisplay(dateRange.end) : '');
-	const displayCabinClass = $derived(
-		searchFormState.cabinClass === 'economy' ? 'Эконом класс' : 'Бизнес класс'
-	);
-
 	// Автоматический пересчет passengers
 	$effect(() => {
-		searchFormState.passengers = searchFormState.adults + searchFormState.children + searchFormState.infants;
+		searchFormState.passengers =
+			searchFormState.adults + searchFormState.children + searchFormState.infants;
+	});
+
+	// Синхронизация dateRange с searchFormState
+	$effect(() => {
+		if (dateRange?.start) {
+			searchFormState.departureDate = formatDateDisplay(dateRange.start);
+		}
+		if (dateRange?.end) {
+			searchFormState.returnDate = formatDateDisplay(dateRange.end);
+		} else {
+			searchFormState.returnDate = null;
+		}
 	});
 
 	function swapCities() {
@@ -236,7 +238,7 @@
 					}}
 				>
 					<SearchInput
-						value={displayFrom}
+						value={searchFormState.from?.name || ''}
 						code={searchFormState.from?.iataCode || ''}
 						placeholder="Откуда"
 						className="rounded-t-sm tablet:rounded-sm"
@@ -247,7 +249,7 @@
 					{#if activeField === 'from' && fromAutocomplete.searched && !fromAutocomplete.loading}
 						<AutocompleteDropdown
 							results={fromAutocomplete.results}
-							query={displayFrom}
+							query={searchFormState.from?.name || ''}
 							selectedIndex={fromAutocomplete.selectedIndex}
 							onselect={handleFromSelect}
 						/>
@@ -265,7 +267,7 @@
 					}}
 				>
 					<SearchInput
-						value={displayTo}
+						value={searchFormState.to?.name || ''}
 						code={searchFormState.to?.iataCode || ''}
 						placeholder="Куда"
 						className="rounded-b-sm tablet:rounded-sm"
@@ -276,7 +278,7 @@
 					{#if activeField === 'to' && toAutocomplete.searched && !toAutocomplete.loading}
 						<AutocompleteDropdown
 							results={toAutocomplete.results}
-							query={displayTo}
+							query={searchFormState.to?.name || ''}
 							selectedIndex={toAutocomplete.selectedIndex}
 							onselect={handleToSelect}
 						/>
@@ -307,18 +309,18 @@
 						class="flex h-[65px] w-full items-center justify-between overflow-hidden rounded-sm bg-white"
 					>
 						<DateInput
-							value={displayDepartureDate}
+							value={searchFormState.departureDate}
 							placeholder="Туда"
 							name="departure"
-							showClose={!!displayDepartureDate}
+							showClose={!!searchFormState.departureDate}
 							className="rounded-l-sm border-r"
 							onOpenCalendar={() => handleOpenCalendar('departure')}
 						/>
 						<DateInput
-							value={displayReturnDate}
+							value={searchFormState.returnDate || ''}
 							placeholder="Обратно"
 							name="return"
-							showClose={!!displayReturnDate}
+							showClose={!!searchFormState.returnDate}
 							className="rounded-r-sm border-l"
 							onOpenCalendar={() => handleOpenCalendar('return')}
 						/>
@@ -350,7 +352,7 @@
 				>
 					<PassengerSelector
 						passengers={searchFormState.passengers}
-						cabinClass={displayCabinClass}
+						cabinClass={searchFormState.cabinClass === 'economy' ? 'Эконом класс' : 'Бизнес класс'}
 						onOpen={handleOpenPassengerSelector}
 						visible={showPassengerSelector}
 					/>

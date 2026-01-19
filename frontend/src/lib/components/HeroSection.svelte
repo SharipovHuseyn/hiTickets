@@ -6,7 +6,6 @@
 	import SearchFormDesktop from '$lib/components/SearchForm/SearchFormDesktop.svelte';
 	import { searchFormState } from '$lib/states/search-form.svelte';
 	import { cn } from '$lib/utils';
-	import { SearchForm } from './SearchForm';
 
 	interface Props {
 		className?: string;
