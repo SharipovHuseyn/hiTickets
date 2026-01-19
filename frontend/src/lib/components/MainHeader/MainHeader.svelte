@@ -21,7 +21,7 @@
 
 	let { class: className = '', onMenuClick, onCurrencyClick }: Props = $props();
 
-	const flightUrls = ['/flights', '/cities', '/countries', '/airlines', '/airports', '/routes'];
+	const flightUrls = ['/flights', '/cities', '/countries', '/airlines', '/airports', '/routes', '/countries/'];
 	const railUrls = ['/railways', '/railways/routes', '/railways/stations', '/railways/trains'];
 	const hotelsUrls = ['/hotels', '/hotel-deals', '/hotel-chains'];
 
@@ -34,7 +34,21 @@
 	function isActiveMenu(url: string, currentPath: string): boolean {
 		const urlList = menuUrlMap[url];
 		if (urlList) {
-			return urlList.includes(currentPath);
+			// Точное совпадение с предопределенным списком
+			if (urlList.includes(currentPath)) {
+				return true;
+			}
+			
+			// Проверка динамических маршрутов вида /:category/:slug/endpoint
+			// Например: /airlines/v8/flights, /cities/moscow/flights и т.д.
+			const dynamicPattern = /^\/[a-z-]+\/[a-z0-9-]+\/(flights|railways|hotels)$/i;
+			if (dynamicPattern.test(currentPath)) {
+				const endpointMatch = currentPath.match(/\/(flights|railways|hotels)$/i);
+				if (endpointMatch) {
+					const endpoint = `/${endpointMatch[1].toLowerCase()}`;
+					return endpoint === url;
+				}
+			}
 		}
 		return url === currentPath;
 	}
