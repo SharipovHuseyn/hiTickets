@@ -4,8 +4,8 @@
  */
 
 export const searchFormState = $state({
-	from: { name: 'Москва', iataCode: 'MOW' } as { name: string; iataCode: string } | null,
-	to: { name: 'Пхукет', iataCode: 'HKT' } as { name: string; iataCode: string } | null,
+	from: null as { name: string; iataCode: string } | null,
+	to: null as { name: string; iataCode: string } | null,
 	departureDate: '',
 	returnDate: null as string | null,
 	passengers: 1,
