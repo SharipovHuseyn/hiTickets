@@ -42,7 +42,7 @@
 		<BoundaryError {error}/>
 	{/snippet}
 	<MainRoot>
-	<Section.TitleGroup title="Все города мира" />
+	<Section.TitleGroup title="Все города мира" fontSize="large" />
 	<Section.Root className="flex flex-col gap-6.25">
 		<SearchSimple
 			placeholder={'Укажите город'}

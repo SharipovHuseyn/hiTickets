@@ -43,7 +43,7 @@
 	{/snippet}
 	<MainRoot>
 		<div class="flex flex-col gap-3.5">
-			<Section.TitleGroup title="Все авиакомпании мира" />
+			<Section.TitleGroup title="Все авиакомпании мира" fontSize="large"/>
 			<p class="p3 text-center">
 				Выберите страну через поиск или с помощью сортировки, чтобы увидеть цены на авиабилеты в
 				популярные города

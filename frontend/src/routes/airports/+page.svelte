@@ -43,7 +43,7 @@
 		<BoundaryError {error} />
 	{/snippet}
 	<MainRoot>
-		<Section.TitleGroup title="Все аэропорты мира" />
+		<Section.TitleGroup title="Все аэропорты мира" fontSize="large" />
 		<Section.Root className="flex flex-col gap-6.25">
 			<SearchSimple
 				placeholder={'Укажите название или IATA-код аэропорта'}
