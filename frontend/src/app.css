@@ -32,6 +32,11 @@
 	--active-blue: #0c3fad;
 	--selected-blue: #e2ebff;
 
+	/* Ticket price colors */
+	--ticket-cheap: #41ad49;
+	--ticket-fastest: #dc8407;
+	--ticket-expensive: #D72C19;
+
 	--base-text-color: var(--black);
 	--section-bg: var(--white);
 	--accordion-bg: #f6f6f6;
