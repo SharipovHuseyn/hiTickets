@@ -7,14 +7,33 @@
 		classTitle?: string;
 		classSubTitle?: string;
 		classContainer?: string;
+		fontSize?: 'default' | 'large';
 	}
-	let { title, subTitle, classTitle, classSubTitle, classContainer }: Props = $props();
+	let {
+		title,
+		subTitle,
+		classTitle,
+		classSubTitle,
+		classContainer,
+		fontSize = 'default'
+	}: Props = $props();
 </script>
 
 {#if title && subTitle}
-	<div class={cn("gap-3.25 tablet:gap-5 tablet:max-w-8/10 flex flex-col items-center justify-center", classContainer)}>
+	<div
+		class={cn(
+			'gap-3.25 tablet:gap-5 tablet:max-w-8/10 flex flex-col items-center justify-center',
+			classContainer
+		)}
+	>
 		{@render titleSnip(title)}
-		<p class={cn('tablet:text-sm/[140%] text-center text-sm/[135%]', classSubTitle)}>
+		<p
+			class={cn(
+				fontSize === 'default' && 'tablet:text-sm/[140%] text-center text-sm/[135%]',
+				fontSize === 'large' && 'tablet:text-base desktop:text-base text-sm',
+				classSubTitle
+			)}
+		>
 			{subTitle}
 		</p>
 	</div>
@@ -23,9 +42,16 @@
 {/if}
 
 {#snippet titleSnip(text: string)}
-	<h3 class={cn('text-22 tablet:text-23 desktop:text-29 text-center font-medium', classTitle)}>
+	<h2
+		class={cn(
+			'text-center font-medium',
+			fontSize === 'default' && 'text-22 tablet:text-23 desktop:text-29',
+			fontSize === 'large' && 'tablet:text-28 desktop:text-37 text-xl',
+			classTitle
+		)}
+	>
 		{text}
-	</h3>
+	</h2>
 {/snippet}
 
 <style>
