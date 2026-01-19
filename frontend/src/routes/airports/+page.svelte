@@ -7,10 +7,10 @@
 	import MainRoot from '$lib/components/MainRoot.svelte';
 	import AirportCard from '$lib/components/MicroCards/AirportCard.svelte';
 	import MicroCardsGrid from '$lib/components/MicroCards/MicroCardsGrid.svelte';
-	import PageTitle from '$lib/components/PageTitle.svelte';
+	import Section.TitleGroup from '$lib/components/Section.TitleGroup.svelte';
 	import PictureSeoBlock from '$lib/components/PictureSeoBlock.svelte';
 	import SearchSimple from '$lib/components/SearchFormSimple/SearchSimple.svelte';
-	import SectionRoot from '$lib/components/SectionRoot.svelte';
+	import * as Section from '$lib/components/Section';
 	import { filterAndSearch } from '$lib/helpers';
 	import {
 		airlines,
@@ -43,8 +43,8 @@
 		<BoundaryError {error} />
 	{/snippet}
 	<MainRoot>
-		<PageTitle title="Все аэропорты мира" />
-		<SectionRoot className="flex flex-col gap-6.25">
+		<Section.TitleGroup title="Все аэропорты мира" />
+		<Section.Root className="flex flex-col gap-6.25">
 			<SearchSimple
 				placeholder={'Укажите название или IATA-код аэропорта'}
 				bind:value={searchValue}
@@ -71,25 +71,25 @@
 				>Показать еще</GhostButton
 			>
 		{/if}
-		</SectionRoot>
-		<SectionRoot>
+		</Section.Root>
+		<Section.Root>
 			<PictureSeoBlock
 				title={seoDataAirports.title}
 				content={seoDataAirports.content}
 				imgUrl={seoDataAirports.imgUrl}
 				imgAlt={seoDataAirports.imgAlt}
 			></PictureSeoBlock>
-		</SectionRoot>
-		<SectionRoot>
+		</Section.Root>
+		<Section.Root>
 			<FlightsNavigationBlock menuData={flightNavItems} />
-		</SectionRoot>
-		<SectionRoot className="mb-6.75">
+		</Section.Root>
+		<Section.Root className="mb-6.75">
 			<Breadcrumbs
 				items={[
 					{ label: 'Главная', href: '/flights', current: false },
 					{ label: 'Аэропорты', href: '/', current: true }
 				]}
 			/>
-		</SectionRoot>
+		</Section.Root>
 	</MainRoot>
 </svelte:boundary>

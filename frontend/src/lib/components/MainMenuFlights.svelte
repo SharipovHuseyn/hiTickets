@@ -9,7 +9,7 @@
 	import IconTelegramHuge from './icons/IconTelegramHuge.svelte';
 	import IconVK from './icons/IconVK.svelte';
 	import InputEmail from './InputEmail.svelte';
-	import SectionRoot from './SectionRoot.svelte';
+	import * as Section from './Section';
 
 	let { children }: { children?: Snippet } = $props();
 
@@ -27,7 +27,7 @@
 	class="py-3.75 z-100 bg-menu-root-bg absolute top-24 w-full"
 	in:slide={{ duration: 300, easing: quintOut, axis: 'y' }}
 >
-	<SectionRoot>
+	<Section.Root>
 		<div class="gap-3.75 grid grid-cols-[3fr_1fr]">
 			<div class="bg-menu-section-bg rounded-default p-6.25 grid grid-cols-4 gap-8">
 				{#each mainMenuData as data}
@@ -86,7 +86,7 @@
 				</a>
 			</div>
 		</div>
-	</SectionRoot>
+	</Section.Root>
 </div>
 
 {#snippet menuBlock(menu: MenuBlock)}

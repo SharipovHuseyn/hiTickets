@@ -8,9 +8,8 @@
 	import MainRoot from '$lib/components/MainRoot.svelte';
 	import AirlineCard from '$lib/components/MicroCards/AirlineCard.svelte';
 	import MicroCardsGrid from '$lib/components/MicroCards/MicroCardsGrid.svelte';
-	import PageTitle from '$lib/components/PageTitle.svelte';
 	import SearchSimple from '$lib/components/SearchFormSimple/SearchSimple.svelte';
-	import SectionRoot from '$lib/components/SectionRoot.svelte';
+	import * as Section from '$lib/components/Section';
 	import {
 		airlines,
 		airlinesData,
@@ -44,7 +43,7 @@
 		<BoundaryError {error} />
 	{/snippet}
 	<MainRoot>
-		<SectionRoot class="mb-7.5">
+		<Section.Root class="mb-7.5">
 			<div class="gap-2.75 mb-10 flex justify-center">
 				{#each anchorsButtons.airlines as anchor}
 					<AnchorButton href={`#${anchor.anchor}`} ariaLabel={anchor.label}
@@ -52,7 +51,7 @@
 					>
 				{/each}
 			</div>
-			<PageTitle title={`Билеты на самолеты ${data.airline.name}`} />
+			<Section.TitleGroup title={`Билеты на самолеты ${data.airline.name}`} />
 			<p class="p3 max-w-2/3 mt-5 mx-auto text-center">
 				Выбирайте авиабилеты {data.airline.name} онлайн — прямые рейсы и маршруты с пересадками доступны
 				ниже. Сравните цены, время в пути и выберите оптимальный вариант перелёта без комиссии. При необходимости
@@ -69,8 +68,8 @@
 					>
 				{/each}
 			</div>
-		</SectionRoot>
-		<SectionRoot>
+		</Section.Root>
+		<Section.Root>
 			<div>
 				<ul class="mb-3">
 				<li>
@@ -109,24 +108,24 @@
 				</li>
 			</ul>
 			</div>
-		</SectionRoot>
-		<SectionRoot>
+		</Section.Root>
+		<Section.Root>
 			<MainPageSeoBlock
 				title={seoDataFlights.title}
 				subTitle={seoDataFlights.subTitle}
 				content={seoDataFlights.content}
 			></MainPageSeoBlock>
-		</SectionRoot>
-		<SectionRoot>
+		</Section.Root>
+		<Section.Root>
 			<FlightsNavigationBlock menuData={flightNavItems}></FlightsNavigationBlock>
-		</SectionRoot>
-		<SectionRoot className="mb-6.75">
+		</Section.Root>
+		<Section.Root className="mb-6.75">
 			<Breadcrumbs
 				items={[
 					{ label: 'Главная', href: '/flights', current: false },
 					{ label: 'Авиакомпании', href: '/', current: true }
 				]}
 			/>
-		</SectionRoot>
+		</Section.Root>
 	</MainRoot>
 </svelte:boundary>

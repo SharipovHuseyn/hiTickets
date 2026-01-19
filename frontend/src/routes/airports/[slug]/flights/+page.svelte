@@ -6,10 +6,8 @@
 	import GhostButton from '$lib/components/GhostButton.svelte';
 	import IconChevronDown from '$lib/components/icons/IconChevronDown.svelte';
 	import MainRoot from '$lib/components/MainRoot.svelte';
-	import PageTitle from '$lib/components/PageTitle.svelte';
 	import PictureSeoBlock from '$lib/components/PictureSeoBlock.svelte';
-	import SectionRoot from '$lib/components/SectionRoot.svelte';
-	import SectionTitle from '$lib/components/SectionTitle.svelte';
+	import * as Section from '$lib/components/Section';
 	import AirportStatsGrid from '$lib/components/StatsGrid/AirportStatsGrid.svelte';
 	import TicketPreviewItem from '$lib/components/TicketPreviewItem.svelte';
 	import {
@@ -103,9 +101,9 @@
 
 <svelte:boundary onerror={(error) => console.error(error)}>
 	<MainRoot>
-		<SectionRoot className="grid grid-cols-1">
+		<Section.Root className="grid grid-cols-1">
 			{#if airport}
-			<PageTitle
+			<Section.TitleGroup
 				classDiv="mb-10 mx-auto"
 				title={`Онлайн табло аэропорта ${airport.name}: вылет и прилет`}
 				subTitle={`Здесь вы можете просмотреть актуальное расписание рейсов в ${airport.name} и из него. Узнайте точное время вылета и прилёта, сравните предложения разных авиакомпаний и спланируйте поездку заранее. Все данные обновляются в реальном времени, а подробная информация о задержках и отменах рейсов доступна на официальном сайте аэропорта.`}
@@ -122,9 +120,9 @@
 				<p class="text-center">К сожалению, онлайн табло для этого аэропорта недоступно.</p>
 			{/if}
 			{/if}
-		</SectionRoot>
+		</Section.Root>
 		{#if airport}
-		<SectionRoot>
+		<Section.Root>
 			<h3 class="text-22 tablet:text-23 desktop:text-29 mb-5 text-center">
 				Авиабилеты из аэропорта {airport.name} ({airport.iataCode})
 				{#if data.userGeo}
@@ -248,18 +246,18 @@
 					</button>
 				{/if}
 			{/if}
-		</SectionRoot>
+		</Section.Root>
 		{/if}
 		{#if airport}
 		<CondensedSectionGrid>
-			<SectionRoot className="bg-white rounded-default px-11.25 py-10">
+			<Section.Root className="bg-white rounded-default px-11.25 py-10">
 				<SectionTitle
 					title={`Аэропорт ${airport.name} (${airport.iataCode})`}
 					classTitle="mb-5"
 				/>
 				<AirportStatsGrid {airport} />
-			</SectionRoot>
-			<SectionRoot className="bg-white rounded-default px-11.25 py-10 flex flex-col items-center">
+			</Section.Root>
+			<Section.Root className="bg-white rounded-default px-11.25 py-10 flex flex-col items-center">
 				<SectionTitle
 					title={`36 авиакомпаний, летающие в аэропорт ${airport.name} (${airport.iataCode})`}
 					subTitle={`Долететь до ${airport.name} можно на рейсах более 36 авиакомпаний. Среди ведущих перевозчиков с прямым сообщением выделяются: Аэрофлот, Победа, Turkish Airlines и другие. Самый короткий перелёт по маршруту Череповец – Москва выполняет авиакомпания Аэрофлот, рейс D2 151. Самолёт Bombardier CRJ200 преодолевает расстояние между аэропортами примерно за 00:50 мин.`}
@@ -280,8 +278,8 @@
 				<GhostButton className="self-center" onClick={() => (visibleCount += 5)}>
 					Все авиакомпании
 				</GhostButton>
-			</SectionRoot>
-			<SectionRoot className="bg-white rounded-default px-11.25 py-10 flex flex-col items-center">
+			</Section.Root>
+			<Section.Root className="bg-white rounded-default px-11.25 py-10 flex flex-col items-center">
 				<SectionTitle
 					title={`Прямые рейсы из ${airport.name} (${directFlights.length} рейсов)`}
 					classContainer="mb-7.5"
@@ -337,9 +335,9 @@
 						</button>
 					{/if}
 				{/if}
-			</SectionRoot>
+			</Section.Root>
 		</CondensedSectionGrid>
-		<SectionRoot>
+		<Section.Root>
 			<PictureSeoBlock
 				title={seoDataAirportSherem.title({
 					airport: airport.name || '',
@@ -350,18 +348,18 @@
 				imgUrl={seoDataAirportSherem.imgUrl}
 				imgAlt={seoDataAirportSherem.imgAlt({ airport: airport.name || '' })}
 			></PictureSeoBlock>
-		</SectionRoot>
+		</Section.Root>
 		{/if}
-		<SectionRoot>
+		<Section.Root>
 			<FlightsNavigationBlock menuData={flightNavItems} />
-		</SectionRoot>
-		<SectionRoot className="mb-6.75">
+		</Section.Root>
+		<Section.Root className="mb-6.75">
 			<Breadcrumbs
 				items={[
 					{ label: 'Главная', href: '/flights', current: false },
 					{ label: 'Аэропорты', href: '/', current: true }
 				]}
 			/>
-		</SectionRoot>
+		</Section.Root>
 	</MainRoot>
 </svelte:boundary>

@@ -6,9 +6,7 @@
 	import GhostButton from '$lib/components/GhostButton.svelte';
 	import IconChevronDown from '$lib/components/icons/IconChevronDown.svelte';
 	import MainRoot from '$lib/components/MainRoot.svelte';
-	import PageTitle from '$lib/components/PageTitle.svelte';
-	import SectionRoot from '$lib/components/SectionRoot.svelte';
-	import SectionTitle from '$lib/components/SectionTitle.svelte';
+	import * as Section from '$lib/components/Section';
 	import AirportStatsGrid from '$lib/components/StatsGrid/AirportStatsGrid.svelte';
 	import TicketPreviewItem from '$lib/components/TicketPreviewItem.svelte';
 	import {
@@ -107,9 +105,9 @@
 
 <svelte:boundary onerror={(error) => console.error(error)}>
 	<MainRoot>
-		<SectionRoot className="grid grid-cols-1">
+		<Section.Root className="grid grid-cols-1">
 			{#if city}
-				<PageTitle 
+				<Section.TitleGroup 
 					classDiv="mb-10 mx-auto" 
 					title={`Авиабилеты из ${city.name} (${city.iataCode})`}
 					subTitle={cityAirports.length > 0 
@@ -118,9 +116,9 @@
 					}
 				/>
 			{/if}
-		</SectionRoot>
+		</Section.Root>
 		{#if city}
-			<SectionRoot>
+			<Section.Root>
 				<h3 class="text-22 tablet:text-23 desktop:text-29 mb-5 text-center">
 					Авиабилеты из {city.name} ({city.iataCode})
 					{#if data.userGeo}
@@ -244,18 +242,18 @@
 						</button>
 					{/if}
 				{/if}
-			</SectionRoot>
+			</Section.Root>
 		{/if}
 		{#if city && cityAirports.length > 0}
 		<CondensedSectionGrid>
-			<SectionRoot className="bg-white rounded-default px-11.25 py-10">
+			<Section.Root className="bg-white rounded-default px-11.25 py-10">
 				<SectionTitle
 					title={`Город ${city.name} (${city.iataCode})`}
 					classTitle="mb-5"
 				/>
 				<AirportStatsGrid airport={cityAirports[0]} />
-			</SectionRoot>
-			<SectionRoot className="bg-white rounded-default px-11.25 py-10 flex flex-col items-center">
+			</Section.Root>
+			<Section.Root className="bg-white rounded-default px-11.25 py-10 flex flex-col items-center">
 				<SectionTitle
 					title={`36 авиакомпаний, летающие из ${city.name} (${city.iataCode})`}
 					subTitle={`Долететь из ${city.name} можно на рейсах более 36 авиакомпаний. Среди ведущих перевозчиков с прямым сообщением выделяются: Аэрофлот, Победа, Turkish Airlines и другие. Самый короткий перелёт по маршруту Череповец – Москва выполняет авиакомпания Аэрофлот, рейс D2 151. Самолёт Bombardier CRJ200 преодолевает расстояние между аэропортами примерно за 00:50 мин.`}
@@ -276,8 +274,8 @@
 				<GhostButton className="self-center" onClick={() => (visibleCount += 5)}>
 					Все авиакомпании
 				</GhostButton>
-			</SectionRoot>
-			<SectionRoot className="bg-white rounded-default px-11.25 py-10 flex flex-col items-center">
+			</Section.Root>
+			<Section.Root className="bg-white rounded-default px-11.25 py-10 flex flex-col items-center">
 				<SectionTitle
 					title={`Прямые рейсы из ${city.name} (${directFlights.length} рейсов)`}
 					classContainer="mb-7.5"
@@ -333,13 +331,13 @@
 						</button>
 					{/if}
 				{/if}
-			</SectionRoot>
+			</Section.Root>
 		</CondensedSectionGrid>
 		{/if}
 		
 		<!-- Список аэропортов города -->
 		{#if cityAirports.length > 0}
-			<SectionRoot>
+			<Section.Root>
 				<SectionTitle 
 					title={`Аэропорты ${city?.name || ''}`} 
 					classContainer="mb-5"
@@ -355,14 +353,14 @@
 						</a>
 					{/each}
 				</div>
-			</SectionRoot>
+			</Section.Root>
 		{/if}
 
 		<!-- SEO блок для города -->
-		<SectionRoot>
+		<Section.Root>
 			<FlightsNavigationBlock menuData={flightNavItems} />
-		</SectionRoot>
-		<SectionRoot className="mb-6.75">
+		</Section.Root>
+		<Section.Root className="mb-6.75">
 			<Breadcrumbs
 				items={[
 					{ label: 'Главная', href: '/flights', current: false },
@@ -370,6 +368,6 @@
 					{ label: city?.name || slug, href: `/cities/${slug}/flights`, current: true }
 				]}
 			/>
-		</SectionRoot>
+		</Section.Root>
 	</MainRoot>
 </svelte:boundary>

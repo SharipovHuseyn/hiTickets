@@ -14,7 +14,7 @@ import IconArrowRight from '$lib/components/icons/IconArrowRight.svelte';
 	import FilterCategoryButton from '$lib/components/FilterCategoryButton.svelte';
 	import CountryCard from '$lib/components/CountryCard.svelte';
 	import BenefitsCard from '$lib/components/BenefitsCard.svelte';
-	import SectionRoot from '$lib/components/SectionRoot.svelte';
+	import * as Section from '$lib/components/Section';
 	import InfoBlockSEO from '$lib/components/MainPageSeoBlock.svelte';
 	import FlightsNavigationBlock from '$lib/components/FlightsNavigationBlock.svelte';
 	import Breadcrumbs from '$lib/components/Breadcrumbs.svelte';
@@ -45,7 +45,7 @@ import IconArrowRight from '$lib/components/icons/IconArrowRight.svelte';
 		class="tablet:px-5 tablet:space-y-13.75 desktop:px-0 desktop:pt-20 mx-auto flex flex-col space-y-20 px-4 pt-12"
 	>
 	<!-- Преимущества -->
-	<SectionRoot aria-labelledby="title-benefits">
+	<Section.Root aria-labelledby="title-benefits">
 		<div class="mb-[25px] flex flex-col gap-[13px] text-center">
 			<h2 id="title-benefits">Авиабилеты в любую точку мира — быстро и без переплат</h2>
 			<p>Умный сервис для покупки авиабилетов</p>
@@ -60,10 +60,10 @@ import IconArrowRight from '$lib/components/icons/IconArrowRight.svelte';
 				/>
 			{/each}
 		</div>
-	</SectionRoot>
+	</Section.Root>
 
 	<!-- Популярные направления -->
-	<SectionRoot className="flex flex-col" aria-labelledby="title-popular-routes">
+	<Section.Root className="flex flex-col" aria-labelledby="title-popular-routes">
 		<h2 class="mb-[15px]" id="title-popular-routes">Популярные направления</h2>
 		<div class="mb-5 flex w-full gap-[11px] overflow-x-auto">
 			{#each popularDirections as popular}
@@ -74,10 +74,10 @@ import IconArrowRight from '$lib/components/icons/IconArrowRight.svelte';
 			{/each}
 		</div>
 		<div class="bg-section-bg transition-default p-4">Слайдер с направлениями</div>
-	</SectionRoot>
+	</Section.Root>
 
 	<!-- Страны -->
-	<SectionRoot aria-labelledby="title-where-togo">
+	<Section.Root aria-labelledby="title-where-togo">
 		<div class="mb-5 flex flex-col gap-[13px]">
 			<h2 class="text-center" id="title-where-togo">В какую страну хотели бы полететь?</h2>
 			<p class="p3 text-center">Выберите страну и узнайте стоимость авиабилетов</p>
@@ -90,20 +90,20 @@ import IconArrowRight from '$lib/components/icons/IconArrowRight.svelte';
 			{/each}
 			<CountriesButton class="grow" href="/countries" />
 		</div>
-	</SectionRoot>
+	</Section.Root>
 
 	<!-- Авиакомпании -->
-	<SectionRoot aria-labelledby="title-airlines">
+	<Section.Root aria-labelledby="title-airlines">
 		<Airlines
 			onShowAll={() => {
 				console.log('Show all airlines clicked');
 				// Можно добавить навигацию к полному списку авиакомпаний
 			}}
 		/>
-	</SectionRoot>
+	</Section.Root>
 
 	<!-- ЧаВо -->
-	<SectionRoot
+	<Section.Root
 		className="bg-accent-blue rounded-default overflow-hidden"
 		aria-labelledby="title-faq"
 	>
@@ -150,9 +150,9 @@ import IconArrowRight from '$lib/components/icons/IconArrowRight.svelte';
 				<IconBigSuitesDesktop />
 			</span>
 		</div>
-	</SectionRoot>
+	</Section.Root>
 
-	<SectionRoot aria-labelledby="title-blog" class="">
+	<Section.Root aria-labelledby="title-blog" class="">
 		<h2 class="mb-[15px]" id="title-blog">Журнал путешествий</h2>
 		<div class="mb-5 flex w-full gap-[11px] overflow-x-auto">
 			{#each blogCategories as popular}
@@ -163,22 +163,22 @@ import IconArrowRight from '$lib/components/icons/IconArrowRight.svelte';
 			{/each}
 		</div>
 		<div class="bg-section-bg p-4">Слайдер с новостями блога</div>
-	</SectionRoot>
+	</Section.Root>
 	<!-- SEO ARTICLE -->
-	<SectionRoot aria-labelledby="title-block-seo">
+	<Section.Root aria-labelledby="title-block-seo">
 		<InfoBlockSEO title={seoDataFlights.title} content={seoDataFlights.content} subTitle={seoDataFlights.subTitle} />
-	</SectionRoot>
-	<SectionRoot aria-labelledby="title-flights-nav-block">
+	</Section.Root>
+	<Section.Root aria-labelledby="title-flights-nav-block">
 		<FlightsNavigationBlock menuData={flightNavItems}/>
-	</SectionRoot>
-	<SectionRoot className="mb-6.75">
+	</Section.Root>
+	<Section.Root className="mb-6.75">
 		<Breadcrumbs
 			items={[
 				{ label: 'Главная', href: '/', current: false },
 				{ label: 'Авиабилеты', href: '/', current: true }
 			]}
 		/>
-	</SectionRoot>
+	</Section.Root>
 	</main>
 </svelte:boundary>
 

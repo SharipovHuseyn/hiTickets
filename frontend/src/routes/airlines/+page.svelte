@@ -8,9 +8,8 @@
 	import MainRoot from '$lib/components/MainRoot.svelte';
 	import AirlineCard from '$lib/components/MicroCards/AirlineCard.svelte';
 	import MicroCardsGrid from '$lib/components/MicroCards/MicroCardsGrid.svelte';
-	import PageTitle from '$lib/components/PageTitle.svelte';
 	import SearchSimple from '$lib/components/SearchFormSimple/SearchSimple.svelte';
-	import SectionRoot from '$lib/components/SectionRoot.svelte';
+	import * as Section from '$lib/components/Section';
 	import { filterAndSearch } from '$lib/helpers';
 	import {
 		airlines,
@@ -44,13 +43,13 @@
 	{/snippet}
 	<MainRoot>
 		<div class="flex flex-col gap-3.5">
-			<PageTitle title="Все авиакомпании мира" />
+			<Section.TitleGroup title="Все авиакомпании мира" />
 			<p class="p3 text-center">
 				Выберите страну через поиск или с помощью сортировки, чтобы увидеть цены на авиабилеты в
 				популярные города
 			</p>
 		</div>
-		<SectionRoot className="flex flex-col gap-6.25">
+		<Section.Root className="flex flex-col gap-6.25">
 			<SearchSimple
 				placeholder={'Укажите название или IATA-код авиакомпании'}
 				bind:value={searchValue}
@@ -78,24 +77,24 @@
 					>Показать еще</GhostButton
 				>
 			{/if}
-		</SectionRoot>
-		<SectionRoot>
+		</Section.Root>
+		<Section.Root>
 			<MainPageSeoBlock
 				title={seoDataFlights.title}
 				subTitle={seoDataFlights.subTitle}
 				content={seoDataFlights.content}
 			></MainPageSeoBlock>
-		</SectionRoot>
-		<SectionRoot>
+		</Section.Root>
+		<Section.Root>
 			<FlightsNavigationBlock menuData={flightNavItems}></FlightsNavigationBlock>
-		</SectionRoot>
-		<SectionRoot className="mb-6.75">
+		</Section.Root>
+		<Section.Root className="mb-6.75">
 			<Breadcrumbs
 				items={[
 					{ label: 'Главная', href: '/flights', current: false },
 					{ label: 'Авиакомпании', href: '/', current: true }
 				]}
 			/>
-		</SectionRoot>
+		</Section.Root>
 	</MainRoot>
 </svelte:boundary>

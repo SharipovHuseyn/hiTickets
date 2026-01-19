@@ -1,4 +1,7 @@
 <script lang="ts">
+	import { browser } from '$app/environment';
+	import type { NormalizedDirection } from '$lib/api/flights';
+	import { fetchFlightDirections } from '$lib/api/flights-client';
 	import AirlineItem from '$lib/components/AirlineItem.svelte';
 	import Breadcrumbs from '$lib/components/Breadcrumbs.svelte';
 	import CondensedSectionGrid from '$lib/components/CondensedSectionGrid.svelte';
@@ -6,23 +9,12 @@
 	import GhostButton from '$lib/components/GhostButton.svelte';
 	import IconChevronDown from '$lib/components/icons/IconChevronDown.svelte';
 	import MainRoot from '$lib/components/MainRoot.svelte';
-	import PageTitle from '$lib/components/PageTitle.svelte';
-	import SectionRoot from '$lib/components/SectionRoot.svelte';
-	import SectionTitle from '$lib/components/SectionTitle.svelte';
+	import * as Section from '$lib/components/Section';
 	import TicketPreviewItem from '$lib/components/TicketPreviewItem.svelte';
-	import {
-		airlines,
-		airports,
-		cities,
-		countries,
-		routes
-	} from '$lib/placeholder.data';
+	import TicketsPriceCalendar from '$lib/components/TicketsPriceCalendar.svelte';
+	import { airlines, airports, cities, countries, routes } from '$lib/placeholder.data';
 	import { cn } from '$lib/utils';
 	import type { PageProps } from './$types';
-	import type { NormalizedDirection } from '$lib/api/flights';
-	import type { City } from '$lib/server/cms/payload-types';
-	import { fetchFlightDirections } from '$lib/api/flights-client';
-	import { browser } from '$app/environment';
 
 	const { data }: PageProps = $props();
 	const flightNavItems = [countries, cities, airlines, airports, routes];
@@ -39,8 +31,8 @@
 
 	// Реактивные данные прямых рейсов (не обновляются при переключении mode)
 	const directFlights = $derived<NormalizedDirection[]>(
-		(data.directFlights as any)?.success && (data.directFlights as any).data 
-			? (data.directFlights as any).data 
+		(data.directFlights as any)?.success && (data.directFlights as any).data
+			? (data.directFlights as any).data
 			: []
 	);
 
@@ -107,20 +99,16 @@
 
 <svelte:boundary onerror={(error) => console.error(error)}>
 	<MainRoot>
-		<SectionRoot className="grid grid-cols-1">
+		<Section.Root className="grid grid-cols-1">
 			{#if country}
-				<PageTitle 
-					classDiv="mb-10 mx-auto" 
-					title={`Авиабилеты из ${country.name} (${country.isoCode})`}
-					subTitle={countryCities.length > 0 
-						? `Города страны: ${countryCities.map((c: City) => c.name).slice(0, 5).join(', ')}${countryCities.length > 5 ? '...' : ''}`
-						: undefined
-					}
-				/>
+				<Section.TitleGroup classDiv="mb-10 mx-auto" title={`Цены на авиабилеты в ${country.name}`} />
 			{/if}
-		</SectionRoot>
+		</Section.Root>
+		<Section.Root>
+			<TicketsPriceCalendar monthName={''}></TicketsPriceCalendar>
+		</Section.Root>
 		{#if country}
-			<SectionRoot>
+			<Section.Root>
 				<h3 class="text-22 tablet:text-23 desktop:text-29 mb-5 text-center">
 					Авиабилеты из {country.name} ({country.isoCode})
 					{#if data.userGeo}
@@ -244,128 +232,122 @@
 						</button>
 					{/if}
 				{/if}
-			</SectionRoot>
+			</Section.Root>
 		{/if}
 		{#if country && countryCities.length > 0}
-		<CondensedSectionGrid>
-			<SectionRoot className="bg-white rounded-default px-11.25 py-10">
-				<SectionTitle
-					title={`Страна ${country.name} (${country.isoCode})`}
-					classTitle="mb-5"
-				/>
-				<div class="space-y-3">
-					<p class="text-gray-700">Код страны: <strong>{country.isoCode}</strong></p>
-					<p class="text-gray-700">Городов: <strong>{countryCities.length}</strong></p>
-				</div>
-			</SectionRoot>
-			<SectionRoot className="bg-white rounded-default px-11.25 py-10 flex flex-col items-center">
-				<SectionTitle
-					title={`36 авиакомпаний, летающие из ${country.name} (${country.isoCode})`}
-					subTitle={`Долететь из ${country.name} можно на рейсах более 36 авиакомпаний. Среди ведущих перевозчиков с прямым сообщением выделяются: Аэрофлот, Победа, Turkish Airlines и другие. Самый короткий перелёт по маршруту Череповец – Москва выполняет авиакомпания Аэрофлот, рейс D2 151. Самолёт Bombardier CRJ200 преодолевает расстояние между аэропортами примерно за 00:50 мин.`}
-					classContainer="mb-7.5"
-				/>
-				<div class="mb-7.5 grid grid-cols-5 gap-4">
-					<AirlineItem href="/airlines/SU" name="Аэрофлот" code="SU"></AirlineItem>
-					<AirlineItem href="/airlines/SU" name="Аэрофлот" code="SU"></AirlineItem>
-					<AirlineItem href="/airlines/SU" name="Аэрофлот" code="SU"></AirlineItem>
-					<AirlineItem href="/airlines/SU" name="Аэрофлот" code="SU"></AirlineItem>
-					<AirlineItem href="/airlines/SU" name="Аэрофлот" code="SU"></AirlineItem>
-					<AirlineItem href="/airlines/SU" name="Аэрофлот" code="SU"></AirlineItem>
-					<AirlineItem href="/airlines/SU" name="Аэрофлот" code="SU"></AirlineItem>
-					<AirlineItem href="/airlines/SU" name="Аэрофлот" code="SU"></AirlineItem>
-					<AirlineItem href="/airlines/SU" name="Аэрофлот" code="SU"></AirlineItem>
-					<AirlineItem href="/airlines/SU" name="Аэрофлот" code="SU"></AirlineItem>
-				</div>
-				<GhostButton className="self-center" onClick={() => (visibleCount += 5)}>
-					Все авиакомпании
-				</GhostButton>
-			</SectionRoot>
-			<SectionRoot className="bg-white rounded-default px-11.25 py-10 flex flex-col items-center">
-				<SectionTitle
-					title={`Прямые рейсы из ${country.name} (${directFlights.length} рейсов)`}
-					classContainer="mb-7.5"
-				/>
-				{#if directFlights.length === 0}
-					<p class="mb-3 text-center text-gray-500">Прямые рейсы не найдены</p>
-				{:else}
-					<div class="mb-7.5 grid w-full grid-cols-1 gap-4">
-						{#each directFlights.slice(0, directFlightsVisibleCount) as flight (flight.id)}
-							<TicketPreviewItem
-								variant="bordered"
-								imgUrl={flight.airline
-									? `https://pics.avs.io/200/200/${flight.airline.code}.png`
-									: ''}
-								airline={flight.airline?.name || 'Неизвестная авиакомпания'}
-								iataCode={flight.airline?.code || '-'}
-								start={{
-									city: flight.origin.name || flight.origin.code,
-									airport: flight.origin.code,
-									time: new Date(flight.departDate).toLocaleTimeString('ru-RU', {
-										hour: '2-digit',
-										minute: '2-digit'
-									}),
-									date: flight.departDate
-								}}
-								end={{
-									city: flight.destination.name || flight.destination.code,
-									airport: flight.destination.code,
-									time: flight.arrivalDate
-										? new Date(flight.arrivalDate).toLocaleTimeString('ru-RU', {
-												hour: '2-digit',
-												minute: '2-digit'
-											})
-										: '—',
-									date: flight.arrivalDate || flight.departDate
-								}}
-								price={flight.price}
-								transfers={flight.transfers}
-								duration={flight.duration}
-								isCheapest={flight.badges?.includes('cheapest') ?? false}
-								isFastest={flight.badges?.includes('fastest') ?? false}
-								isLongLayover={flight.badges?.includes('long_layover') ?? false}
-								bookingUrl={flight.bookingUrl}
-							/>
-						{/each}
+			<CondensedSectionGrid>
+				<Section.Root className="bg-white rounded-default px-11.25 py-10">
+					<SectionTitle title={`Страна ${country.name} (${country.isoCode})`} classTitle="mb-5" />
+					<div class="space-y-3">
+						<p class="text-gray-700">Код страны: <strong>{country.isoCode}</strong></p>
+						<p class="text-gray-700">Городов: <strong>{countryCities.length}</strong></p>
 					</div>
-					{#if directFlights.length > directFlightsVisibleCount}
-						<button
-							onclick={() => (directFlightsVisibleCount += 10)}
-							class="rounded-default inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 bg-white font-medium hover:bg-selected-blue hover:text-accent-blue transition-default border border-gray-200"
-						>
-							<span>Показать ещё</span><IconChevronDown />
-						</button>
+				</Section.Root>
+				<Section.Root className="bg-white rounded-default px-11.25 py-10 flex flex-col items-center">
+					<SectionTitle
+						title={`36 авиакомпаний, летающие из ${country.name} (${country.isoCode})`}
+						subTitle={`Долететь из ${country.name} можно на рейсах более 36 авиакомпаний. Среди ведущих перевозчиков с прямым сообщением выделяются: Аэрофлот, Победа, Turkish Airlines и другие. Самый короткий перелёт по маршруту Череповец – Москва выполняет авиакомпания Аэрофлот, рейс D2 151. Самолёт Bombardier CRJ200 преодолевает расстояние между аэропортами примерно за 00:50 мин.`}
+						classContainer="mb-7.5"
+					/>
+					<div class="mb-7.5 grid grid-cols-5 gap-4">
+						<AirlineItem href="/airlines/SU" name="Аэрофлот" code="SU"></AirlineItem>
+						<AirlineItem href="/airlines/SU" name="Аэрофлот" code="SU"></AirlineItem>
+						<AirlineItem href="/airlines/SU" name="Аэрофлот" code="SU"></AirlineItem>
+						<AirlineItem href="/airlines/SU" name="Аэрофлот" code="SU"></AirlineItem>
+						<AirlineItem href="/airlines/SU" name="Аэрофлот" code="SU"></AirlineItem>
+						<AirlineItem href="/airlines/SU" name="Аэрофлот" code="SU"></AirlineItem>
+						<AirlineItem href="/airlines/SU" name="Аэрофлот" code="SU"></AirlineItem>
+						<AirlineItem href="/airlines/SU" name="Аэрофлот" code="SU"></AirlineItem>
+						<AirlineItem href="/airlines/SU" name="Аэрофлот" code="SU"></AirlineItem>
+						<AirlineItem href="/airlines/SU" name="Аэрофлот" code="SU"></AirlineItem>
+					</div>
+					<GhostButton className="self-center" onClick={() => (visibleCount += 5)}>
+						Все авиакомпании
+					</GhostButton>
+				</Section.Root>
+				<Section.Root className="bg-white rounded-default px-11.25 py-10 flex flex-col items-center">
+					<SectionTitle
+						title={`Прямые рейсы из ${country.name} (${directFlights.length} рейсов)`}
+						classContainer="mb-7.5"
+					/>
+					{#if directFlights.length === 0}
+						<p class="mb-3 text-center text-gray-500">Прямые рейсы не найдены</p>
+					{:else}
+						<div class="mb-7.5 grid w-full grid-cols-1 gap-4">
+							{#each directFlights.slice(0, directFlightsVisibleCount) as flight (flight.id)}
+								<TicketPreviewItem
+									variant="bordered"
+									imgUrl={flight.airline
+										? `https://pics.avs.io/200/200/${flight.airline.code}.png`
+										: ''}
+									airline={flight.airline?.name || 'Неизвестная авиакомпания'}
+									iataCode={flight.airline?.code || '-'}
+									start={{
+										city: flight.origin.name || flight.origin.code,
+										airport: flight.origin.code,
+										time: new Date(flight.departDate).toLocaleTimeString('ru-RU', {
+											hour: '2-digit',
+											minute: '2-digit'
+										}),
+										date: flight.departDate
+									}}
+									end={{
+										city: flight.destination.name || flight.destination.code,
+										airport: flight.destination.code,
+										time: flight.arrivalDate
+											? new Date(flight.arrivalDate).toLocaleTimeString('ru-RU', {
+													hour: '2-digit',
+													minute: '2-digit'
+												})
+											: '—',
+										date: flight.arrivalDate || flight.departDate
+									}}
+									price={flight.price}
+									transfers={flight.transfers}
+									duration={flight.duration}
+									isCheapest={flight.badges?.includes('cheapest') ?? false}
+									isFastest={flight.badges?.includes('fastest') ?? false}
+									isLongLayover={flight.badges?.includes('long_layover') ?? false}
+									bookingUrl={flight.bookingUrl}
+								/>
+							{/each}
+						</div>
+						{#if directFlights.length > directFlightsVisibleCount}
+							<button
+								onclick={() => (directFlightsVisibleCount += 10)}
+								class="rounded-default hover:bg-selected-blue hover:text-accent-blue transition-default inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 border border-gray-200 bg-white font-medium"
+							>
+								<span>Показать ещё</span><IconChevronDown />
+							</button>
+						{/if}
 					{/if}
-				{/if}
-			</SectionRoot>
-		</CondensedSectionGrid>
+				</Section.Root>
+			</CondensedSectionGrid>
 		{/if}
-		
+
 		<!-- Список городов страны -->
 		{#if countryCities.length > 0}
-			<SectionRoot>
-				<SectionTitle 
-					title={`Города ${country?.name || ''}`} 
-					classContainer="mb-5"
-				/>
-				<div class="grid grid-cols-1 tablet:grid-cols-2 desktop:grid-cols-3 gap-4">
+			<Section.Root>
+				<SectionTitle title={`Города ${country?.name || ''}`} classContainer="mb-5" />
+				<div class="tablet:grid-cols-2 desktop:grid-cols-3 grid grid-cols-1 gap-4">
 					{#each countryCities as city}
-						<a 
+						<a
 							href={`/cities/${city.slug}`}
-							class="p-5 bg-white rounded-default border border-gray-200 hover:border-accent-blue transition-default"
+							class="rounded-default hover:border-accent-blue transition-default border border-gray-200 bg-white p-5"
 						>
-							<h4 class="font-semibold text-lg mb-2">{city.name}</h4>
-							<p class="text-gray-500 text-sm">IATA: {city.iataCode}</p>
+							<h4 class="mb-2 text-lg font-semibold">{city.name}</h4>
+							<p class="text-sm text-gray-500">IATA: {city.iataCode}</p>
 						</a>
 					{/each}
 				</div>
-			</SectionRoot>
+			</Section.Root>
 		{/if}
 
 		<!-- SEO блок для страны -->
-		<SectionRoot>
+		<Section.Root>
 			<FlightsNavigationBlock menuData={flightNavItems} />
-		</SectionRoot>
-		<SectionRoot className="mb-6.75">
+		</Section.Root>
+		<Section.Root className="mb-6.75">
 			<Breadcrumbs
 				items={[
 					{ label: 'Главная', href: '/flights', current: false },
@@ -373,6 +355,6 @@
 					{ label: country?.name || slug, href: `/countries/${slug}/flights`, current: true }
 				]}
 			/>
-		</SectionRoot>
+		</Section.Root>
 	</MainRoot>
 </svelte:boundary>
