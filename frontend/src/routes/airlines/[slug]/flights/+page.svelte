@@ -36,9 +36,7 @@
 	{/snippet}
 	<MainRoot>
 		<Section.Root class="mb-7.5">
-			<div class="gap-2.75 mb-10 overflow-x-auto tablet:overflow-auto grid place-items-center">
-				<Section.NavGroup menuItems={anchorsButtons.airlines} />
-			</div>
+			<Section.NavGroup menuItems={anchorsButtons.airlines} />
 			<Section.TitleGroup title={`Билеты на самолеты ${data.airline.name}`} />
 			<p class="p3 max-w-2/3 mt-5 mx-auto text-center">
 				Выбирайте авиабилеты {data.airline.name} онлайн — прямые рейсы и маршруты с пересадками доступны

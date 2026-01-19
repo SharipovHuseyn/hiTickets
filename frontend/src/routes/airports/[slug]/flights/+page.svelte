@@ -13,6 +13,7 @@
 	import {
 		airlines,
 		airports,
+		anchorsButtons,
 		cities,
 		countries,
 		routes,
@@ -101,6 +102,7 @@
 <svelte:boundary onerror={(error) => console.error(error)}>
 	<MainRoot>
 		<Section.Root className="grid grid-cols-1">
+			<Section.NavGroup menuItems={anchorsButtons.airports} />
 			{#if airport}
 				<Section.TitleGroup
 					classContainer="mb-10"

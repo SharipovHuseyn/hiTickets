@@ -12,7 +12,7 @@
 	import * as Section from '$lib/components/Section';
 	import TicketPreviewItem from '$lib/components/TicketPreviewItem.svelte';
 	import TicketsPriceCalendar from '$lib/components/TicketsPriceCalendar.svelte';
-	import { airlines, airports, cities, countries, routes } from '$lib/placeholder.data';
+	import { airlines, airports, anchorsButtons, cities, countries, routes } from '$lib/placeholder.data';
 	import { cn } from '$lib/utils';
 	import { getAirlineLogoUrl } from '$lib/utils/airline-logo';
 	import type { PageProps } from './$types';
@@ -101,6 +101,7 @@
 <svelte:boundary onerror={(error) => console.error(error)}>
 	<MainRoot>
 		<Section.Root className="grid grid-cols-1">
+			<Section.NavGroup menuItems={anchorsButtons.countries} />
 			{#if country}
 				<Section.TitleGroup classDiv="mb-10 mx-auto" title={`Цены на авиабилеты в ${country.name}`} />
 			{/if}
