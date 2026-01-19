@@ -1,10 +1,10 @@
 import type { PageServerLoad } from './$types';
 import { getCountryBySlug } from '$lib/server/cms/countries';
 import { getCitiesByCountry } from '$lib/server/cms/city';
-import { getFlightDirections, getUserGeolocation } from '$lib/server/cms/flights';
+import { getFlightDirections } from '$lib/server/cms/flights';
 import { error } from '@sveltejs/kit';
 
-export const load: PageServerLoad = async ({ params, url }) => {
+export const load: PageServerLoad = async ({ params, url, parent }) => {
 	const { slug } = params;
 
 	// Получаем данные страны из CMS
@@ -28,10 +28,9 @@ export const load: PageServerLoad = async ({ params, url }) => {
 	const mode = (url.searchParams.get('mode') as 'upcoming' | 'cheapest' | 'direct') || 'upcoming';
 	const limit = 10;
 
-	// Определяем местоположение пользователя для показа релевантных направлений
-	const userGeo = await getUserGeolocation();
-	const userGeoCode = userGeo?.iataCode || null;
-	console.log('[FLIGHTS] User geolocation:', userGeoCode);
+	// Получаем геолокацию пользователя из parent layout (из cookie)
+	const { userGeo } = await parent();
+	console.log('[FLIGHTS] User geolocation from cookie:', userGeo);
 
 	// Текущая дата для запроса билетов
 	const today = new Date().toISOString().split('T')[0];
@@ -39,7 +38,7 @@ export const load: PageServerLoad = async ({ params, url }) => {
 	// Базовые параметры для всех режимов
 	const baseParams = {
 		origin: countryData.isoCode, // IATA код страны (например, RU, US)
-		destination: userGeoCode || undefined,
+		destination: userGeo || undefined,
 		departDate: today,
 		mode: 'from' as const,
 		limit

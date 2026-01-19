@@ -1,6 +1,6 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { getFlightDirections, getUserGeolocation } from '$lib/server/cms/flights';
+import { getFlightDirections } from '$lib/server/cms/flights';
 
 /**
  * API endpoint для получения данных о рейсах

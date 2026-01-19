@@ -1,8 +1,8 @@
 import { getCityBySlug, getAirportsByCity } from '$lib/server/cms/city';
-import { getFlightDirections, getUserGeolocation } from '$lib/server/cms/flights';
+import { getFlightDirections } from '$lib/server/cms/flights';
 import type { PageServerLoad } from './$types';
 
-export const load: PageServerLoad = async ({ params, url }) => {
+export const load: PageServerLoad = async ({ params, url, parent }) => {
 	const slug = params.slug;
 	const city = await getCityBySlug(slug);
 
@@ -25,10 +25,9 @@ export const load: PageServerLoad = async ({ params, url }) => {
 	const mode = url.searchParams.get('mode') || 'upcoming';
 	const limit = parseInt(url.searchParams.get('limit') || '10');
 
-	// Получаем геолокацию пользователя (только IATA код для API запроса)
-	const userGeo = await getUserGeolocation();
-	const userGeoCode = userGeo?.iataCode || null;
-	console.log('[FLIGHTS] User geolocation:', userGeoCode);
+	// Получаем геолокацию пользователя из parent layout (из cookie)
+	const { userGeo } = await parent();
+	console.log('[FLIGHTS] User geolocation from cookie:', userGeo);
 
 	// Дата вылета: сегодня
 	const today = new Date().toISOString().split('T')[0]; // YYYY-MM-DD
@@ -36,7 +35,7 @@ export const load: PageServerLoad = async ({ params, url }) => {
 	// Базовые параметры для всех режимов
 	const baseParams = {
 		origin: cityData.iataCode, // IATA код города (например, MOW)
-		destination: userGeoCode || undefined,
+		destination: userGeo || undefined,
 		departDate: today,
 		mode: 'from' as const,
 		limit
