@@ -12,9 +12,19 @@
 </script>
 
 {#if title && subTitle}
-	<div class={cn("gap-4 tablet:gap-5 tablet:max-w-8/10 grid grid-cols-1 mx-auto", classDiv)}>
+	<div
+		class={cn(
+			'desktop:gap-5 tablet:gap-3.5 tablet:max-w-8/10 mx-auto grid grid-cols-1 gap-5',
+			classDiv
+		)}
+	>
 		{@render titleSnip(title)}
-		<p class={cn('tablet:text-sm/[140%] text-center text-sm/[135%]', classSubTitle)}>
+		<p
+			class={cn(
+				'tablet:text-base/[140%] desktop:text-sm/[140%] text-center text-sm/[140%]',
+				classSubTitle
+			)}
+		>
 			{subTitle}
 		</p>
 	</div>
@@ -23,7 +33,7 @@
 {/if}
 
 {#snippet titleSnip(text: string)}
-	<h2 class={cn('text-37 text-center font-medium', classTitle)}>
+	<h2 class={cn('desktop:text-29 tablet:text-23 text-22 text-center font-medium', classTitle)}>
 		{text}
 	</h2>
 {/snippet}
