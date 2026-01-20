@@ -89,6 +89,7 @@ export interface FlightSearchParams {
 	departDate?: string;
 	returnDate?: string;
 	currency?: string;
+	locale?: 'ru' | 'en';
 	direct?: boolean;
 	oneWay?: boolean;
 	sorting?: 'price' | 'route' | 'distance_unit_price';
@@ -113,6 +114,7 @@ export interface CalendarParams {
 	min_trip_duration?: number;
 	max_trip_duration?: number;
 	currency?: string;
+	locale?: 'ru' | 'en';
 }
 
 export interface SpecialOffersParams {
@@ -130,5 +132,6 @@ export interface PriceRangeParams {
 	one_way?: boolean;
 	direct?: boolean;
 	currency?: string;
+	locale?: 'ru' | 'en';
 	limit?: number;
 }
