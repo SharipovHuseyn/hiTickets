@@ -18,6 +18,7 @@ export const dynamic = 'force-dynamic';
  * - group_by: departure_at | month (default: departure_at)
  * - trip_duration: число дней (для RT билетов)
  * - currency: RUB, USD, EUR (default: RUB)
+ * - locale: ru, en (default: ru)
  */
 export async function GET(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams;
@@ -51,6 +52,7 @@ export async function GET(request: NextRequest) {
       ? parseInt(searchParams.get('max_trip_duration')!, 10)
       : undefined,
     currency: searchParams.get('currency') || 'RUB',
+    market: searchParams.get('locale')?.toLowerCase(),
   };
 
   const result = await aviasalesProvider.getGroupedPrices(params);
