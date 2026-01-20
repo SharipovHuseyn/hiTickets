@@ -1,20 +1,26 @@
 <script lang="ts">
 	import IconChevronRight from '$lib/assets/figma/icons/IconChevronRight.svelte';
 	import { RadioGroup } from 'bits-ui';
-	import type {
-		DayPrice,
-		FilterType,
-		PriceCategory,
-		TicketsPriceCalendarProps
-	} from '$lib/types/tickets-calendar';
+	import type { DayPrice, FilterType, PriceCategory } from '$lib/types/tickets-calendar';
 	import IconCalendar from '$lib/assets/figma/icons/IconCalendar.svelte';
+
+	interface Props {
+		/** Month name to display (e.g., "Август 2025") */
+		monthName: string;
+		/** Array of price data for each day */
+		prices?: DayPrice[];
+		/** Callback when next month button is clicked */
+		onNextMonth?: () => void;
+		/** Current filter selection */
+		filterType?: FilterType;
+	}
 
 	let {
 		monthName = 'Август 2025',
 		prices = [],
 		onNextMonth = () => {},
 		filterType = $bindable<FilterType>('one-way')
-	}: TicketsPriceCalendarProps = $props();
+	}: Props = $props();
 
 	const weekDays = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
 
