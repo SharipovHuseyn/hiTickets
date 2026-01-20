@@ -47,7 +47,8 @@ export async function GET(request: NextRequest) {
   let detectedOrigin = '';
 
   if (mode === 'to') {
-    // 🌟 Направления В город — v3/get_popular_directions
+    // 🌟 Направления В город — используем prices_for_dates (origin/destination поменяны местами)
+    // Это даёт полные данные: duration, airline, flightNumber, arrivalDate и т.д.
     if (!destination) {
       return NextResponse.json(
         {
@@ -58,8 +59,21 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    console.log(`[directions] Directions TO ${destination} from ${geo.ip}`);
-    result = await aviasalesProvider.getPopularDirectionsTo({ destination, currency, limit });
+    // Для рейсов "в аэропорт DME" ищем рейсы FROM userGeo TO DME
+    const origin = searchParams.get('origin')?.toUpperCase() || getCityFromGeo(geo);
+    detectedOrigin = origin;
+
+    console.log(`[directions] Directions TO ${destination} FROM ${origin} depart=${departDate || 'any'} direct=${direct}`);
+    result = await aviasalesProvider.getPricesForDates({
+      origin,
+      destination,
+      departure_at: departDate,
+      direct: direct || undefined,
+      currency,
+      sorting,
+      unique: true,
+      limit,
+    });
   } else {
     // 🌟 Направления ИЗ города — v3/prices_for_dates
     const origin = searchParams.get('origin')?.toUpperCase() || getCityFromGeo(geo);
