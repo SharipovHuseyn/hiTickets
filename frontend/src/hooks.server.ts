@@ -10,6 +10,33 @@ export const handle: Handle = async ({ event, resolve }) => {
 	let userGeoCode = event.cookies.get('userGeo');
 	let userGeoFull = event.cookies.get('userGeoFull');
 
+	// Предпочтения пользователя (валюта/язык)
+	const currencyCookie = event.cookies.get('currency') || 'RUB';
+	const localeCookie = event.cookies.get('locale') || 'ru';
+	if (!event.cookies.get('currency')) {
+		event.cookies.set('currency', currencyCookie, {
+			path: '/',
+			maxAge: 60 * 60 * 24 * 365, // 1 год
+			httpOnly: false,
+			sameSite: 'lax',
+			secure: process.env.NODE_ENV === 'production'
+		});
+	}
+	if (!event.cookies.get('locale')) {
+		event.cookies.set('locale', localeCookie, {
+			path: '/',
+			maxAge: 60 * 60 * 24 * 365, // 1 год
+			httpOnly: false,
+			sameSite: 'lax',
+			secure: process.env.NODE_ENV === 'production'
+		});
+	}
+
+	event.locals.userPrefs = {
+		currency: currencyCookie,
+		locale: localeCookie
+	};
+
 	// Если cookie нет - определить геолокацию и установить cookie
 	if (!userGeoCode || !userGeoFull) {
 		console.log('[HOOKS] No userGeo cookie, determining geolocation...');
