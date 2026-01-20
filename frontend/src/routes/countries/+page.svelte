@@ -1,6 +1,6 @@
 <script lang="ts">
 	import AlphabetFilter from '$lib/components/AlphabetSearch/AlphabetFilter.svelte';
-	import Breadcrumbs from '$lib/components/Breadcrumbs.svelte';
+	import Breadcrumbs from '$lib/components/ui/Breadcrumbs.svelte';
 	import FlightsNavigationBlock from '$lib/components/FlightsNavigationBlock.svelte';
 	import GhostButton from '$lib/components/GhostButton.svelte';
 	import MainRoot from '$lib/components/MainRoot.svelte';

@@ -3,7 +3,7 @@
 
 	interface Props {
 		title: string;
-		subTitle?: string;
+		subtitle?: string;
 		classTitle?: string;
 		classSubTitle?: string;
 		classContainer?: string;
@@ -11,7 +11,7 @@
 	}
 	let {
 		title,
-		subTitle,
+		subtitle,
 		classTitle,
 		classSubTitle,
 		classContainer,
@@ -19,10 +19,10 @@
 	}: Props = $props();
 </script>
 
-{#if title && subTitle}
+{#if title && subtitle}
 	<div
 		class={cn(
-			'gap-3.25 tablet:gap-5 tablet:max-w-8/10 flex flex-col items-center justify-center mx-auto',
+			'gap-3.25 tablet:gap-5 tablet:max-w-8/10 mx-auto flex flex-col items-center justify-center',
 			classContainer
 		)}
 	>
@@ -34,7 +34,7 @@
 				classSubTitle
 			)}
 		>
-			{subTitle}
+			{subtitle}
 		</p>
 	</div>
 {:else}

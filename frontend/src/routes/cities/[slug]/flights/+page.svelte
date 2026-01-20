@@ -1,6 +1,6 @@
 <script lang="ts">
 	import AirlineItem from '$lib/components/AirlineItem.svelte';
-	import Breadcrumbs from '$lib/components/Breadcrumbs.svelte';
+	import Breadcrumbs from '$lib/components/ui/Breadcrumbs.svelte';
 	import CondensedSectionGrid from '$lib/components/CondensedSectionGrid.svelte';
 	import FlightsNavigationBlock from '$lib/components/FlightsNavigationBlock.svelte';
 	import GhostButton from '$lib/components/GhostButton.svelte';

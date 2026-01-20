@@ -1,7 +1,7 @@
 <script lang="ts">
 	import BaseButton from '$lib/components/BaseButton.svelte';
 	import BoundaryError from '$lib/components/BoundaryError.svelte';
-	import Breadcrumbs from '$lib/components/Breadcrumbs.svelte';
+	import Breadcrumbs from '$lib/components/ui/Breadcrumbs.svelte';
 	import FlightsNavigationBlock from '$lib/components/FlightsNavigationBlock.svelte';
 	import InfoButton from '$lib/components/InfoButton.svelte';
 	import MainPageSeoBlock from '$lib/components/MainPageSeoBlock.svelte';

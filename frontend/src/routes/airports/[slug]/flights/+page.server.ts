@@ -37,6 +37,7 @@ export const load: PageServerLoad = async ({ params, url, locals }) => {
 		}
 	}
 
+
 	// Формируем данные для SearchForm
 	const searchFormData = {
 		from: fromCityName && userGeo ? { name: fromCityName, iataCode: userGeo } : null,
@@ -90,13 +91,28 @@ export const load: PageServerLoad = async ({ params, url, locals }) => {
 		};
 
 		console.log('[FLIGHTS] Direct flights params:', directFlightsParams);
-		const directFlights = await getFlightDirections(directFlightsParams);
+		const directFlightsFrom = await getFlightDirections(directFlightsParams);
+		console.log('[FLIGHTS] Loaded direct flights FROM airport:', directFlightsFrom.data[0]);
 
+		// Загружаем рейсы "в аэропорт" на ближайшие даты
+		const incomingDirectFlightsParams = {
+			origin: userGeo,
+			destination: airportData.iataCode,
+			mode: 'to' as const,
+			departDate: today,
+			direct: true,
+			limit: 30 // Больше лимит для раздела "Прямые рейсы"
+		};
+
+		console.log('[FLIGHTS] Incoming direct flights params:', incomingDirectFlightsParams);
+		const directFlightsTo = await getFlightDirections(incomingDirectFlightsParams);
+		console.log('[FLIGHTS] Loaded direct flights TO airport:', directFlightsTo.data[0]);
 		return {
 			slug,
 			airport: airportData,
 			flights,
-			directFlights,
+			directFlightsFrom,
+			directFlightsTo,
 			filters: { mode, limit },
 			userGeo,
 			searchFormData
@@ -107,7 +123,8 @@ export const load: PageServerLoad = async ({ params, url, locals }) => {
 			slug,
 			airport: airportData,
 			flights: { success: false, error: { message: 'Не удалось загрузить рейсы' } },
-			directFlights: { success: false, error: { message: 'Не удалось загрузить прямые рейсы' } },
+			directFlightsFrom: { success: false, error: { message: 'Не удалось загрузить прямые рейсы' } },
+			directFlightsTo: { success: false, error: { message: 'Не удалось загрузить входящие рейсы' } },
 			filters: { mode, limit },
 			userGeo,
 			searchFormData: {

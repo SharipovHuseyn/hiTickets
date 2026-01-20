@@ -1,14 +1,14 @@
 <script lang="ts">
-	import AirlineItem from '$lib/components/AirlineItem.svelte';
-	import Breadcrumbs from '$lib/components/Breadcrumbs.svelte';
+	import { browser } from '$app/environment';
+	import type { NormalizedDirection } from '$lib/api/flights';
+	import { fetchFlightDirections } from '$lib/api/flights-client';
 	import CondensedSectionGrid from '$lib/components/CondensedSectionGrid.svelte';
-	import FlightsNavigationBlock from '$lib/components/FlightsNavigationBlock.svelte';
-	import GhostButton from '$lib/components/GhostButton.svelte';
+	import * as Icons from '$lib/components/icons';
 	import IconChevronDown from '$lib/components/icons/IconChevronDown.svelte';
 	import MainRoot from '$lib/components/MainRoot.svelte';
 	import PictureSeoBlock from '$lib/components/PictureSeoBlock.svelte';
+	import * as Sections from '$lib/components/PremadeSections';
 	import * as Section from '$lib/components/Section';
-	import AirportStatsGrid from '$lib/components/StatsGrid/AirportStatsGrid.svelte';
 	import TicketPreviewItem from '$lib/components/TicketPreviewItem.svelte';
 	import {
 		airlines,
@@ -22,11 +22,9 @@
 	import { cn } from '$lib/utils';
 	import { getAirlineLogoUrl } from '$lib/utils/airline-logo';
 	import type { PageProps } from './$types';
-	import type { NormalizedDirection } from '$lib/api/flights';
-	import { fetchFlightDirections } from '$lib/api/flights-client';
-	import { browser } from '$app/environment';
 
 	const { data }: PageProps = $props();
+
 	let visibleCount = $state<number>(10);
 	let directFlightsVisibleCount = $state<number>(10);
 	const flightNavItems = [countries, cities, airlines, airports, routes];
@@ -39,9 +37,14 @@
 		data.flights?.success && data.flights.data ? data.flights.data : []
 	);
 
-	// Реактивные данные прямых рейсов (не обновляются при переключении mode)
-	const directFlights = $derived<NormalizedDirection[]>(
-		data.directFlights?.success && data.directFlights.data ? data.directFlights.data : []
+	// Прямые рейсы ИЗ аэропорта (не обновляются при переключении mode)
+	const directFlightsFrom = $derived<NormalizedDirection[]>(
+		data.directFlightsFrom?.success && data.directFlightsFrom.data ? data.directFlightsFrom.data : []
+	);
+
+	// Прямые рейсы В аэропорт
+	const directFlightsTo = $derived<NormalizedDirection[]>(
+		data.directFlightsTo?.success && data.directFlightsTo.data ? data.directFlightsTo.data : []
 	);
 
 	// Текущий режим фильтрации
@@ -90,13 +93,6 @@
 			loading = false;
 		}
 	}
-
-	// Fallback для no-JS: обычные ссылки
-	function getFallbackHref(mode: 'upcoming' | 'cheapest' | 'direct'): string {
-		const url = new URL(window.location.href);
-		url.searchParams.set('mode', mode);
-		return url.toString();
-	}
 </script>
 
 <svelte:boundary onerror={(error) => console.error(error)}>
@@ -107,7 +103,7 @@
 				<Section.TitleGroup
 					classContainer="mb-10"
 					title={`Онлайн табло аэропорта ${airport.name}: вылет и прилет`}
-					subTitle={`Здесь вы можете просмотреть актуальное расписание рейсов в ${airport.name} и из него. Узнайте точное время вылета и прилёта, сравните предложения разных авиакомпаний и спланируйте поездку заранее. Все данные обновляются в реальном времени, а подробная информация о задержках и отменах рейсов доступна на официальном сайте аэропорта.`}
+					subtitle={`Здесь вы можете просмотреть актуальное расписание рейсов в ${airport.name} и из него. Узнайте точное время вылета и прилёта, сравните предложения разных авиакомпаний и спланируйте поездку заранее. Все данные обновляются в реальном времени, а подробная информация о задержках и отменах рейсов доступна на официальном сайте аэропорта.`}
 				/>
 				{#if airport?.yandexCode}
 					<iframe
@@ -194,6 +190,16 @@
 				{:else}
 					<ul class="mb-3 flex flex-col gap-3">
 						{#each flights.slice(0, visibleCount) as flight (flight.id)}
+							{@const startTime = new Date(flight.departDate).toLocaleTimeString('ru-RU', {
+								hour: '2-digit',
+								minute: '2-digit'
+							})}
+							{@const endTime = flight.arrivalDate
+								? new Date(flight.arrivalDate).toLocaleTimeString('ru-RU', {
+										hour: '2-digit',
+										minute: '2-digit'
+									})
+								: '—'}
 							<li>
 								<TicketPreviewItem
 									imgUrl={flight.airline ? getAirlineLogoUrl(flight.airline.code) : ''}
@@ -202,21 +208,13 @@
 									start={{
 										city: flight.origin.name || flight.origin.code,
 										airport: flight.origin.code,
-										time: new Date(flight.departDate).toLocaleTimeString('ru-RU', {
-											hour: '2-digit',
-											minute: '2-digit'
-										}),
+										time: startTime,
 										date: flight.departDate
 									}}
 									end={{
 										city: flight.destination.name || flight.destination.code,
 										airport: flight.destination.code,
-										time: flight.arrivalDate
-											? new Date(flight.arrivalDate).toLocaleTimeString('ru-RU', {
-													hour: '2-digit',
-													minute: '2-digit'
-												})
-											: '—',
+										time: endTime,
 										date: flight.arrivalDate || flight.departDate
 									}}
 									price={flight.price}
@@ -249,94 +247,68 @@
 		{/if}
 		{#if airport}
 			<CondensedSectionGrid>
-				<Section.Root className="bg-white rounded-default px-11.25 py-10">
-					<Section.TitleGroup
-						title={`Аэропорт ${airport.name} (${airport.iataCode})`}
-						classTitle="mb-5"
-					/>
-					<AirportStatsGrid {airport} />
-				</Section.Root>
-				<Section.Root
-					className="bg-white rounded-default px-11.25 py-10 flex flex-col items-center"
-				>
-					<Section.TitleGroup
-						title={`36 авиакомпаний, летающие в аэропорт ${airport.name} (${airport.iataCode})`}
-						subTitle={`Долететь до ${airport.name} можно на рейсах более 36 авиакомпаний. Среди ведущих перевозчиков с прямым сообщением выделяются: Аэрофлот, Победа, Turkish Airlines и другие. Самый короткий перелёт по маршруту Череповец – Москва выполняет авиакомпания Аэрофлот, рейс D2 151. Самолёт Bombardier CRJ200 преодолевает расстояние между аэропортами примерно за 00:50 мин.`}
-						classContainer="mb-7.5"
-					/>
-					<div class="mb-7.5 grid grid-cols-5 gap-4">
-						<AirlineItem href="/airlines/SU" name="Аэрофлот" code="SU"></AirlineItem>
-						<AirlineItem href="/airlines/SU" name="Аэрофлот" code="SU"></AirlineItem>
-						<AirlineItem href="/airlines/SU" name="Аэрофлот" code="SU"></AirlineItem>
-						<AirlineItem href="/airlines/SU" name="Аэрофлот" code="SU"></AirlineItem>
-						<AirlineItem href="/airlines/SU" name="Аэрофлот" code="SU"></AirlineItem>
-						<AirlineItem href="/airlines/SU" name="Аэрофлот" code="SU"></AirlineItem>
-						<AirlineItem href="/airlines/SU" name="Аэрофлот" code="SU"></AirlineItem>
-						<AirlineItem href="/airlines/SU" name="Аэрофлот" code="SU"></AirlineItem>
-						<AirlineItem href="/airlines/SU" name="Аэрофлот" code="SU"></AirlineItem>
-						<AirlineItem href="/airlines/SU" name="Аэрофлот" code="SU"></AirlineItem>
-					</div>
-					<GhostButton className="self-center" onClick={() => (visibleCount += 5)}>
-						Все авиакомпании
-					</GhostButton>
-				</Section.Root>
-				<Section.Root
-					className="bg-white rounded-default px-11.25 py-10 flex flex-col items-center"
-				>
-					<Section.TitleGroup
-						title={`Прямые рейсы из ${airport.name} (${directFlights.length} рейсов)`}
-						classContainer="mb-7.5"
-					/>
-					{#if directFlights.length === 0}
-						<p class="mb-3 text-center text-gray-500">Прямые рейсы не найдены</p>
-					{:else}
-						<div class="mb-7.5 grid w-full grid-cols-1 gap-4">
-							{#each directFlights.slice(0, directFlightsVisibleCount) as flight (flight.id)}
-								<TicketPreviewItem
-									variant="bordered"
-									imgUrl={flight.airline ? getAirlineLogoUrl(flight.airline.code) : ''}
-									airline={flight.airline?.name || 'Неизвестная авиакомпания'}
-									iataCode={flight.airline?.code || '-'}
-									start={{
-										city: flight.origin.name || flight.origin.code,
-										airport: flight.origin.code,
-										time: new Date(flight.departDate).toLocaleTimeString('ru-RU', {
-											hour: '2-digit',
-											minute: '2-digit'
-										}),
-										date: flight.departDate
-									}}
-									end={{
-										city: flight.destination.name || flight.destination.code,
-										airport: flight.destination.code,
-										time: flight.arrivalDate
-											? new Date(flight.arrivalDate).toLocaleTimeString('ru-RU', {
-													hour: '2-digit',
-													minute: '2-digit'
-												})
-											: '—',
-										date: flight.arrivalDate || flight.departDate
-									}}
-									price={flight.price}
-									transfers={flight.transfers}
-									duration={flight.duration}
-									isCheapest={flight.badges?.includes('cheapest') ?? false}
-									isFastest={flight.badges?.includes('fastest') ?? false}
-									isLongLayover={flight.badges?.includes('long_layover') ?? false}
-									bookingUrl={flight.bookingUrl}
-								/>
-							{/each}
-						</div>
-						{#if directFlights.length > directFlightsVisibleCount}
-							<button
-								onclick={() => (directFlightsVisibleCount += 10)}
-								class="rounded-default hover:bg-selected-blue hover:text-accent-blue transition-default inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 border border-gray-200 bg-white font-medium"
-							>
-								<span>Показать ещё</span><IconChevronDown />
-							</button>
-						{/if}
-					{/if}
-				</Section.Root>
+				<Sections.StatsGrid
+					title={`Интересные факты об аэропорте ${airport.name}`}
+					items={[
+						{
+							Icon: Icons.IconAirplane45,
+							title: `${airport?.country?.name ?? '-'}`,
+							subtitle: 'Страна аэропорта'
+						},
+						{
+							Icon: Icons.IconRouteAndPoints,
+							title: `${airport?.city?.name ?? '-'}`,
+							subtitle: 'Город аэропорта'
+						},
+						{
+							Icon: Icons.IconClocks45,
+							title: `${airport?.iataCode?.toUpperCase() ?? '-'}`,
+							subtitle: 'IATA'
+						},
+						{
+							Icon: Icons.IconAirplateWithClock,
+							title: `${airport.statistics?.countriesCount ?? '-'}`,
+							subtitle: `стран летают в ${airport?.iataCode ?? '-'}`
+						},
+						{
+							Icon: Icons.IconArrowDownWithPercent,
+							title: `${airport.statistics?.airlinesCount ?? '-'}`,
+							subtitle: `Авиакомпании летящие в ${airport?.iataCode ?? '-'}`
+						},
+						{
+							Icon: Icons.IconCurrencySymbolCircle,
+							title: `${airport.statistics?.directFlightsFrom ?? '-'}`,
+							subtitle: `Прямые рейсы из ${airport?.name ?? '-'}`
+						},
+						{
+							Icon: Icons.IconSunFilled45,
+							title: `${airport.statistics?.directFlightsTo ?? '-'}`,
+							subtitle: `Прямые рейсы в ${airport?.name ?? '-'}`
+						},
+						{
+							Icon: Icons.IconMoonFilled45,
+							title: `${airport.statistics?.citiesCount ?? '-'}`,
+							subtitle: `городов летают в ${airport?.iataCode ?? '-'}`
+						}
+					]}
+				/>
+				<Sections.AirlinesFlyingTo
+					title={`Авиакомпании, летающие в аэропорт ${airport.name} (${airport.iataCode})`}
+					subtitle={`Долететь до ${airport.name} можно на рейсах более 36 авиакомпаний. Среди ведущих перевозчиков с прямым сообщением выделяются: Аэрофлот, Победа, Turkish Airlines и другие. Самый короткий перелёт по маршруту Череповец – Москва выполняет авиакомпания Аэрофлот, рейс D2 151. Самолёт Bombardier CRJ200 преодолевает расстояние между аэропортами примерно за 00:50 мин.`}
+					airlines={airlines.items}
+				/>
+				<!-- Прямые рейсы ИЗ аэропорта -->
+				<Sections.DirectFlights
+					title={`Прямые рейсы из ${airport.name} (${directFlightsFrom.length} рейсов)`}
+					subtitle={`Просмотрите список прямых рейсов, вылетающих из аэропорта ${airport.name}. Здесь вы найдете актуальную информацию о направлениях, авиакомпаниях и расписании, что поможет вам спланировать ваше путешествие без пересадок.`}
+					tickets={directFlightsFrom}
+				/>
+				<!-- Прямые рейсы В аэропорт -->
+				<Sections.DirectFlights
+					title={`Прямые рейсы в ${airport.name} (${directFlightsTo.length} рейсов)`}
+					subtitle={`Просмотрите список прямых рейсов, прилетающих в аэропорт ${airport.name}. Здесь вы найдете актуальную информацию о направлениях, авиакомпаниях и расписании, что поможет вам спланировать ваше путешествие без пересадок.`}
+					tickets={directFlightsTo}
+				/>
 			</CondensedSectionGrid>
 			<Section.Root>
 				<PictureSeoBlock
@@ -352,16 +324,12 @@
 				></PictureSeoBlock>
 			</Section.Root>
 		{/if}
-		<Section.Root>
-			<FlightsNavigationBlock menuData={flightNavItems} />
-		</Section.Root>
-		<Section.Root className="mb-6.75">
-			<Breadcrumbs
-				items={[
-					{ label: 'Главная', href: '/flights', current: false },
-					{ label: 'Аэропорты', href: '/', current: true }
-				]}
-			/>
-		</Section.Root>
+		<Sections.FlightsNavigationMenu menuData={flightNavItems} />
+		<Sections.Breadcrumbs
+			items={[
+				{ label: 'Главная', href: '/flights', current: false },
+				{ label: 'Аэропорты', href: '/', current: true }
+			]}
+		/>
 	</MainRoot>
 </svelte:boundary>

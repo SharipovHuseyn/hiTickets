@@ -1,31 +1,35 @@
 <script lang="ts">
-import IconArrowRight from '$lib/components/icons/IconArrowRight.svelte';
 
-	import { slide } from 'svelte/transition';
-	import { quintOut } from 'svelte/easing';
-	import IconArrowBottom from '$lib/components/icons/IconArrowBottom.svelte';
-	import IconTelegram from '$lib/components/icons/IconTelegram.svelte';
+	import IconBigSuitesDesktop from '$lib/components/icons/BigSuites/desktop.svelte';
 	import IconBigSuitesMobile from '$lib/components/icons/BigSuites/mobile.svelte';
 	import IconBigSuitesTablet from '$lib/components/icons/BigSuites/tablet.svelte';
-	import IconBigSuitesDesktop from '$lib/components/icons/BigSuites/desktop.svelte';
+	import IconArrowBottom from '$lib/components/icons/IconArrowBottom.svelte';
+	import IconTelegram from '$lib/components/icons/IconTelegram.svelte';
+	import { quintOut } from 'svelte/easing';
+	import { slide } from 'svelte/transition';
 
 	import Airlines from '$lib/components/Airlines.svelte';
 	import CountriesButton from '$lib/components/AllCountriesButton.svelte';
-	import FilterCategoryButton from '$lib/components/FilterCategoryButton.svelte';
-	import CountryCard from '$lib/components/CountryCard.svelte';
 	import BenefitsCard from '$lib/components/BenefitsCard.svelte';
-	import * as Section from '$lib/components/Section';
-	import InfoBlockSEO from '$lib/components/MainPageSeoBlock.svelte';
-	import FlightsNavigationBlock from '$lib/components/FlightsNavigationBlock.svelte';
-	import Breadcrumbs from '$lib/components/Breadcrumbs.svelte';
 	import BoundaryError from '$lib/components/BoundaryError.svelte';
+	import CountryCard from '$lib/components/CountryCard.svelte';
+	import FilterCategoryButton from '$lib/components/FilterCategoryButton.svelte';
+	import FlightsNavigationBlock from '$lib/components/FlightsNavigationBlock.svelte';
+	import InfoBlockSEO from '$lib/components/MainPageSeoBlock.svelte';
+	import * as Section from '$lib/components/Section';
+	import Breadcrumbs from '$lib/components/ui/Breadcrumbs.svelte';
 	import {
-		seoDataFlights,
-		countries,
-		cities,
 		airlines,
 		airports,
-		routes, qa, popularDirections, blogCategories, countryCards, cardsData
+		blogCategories,
+		cardsData,
+		cities,
+		countries,
+		countryCards,
+		popularDirections,
+		qa,
+		routes,
+		seoDataFlights
 	} from '$lib/placeholder.data';
 
 	let visibleQuestion = $state<string | number | null>(null);
