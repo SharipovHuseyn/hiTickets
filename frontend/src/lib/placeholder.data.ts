@@ -222,15 +222,17 @@ export const airlines = {
 	title: 'Авиалинии',
 	button: { label: 'Все авиалинии', url: '/airlines' },
 	items: [
-		{ url: '/', title: 'Аэрофлот' },
-		{ url: '/', title: 'S7 Airlines' },
-		{ url: '/', title: 'Emirates' },
-		{ url: '/', title: 'Qatar Airways' },
-		{ url: '/', title: 'flydubai' },
-		{ url: '/', title: 'Turkish Airlines' },
-		{ url: '/', title: 'Победа' }
+		{ id: '1', name: 'Аэрофлот', slug: 'SU', iataCode: 'SU', url: '/', title: 'Аэрофлот', updatedAt: '2024-01-01', createdAt: '2024-01-01' },
+		{ id: '2', name: 'S7 Airlines', slug: 'S7', iataCode: 'S7', url: '/', title: 'S7 Airlines', updatedAt: '2024-01-01', createdAt: '2024-01-01' },
+		{ id: '3', name: 'Emirates', slug: 'EK', iataCode: 'EK', url: '/', title: 'Emirates', updatedAt: '2024-01-01', createdAt: '2024-01-01' },
+		{ id: '4', name: 'Qatar Airways', slug: 'QR', iataCode: 'QR', url: '/', title: 'Qatar Airways', updatedAt: '2024-01-01', createdAt: '2024-01-01' },
+		{ id: '5', name: 'flydubai', slug: 'FZ', iataCode: 'FZ', url: '/', title: 'flydubai', updatedAt: '2024-01-01', createdAt: '2024-01-01' },
+		{ id: '6', name: 'Turkish Airlines', slug: 'TK', iataCode: 'TK', url: '/', title: 'Turkish Airlines', updatedAt: '2024-01-01', createdAt: '2024-01-01' },
+		{ id: '7', name: 'Победа', slug: 'D8', iataCode: 'D8', url: '/', title: 'Победа', updatedAt: '2024-01-01', createdAt: '2024-01-01' }
 	]
 };
+
+
 
 export const airports = {
 	title: 'Аэропорты',
@@ -356,6 +358,7 @@ export const countryCards = [
 	{ name: 'Бразилия', price: '9 475', img: '/country-placeholder.png' }
 ];
 
+import { updated } from '$app/state';
 // ----- FLIGHTS PAGE INFO CARDS -----
 import IconAirplaneBig from '$lib/components/icons/IconAirplaneBig.svelte';
 import IconBreifcaseBig from '$lib/components/icons/IconBreifcaseBig.svelte';
