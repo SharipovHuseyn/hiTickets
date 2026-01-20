@@ -92,12 +92,6 @@
 		}
 	}
 
-	// Fallback для no-JS: обычные ссылки
-	function getFallbackHref(mode: 'upcoming' | 'cheapest' | 'direct'): string {
-		const url = new URL(window.location.href);
-		url.searchParams.set('mode', mode);
-		return url.toString();
-	}
 </script>
 
 <svelte:boundary onerror={(error) => console.error(error)}>
@@ -105,11 +99,11 @@
 		<Section.Root className="grid grid-cols-1">
 			<Section.NavGroup menuItems={anchorsButtons.countries} />
 			{#if country}
-				<Section.TitleGroup classDiv="mb-10 mx-auto" title={`Цены на авиабилеты в ${country.name}`} />
+				<Section.TitleGroup classContainer="mb-10 mx-auto" title={`Цены на авиабилеты в ${country.name}`} />
 			{/if}
 		</Section.Root>
 		<Section.Root>
-			<TicketsPriceCalendar monthName={''}></TicketsPriceCalendar>
+			<TicketsPriceCalendar monthName={'Январь 2026'}></TicketsPriceCalendar>
 		</Section.Root>
 		{#if country}
 			<Section.Root>

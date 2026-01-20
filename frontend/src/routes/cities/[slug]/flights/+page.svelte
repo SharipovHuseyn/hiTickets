@@ -23,6 +23,7 @@
 	import type { NormalizedDirection } from '$lib/api/flights';
 	import { fetchFlightDirections } from '$lib/api/flights-client';
 	import { browser } from '$app/environment';
+	import * as Sections from '$lib/components/PremadeSections';
 
 	const { data }: PageProps = $props();
 	const flightNavItems = [countries, cities, airlines, airports, routes];
@@ -106,14 +107,15 @@
 			<Section.NavGroup menuItems={anchorsButtons.cities} />
 			{#if city}
 				<Section.TitleGroup
-					classDiv="mb-10 mx-auto"
+					classContainer="mb-10 mx-auto"
 					title={`Авиабилеты из ${city.name} (${city.iataCode})`}
-					subTitle={cityAirports.length > 0
+					subtitle={cityAirports.length > 0
 						? `Аэропорты города: ${cityAirports.map((a) => a.name).join(', ')}`
 						: undefined}
 				/>
 			{/if}
 		</Section.Root>
+		<Sections.TicketsCalendar prices={[]} title={`Цены на авиабилеты в ${city.name}`}/>
 		{#if city}
 			<Section.Root>
 				<h3 class="text-22 tablet:text-23 desktop:text-29 mb-5 text-center">

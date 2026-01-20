@@ -51,11 +51,11 @@
 	};
 </script>
 
-<div class="flex gap-[9px]">
+<div class="desktop:flex-row flex flex-col items-center justify-center gap-[9px]">
 	<!-- First Column: Filters -->
-	<div class="flex w-[241px] flex-col gap-[9px]">
+	<div class="desktop:w-[241px] flex w-full flex-col gap-[9px]">
 		<!-- Month Header -->
-		<div class="flex h-[54px] items-center rounded-2xl bg-white px-[31px]">
+		<div class="flex h-[54px] items-center justify-center rounded-2xl bg-white px-[31px]">
 			<button
 				type="button"
 				onclick={onNextMonth}
@@ -68,9 +68,17 @@
 		</div>
 
 		<!-- Filters Body -->
-		<div class="h-[376px] rounded-2xl bg-white px-[25px] py-[25px]">
+		<div
+			class="
+			tablet:items-center tablet:flex-row
+			desktop:flex-col desktop:justify-between desktop:items-start
+			desktop:h-[376px] desktop:px-[25px] flex flex-col rounded-2xl bg-white p-6.25"
+		>
 			<!-- Radio Button Group -->
-			<RadioGroup.Root bind:value={filterType} class="mb-[92px] flex flex-col gap-[25px]">
+			<RadioGroup.Root
+				bind:value={filterType}
+				class="tablet:flex-row tablet:justify-between tablet:items-center desktop:flex-col desktop:items-start flex flex-col gap-[25px] w-full"
+			>
 				<div class="flex cursor-pointer items-center gap-2.5">
 					<RadioGroup.Item
 						id="one-way"
@@ -123,67 +131,88 @@
 						{/snippet}
 					</RadioGroup.Item>
 					<Label.Root for="direct-only" class="cursor-pointer text-base leading-[140%] text-black">
-						Только прямые<br />рейсы
+						Только прямые рейсы
 					</Label.Root>
 				</div>
 			</RadioGroup.Root>
 
 			<!-- Color Legend -->
-			<div class="flex flex-col gap-[15px]">
+			<div class="desktop:flex desktop:flex-col desktop:gap-[15px] hidden">
 				<div class="flex items-center gap-[18px]">
-					<div class="bg-(--ticket-cheap) h-[13px] w-[13px] rounded-full"></div>
-					<span class="text-base leading-[140%] text-black">Самые выгодные</span>
+					<div class="bg-(--ticket-cheap) size-[13px] rounded-full"></div>
+					<span>Самые выгодные</span>
 				</div>
 
 				<div class="flex items-center gap-[18px]">
-					<div class="bg-(--ticket-fastest) h-[13px] w-[13px] rounded-full"></div>
-					<span class="text-base leading-[140%] text-black">Самые быстрые</span>
+					<div class="bg-(--ticket-fastest) size-[13px] rounded-full"></div>
+					<span>Самые быстрые</span>
 				</div>
 
 				<div class="flex items-center gap-[18px]">
-					<div class="bg-(--ticket-expensive) h-[13px] w-[13px] rounded-full"></div>
-					<span class="text-base leading-[140%] text-black">Пиковые цены</span>
+					<div class="bg-(--ticket-expensive) size-[13px] rounded-full"></div>
+					<span>Пиковые цены</span>
 				</div>
 			</div>
 		</div>
 	</div>
 
-	<!-- Second Column: Calendar Grid -->
-	<div class="flex w-[950px] flex-col gap-[9px]">
-		<!-- Week Day Headers -->
-		<div class="flex gap-[9px]">
-			{#each weekDays as day}
-				<div class="flex h-[54px] w-32 items-center justify-center rounded-2xl bg-[#F7F8FA]">
-					<span class="text-lg font-medium leading-[140%] text-gray-500">{day}</span>
-				</div>
-			{/each}
-		</div>
-
-		<!-- Calendar Rows -->
-		{#each { length: 5 } as _, weekIndex}
+	<div class="tablet:block tablet:overflow-x-auto grid grid-cols-1 overflow-x-auto max-w-full">
+		<!-- Second Column: Calendar Grid -->
+		<div class="flex flex-col gap-[9px]">
+			<!-- Week Day Headers -->
 			<div class="flex gap-[9px]">
-				{#each { length: 7 } as _, dayIndex}
-					{@const cellIndex = weekIndex * 7 + dayIndex}
-					{@const dayData = calendarGrid()[cellIndex]}
-
+				{#each weekDays as day}
 					<div
-						class="relative h-[68px] w-32 rounded-2xl {getCategoryClass(
-							dayData?.category
-						)} px-[15px] py-2.5"
+						class="tablet:w-32 flex h-[54px] w-[75px] items-center justify-center rounded-2xl bg-[#F7F8FA]"
 					>
-						{#if dayData?.day}
-							<div class="text-base font-medium leading-[140%]">
-								{dayData.day}
-							</div>
-							{#if dayData.price}
-								<div class="mt-1.5 text-[15px] font-medium leading-[140%]">
-									от {dayData.price.toLocaleString('ru-RU')} ₽
-								</div>
-							{/if}
-						{/if}
+						<span class="text-lg font-medium leading-[140%] text-gray-500">{day}</span>
 					</div>
 				{/each}
 			</div>
-		{/each}
+
+			<!-- Calendar Rows -->
+			{#each { length: 5 } as _, weekIndex}
+				<div class="flex gap-[9px]">
+					{#each { length: 7 } as _, dayIndex}
+						{@const cellIndex = weekIndex * 7 + dayIndex}
+						{@const dayData = calendarGrid()[cellIndex]}
+
+						<div
+							class="tablet:w-32 relative h-[68px] w-[75px] rounded-2xl {getCategoryClass(
+								dayData?.category
+							)} px-[15px] py-2.5"
+						>
+							{#if dayData?.day}
+								<div class="text-base font-medium leading-[140%]">
+									{dayData.day}
+								</div>
+								{#if dayData.price}
+									<div class="mt-1.5 text-[15px] font-medium leading-[140%]">
+										от {dayData.price.toLocaleString('ru-RU')} ₽
+									</div>
+								{/if}
+							{/if}
+						</div>
+					{/each}
+				</div>
+			{/each}
+		</div>
+	</div>
+	<!-- Color Legend Tablet and Mobile -->
+	<div class="desktop:hidden p-6.25 flex flex-col tablet:flex-row tablet:items-center tablet:justify-between w-full gap-[15px] rounded-2xl bg-white">
+		<div class="flex items-center gap-[18px]">
+			<div class="bg-(--ticket-cheap) size-[13px] rounded-full"></div>
+			<span>Самые выгодные</span>
+		</div>
+
+		<div class="flex items-center gap-[18px]">
+			<div class="bg-(--ticket-fastest) size-[13px] rounded-full"></div>
+			<span>Самые быстрые</span>
+		</div>
+
+		<div class="flex items-center gap-[18px]">
+			<div class="bg-(--ticket-expensive) size-[13px] rounded-full"></div>
+			<span>Пиковые цены</span>
+		</div>
 	</div>
 </div>
