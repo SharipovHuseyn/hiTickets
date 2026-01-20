@@ -1,7 +1,6 @@
 <script lang="ts">
 	import BoundaryError from '$lib/components/BoundaryError.svelte';
 	import MainRoot from '$lib/components/MainRoot.svelte';
-	import Breadcrumbs from '$lib/components/Breadcrumbs.svelte';
 </script>
 
 <svelte:boundary>
