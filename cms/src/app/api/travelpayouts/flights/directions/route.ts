@@ -45,9 +45,19 @@ export async function GET(request: NextRequest) {
 
   let result;
   let detectedOrigin = '';
+  const explicitOrigin = searchParams.get('origin')?.toUpperCase();
+
+  // 🔍 Определяем тип запроса:
+  // 1. Если указаны origin И destination → конкретный маршрут (sorting=price, unique=false)
+  // 2. Если только origin → популярные направления ИЗ (sorting=route, unique=true)
+  // 3. Если только destination → популярные направления В (sorting=route, unique=true)
+  const isSpecificRoute = explicitOrigin && destination;
+  const effectiveSorting = isSpecificRoute ? (searchParams.get('sorting') || 'price') : 'route';
+  const effectiveUnique = !isSpecificRoute;
 
   if (mode === 'to') {
-    // 🌟 Направления В город — используем prices_for_dates (origin/destination поменяны местами)
+    // 🌟 Направления В город — используем prices_for_dates только с destination (без origin)
+    // API вернёт популярные направления откуда летят В указанный город
     // Это даёт полные данные: duration, airline, flightNumber, arrivalDate и т.д.
     if (!destination) {
       return NextResponse.json(
@@ -59,35 +69,33 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    // Для рейсов "в аэропорт DME" ищем рейсы FROM userGeo TO DME
-    const origin = searchParams.get('origin')?.toUpperCase() || getCityFromGeo(geo);
-    detectedOrigin = origin;
+    detectedOrigin = explicitOrigin || '';
 
-    console.log(`[directions] Directions TO ${destination} FROM ${origin} depart=${departDate || 'any'} direct=${direct}`);
+    console.log(`[directions] ${isSpecificRoute ? 'Route' : 'Directions TO'} ${destination}${explicitOrigin ? ` FROM ${explicitOrigin}` : ' from ANY'} depart=${departDate || 'any'} direct=${direct}`);
     result = await aviasalesProvider.getPricesForDates({
-      origin,
+      origin: explicitOrigin, // undefined если не указан = ищем из любого города
       destination,
       departure_at: departDate,
       direct: direct || undefined,
       currency,
-      sorting,
-      unique: true,
+      sorting: effectiveSorting,
+      unique: effectiveUnique,
       limit,
     });
   } else {
     // 🌟 Направления ИЗ города — v3/prices_for_dates
-    const origin = searchParams.get('origin')?.toUpperCase() || getCityFromGeo(geo);
+    const origin = explicitOrigin || getCityFromGeo(geo);
     detectedOrigin = origin;
 
-    console.log(`[directions] Directions FROM ${origin} TO ${destination || 'any'} depart=${departDate || 'any'} direct=${direct}`);
+    console.log(`[directions] ${isSpecificRoute ? 'Route' : 'Directions FROM'} ${origin}${destination ? ` TO ${destination}` : ' to ANY'} depart=${departDate || 'any'} direct=${direct}`);
     result = await aviasalesProvider.getPricesForDates({
       origin,
       destination, // может быть undefined
       departure_at: departDate, // может быть undefined
       direct: direct || undefined,
       currency,
-      sorting,
-      unique: true,
+      sorting: effectiveSorting,
+      unique: effectiveUnique,
       limit,
     });
   }

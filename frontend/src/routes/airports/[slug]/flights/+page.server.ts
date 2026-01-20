@@ -95,8 +95,8 @@ export const load: PageServerLoad = async ({ params, url, locals }) => {
 		console.log('[FLIGHTS] Loaded direct flights FROM airport:', directFlightsFrom.data[0]);
 
 		// Загружаем рейсы "в аэропорт" на ближайшие даты
+		// НЕ передаём origin — чтобы получить рейсы из ЛЮБОГО города в указанный аэропорт
 		const incomingDirectFlightsParams = {
-			origin: userGeo,
 			destination: airportData.iataCode,
 			mode: 'to' as const,
 			departDate: today,
@@ -106,7 +106,7 @@ export const load: PageServerLoad = async ({ params, url, locals }) => {
 
 		console.log('[FLIGHTS] Incoming direct flights params:', incomingDirectFlightsParams);
 		const directFlightsTo = await getFlightDirections(incomingDirectFlightsParams);
-		console.log('[FLIGHTS] Loaded direct flights TO airport:', directFlightsTo.data[0]);
+		console.log('[FLIGHTS] Loaded direct flights TO airport:', directFlightsTo.data?.[0]);
 		return {
 			slug,
 			airport: airportData,
