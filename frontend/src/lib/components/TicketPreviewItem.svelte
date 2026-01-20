@@ -176,10 +176,10 @@
 			'py-1.25 absolute z-10 bg-yellow-500 px-5 text-xs font-medium text-white',
 			variant === 'red' && 'bg-red-500',
 			variant === 'green' && 'bg-green-500',
-			position === 'top-right' && 'rounded-bl-default end-2.5 top-2.5',
+			position === 'top-right' && 'rounded-bl-default end-0 top-0',
 			position === 'top-left' && 'rounded-br-default start-0 top-0',
-			position === 'bottom-right' && 'rounded-tl-default bottom-2.5 end-2.5',
-			position === 'bottom-left' && 'rounded-tr-default bottom-2.5 start-2.5'
+			position === 'bottom-right' && 'rounded-tl-default bottom-0 end-0',
+			position === 'bottom-left' && 'rounded-tr-default bottom-0 start-0'
 		)}
 	>
 		{name}
