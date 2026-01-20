@@ -19,16 +19,17 @@ export const dynamic = 'force-dynamic';
  *    Использует v3/prices_for_dates с sorting=route, unique=true
  *
  * 2. mode=to: направления В город destination
- *    Использует v3/get_popular_directions
+ *    Использует v3/prices_for_dates
  *
  * Query params:
  * - origin: IATA код (для mode=from, опционально — определяется по гео)
- * - destination: IATA код (для mode=from — направление В, для mode=to — откуда)
+ * - destination: IATA код (для mode=from — направление В, для mode=to — куда)
  * - departDate: дата вылета YYYY-MM-DD (для mode=from)
  * - direct: true/false (только прямые рейсы)
  * - sorting: price/route (сортировка)
  * - mode: from | to (default: from)
  * - currency: RUB, USD, EUR (default: RUB)
+ * - locale: ru, en (default: ru)
  * - limit: number (default: 10)
  */
 export async function GET(request: NextRequest) {
@@ -37,6 +38,7 @@ export async function GET(request: NextRequest) {
 
   const mode = searchParams.get('mode') || 'from';
   const currency = searchParams.get('currency') || 'RUB';
+  const locale = searchParams.get('locale')?.toLowerCase();
   const limit = searchParams.get('limit') ? parseInt(searchParams.get('limit')!, 10) : 10;
   const destination = searchParams.get('destination')?.toUpperCase();
   const departDate = searchParams.get('departDate');
@@ -78,6 +80,7 @@ export async function GET(request: NextRequest) {
       departure_at: departDate,
       direct: direct || undefined,
       currency,
+      market: locale,
       sorting: effectiveSorting,
       unique: effectiveUnique,
       limit,
@@ -94,6 +97,7 @@ export async function GET(request: NextRequest) {
       departure_at: departDate, // может быть undefined
       direct: direct || undefined,
       currency,
+      market: locale,
       sorting: effectiveSorting,
       unique: effectiveUnique,
       limit,
