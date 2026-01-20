@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { activeCurrency, modalWindowsState } from '$lib/share.svelte';
-	import type { Currency } from '$lib/types';
-	import { localStorageKeys } from '$lib/utils';
+	import { activeCurrency, activeLocale, modalWindowsState } from '$lib/share.svelte';
+	import type { Currency, Locale } from '$lib/types';
+	import { languageData, localStorageKeys } from '$lib/utils';
 	import { type Component } from 'svelte';
 	import { fade } from 'svelte/transition';
 	import IconCheckmark from '../icons/IconCheckmark.svelte';
@@ -16,11 +16,24 @@
 
 	let currencyModal = $state<HTMLDivElement | undefined>();
 
+	const setPrefCookie = (name: string, value: string) => {
+		const secure = location.protocol === 'https:' ? '; Secure' : '';
+		document.cookie = `${name}=${encodeURIComponent(value)}; Path=/; Max-Age=31536000; SameSite=Lax${secure}`;
+	};
+
 	function handleSelectCurrency(currency: Currency) {
 		if (!currency) return;
 		activeCurrency.value = currency;
 		modalWindowsState.currency.show = false;
 		localStorage.setItem(localStorageKeys.currency, activeCurrency.value.code);
+		setPrefCookie('currency', activeCurrency.value.code);
+	}
+
+	function handleSelectLocale(locale: Locale) {
+		if (!locale) return;
+		activeLocale.value = locale;
+		localStorage.setItem(localStorageKeys.locale, activeLocale.value.code);
+		setPrefCookie('locale', activeLocale.value.code);
 	}
 </script>
 
@@ -70,6 +83,35 @@
 </div>
 
 {#snippet modalContent()}
+	<div class="py-3.25 flex items-center px-4">
+		<label for="locale-selector" class="text-base-text-color">Язык</label>
+	</div>
+	<ul id="locale-selector-list" role="listbox" aria-labelledby="locale-selector">
+		{#each languageData as item}
+			<li role="option" aria-selected={activeLocale.value?.code ? 'true' : 'false'}>
+				<button
+					type="button"
+					aria-label={item.name}
+					onclick={() => handleSelectLocale(item)}
+					class="ps-3.25 pe-3.75 py-3.25 hover:bg-hover-lang-selector-bg flex h-full w-full items-center justify-between {activeLocale
+						.value?.code === item.code
+						? 'bg-active-lang-selector-bg'
+						: ''}"
+				>
+					<span
+						class="text-nowrap {activeLocale.value?.code === item.code
+							? 'text-accent-blue'
+							: 'text-base-text-color'}">{item.name}</span
+					>
+					<span
+						class="font-medium {activeLocale.value?.code === item.code
+							? 'text-accent-blue'
+							: 'text-gray-400'}">{item.code.toUpperCase()}</span
+					>
+				</button>
+			</li>
+		{/each}
+	</ul>
 	<div class="py-3.25 flex items-center px-4">
 		<label for="currency-selector" class="text-base-text-color">Валюта</label>
 	</div>

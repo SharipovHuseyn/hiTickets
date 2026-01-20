@@ -3,8 +3,8 @@
 	import Footer from '$lib/components/Footer/Footer.svelte';
 	import Header from '$lib/components/Header.svelte';
 	import HeroSection from '$lib/components/HeroSection.svelte';
-	import { activeCurrency } from '$lib/share.svelte';
-	import { currencyData, initialCurrency, localStorageKeys } from '$lib/utils';
+	import { activeCurrency, activeLocale } from '$lib/share.svelte';
+	import { currencyData, initialCurrency, initialLocale, languageData, localStorageKeys } from '$lib/utils';
 	import { ModeWatcher } from 'mode-watcher';
 	import { onMount } from 'svelte';
 	import type { LayoutData } from './$types';
@@ -15,15 +15,30 @@
 	// on first load check if there any local vars set up
 	// if now ls values set new ones
 	onMount(() => {
+		const setCookie = (name: string, value: string) => {
+			const secure = location.protocol === 'https:' ? '; Secure' : '';
+			document.cookie = `${name}=${encodeURIComponent(value)}; Path=/; Max-Age=31536000; SameSite=Lax${secure}`;
+		};
+
 		const lsActiveCurrencyCode = localStorage.getItem(localStorageKeys.currency);
 		console.log('lsActiveCurrencyCode', lsActiveCurrencyCode);
 		if (lsActiveCurrencyCode) {
-			const foundCurr = currencyData.find((obj, i) => obj.code === lsActiveCurrencyCode);
 			activeCurrency.value = currencyData.find((i) => lsActiveCurrencyCode === i.code);
 		} else {
 			activeCurrency.value = initialCurrency;
 			localStorage.setItem(localStorageKeys.currency, activeCurrency.value.code);
 		}
+
+		const lsActiveLocaleCode = localStorage.getItem(localStorageKeys.locale);
+		if (lsActiveLocaleCode) {
+			activeLocale.value = languageData.find((i) => i.code === lsActiveLocaleCode) || initialLocale;
+		} else {
+			activeLocale.value = initialLocale;
+			localStorage.setItem(localStorageKeys.locale, activeLocale.value.code);
+		}
+
+		setCookie('currency', activeCurrency.value?.code || initialCurrency.code);
+		setCookie('locale', activeLocale.value?.code || initialLocale.code);
 	});
 </script>
 

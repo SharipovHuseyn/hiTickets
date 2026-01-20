@@ -6,3 +6,8 @@ export type Currency = {
 	Icon: Component;
 	symbol: string;
 };
+
+export type Locale = {
+	name: string;
+	code: 'ru' | 'en';
+};
