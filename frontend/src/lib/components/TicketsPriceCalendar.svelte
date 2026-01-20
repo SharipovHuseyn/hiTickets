@@ -1,6 +1,6 @@
 <script lang="ts">
 	import IconChevronRight from '$lib/assets/figma/icons/IconChevronRight.svelte';
-	import { RadioGroup } from 'bits-ui';
+	import { Label, RadioGroup } from 'bits-ui';
 	import type { DayPrice, FilterType, PriceCategory } from '$lib/types/tickets-calendar';
 	import IconCalendar from '$lib/assets/figma/icons/IconCalendar.svelte';
 
@@ -73,8 +73,9 @@
 			<RadioGroup.Root bind:value={filterType} class="mb-[92px] flex flex-col gap-[25px]">
 				<div class="flex cursor-pointer items-center gap-2.5">
 					<RadioGroup.Item
+						id="one-way"
 						value="one-way"
-						class="data-[state=checked]:border-accent-blue flex h-5 w-5 items-center justify-center rounded-full border-2 transition-colors data-[state=unchecked]:border-gray-400"
+						class="data-[state=checked]:border-accent-blue flex h-5 w-5 items-center justify-center rounded-full border-2 border-gray-400 transition-colors"
 					>
 						{#snippet children({ checked })}
 							{#if checked}
@@ -82,18 +83,19 @@
 							{/if}
 						{/snippet}
 					</RadioGroup.Item>
-					<label
+					<Label.Root
 						for="one-way"
-						class="data-[state=checked]:text-accent-blue cursor-pointer text-base leading-[140%] data-[state=unchecked]:text-black"
+						class="data-[state=checked]:text-accent-blue cursor-pointer text-base leading-[140%] text-black"
 					>
 						В одну сторону
-					</label>
+					</Label.Root>
 				</div>
 
 				<div class="flex cursor-pointer items-center gap-2.5">
 					<RadioGroup.Item
+						id="round-trip"
 						value="round-trip"
-						class="data-[state=checked]:border-accent-blue flex h-5 w-5 items-center justify-center rounded-full border-2 transition-colors data-[state=unchecked]:border-gray-400"
+						class="data-[state=checked]:border-accent-blue flex h-5 w-5 items-center justify-center rounded-full border-2 border-gray-400 transition-colors"
 					>
 						{#snippet children({ checked })}
 							{#if checked}
@@ -101,15 +103,18 @@
 							{/if}
 						{/snippet}
 					</RadioGroup.Item>
-					<label for="round-trip" class="cursor-pointer text-base leading-[140%] text-black">
+					<Label.Root for="round-trip" class="cursor-pointer text-base leading-[140%] text-black">
 						Туда и обратно
-					</label>
+					</Label.Root>
 				</div>
 
 				<div class="flex cursor-pointer items-center gap-2.5">
 					<RadioGroup.Item
+						id="direct-only"
 						value="direct-only"
-						class="data-[state=checked]:border-accent-blue flex h-5 w-5 items-center justify-center rounded-full border-2 transition-colors data-[state=unchecked]:border-gray-400"
+						class=" 
+						data-[state=checked]:border-accent-blue 
+						flex h-5 w-5 items-center justify-center rounded-full border-2 border-gray-400 transition-colors"
 					>
 						{#snippet children({ checked })}
 							{#if checked}
@@ -117,26 +122,26 @@
 							{/if}
 						{/snippet}
 					</RadioGroup.Item>
-					<label for="direct-only" class="cursor-pointer text-base leading-[140%] text-black">
+					<Label.Root for="direct-only" class="cursor-pointer text-base leading-[140%] text-black">
 						Только прямые<br />рейсы
-					</label>
+					</Label.Root>
 				</div>
 			</RadioGroup.Root>
 
 			<!-- Color Legend -->
 			<div class="flex flex-col gap-[15px]">
 				<div class="flex items-center gap-[18px]">
-					<div class="h-[13px] w-[13px] rounded-full bg-[var(--ticket-cheap)]"></div>
+					<div class="bg-(--ticket-cheap) h-[13px] w-[13px] rounded-full"></div>
 					<span class="text-base leading-[140%] text-black">Самые выгодные</span>
 				</div>
 
 				<div class="flex items-center gap-[18px]">
-					<div class="h-[13px] w-[13px] rounded-full bg-[var(--ticket-fastest)]"></div>
+					<div class="bg-(--ticket-fastest) h-[13px] w-[13px] rounded-full"></div>
 					<span class="text-base leading-[140%] text-black">Самые быстрые</span>
 				</div>
 
 				<div class="flex items-center gap-[18px]">
-					<div class="h-[13px] w-[13px] rounded-full bg-[var(--ticket-expensive)]"></div>
+					<div class="bg-(--ticket-expensive) h-[13px] w-[13px] rounded-full"></div>
 					<span class="text-base leading-[140%] text-black">Пиковые цены</span>
 				</div>
 			</div>
