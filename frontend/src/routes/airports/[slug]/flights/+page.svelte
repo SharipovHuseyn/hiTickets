@@ -128,13 +128,14 @@
 						в {data.userGeo}
 					{/if}
 				</h3>
-				<ul class="mb-7.5 flex max-w-full justify-center gap-2.5 overflow-x-auto">
+				<div class="mb-7.5 grid place-items-start tablet:place-items-center w-full overflow-x-auto">
+				<ul class="flex justify-center gap-2.5">
 					<li>
 						<button
 							type="button"
 							onclick={() => setMode('upcoming')}
 							class={cn(
-								'rounded-default transition-default px-4.5 h-10 border',
+								'rounded-default transition-default px-4.5 h-10 border whitespace-nowrap',
 								'hover:text-accent-blue hover:bg-selected-blue hover:border-blue-stroke',
 								currentMode === 'upcoming'
 									? 'border-blue-stroke bg-selected-blue text-accent-blue'
@@ -147,7 +148,7 @@
 							type="button"
 							onclick={() => setMode('cheapest')}
 							class={cn(
-								'rounded-default transition-default px-4.5 h-10 border',
+								'rounded-default transition-default px-4.5 h-10 border whitespace-nowrap',
 								'hover:text-accent-blue hover:bg-selected-blue hover:border-blue-stroke',
 								currentMode === 'cheapest'
 									? 'border-blue-stroke bg-selected-blue text-accent-blue'
@@ -160,7 +161,7 @@
 							type="button"
 							onclick={() => setMode('direct')}
 							class={cn(
-								'rounded-default transition-default px-4.5 h-10 border',
+								'rounded-default transition-default px-4.5 h-10 border whitespace-nowrap',
 								'hover:text-accent-blue hover:bg-selected-blue hover:border-blue-stroke',
 								currentMode === 'direct'
 									? 'border-blue-stroke bg-selected-blue text-accent-blue'
@@ -169,7 +170,7 @@
 						>
 					</li>
 				</ul>
-
+				</div>
 				{#if loading}
 					<!-- Loading spinner -->
 					<div class="flex items-center justify-center py-10">

@@ -15,7 +15,7 @@
 	let visibleCount = $state<number>(10);
 </script>
 
-<Section.Root className="bg-white rounded-default px-11.25 py-10 flex flex-col items-center">
+<Section.Root className="bg-white rounded-default px-4 py-5 tablet:p-7.5 desktop:px-11.25 desktop:py-10 flex flex-col items-center">
 	<Section.TitleGroup {title} {subtitle} classContainer="mb-7.5" />
 	{#if tickets.length === 0}
 		<p class="mb-3 text-center text-gray-500">Прямые рейсы не найдены</p>
