@@ -70,6 +70,8 @@
 				origin: airport.iataCode,
 				mode,
 				destination: data.userGeo || undefined,
+				currency: data.userPrefs?.currency,
+				locale: data.userPrefs?.locale,
 				limit: 10
 			});
 

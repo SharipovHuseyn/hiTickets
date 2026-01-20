@@ -25,6 +25,7 @@ export const load: PageServerLoad = async ({ params, url, locals }) => {
 	// Получаем геолокацию пользователя из locals (установлено в hooks)
 	const userGeo = locals.userGeo.iataCode;
 	const userGeoCity = locals.userGeo.city;
+	const { currency, locale } = locals.userPrefs;
 	console.log('[FLIGHTS] User geolocation from locals:', userGeo);
 
 	// Получаем название города пользователя из CMS, если не указано
@@ -53,6 +54,8 @@ export const load: PageServerLoad = async ({ params, url, locals }) => {
 		destination: userGeo || undefined,
 		departDate: today,
 		mode: 'from' as const,
+		currency,
+		locale,
 		limit
 	};
 
@@ -87,6 +90,8 @@ export const load: PageServerLoad = async ({ params, url, locals }) => {
 			mode: 'from' as const,
 			departDate: today,
 			direct: true,
+			currency,
+			locale,
 			limit: 30 // Больше лимит для раздела "Прямые рейсы"
 		};
 
@@ -101,6 +106,8 @@ export const load: PageServerLoad = async ({ params, url, locals }) => {
 			mode: 'to' as const,
 			departDate: today,
 			direct: true,
+			currency,
+			locale,
 			limit: 30 // Больше лимит для раздела "Прямые рейсы"
 		};
 
@@ -115,6 +122,7 @@ export const load: PageServerLoad = async ({ params, url, locals }) => {
 			directFlightsTo,
 			filters: { mode, limit },
 			userGeo,
+			userPrefs: locals.userPrefs,
 			searchFormData
 		};
 	} catch (error) {
@@ -127,6 +135,7 @@ export const load: PageServerLoad = async ({ params, url, locals }) => {
 			directFlightsTo: { success: false, error: { message: 'Не удалось загрузить входящие рейсы' } },
 			filters: { mode, limit },
 			userGeo,
+			userPrefs: locals.userPrefs,
 			searchFormData: {
 				from: null,
 				to: { name: airportData.name, iataCode: airportData.iataCode }

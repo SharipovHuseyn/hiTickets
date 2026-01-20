@@ -66,7 +66,9 @@
 				origin: country.isoCode, // IATA код страны (RU, US и т.д.)
 				mode,
 				destination: typeof data.userGeo === 'string' ? data.userGeo : undefined, // Ensure destination is a valid string
-				limit: 10
+				limit: 10,
+				currency: data.userPrefs?.currency,
+				locale: data.userPrefs?.locale,
 			});
 
 			// Обновляем данные
