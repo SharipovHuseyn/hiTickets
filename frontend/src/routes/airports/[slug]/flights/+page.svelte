@@ -26,7 +26,6 @@
 	const { data }: PageProps = $props();
 
 	let visibleCount = $state<number>(10);
-	let directFlightsVisibleCount = $state<number>(10);
 	const flightNavItems = [countries, cities, airlines, airports, routes];
 
 	// Защита от null
