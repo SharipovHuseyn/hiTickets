@@ -1,10 +1,11 @@
-import FlightSchedule from './FlightSchedule.svelte';
+import FlightSchedule from './TicketsToDirection.svelte';
 import FlightsNavigationMenu from './FlightsNavigationMenu.svelte';
 import TicketsCalendar from './TicketsCalendar.svelte';
 import DirectFlights from './DirectFlights.svelte';
 import Breadcrumbs from './Breadcrumbs.svelte';
 import AirlinesFlyingTo from './AirlinesFlyingTo.svelte';
 import StatsGrid from './StatsGrid.svelte';
+import TicketsToDirection from './TicketsToDirection.svelte';
 
 export {
 	FlightSchedule,
@@ -13,5 +14,6 @@ export {
 	DirectFlights,
 	Breadcrumbs,
 	AirlinesFlyingTo,
-	StatsGrid
+	StatsGrid,
+	TicketsToDirection
 };

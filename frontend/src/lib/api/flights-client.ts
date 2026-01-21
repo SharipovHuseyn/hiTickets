@@ -10,7 +10,7 @@ export interface FlightDirectionsParams {
 	mode: 'upcoming' | 'cheapest' | 'direct';
 	destination?: string;
 	currency?: string;
-	locale?: 'ru' | 'en';
+	locale?: string;
 	limit?: number;
 	departDate?: string;
 }

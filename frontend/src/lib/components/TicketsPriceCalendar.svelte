@@ -62,7 +62,7 @@
 				class="text-accent-blue hover:text-hover-blue flex items-center gap-2.5 transition-colors"
 			>
 				<IconCalendar />
-				<span class="text-[19px] font-medium leading-[120%]">{monthName}</span>
+				<span class="text-[19px] font-medium">{monthName}</span>
 				<IconChevronRight class="h-6 w-6" />
 			</button>
 		</div>
