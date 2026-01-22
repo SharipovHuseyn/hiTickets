@@ -6,6 +6,7 @@ import Breadcrumbs from './Breadcrumbs.svelte';
 import AirlinesFlyingTo from './AirlinesFlyingTo.svelte';
 import StatsGrid from './StatsGrid.svelte';
 import TicketsToDirection from './TicketsToDirection.svelte';
+import FlightsSchedule from './FlightsSchedule.svelte';
 
 export {
 	FlightSchedule,
@@ -15,5 +16,6 @@ export {
 	Breadcrumbs,
 	AirlinesFlyingTo,
 	StatsGrid,
-	TicketsToDirection
+	TicketsToDirection,
+	FlightsSchedule
 };
