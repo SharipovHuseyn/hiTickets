@@ -20,12 +20,12 @@
 					{#if item.current || !item.href}
 						<span aria-current="page" class="text-gray-500">{item.label}</span>
 					{:else}
-						<a href={item.href} class="text-(--base-text-color) font-normal">{item.label}</a>
+						<a href={item.href} class="text-base-text-color font-normal">{item.label}</a>
 					{/if}
 
 					{#if index < items.length - 1}
 						{#if separator}
-							<span class="text-(--base-text-color)">{separator}</span>
+							<span class="text-base-text-color">{separator}</span>
 						{:else}
 							<IconChevronRight class="h-4 w-4" aria-hidden="true" />
 						{/if}
