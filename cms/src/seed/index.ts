@@ -579,7 +579,7 @@ async function seedAirportsYandexCodes(payload: Payload): Promise<void> {
 					continue
 				}
 
-				const airportName = typeof airport.name === 'object' && airport.name ? (airport.name.ru || airport.name.en) : String(airport.name)
+				const airportName = typeof airport.name === 'object' && airport.name ? ((airport.name as { ru?: string; en?: string }).ru || (airport.name as { ru?: string; en?: string }).en) : String(airport.name)
 
 				console.log(
 					`\n[${processed}/${airports.length}] Обрабатываю аэропорт ${airportName} (${airport.iataCode})...`,
