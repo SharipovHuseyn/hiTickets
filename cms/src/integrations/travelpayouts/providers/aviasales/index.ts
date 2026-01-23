@@ -456,7 +456,7 @@ export class AviasalesProvider extends BaseProvider {
 
     const response = await this.cachedRequest<CityDirectionsResponse>(
       AVIASALES_ENDPOINTS.CITY_DIRECTIONS,
-      'flights.directions.v1.city',
+      'flights.directions.city',
       cleanParams,
     );
 

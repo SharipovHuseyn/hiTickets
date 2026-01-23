@@ -1,0 +1,198 @@
+{
+  "info": {
+    "_postman_id": "flights-directions-collection",
+    "name": "Travelpayouts - Flights Directions",
+    "description": "Get flight directions (most popular routes) from/to a city.\n\nEndpoint: GET /api/travelpayouts/flights/directions\n\nThis endpoint retrieves popular flight directions with mode parameter to specify direction: from a city (origin) or to a city (destination).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "cms_base_url",
+      "value": "http://localhost:3000",
+      "type": "string",
+      "description": "CMS base URL"
+    },
+    {
+      "key": "origin",
+      "value": "MOW",
+      "type": "string",
+      "description": "Origin airport IATA code"
+    },
+    {
+      "key": "currency",
+      "value": "rub",
+      "type": "string",
+      "description": "Currency code"
+    },
+    {
+      "key": "locale",
+      "value": "ru",
+      "type": "string",
+      "description": "Response language locale (ru, en)"
+    }
+  ],
+  "item": [
+    {
+      "name": "Flights Directions - From City (Popular Destinations)",
+      "id": "flights-directions-from",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{cms_base_url}}/api/travelpayouts/flights/directions?origin={{origin}}&mode=from&currency={{currency}}&locale={{locale}}",
+          "protocol": "http",
+          "host": [
+            "{{cms_base_url}}"
+          ],
+          "path": [
+            "api",
+            "travelpayouts",
+            "flights",
+            "directions"
+          ],
+          "query": [
+            {
+              "key": "origin",
+              "value": "{{origin}}",
+              "disabled": false,
+              "description": "Airport IATA code (required)"
+            },
+            {
+              "key": "mode",
+              "value": "from",
+              "disabled": false,
+              "description": "Direction mode: 'from' (popular destinations from city) or 'to' (popular origins to city)"
+            },
+            {
+              "key": "currency",
+              "value": "{{currency}}",
+              "disabled": false,
+              "description": "Currency code (optional)"
+            },
+            {
+              "key": "locale",
+              "value": "{{locale}}",
+              "disabled": false,
+              "description": "Response language (optional)"
+            }
+          ]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Response status is 200', function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('Response contains enriched directions', function () {",
+              "  var jsonData = pm.response.json();",
+              "  pm.expect(jsonData).to.have.property('success', true);",
+              "  pm.expect(jsonData).to.have.property('data');",
+              "});",
+              "",
+              "pm.test('Each direction has enriched flight data', function () {",
+              "  var jsonData = pm.response.json();",
+              "  if (jsonData.data.length > 0) {",
+              "    var direction = jsonData.data[0];",
+              "    pm.expect(direction).to.have.property('origin');",
+              "    pm.expect(direction).to.have.property('destination');",
+              "    pm.expect(direction).to.have.property('price');",
+              "    pm.expect(direction).to.have.property('airline');",
+              "  }",
+              "});",
+              "",
+              "pm.test('Cache-Control header present', function () {",
+              "  pm.expect(pm.response.headers.get('Cache-Control')).to.include('s-maxage=86400');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Flights Directions - To City (Popular Origins)",
+      "id": "flights-directions-to",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{cms_base_url}}/api/travelpayouts/flights/directions?origin=CDG&mode=to&currency={{currency}}&locale={{locale}}",
+          "protocol": "http",
+          "host": [
+            "{{cms_base_url}}"
+          ],
+          "path": [
+            "api",
+            "travelpayouts",
+            "flights",
+            "directions"
+          ],
+          "query": [
+            {
+              "key": "origin",
+              "value": "CDG",
+              "disabled": false,
+              "description": "Airport IATA code (required)"
+            },
+            {
+              "key": "mode",
+              "value": "to",
+              "disabled": false,
+              "description": "Direction mode: 'from' (popular destinations from city) or 'to' (popular origins to city)"
+            },
+            {
+              "key": "currency",
+              "value": "{{currency}}",
+              "disabled": false,
+              "description": "Currency code (optional)"
+            },
+            {
+              "key": "locale",
+              "value": "{{locale}}",
+              "disabled": false,
+              "description": "Response language (optional)"
+            }
+          ]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Response status is 200', function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('Response contains origins to destination', function () {",
+              "  var jsonData = pm.response.json();",
+              "  pm.expect(jsonData).to.have.property('success', true);",
+              "  pm.expect(jsonData).to.have.property('data');",
+              "  pm.expect(jsonData.data).to.be.an('array');",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

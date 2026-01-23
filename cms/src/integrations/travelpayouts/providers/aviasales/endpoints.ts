@@ -57,6 +57,17 @@ export const AVIASALES_ENDPOINTS = {
   /** Недельная матрица цен */
   WEEK_MATRIX: '/v2/prices/week-matrix',
 
+
+  // ============================================
+  // API v1 — Методы допустимые к использованию
+  // ============================================
+
+  /**
+   * Получение популярных направлений по iata code города
+   */
+  CITY_DIRECTIONS: '/v1/city-directions',
+
+
   // ============================================
   // API v1 — DEPRECATED (не использовать в новом коде)
   // ============================================
@@ -75,11 +86,6 @@ export const AVIASALES_ENDPOINTS = {
    * @deprecated Использовать GROUPED_PRICES с group_by=departure_at
    */
   CALENDAR_PRICES: '/v1/prices/calendar',
-
-  /**
-   * @deprecated Использовать PRICES_FOR_DATES с sorting=route, unique=true
-   */
-  CITY_DIRECTIONS: '/v1/city-directions',
 
   /**
    * @deprecated Использовать GROUPED_PRICES с group_by=month (без departure_at)

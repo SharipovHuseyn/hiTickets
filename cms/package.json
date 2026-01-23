@@ -14,6 +14,7 @@
     "migrate:airport-relations": "cross-env NODE_OPTIONS=--no-deprecation tsx src/scripts/migrate-airport-relations.ts",
     "payload": "cross-env NODE_OPTIONS=--no-deprecation payload",
     "seed": "cross-env NODE_OPTIONS=--no-deprecation tsx src/seed/run.ts",
+    "match:collections": "cross-env NODE_OPTIONS=--no-deprecation tsx src/scripts/fix-relations.ts",
     "start": "cross-env NODE_OPTIONS=--no-deprecation next start",
     "test": "pnpm run test:int && pnpm run test:e2e",
     "test:e2e": "cross-env NODE_OPTIONS=\"--no-deprecation --no-experimental-strip-types\" pnpm exec playwright test",

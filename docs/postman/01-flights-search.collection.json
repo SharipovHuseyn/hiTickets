@@ -1,0 +1,185 @@
+{
+  "info": {
+    "_postman_id": "flights-search-collection",
+    "name": "Travelpayouts - Flights Search",
+    "description": "Search flights between two cities with various filters and options.\n\nEndpoint: GET /api/travelpayouts/flights\n\nThis endpoint searches for available flights using Travelpayouts API and enriches results with CMS data (airlines, airports, cities).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "cms_base_url",
+      "value": "http://localhost:3000",
+      "type": "string",
+      "description": "CMS base URL"
+    },
+    {
+      "key": "origin",
+      "value": "MOW",
+      "type": "string",
+      "description": "Origin airport IATA code (e.g., MOW, SVO, VKO)"
+    },
+    {
+      "key": "destination",
+      "value": "CDG",
+      "type": "string",
+      "description": "Destination airport IATA code (e.g., CDG, JFK, FRA)"
+    },
+    {
+      "key": "departure_at",
+      "value": "2026-02-15",
+      "type": "string",
+      "description": "Departure date in YYYY-MM-DD format"
+    },
+    {
+      "key": "return_at",
+      "value": "2026-02-28",
+      "type": "string",
+      "description": "Return date in YYYY-MM-DD format (for round trips)"
+    },
+    {
+      "key": "currency",
+      "value": "rub",
+      "type": "string",
+      "description": "Currency code (rub, usd, eur, gbp, etc.)"
+    },
+    {
+      "key": "locale",
+      "value": "ru",
+      "type": "string",
+      "description": "Response language locale (ru, en)"
+    }
+  ],
+  "item": [
+    {
+      "name": "Flights Search",
+      "id": "flights-search-request",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{cms_base_url}}/api/travelpayouts/flights?origin={{origin}}&destination={{destination}}&departDate={{departure_at}}&returnDate={{return_at}}&currency={{currency}}&locale={{locale}}&sorting=price&limit=50",
+          "protocol": "http",
+          "host": [
+            "{{cms_base_url}}"
+          ],
+          "path": [
+            "api",
+            "travelpayouts",
+            "flights"
+          ],
+          "query": [
+            {
+              "key": "origin",
+              "value": "{{origin}}",
+              "disabled": false,
+              "description": "Origin airport IATA code (required)"
+            },
+            {
+              "key": "destination",
+              "value": "{{destination}}",
+              "disabled": false,
+              "description": "Destination airport IATA code (required)"
+            },
+            {
+              "key": "departDate",
+              "value": "{{departure_at}}",
+              "disabled": false,
+              "description": "Departure date YYYY-MM-DD (required)"
+            },
+            {
+              "key": "returnDate",
+              "value": "{{return_at}}",
+              "disabled": true,
+              "description": "Return date YYYY-MM-DD (optional, for round trips)"
+            },
+            {
+              "key": "currency",
+              "value": "{{currency}}",
+              "disabled": false,
+              "description": "Currency code (optional, default: rub)"
+            },
+            {
+              "key": "locale",
+              "value": "{{locale}}",
+              "disabled": false,
+              "description": "Response language (optional, default: en)"
+            },
+            {
+              "key": "direct",
+              "value": "0",
+              "disabled": true,
+              "description": "1 for direct flights only (optional)"
+            },
+            {
+              "key": "oneWay",
+              "value": "0",
+              "disabled": true,
+              "description": "1 for one-way flights (optional)"
+            },
+            {
+              "key": "sorting",
+              "value": "price",
+              "disabled": true,
+              "description": "Sorting: price, duration, departure, arrival (optional)"
+            },
+            {
+              "key": "limit",
+              "value": "50",
+              "disabled": true,
+              "description": "Max results count (optional, default: 30)"
+            }
+          ]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Response status is 200', function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('Response has success property', function () {",
+              "  var jsonData = pm.response.json();",
+              "  pm.expect(jsonData).to.have.property('success');",
+              "  pm.expect(jsonData.success).to.equal(true);",
+              "});",
+              "",
+              "pm.test('Response contains flights data', function () {",
+              "  var jsonData = pm.response.json();",
+              "  pm.expect(jsonData).to.have.property('data');",
+              "  pm.expect(jsonData.data).to.be.an('object');",
+              "  pm.expect(jsonData.data).to.have.property('flights');",
+              "  pm.expect(jsonData.data.flights).to.be.an('array');",
+              "});",
+              "",
+              "pm.test('Each flight has required fields', function () {",
+              "  var jsonData = pm.response.json();",
+              "  if (jsonData.data.flights.length > 0) {",
+              "    var flight = jsonData.data.flights[0];",
+              "    pm.expect(flight).to.have.property('price');",
+              "    pm.expect(flight).to.have.property('airline');",
+              "    pm.expect(flight).to.have.property('departureTime');",
+              "    pm.expect(flight).to.have.property('arrivalTime');",
+              "  }",
+              "});",
+              "",
+              "pm.test('Cache-Control header present', function () {",
+              "  pm.expect(pm.response.headers.get('Cache-Control')).to.include('s-maxage=86400');",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

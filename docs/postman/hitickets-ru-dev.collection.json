@@ -1,0 +1,105 @@
+{
+  "info": {
+    "name": "hitickets.ru (dev)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Dev collection with Flights Navigation endpoint for quick verification"
+  },
+  "variable": [
+    {
+      "key": "cms_base_url",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "origin",
+      "value": "MOW"
+    },
+    {
+      "key": "limit",
+      "value": "5"
+    },
+    {
+      "key": "accept_language",
+      "value": "ru"
+    }
+  ],
+  "item": [
+    {
+      "name": "Travelpayouts / Flights",
+      "item": [
+        {
+          "name": "Flights Navigation",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "{{accept_language}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{cms_base_url}}/api/travelpayouts/flights/navigation?origin={{origin}}&limit={{limit}}",
+              "host": [
+                "{{cms_base_url}}"
+              ],
+              "path": [
+                "api",
+                "travelpayouts",
+                "flights",
+                "navigation"
+              ],
+              "query": [
+                {
+                  "key": "origin",
+                  "value": "{{origin}}",
+                  "disabled": false
+                },
+                {
+                  "key": "limit",
+                  "value": "{{limit}}",
+                  "disabled": false
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response has expected keys', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.property('countries');",
+                  "  pm.expect(json).to.have.property('cities');",
+                  "  pm.expect(json).to.have.property('airlines');",
+                  "  pm.expect(json).to.have.property('airports');",
+                  "  pm.expect(json).to.have.property('routes');",
+                  "});",
+                  "",
+                  "pm.test('Routes contain origin and destination', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(Array.isArray(json.routes)).to.be.true;",
+                  "  if (json.routes.length) {",
+                  "    pm.expect(json.routes[0]).to.have.property('origin');",
+                  "    pm.expect(json.routes[0]).to.have.property('destination');",
+                  "  }",
+                  "});",
+                  "",
+                  "pm.test('Cache headers present', function () {",
+                  "  pm.expect(pm.response.headers.has('Cache-Control')).to.be.true;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

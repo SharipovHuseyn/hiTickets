@@ -1,0 +1,214 @@
+{
+  "info": {
+    "_postman_id": "flights-navigation-collection",
+    "name": "Travelpayouts - Flights Navigation Menu",
+    "description": "Build flight navigation menu structure for UI.\n\nEndpoint: GET /api/travelpayouts/flights/navigation\n\nThis endpoint aggregates flight data from Travelpayouts to create a hierarchical navigation menu (countries → cities → airlines → airports) with routes and prices. Uses geolocation to provide location-aware recommendations.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "cms_base_url",
+      "value": "http://localhost:3000",
+      "type": "string",
+      "description": "CMS base URL"
+    },
+    {
+      "key": "currency",
+      "value": "rub",
+      "type": "string",
+      "description": "Currency code"
+    },
+    {
+      "key": "locale",
+      "value": "ru",
+      "type": "string",
+      "description": "Response language locale (ru, en)"
+    }
+  ],
+  "item": [
+    {
+      "name": "Navigation Menu - Complete",
+      "id": "flights-navigation-complete-request",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json",
+            "type": "text"
+          },
+          {
+            "key": "CF-IPCountry",
+            "value": "RU",
+            "type": "text",
+            "description": "Cloudflare geolocation header (optional)"
+          }
+        ],
+        "url": {
+          "raw": "{{cms_base_url}}/api/travelpayouts/flights/navigation?currency={{currency}}&locale={{locale}}",
+          "protocol": "http",
+          "host": [
+            "{{cms_base_url}}"
+          ],
+          "path": [
+            "api",
+            "travelpayouts",
+            "flights",
+            "navigation"
+          ],
+          "query": [
+            {
+              "key": "currency",
+              "value": "{{currency}}",
+              "disabled": false,
+              "description": "Currency code (optional)"
+            },
+            {
+              "key": "locale",
+              "value": "{{locale}}",
+              "disabled": false,
+              "description": "Response language (optional, default: en)"
+            }
+          ]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Response status is 200', function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('Response contains navigation structure', function () {",
+              "  var jsonData = pm.response.json();",
+              "  pm.expect(jsonData).to.have.property('success', true);",
+              "  pm.expect(jsonData).to.have.property('data');",
+              "});",
+              "",
+              "pm.test('Navigation data includes countries', function () {",
+              "  var jsonData = pm.response.json();",
+              "  pm.expect(jsonData.data).to.have.property('countries');",
+              "  pm.expect(jsonData.data.countries).to.be.an('array');",
+              "  pm.expect(jsonData.data.countries.length).to.be.greaterThan(0);",
+              "});",
+              "",
+              "pm.test('Navigation data includes cities', function () {",
+              "  var jsonData = pm.response.json();",
+              "  pm.expect(jsonData.data).to.have.property('cities');",
+              "  pm.expect(jsonData.data.cities).to.be.an('array');",
+              "  pm.expect(jsonData.data.cities.length).to.be.greaterThan(0);",
+              "});",
+              "",
+              "pm.test('Navigation data includes airlines', function () {",
+              "  var jsonData = pm.response.json();",
+              "  pm.expect(jsonData.data).to.have.property('airlines');",
+              "  pm.expect(jsonData.data.airlines).to.be.an('array');",
+              "});",
+              "",
+              "pm.test('Navigation data includes routes', function () {",
+              "  var jsonData = pm.response.json();",
+              "  pm.expect(jsonData.data).to.have.property('routes');",
+              "  pm.expect(jsonData.data.routes).to.be.an('array');",
+              "});",
+              "",
+              "pm.test('Each country has required fields', function () {",
+              "  var jsonData = pm.response.json();",
+              "  if (jsonData.data.countries.length > 0) {",
+              "    var country = jsonData.data.countries[0];",
+              "    pm.expect(country).to.have.property('isoCode');",
+              "    pm.expect(country).to.have.property('name');",
+              "  }",
+              "});",
+              "",
+              "pm.test('Each city has required fields', function () {",
+              "  var jsonData = pm.response.json();",
+              "  if (jsonData.data.cities.length > 0) {",
+              "    var city = jsonData.data.cities[0];",
+              "    pm.expect(city).to.have.property('iataCode');",
+              "    pm.expect(city).to.have.property('name');",
+              "    pm.expect(city).to.have.property('country');",
+              "  }",
+              "});",
+              "",
+              "pm.test('Cache-Control header present (24 hour cache)', function () {",
+              "  pm.expect(pm.response.headers.get('Cache-Control')).to.include('s-maxage=86400');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Navigation Menu - From User Country",
+      "id": "flights-navigation-geolocation-request",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json",
+            "type": "text"
+          },
+          {
+            "key": "CF-IPCountry",
+            "value": "US",
+            "type": "text",
+            "description": "User country for location-aware recommendations"
+          }
+        ],
+        "url": {
+          "raw": "{{cms_base_url}}/api/travelpayouts/flights/navigation?currency=usd&locale=en",
+          "protocol": "http",
+          "host": [
+            "{{cms_base_url}}"
+          ],
+          "path": [
+            "api",
+            "travelpayouts",
+            "flights",
+            "navigation"
+          ],
+          "query": [
+            {
+              "key": "currency",
+              "value": "usd",
+              "disabled": false,
+              "description": "Currency for US user"
+            },
+            {
+              "key": "locale",
+              "value": "en",
+              "disabled": false,
+              "description": "English language response"
+            }
+          ]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Response status is 200', function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('Geolocation-aware response structure valid', function () {",
+              "  var jsonData = pm.response.json();",
+              "  pm.expect(jsonData).to.have.property('success', true);",
+              "  pm.expect(jsonData.data).to.have.property('countries');",
+              "  pm.expect(jsonData.data).to.have.property('cities');",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

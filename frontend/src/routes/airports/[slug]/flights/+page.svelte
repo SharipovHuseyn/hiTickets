@@ -287,7 +287,7 @@
 				<Sections.AirlinesFlyingTo
 					title={`Авиакомпании, летающие в аэропорт ${airport.name} (${airport.iataCode})`}
 					subtitle={`Долететь до ${airport.name} можно на рейсах более 36 авиакомпаний. Среди ведущих перевозчиков с прямым сообщением выделяются: Аэрофлот, Победа, Turkish Airlines и другие. Самый короткий перелёт по маршруту Череповец – Москва выполняет авиакомпания Аэрофлот, рейс D2 151. Самолёт Bombardier CRJ200 преодолевает расстояние между аэропортами примерно за 00:50 мин.`}
-					airlines={airlines.items}
+					airlines={data?.airlines?.items }
 				/>
 				<!-- Прямые рейсы ИЗ аэропорта -->
 				<Sections.DirectFlights
