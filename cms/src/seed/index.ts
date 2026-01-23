@@ -395,13 +395,12 @@ async function seedAirlines(payload: Payload, apiUrl: string): Promise<void> {
 			// icaoCode теперь необязательный, но типы ещё не обновлены (запустите pnpm generate:types)
 			await payload.create({
 				collection: 'airlines',
-				// eslint-disable-next-line @typescript-eslint/no-explicit-any
-				data: {
-					name: nameRu,
-					slug: generateCodeSlug(airline.code),
-					iataCode: airline.code,
-					isLowcost: airline.is_lowcost,
-				} as any,
+			data: {
+				name: nameRu,
+				slug: generateCodeSlug(airline.code),
+				iataCode: airline.code,
+				isLowcost: airline.is_lowcost,
+			},
 				locale: 'ru',
 			})
 

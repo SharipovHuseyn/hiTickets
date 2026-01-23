@@ -52,9 +52,8 @@ export async function GET(request: NextRequest) {
     );
   }
   const destination = searchParams.get('destination')?.toUpperCase();
-  const departDate = searchParams.get('departDate');
+  const departDate = searchParams.get('departDate') || undefined;
   const direct = searchParams.get('direct') === 'true';
-  const sorting = searchParams.get('sorting') || 'route';
 
   let result;
   let detectedOrigin = '';
@@ -65,7 +64,9 @@ export async function GET(request: NextRequest) {
   // 2. Если только origin → популярные направления ИЗ (sorting=route, unique=true)
   // 3. Если только destination → популярные направления В (sorting=route, unique=true)
   const isSpecificRoute = explicitOrigin && destination;
-  const effectiveSorting = isSpecificRoute ? (searchParams.get('sorting') || 'price') : 'route';
+  const effectiveSorting = isSpecificRoute
+    ? (searchParams.get('sorting') as 'price' | 'route' | 'distance_unit_price' | null) || 'price'
+    : ('route' as const);
   const effectiveUnique = !isSpecificRoute;
 
   try {
@@ -136,9 +137,9 @@ export async function GET(request: NextRequest) {
   // 🌟 Обогатить данные полными названиями из БД
   let enrichedData;
   try {
-    console.log('[directions] Enriching data with', result.data.length, 'flights');
+    console.log('[directions] Enriching data with', result.data?.length || 0, 'flights');
     const payload = await getPayload({ config });
-    enrichedData = await enrichFlights(payload, result.data);
+    enrichedData = await enrichFlights(payload, result.data || []);
     console.log('[directions] Enrichment successful');
   } catch (error) {
     console.error('[directions] Enrichment failed:', error);

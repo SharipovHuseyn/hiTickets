@@ -30,7 +30,7 @@ export interface EnrichedAirline {
 /**
  * Обогащённый рейс с полными названиями
  */
-export interface EnrichedFlight extends Omit<NormalizedFlight, 'origin' | 'destination' | 'airline'> {
+export interface EnrichedFlight extends Omit<NormalizedFlight, 'origin' | 'destination' | 'airline' | 'originAirport' | 'destinationAirport'> {
   origin: EnrichedCity
   originAirport?: EnrichedAirport
   destination: EnrichedCity
@@ -257,7 +257,8 @@ export async function enrichFlights(
   // Обогатить каждый рейс
   const enrichedFlights = await Promise.all(
     flights.map(async (flight) => {
-      const enriched: EnrichedFlight = {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const enriched: any = {
         ...flight,
         origin: {
           code: flight.origin,
@@ -290,7 +291,7 @@ export async function enrichFlights(
         }
       }
 
-      return enriched
+      return enriched as EnrichedFlight
     }),
   )
 
@@ -353,7 +354,8 @@ export async function enrichDirections(
   // Обогатить каждое направление
   const enrichedDirections = await Promise.all(
     directions.map(async (dir) => {
-      const enriched: EnrichedDirection = {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const enriched: any = {
         ...dir,
         origin: {
           code: dir.origin,
@@ -372,7 +374,7 @@ export async function enrichDirections(
         }
       }
 
-      return enriched
+      return enriched as EnrichedDirection
     }),
   )
 
@@ -391,7 +393,7 @@ export async function enrichDirections(
  */
 export async function buildFlightNavigationData(
   payload: Payload,
-  directions: Record<string, any>, // { "AER": {...}, "CDG": {...} }
+  directions: Record<string, { price?: number; airline?: string; destination?: string }>,
   originIataCode: string,
   locale: string = 'ru',
   limit: number = 7,
@@ -410,7 +412,7 @@ export async function buildFlightNavigationData(
       iataCode: { in: Array.from(destinationCodes) },
     },
     limit: destinationCodes.size,
-    locale,
+    locale: locale as 'ru' | 'en',
     depth: 2, // Загружаем связанные данные country
   });
 
@@ -446,9 +448,8 @@ export async function buildFlightNavigationData(
 
   // Собираем уникальные авиакомпании и аэропорты из directions
   const uniqueAirlines = new Set<string>();
-  const uniqueDestinationAirports = new Set<string>();
 
-  Object.values(directions).forEach((direction: any) => {
+  Object.values(directions).forEach((direction) => {
     if (direction.airline) uniqueAirlines.add(direction.airline);
     if (direction.destination) {
       // v1/city-directions содержит destination как IATA код города
@@ -464,7 +465,7 @@ export async function buildFlightNavigationData(
       iataCode: { in: Array.from(uniqueAirlines) },
     },
     limit: uniqueAirlines.size,
-    locale,
+    locale: locale as 'ru' | 'en',
   });
 
   console.log('[NAVIGATION] Loaded airlines:', airlinesData.docs.length);
@@ -483,7 +484,7 @@ export async function buildFlightNavigationData(
       iataCode: { in: Array.from(destinationCodes) },
     },
     limit: destinationCodes.size,
-    locale,
+    locale: locale as 'ru' | 'en',
   });
 
   console.log('[NAVIGATION] Loaded airports:', airportsData.docs.length);
@@ -502,7 +503,7 @@ export async function buildFlightNavigationData(
       collection: 'cities',
       where: { iataCode: { equals: originIataCode } },
       limit: 1,
-      locale,
+      locale: locale as 'ru' | 'en',
     });
     if (originCityData.docs.length > 0) {
       originCityName = originCityData.docs[0].name || originIataCode;
@@ -513,7 +514,7 @@ export async function buildFlightNavigationData(
 
   // Формируем популярные маршруты
   const routesArray: NavigationRoute[] = [];
-  Object.entries(directions).slice(0, limit).forEach(([destinationCode, direction]: [string, any]) => {
+  Object.entries(directions).slice(0, limit).forEach(([destinationCode, _direction]) => {
     const destCity = citiesMap.get(destinationCode);
 
     if (destCity) {

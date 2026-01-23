@@ -163,7 +163,7 @@ export async function GET(request: NextRequest) {
         image: country.media?.image
           ? typeof country.media.image === 'string'
             ? country.media.image
-            : (country.media.image as any).url || null
+            : (country.media.image as { url?: string }).url || null
           : null,
         price: countryPrices.get(country.isoCode) ?? null,
       }))

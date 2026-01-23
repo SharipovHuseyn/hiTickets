@@ -429,6 +429,7 @@ export interface GetLatestPricesParams {
   group_by?: 'dates' | 'directions'; // Группировка
   one_way?: boolean; // В одну сторону (default: true)
   page?: number; // Страница (default: 1)
+  limit?: number; // Кол-во результатов
   sorting?: 'price' | 'route' | 'distance_unit_price';
   trip_duration?: number; // Длительность путешествия
   trip_class?: 0 | 1 | 2; // Класс: 0-эконом, 1-бизнес, 2-первый

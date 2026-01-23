@@ -135,7 +135,7 @@ export class CacheManager {
             collection: 'travelpayouts-cache',
             id: existing.docs[0].id,
             data: {
-              data,
+              data: JSON.stringify(data),
               expiresAt: expiresAt.toISOString(),
               provider,
             },
@@ -146,7 +146,7 @@ export class CacheManager {
             data: {
               key: options.key,
               provider,
-              data,
+              data: JSON.stringify(data),
               expiresAt: expiresAt.toISOString(),
             },
           });

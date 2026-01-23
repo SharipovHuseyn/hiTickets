@@ -32,7 +32,7 @@ async function migrateAirportRelations() {
 	let skipped = 0
 
 	for (const airport of airports.docs) {
-		const updateData: any = {}
+		const updateData: Record<string, string> = {}
 
 		// Привязываем city по cityCode
 		if (airport.cityCode && !airport.city) {

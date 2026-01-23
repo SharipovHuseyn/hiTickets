@@ -30,8 +30,6 @@ import type {
   WeekMatrixParams,
   // v1 Params
   CityDirectionsParams,
-  // Utility
-  GeoContext,
   // v3 Responses (ПРЕДПОЧТИТЕЛЬНЫЕ)
   PricesForDatesResponse,
   GroupedPricesResponse,
@@ -96,7 +94,10 @@ export class AviasalesProvider extends BaseProvider {
     );
 
     if (!response.success || !response.data) {
-      return response as ApiResponse<NormalizedFlight[]>;
+      return {
+        ...response,
+        data: undefined,
+      } as ApiResponse<NormalizedFlight[]>;
     }
 
     const transformed = transformPricesForDates(
@@ -139,7 +140,7 @@ export class AviasalesProvider extends BaseProvider {
     );
 
     if (!response.success || !response.data) {
-      return response as ApiResponse<NormalizedCalendarPrice[]>;
+      return response as unknown as ApiResponse<NormalizedCalendarPrice[]>;
     }
 
     const transformed = transformGroupedPrices(response.data.data, response.data.currency);
@@ -180,7 +181,7 @@ export class AviasalesProvider extends BaseProvider {
     );
 
     if (!response.success || !response.data) {
-      return response as ApiResponse<NormalizedFlight[]>;
+      return response as unknown as ApiResponse<NormalizedFlight[]>;
     }
 
     const transformed = transformLatestPricesV3(
@@ -219,7 +220,7 @@ export class AviasalesProvider extends BaseProvider {
     );
 
     if (!response.success || !response.data) {
-      return response as ApiResponse<NormalizedFlight[]>;
+      return response as unknown as ApiResponse<NormalizedFlight[]>;
     }
 
     const transformed = transformSpecialOffers(
@@ -257,7 +258,7 @@ export class AviasalesProvider extends BaseProvider {
     );
 
     if (!response.success || !response.data) {
-      return response as ApiResponse<NormalizedDirection[]>;
+      return response as unknown as ApiResponse<NormalizedDirection[]>;
     }
 
     const transformed = transformPopularDirections(
@@ -300,7 +301,7 @@ export class AviasalesProvider extends BaseProvider {
     );
 
     if (!response.success || !response.data) {
-      return response as ApiResponse<NormalizedFlight[]>;
+      return response as unknown as ApiResponse<NormalizedFlight[]>;
     }
 
     const transformed = transformSearchByPriceRange(
@@ -345,7 +346,7 @@ export class AviasalesProvider extends BaseProvider {
     );
 
     if (!response.success || !response.data) {
-      return response as ApiResponse<NormalizedCalendarPrice[]>;
+      return response as unknown as ApiResponse<NormalizedCalendarPrice[]>;
     }
 
     const transformed = transformMonthMatrix(
@@ -386,7 +387,7 @@ export class AviasalesProvider extends BaseProvider {
     );
 
     if (!response.success || !response.data) {
-      return response as ApiResponse<NormalizedFlight[]>;
+      return response as unknown as ApiResponse<NormalizedFlight[]>;
     }
 
     const transformed = transformNearestPlaces(
@@ -425,7 +426,7 @@ export class AviasalesProvider extends BaseProvider {
     );
 
     if (!response.success || !response.data) {
-      return response as ApiResponse<NormalizedCalendarPrice[]>;
+      return response as unknown as ApiResponse<NormalizedCalendarPrice[]>;
     }
 
     const transformed = transformWeekMatrix(
@@ -461,7 +462,7 @@ export class AviasalesProvider extends BaseProvider {
     );
 
     if (!response.success || !response.data) {
-      return response as ApiResponse<Record<string, RawCityDirection>>;
+      return response as unknown as ApiResponse<Record<string, RawCityDirection>>;
     }
 
     // v1/city-directions уже возвращает нужный формат объекта

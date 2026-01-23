@@ -23,4 +23,4 @@ export { getCityFromGeo, getCountryFromGeo, parseGeoHeaders } from './utils/geo'
 import { aviasalesProvider } from './providers/aviasales';
 import { providerRegistry } from './core/provider-registry';
 
-providerRegistry.register(aviasalesProvider);
+providerRegistry.register('aviasales', aviasalesProvider);

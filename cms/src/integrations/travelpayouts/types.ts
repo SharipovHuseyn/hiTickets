@@ -69,10 +69,21 @@ export interface ResponseMeta {
  * TTL конфигурация по типам данных
  */
 export const CACHE_TTL = {
-  // Aviasales
+  // Aviasales v3
+  'flights.prices.v3.dates': 60 * 60,           // 1 час - основной v3
+  'flights.prices.v3.grouped': 60 * 60 * 6,     // 6 часов - календари
+  'flights.prices.v3.latest': 60 * 60,          // 1 час
+  'flights.prices.v3.special': 60 * 60 * 12,    // 12 часов - спецпредложения
+  'flights.prices.v3.range': 60 * 60 * 2,       // 2 часа - по диапазону
+  'flights.directions.v3.popular': 60 * 60 * 12, // 12 часов
+  
+  // Aviasales v2 (legacy)
   'flights.prices.latest': 60 * 60,           // 1 час
   'flights.prices.calendar': 60 * 60 * 6,     // 6 часов
   'flights.prices.cheap': 60 * 60 * 2,        // 2 часа
+  'flights.prices.nearest': 60 * 60 * 2,      // 2 часа
+  
+  // Aviasales v1
   'flights.directions.popular': 60 * 60 * 12, // 12 часов
   'flights.directions.city': 60 * 60 * 24,    // 24 часа
   'flights.geo': 60 * 60 * 24,                // 24 часа (geolocation)

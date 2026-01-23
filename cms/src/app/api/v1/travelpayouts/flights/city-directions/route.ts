@@ -3,7 +3,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { aviasalesProvider } from '@/integrations/travelpayouts/providers/aviasales';
 import { parseGeoHeaders, getCityFromGeo } from '@/integrations/travelpayouts/utils/geo';
-import type { RawCityDirection } from '@/integrations/travelpayouts/providers/aviasales';
 
 export const dynamic = 'force-dynamic';
 
