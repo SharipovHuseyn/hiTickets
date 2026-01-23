@@ -237,7 +237,7 @@
 
 		<!-- SEO блок для города -->
 		<!-- Меню навигации по маршрутам -->
-		<Sections.FlightsNavigationMenu navigationData={data.flightNavigation} origin={data.userGeo?.iataCode} />
+		<Sections.FlightsNavigationMenu navigationData={data.flightNavigation} />
 		<!-- Хлебные крошки -->
 		<Sections.Breadcrumbs items={breadcrumbs} />
 	</MainRoot>

@@ -18,10 +18,9 @@
 	interface Props {
 		className?: string;
 		navigationData: FlightNavigationData | null;
-		origin?: string;
 	}
 
-	let { className, navigationData, origin }: Props = $props();
+	let { className, navigationData }: Props = $props();
 
 	let selectedMenuItem = $state<string | null>(null);
 
@@ -63,9 +62,9 @@
 					},
 					{
 						title: 'Популярные маршруты',
-						items: navigationData.routes.map((item) => ({
-							url: `/flights/routes/${item.iataCode.toLowerCase()}`,
-							title: item.name
+						items: navigationData.routes.map((route) => ({
+							url: `/flights/routes/${route.origin.iataCode.toLowerCase()}-${route.destination.iataCode.toLowerCase()}`,
+							title: `${route.destination.name} — ${route.origin.name}`
 						})),
 						button: { label: 'Все маршруты', url: '/flights' }
 					}

@@ -64,6 +64,14 @@ export interface NavigationMenuItem {
 }
 
 /**
+ * Популярный маршрут с destination и origin
+ */
+export interface NavigationRoute {
+  destination: NavigationMenuItem
+  origin: NavigationMenuItem
+}
+
+/**
  * Данные для навигационного меню FlightsNavigationMenu
  */
 export interface FlightNavigationData {
@@ -71,7 +79,7 @@ export interface FlightNavigationData {
   cities: NavigationMenuItem[]
   airlines: NavigationMenuItem[]
   airports: NavigationMenuItem[]
-  routes: NavigationMenuItem[]
+  routes: NavigationRoute[] // Маршруты с destination и origin
 }
 
 /**
@@ -372,78 +380,80 @@ export async function enrichDirections(
 }
 
 /**
- * Создать данные для навигационного меню из популярных направлений
+ * Создать данные для навигационного меню из популярных направлений (v1/city-directions)
  * Извлекает уникальные страны, города, авиакомпании, аэропорты и маршруты
+ *
+ * @param payload - Payload CMS instance
+ * @param directions - Объект из v1/city-directions: { "AER": {...}, "CDG": {...} }
+ * @param originIataCode - IATA код города отправления (для маршрутов)
+ * @param locale - Локаль (ru, en)
+ * @param limit - Максимальное количество элементов в каждой категории
  */
 export async function buildFlightNavigationData(
   payload: Payload,
-  directions: NormalizedFlight[],
+  directions: Record<string, any>, // { "AER": {...}, "CDG": {...} }
+  originIataCode: string,
   locale: string = 'ru',
   limit: number = 7,
 ): Promise<FlightNavigationData> {
-  console.log('[NAVIGATION] Building flight navigation data for', directions.length, 'directions')
+  console.log('[NAVIGATION] Building flight navigation data for', Object.keys(directions).length, 'directions');
 
-  // Собираем уникальные коды
-  const uniqueOrigins = new Set<string>()
-  const uniqueDestinations = new Set<string>()
-  const uniqueAirlines = new Set<string>()
-  const uniqueOriginAirports = new Set<string>()
-  const uniqueDestinationAirports = new Set<string>()
+  // Собираем уникальные коды destinations
+  const destinationCodes = new Set<string>(Object.keys(directions));
 
-  directions.forEach((flight) => {
-    uniqueOrigins.add(flight.origin)
-    uniqueDestinations.add(flight.destination)
-    if (flight.airline) uniqueAirlines.add(flight.airline)
-    if (flight.originAirport) uniqueOriginAirports.add(flight.originAirport)
-    if (flight.destinationAirport) uniqueDestinationAirports.add(flight.destinationAirport)
-  })
-
-  // Для корректного построения стран и маршрутов нужно иметь данные как по origin, так и по destination
-  const allCityCodes = new Set<string>([...uniqueOrigins, ...uniqueDestinations])
-
-  console.log('[NAVIGATION] Unique origins:', uniqueOrigins.size)
-  console.log('[NAVIGATION] Unique destinations:', uniqueDestinations.size)
-  console.log('[NAVIGATION] Unique airlines:', uniqueAirlines.size)
-  console.log('[NAVIGATION] Unique airports:', uniqueOriginAirports.size + uniqueDestinationAirports.size)
+  console.log('[NAVIGATION] Unique destinations:', destinationCodes.size);
 
   // Получаем полные данные городов (с populate для country)
   const citiesData = await payload.find({
     collection: 'cities',
     where: {
-      iataCode: { in: Array.from(allCityCodes) },
+      iataCode: { in: Array.from(destinationCodes) },
     },
-    limit: allCityCodes.size,
+    limit: destinationCodes.size,
     locale,
     depth: 2, // Загружаем связанные данные country
-  })
+  });
 
-  console.log('[NAVIGATION] Loaded cities:', citiesData.docs.length)
+  console.log('[NAVIGATION] Loaded cities:', citiesData.docs.length);
 
   // Собираем уникальные страны из загруженных городов
-  const countriesMap = new Map<string, { name: string; iataCode: string }>()
-  const citiesMap = new Map<string, { name: string; countryCode: string }>()
+  const countriesMap = new Map<string, { name: string; iataCode: string }>();
+  const citiesMap = new Map<string, { name: string; countryCode: string }>();
 
   citiesData.docs.forEach((city) => {
     if (city.iataCode && city.name) {
       citiesMap.set(city.iataCode, {
         name: city.name,
         countryCode: city.countryCode || '',
-      })
+      });
 
       // Если есть связанная страна
       if (city.country && typeof city.country === 'object' && 'isoCode' in city.country && 'name' in city.country) {
-        const countryData = city.country as { isoCode: string; name: string }
+        const countryData = city.country as { isoCode: string; name: string };
         if (countryData.isoCode && countryData.name) {
           countriesMap.set(countryData.isoCode, {
             name: countryData.name,
             iataCode: countryData.isoCode,
-          })
+          });
         }
       }
     }
-  })
+  });
 
-  console.log('[NAVIGATION] Unique countries from cities:', countriesMap.size)
+  console.log('[NAVIGATION] Unique countries from cities:', countriesMap.size);
+
+  // Собираем уникальные авиакомпании и аэропорты из directions
+  const uniqueAirlines = new Set<string>();
+  const uniqueDestinationAirports = new Set<string>();
+
+  Object.values(directions).forEach((direction: any) => {
+    if (direction.airline) uniqueAirlines.add(direction.airline);
+    if (direction.destination) {
+      // v1/city-directions содержит destination как IATA код города
+      // нужны аэропорты destination городов
+      // для этого нужно найти аэропорты в коллекции или использовать city code как airport code
+    }
+  });
 
   // Получаем данные авиакомпаний
   const airlinesData = await payload.find({
@@ -453,53 +463,72 @@ export async function buildFlightNavigationData(
     },
     limit: uniqueAirlines.size,
     locale,
-  })
+  });
 
-  console.log('[NAVIGATION] Loaded airlines:', airlinesData.docs.length)
+  console.log('[NAVIGATION] Loaded airlines:', airlinesData.docs.length);
 
-  const airlinesMap = new Map<string, string>()
+  const airlinesMap = new Map<string, string>();
   airlinesData.docs.forEach((airline) => {
     if (airline.iataCode && airline.name) {
-      airlinesMap.set(airline.iataCode, airline.name)
+      airlinesMap.set(airline.iataCode, airline.name);
     }
-  })
+  });
 
-  // Получаем данные аэропортов
-  const allAirportCodes = new Set([...uniqueOriginAirports, ...uniqueDestinationAirports])
+  // Получаем данные аэропортов для destination городов
   const airportsData = await payload.find({
     collection: 'airports',
     where: {
-      iataCode: { in: Array.from(allAirportCodes) },
+      iataCode: { in: Array.from(destinationCodes) },
     },
-    limit: allAirportCodes.size,
+    limit: destinationCodes.size,
     locale,
-  })
+  });
 
-  console.log('[NAVIGATION] Loaded airports:', airportsData.docs.length)
+  console.log('[NAVIGATION] Loaded airports:', airportsData.docs.length);
 
-  const airportsMap = new Map<string, string>()
+  const airportsMap = new Map<string, string>();
   airportsData.docs.forEach((airport) => {
     if (airport.iataCode && airport.name) {
-      airportsMap.set(airport.iataCode, airport.name)
+      airportsMap.set(airport.iataCode, airport.name);
     }
-  })
+  });
 
-  // Формируем популярные маршруты (destination-origin пары)
-  const routesMap = new Map<string, { name: string; iataCode: string }>()
-  directions.slice(0, limit).forEach((flight) => {
-    const originCity = citiesMap.get(flight.origin)
-    const destCity = citiesMap.get(flight.destination)
-
-    if (originCity && destCity) {
-      const routeCode = `${flight.destination}-${flight.origin}`
-      routesMap.set(routeCode, {
-        name: `${originCity.name} — ${destCity.name}`,
-        iataCode: routeCode,
-      })
+  // Получаем origin город для маршрутов
+  let originCityName = originIataCode;
+  try {
+    const originCityData = await payload.find({
+      collection: 'cities',
+      where: { iataCode: { equals: originIataCode } },
+      limit: 1,
+      locale,
+    });
+    if (originCityData.docs.length > 0) {
+      originCityName = originCityData.docs[0].name || originIataCode;
     }
-  })
+  } catch (error) {
+    console.error(`[NAVIGATION] Error fetching origin city ${originIataCode}:`, error);
+  }
 
-  console.log('[NAVIGATION] Popular routes:', routesMap.size)
+  // Формируем популярные маршруты
+  const routesArray: NavigationRoute[] = [];
+  Object.entries(directions).slice(0, limit).forEach(([destinationCode, direction]: [string, any]) => {
+    const destCity = citiesMap.get(destinationCode);
+
+    if (destCity) {
+      routesArray.push({
+        destination: {
+          iataCode: destinationCode,
+          name: destCity.name,
+        },
+        origin: {
+          iataCode: originIataCode,
+          name: originCityName,
+        },
+      });
+    }
+  });
+
+  console.log('[NAVIGATION] Popular routes:', routesArray.length);
 
   // Формируем итоговые массивы (ограничиваем limit)
   const countries: NavigationMenuItem[] = Array.from(countriesMap.entries())
@@ -507,32 +536,30 @@ export async function buildFlightNavigationData(
     .map(([code, data]) => ({
       iataCode: code,
       name: data.name,
-    }))
+    }));
 
   const cities: NavigationMenuItem[] = Array.from(citiesMap.entries())
     .slice(0, limit)
     .map(([code, data]) => ({
       iataCode: code,
       name: data.name,
-    }))
+    }));
 
   const airlines: NavigationMenuItem[] = Array.from(airlinesMap.entries())
     .slice(0, limit)
     .map(([code, name]) => ({
       iataCode: code,
       name,
-    }))
+    }));
 
   const airports: NavigationMenuItem[] = Array.from(airportsMap.entries())
     .slice(0, limit)
     .map(([code, name]) => ({
       iataCode: code,
       name,
-    }))
+    }));
 
-  const routes: NavigationMenuItem[] = Array.from(routesMap.values()).slice(0, limit)
-
-  console.log('[NAVIGATION] Final counts - Countries:', countries.length, 'Cities:', cities.length, 'Airlines:', airlines.length, 'Airports:', airports.length, 'Routes:', routes.length)
+  const routes: NavigationRoute[] = routesArray.slice(0, limit);
 
   return {
     countries,
@@ -540,6 +567,6 @@ export async function buildFlightNavigationData(
     airlines,
     airports,
     routes,
-  }
+  };
 }
 

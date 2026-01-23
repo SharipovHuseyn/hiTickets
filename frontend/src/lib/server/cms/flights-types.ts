@@ -147,6 +147,14 @@ export interface NavigationMenuItem {
 }
 
 /**
+ * Популярный маршрут с destination и origin
+ */
+export interface NavigationRoute {
+	destination: NavigationMenuItem;
+	origin: NavigationMenuItem;
+}
+
+/**
  * Данные для навигационного меню FlightsNavigationMenu
  */
 export interface FlightNavigationData {
@@ -154,7 +162,7 @@ export interface FlightNavigationData {
 	cities: NavigationMenuItem[];
 	airlines: NavigationMenuItem[];
 	airports: NavigationMenuItem[];
-	routes: NavigationMenuItem[];
+	routes: NavigationRoute[]; // Маршруты с destination и origin
 }
 
 /**

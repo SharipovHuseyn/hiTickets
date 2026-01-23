@@ -316,7 +316,7 @@
 				></PictureSeoBlock>
 			</Section.Root>
 		{/if}
-		<Sections.FlightsNavigationMenu navigationData={data.flightNavigation} origin={data.userGeo?.iataCode} />
+		<Sections.FlightsNavigationMenu navigationData={data.flightNavigation} />
 		<Sections.Breadcrumbs
 			items={[
 				{ label: 'Главная', href: '/flights', current: false },

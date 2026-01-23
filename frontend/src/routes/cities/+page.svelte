@@ -71,7 +71,7 @@
 		></PictureSeoBlock>
 	</Section.Root>
 	<Section.Root>
-		<FlightsNavigationBlock navigationData={data.flightNavigation} origin={data.userGeo?.iataCode} />
+		<FlightsNavigationBlock navigationData={data.flightNavigation} />
 	</Section.Root>
 	<Section.Root className="mb-6.75">
 		<Breadcrumbs

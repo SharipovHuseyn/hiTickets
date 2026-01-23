@@ -169,7 +169,7 @@
 		<InfoBlockSEO title={seoDataFlights.title} content={seoDataFlights.content} subTitle={seoDataFlights.subTitle} />
 	</Section.Root>
 	<Section.Root aria-labelledby="title-flights-nav-block">
-		<FlightsNavigationBlock navigationData={data.flightNavigation} origin={data.userGeo?.iataCode}/>
+		<FlightsNavigationBlock navigationData={data.flightNavigation}/>
 	</Section.Root>
 	<Section.Root className="mb-6.75">
 		<Breadcrumbs

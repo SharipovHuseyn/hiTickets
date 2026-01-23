@@ -28,6 +28,8 @@ import type {
   MonthMatrixParams,
   NearestPlacesMatrixParams,
   WeekMatrixParams,
+  // v1 Params
+  CityDirectionsParams,
   // Utility
   GeoContext,
   // v3 Responses (ПРЕДПОЧТИТЕЛЬНЫЕ)
@@ -41,6 +43,9 @@ import type {
   MonthMatrixResponse,
   NearestPlacesMatrixResponse,
   WeekMatrixResponse,
+  // v1 Responses
+  CityDirectionsResponse,
+  RawCityDirection,
   // Normalized
   NormalizedFlight,
   NormalizedDirection,
@@ -431,6 +436,38 @@ export class AviasalesProvider extends BaseProvider {
     return {
       ...response,
       data: transformed,
+    };
+  }
+
+  /**
+   * Популярные направления из города (v1/city-directions)
+   * Endpoint: /v1/city-directions
+   * Возвращает объект с ключами по destination IATA кодам
+   * @deprecated но используется для популярных направлений из города
+   */
+  async getCityDirections(
+    params: Omit<CityDirectionsParams, 'token'>,
+  ): Promise<ApiResponse<Record<string, RawCityDirection>>> {
+    const cleanParams: Record<string, string | number | boolean | undefined> = {
+      origin: params.origin,
+      currency: params.currency || DEFAULTS.CURRENCY,
+      market: params.market,
+    };
+
+    const response = await this.cachedRequest<CityDirectionsResponse>(
+      AVIASALES_ENDPOINTS.CITY_DIRECTIONS,
+      'flights.directions.v1.city',
+      cleanParams,
+    );
+
+    if (!response.success || !response.data) {
+      return response as ApiResponse<Record<string, RawCityDirection>>;
+    }
+
+    // v1/city-directions уже возвращает нужный формат объекта
+    return {
+      ...response,
+      data: response.data.data, // { "AER": {...}, "CDG": {...} }
     };
   }
 

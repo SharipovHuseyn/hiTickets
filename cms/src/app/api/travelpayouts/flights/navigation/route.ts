@@ -18,7 +18,9 @@ export const dynamic = 'force-dynamic';
  * - Города (cities)
  * - Авиакомпании (airlines)
  * - Аэропорты (airports)
- * - Популярные маршруты (routes)
+ * - Популярные маршруты (routes) с destination и origin
+ *
+ * Использует v1/city-directions endpoint из Travelpayouts API
  *
  * Кеширование: 24 часа (86400 секунд)
  *
@@ -43,16 +45,13 @@ export async function GET(request: NextRequest) {
 
   console.log(`[flights/navigation] Fetching popular directions FROM ${origin} (detected: ${!explicitOrigin})`);
 
-  // Получаем популярные направления из Travelpayouts API
+  // Получаем популярные направления используя v1/city-directions
   let directionsResult;
   try {
-    directionsResult = await aviasalesProvider.getPricesForDates({
+    directionsResult = await aviasalesProvider.getCityDirections({
       origin,
       currency,
       market: locale,
-      sorting: 'route', // Популярные направления
-      unique: true, // Только уникальные направления
-      limit: 50, // Получаем больше данных для лучшей выборки
     });
 
     if (!directionsResult.success || !directionsResult.data) {
@@ -66,7 +65,7 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    console.log('[flights/navigation] Received', directionsResult.data.length, 'directions from Travelpayouts');
+    console.log('[flights/navigation] Received', Object.keys(directionsResult.data).length, 'directions from Travelpayouts');
   } catch (error) {
     console.error('[flights/navigation] Error fetching directions:', error);
     return NextResponse.json(
@@ -85,11 +84,12 @@ export async function GET(request: NextRequest) {
   let navigationData;
   try {
     const payload = await getPayload({ config });
-    console.log('[flights/navigation] Building navigation data from', directionsResult.data.length, 'flights');
+    console.log('[flights/navigation] Building navigation data from', Object.keys(directionsResult.data).length, 'directions');
 
     navigationData = await buildFlightNavigationData(
       payload,
       directionsResult.data,
+      origin,
       locale,
       limit
     );

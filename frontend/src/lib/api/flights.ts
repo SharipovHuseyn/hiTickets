@@ -14,6 +14,7 @@ export type {
 	GeoInfo,
 	NavigationMenuItem,
 	NavigationParams,
+	NavigationRoute,
 	NormalizedDirection,
 	NormalizedFlight,
 	PriceRangeParams,
