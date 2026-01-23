@@ -255,6 +255,7 @@ export function transformCheapPrices(
         foundAt: now,
         fetchedAt: now,
         bookingUrl: buildSearchUrl(origin, destination, departDate, null, marker),
+        badges: [],
       });
     }
   }
