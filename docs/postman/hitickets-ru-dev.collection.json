@@ -1,64 +1,38 @@
 {
   "info": {
-    "name": "hitickets.ru (dev)",
+    "name": "Travelpayouts | Flights (hitickets.ru dev)",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "Dev collection with Flights Navigation endpoint for quick verification"
+    "description": "Travelpayouts flights endpoints for hitickets.ru (dev) with tests."
   },
-  "variable": [
-    {
-      "key": "cms_base_url",
-      "value": "http://localhost:3000"
-    },
-    {
-      "key": "origin",
-      "value": "MOW"
-    },
-    {
-      "key": "limit",
-      "value": "5"
-    },
-    {
-      "key": "accept_language",
-      "value": "ru"
-    }
-  ],
+  "variable": [],
   "item": [
     {
-      "name": "Travelpayouts / Flights",
+      "name": "Travelpayouts Flights — Search",
+      "description": "Search flights between two cities with filters.",
       "item": [
         {
-          "name": "Flights Navigation",
+          "name": "Search flights by route",
           "request": {
             "method": "GET",
             "header": [
-              {
-                "key": "Accept-Language",
-                "value": "{{accept_language}}",
-                "type": "text"
-              }
+              { "key": "Accept", "value": "application/json", "type": "text" }
             ],
             "url": {
-              "raw": "{{cms_base_url}}/api/travelpayouts/flights/navigation?origin={{origin}}&limit={{limit}}",
-              "host": [
-                "{{cms_base_url}}"
-              ],
-              "path": [
-                "api",
-                "travelpayouts",
-                "flights",
-                "navigation"
-              ],
+              "raw": "{{cms_base_url}}/api/v1/travelpayouts/flights?origin={{origin}}&destination={{destination}}&departDate={{departure_at}}&returnDate={{return_at}}&currency={{currency}}&locale={{locale}}&sorting=price&limit=50",
+              "protocol": "http",
+              "host": ["{{cms_base_url}}"],
+              "path": ["api", "v1", "travelpayouts", "flights"],
               "query": [
-                {
-                  "key": "origin",
-                  "value": "{{origin}}",
-                  "disabled": false
-                },
-                {
-                  "key": "limit",
-                  "value": "{{limit}}",
-                  "disabled": false
-                }
+                { "key": "origin", "value": "{{origin}}", "description": "Origin IATA", "disabled": false },
+                { "key": "destination", "value": "{{destination}}", "description": "Destination IATA", "disabled": false },
+                { "key": "departDate", "value": "{{departure_at}}", "description": "YYYY-MM-DD", "disabled": false },
+                { "key": "returnDate", "value": "{{return_at}}", "description": "YYYY-MM-DD optional", "disabled": true },
+                { "key": "currency", "value": "{{currency}}", "description": "Currency code", "disabled": false },
+                { "key": "locale", "value": "{{locale}}", "description": "ru/en", "disabled": false },
+                { "key": "direct", "value": "0", "description": "1 = direct only", "disabled": true },
+                { "key": "oneWay", "value": "0", "description": "1 = one-way", "disabled": true },
+                { "key": "sorting", "value": "price", "description": "price/duration/departure/arrival", "disabled": true },
+                { "key": "limit", "value": "50", "description": "Max results", "disabled": true }
               ]
             }
           },
@@ -69,31 +43,306 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Status is 200', function () {",
-                  "  pm.response.to.have.status(200);",
-                  "});",
-                  "",
-                  "pm.test('Response has expected keys', function () {",
-                  "  const json = pm.response.json();",
-                  "  pm.expect(json).to.have.property('countries');",
-                  "  pm.expect(json).to.have.property('cities');",
-                  "  pm.expect(json).to.have.property('airlines');",
-                  "  pm.expect(json).to.have.property('airports');",
-                  "  pm.expect(json).to.have.property('routes');",
-                  "});",
-                  "",
-                  "pm.test('Routes contain origin and destination', function () {",
-                  "  const json = pm.response.json();",
-                  "  pm.expect(Array.isArray(json.routes)).to.be.true;",
-                  "  if (json.routes.length) {",
-                  "    pm.expect(json.routes[0]).to.have.property('origin');",
-                  "    pm.expect(json.routes[0]).to.have.property('destination');",
-                  "  }",
-                  "});",
-                  "",
-                  "pm.test('Cache headers present', function () {",
-                  "  pm.expect(pm.response.headers.has('Cache-Control')).to.be.true;",
-                  "});"
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('Has success=true', () => pm.expect(json).to.have.property('success', true));",
+                  "pm.test('Has flights array', () => pm.expect(json.data?.flights).to.be.an('array'));",
+                  "pm.test('Cache-Control s-maxage=86400', () => pm.expect(pm.response.headers.get('Cache-Control')).to.include('s-maxage=86400'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Travelpayouts Flights — Directions",
+      "description": "Popular routes from/to a city.",
+      "item": [
+        {
+          "name": "Popular routes from origin",
+          "request": {
+            "method": "GET",
+            "header": [ { "key": "Accept", "value": "application/json", "type": "text" } ],
+            "url": {
+              "raw": "{{cms_base_url}}/api/v1/travelpayouts/flights/directions?origin={{origin}}&mode=from&currency={{currency}}&locale={{locale}}",
+              "protocol": "http",
+              "host": ["{{cms_base_url}}"],
+              "path": ["api", "v1", "travelpayouts", "flights", "directions"],
+              "query": [
+                { "key": "origin", "value": "{{origin}}", "description": "IATA code", "disabled": false },
+                { "key": "mode", "value": "from", "description": "from|to", "disabled": false },
+                { "key": "currency", "value": "{{currency}}", "disabled": false },
+                { "key": "locale", "value": "{{locale}}", "disabled": false }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('Has success=true', () => pm.expect(json).to.have.property('success', true));",
+                  "pm.test('Has data', () => pm.expect(json).to.have.property('data'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Popular routes to destination",
+          "request": {
+            "method": "GET",
+            "header": [ { "key": "Accept", "value": "application/json", "type": "text" } ],
+            "url": {
+              "raw": "{{cms_base_url}}/api/v1/travelpayouts/flights/directions?origin=CDG&mode=to&currency={{currency}}&locale={{locale}}",
+              "protocol": "http",
+              "host": ["{{cms_base_url}}"],
+              "path": ["api", "v1", "travelpayouts", "flights", "directions"],
+              "query": [
+                { "key": "origin", "value": "CDG", "disabled": false },
+                { "key": "mode", "value": "to", "disabled": false },
+                { "key": "currency", "value": "{{currency}}", "disabled": false },
+                { "key": "locale", "value": "{{locale}}", "disabled": false }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Travelpayouts Flights — Calendar",
+      "description": "Monthly price calendar.",
+      "item": [
+        {
+          "name": "Monthly price calendar",
+          "request": {
+            "method": "GET",
+            "header": [ { "key": "Accept", "value": "application/json", "type": "text" } ],
+            "url": {
+              "raw": "{{cms_base_url}}/api/v1/travelpayouts/flights/calendar?origin={{origin}}&destination={{destination}}&month=2026-02&currency={{currency}}&locale={{locale}}",
+              "protocol": "http",
+              "host": ["{{cms_base_url}}"],
+              "path": ["api", "v1", "travelpayouts", "flights", "calendar"],
+              "query": [
+                { "key": "origin", "value": "{{origin}}", "disabled": false },
+                { "key": "destination", "value": "{{destination}}", "disabled": false },
+                { "key": "month", "value": "2026-02", "disabled": false },
+                { "key": "currency", "value": "{{currency}}", "disabled": false },
+                { "key": "locale", "value": "{{locale}}", "disabled": false }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('Success true', () => pm.expect(json).to.have.property('success', true));",
+                  "pm.test('Data is array', () => pm.expect(json.data).to.be.an('array'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Travelpayouts Flights — Price Range",
+      "description": "Search flights within a price range.",
+      "item": [
+        {
+          "name": "Flights within price range",
+          "request": {
+            "method": "GET",
+            "header": [ { "key": "Accept", "value": "application/json", "type": "text" } ],
+            "url": {
+              "raw": "{{cms_base_url}}/api/v1/travelpayouts/flights/price-range?origin={{origin}}&destination={{destination}}&departDate={{departure_at}}&returnDate={{return_at}}&value_min=10000&value_max=100000&currency={{currency}}",
+              "protocol": "http",
+              "host": ["{{cms_base_url}}"],
+              "path": ["api", "v1", "travelpayouts", "flights", "price-range"],
+              "query": [
+                { "key": "origin", "value": "{{origin}}", "disabled": false },
+                { "key": "destination", "value": "{{destination}}", "disabled": false },
+                { "key": "departDate", "value": "{{departure_at}}", "disabled": false },
+                { "key": "returnDate", "value": "{{return_at}}", "disabled": true },
+                { "key": "value_min", "value": "10000", "description": "Min price", "disabled": false },
+                { "key": "value_max", "value": "100000", "description": "Max price", "disabled": false },
+                { "key": "currency", "value": "{{currency}}", "disabled": false }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('Prices within range', () => { (json.data || []).forEach(f => { pm.expect(f.price).to.be.at.least(10000); pm.expect(f.price).to.be.at.most(100000); }); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Travelpayouts Flights — City Directions (raw)",
+      "description": "Raw city-to-city directions from Travelpayouts API.",
+      "item": [
+        {
+          "name": "Raw city directions",
+          "request": {
+            "method": "GET",
+            "header": [ { "key": "Accept", "value": "application/json", "type": "text" } ],
+            "url": {
+              "raw": "{{cms_base_url}}/api/v1/travelpayouts/flights/city-directions?origin={{origin}}&currency={{currency}}",
+              "protocol": "http",
+              "host": ["{{cms_base_url}}"],
+              "path": ["api", "v1", "travelpayouts", "flights", "city-directions"],
+              "query": [
+                { "key": "origin", "value": "{{origin}}", "disabled": false },
+                { "key": "currency", "value": "{{currency}}", "disabled": false }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('Object keyed by IATA', () => pm.expect(Object.keys(json || {})).to.have.length.greaterThan(0));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Travelpayouts Flights — Special Offers",
+      "description": "Special flight offers and deals.",
+      "item": [
+        {
+          "name": "Flight special offers",
+          "request": {
+            "method": "GET",
+            "header": [ { "key": "Accept", "value": "application/json", "type": "text" } ],
+            "url": {
+              "raw": "{{cms_base_url}}/api/v1/travelpayouts/flights/special-offers?currency={{currency}}&locale={{locale}}",
+              "protocol": "http",
+              "host": ["{{cms_base_url}}"],
+              "path": ["api", "v1", "travelpayouts", "flights", "special-offers"],
+              "query": [
+                { "key": "currency", "value": "{{currency}}", "disabled": false },
+                { "key": "locale", "value": "{{locale}}", "disabled": false }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('Success true', () => pm.expect(json).to.have.property('success', true));",
+                  "pm.test('Offers array', () => pm.expect(json.data).to.be.an('array'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Travelpayouts Flights — Navigation Menu",
+      "description": "Flight navigation menu structure (countries → cities → airlines → airports → routes).",
+      "item": [
+        {
+          "name": "Full navigation menu",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json", "type": "text" },
+              { "key": "CF-IPCountry", "value": "RU", "type": "text", "description": "Cloudflare geolocation header (optional)" }
+            ],
+            "url": {
+              "raw": "{{cms_base_url}}/api/v1/travelpayouts/flights/navigation?currency={{currency}}&locale={{locale}}",
+              "protocol": "http",
+              "host": ["{{cms_base_url}}"],
+              "path": ["api", "v1", "travelpayouts", "flights", "navigation"],
+              "query": [
+                { "key": "currency", "value": "{{currency}}", "disabled": false },
+                { "key": "locale", "value": "{{locale}}", "disabled": false }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('Has countries', () => pm.expect(json.data?.countries?.length).to.be.greaterThan(0));",
+                  "pm.test('Has cities', () => pm.expect(json.data?.cities?.length).to.be.greaterThan(0));",
+                  "pm.test('Cache 24h', () => pm.expect(pm.response.headers.get('Cache-Control')).to.include('s-maxage=86400'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Navigation menu (geo-aware)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json", "type": "text" },
+              { "key": "CF-IPCountry", "value": "US", "type": "text", "description": "User country" }
+            ],
+            "url": {
+              "raw": "{{cms_base_url}}/api/v1/travelpayouts/flights/navigation?currency=usd&locale=en",
+              "protocol": "http",
+              "host": ["{{cms_base_url}}"],
+              "path": ["api", "v1", "travelpayouts", "flights", "navigation"],
+              "query": [
+                { "key": "currency", "value": "usd", "disabled": false },
+                { "key": "locale", "value": "en", "disabled": false }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('Success true', () => pm.expect(json).to.have.property('success', true));",
+                  "pm.test('Has countries', () => pm.expect(json.data?.countries).to.exist);"
                 ]
               }
             }
