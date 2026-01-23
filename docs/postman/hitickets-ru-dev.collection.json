@@ -364,6 +364,87 @@
           ]
         }
       ]
+    },
+    {
+      "name": "Travelpayouts Flights — Country Cards",
+      "description": "Popular destination countries enriched with images for flight bookings.",
+      "item": [
+        {
+          "name": "Country cards for popular directions",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json", "type": "text" }
+            ],
+            "url": {
+              "raw": "{{cms_base_url}}/api/v1/travelpayouts/country-cards?origin={{origin}}&locale={{locale}}&currency={{currency}}&limit=7",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3000",
+              "path": ["api", "v1", "travelpayouts", "country-cards"],
+              "query": [
+                { "key": "origin", "value": "{{origin}}", "description": "IATA code (optional, detected by geolocation)", "disabled": false },
+                { "key": "locale", "value": "{{locale}}", "description": "ru/en", "disabled": false },
+                { "key": "currency", "value": "{{currency}}", "description": "Currency code", "disabled": false },
+                { "key": "limit", "value": "7", "description": "Number of top destinations to analyze", "disabled": true }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('Success true', () => pm.expect(json).to.have.property('success', true));",
+                  "pm.test('Country cards array', () => pm.expect(json.data).to.be.an('array'));",
+                  "pm.test('Has country fields', () => { (json.data || []).forEach(card => { pm.expect(card).to.have.property('name'); pm.expect(card).to.have.property('isoCode'); pm.expect(card).to.have.property('image'); }); });",
+                  "pm.test('Cache 24h', () => pm.expect(pm.response.headers.get('Cache-Control')).to.include('s-maxage=86400'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Country cards (geo-aware)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json", "type": "text" },
+              { "key": "CF-IPCountry", "value": "US", "type": "text", "description": "User country for geolocation" }
+            ],
+            "url": {
+              "raw": "{{cms_base_url}}/api/v1/travelpayouts/country-cards?locale=en&currency=usd",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3000",
+              "path": ["api", "v1", "travelpayouts", "country-cards"],
+              "query": [
+                { "key": "locale", "value": "en", "disabled": false },
+                { "key": "currency", "value": "usd", "disabled": false }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('Has data', () => pm.expect(json).to.have.property('data'));",
+                  "pm.test('Meta includes origin', () => pm.expect(json.meta).to.have.property('origin'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
     }
   ]
 }
