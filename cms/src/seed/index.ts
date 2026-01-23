@@ -579,8 +579,10 @@ async function seedAirportsYandexCodes(payload: Payload): Promise<void> {
 					continue
 				}
 
+				const airportName = typeof airport.name === 'object' && airport.name ? (airport.name.ru || airport.name.en) : String(airport.name)
+
 				console.log(
-					`\n[${processed}/${airports.length}] Обрабатываю аэропорт ${airport.name?.ru || airport.name?.en} (${airport.iataCode})...`,
+					`\n[${processed}/${airports.length}] Обрабатываю аэропорт ${airportName} (${airport.iataCode})...`,
 				)
 
 				const yandexCode = await fetchYandexStationCode(airport.iataCode)
