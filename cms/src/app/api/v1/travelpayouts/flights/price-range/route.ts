@@ -18,6 +18,7 @@ export const dynamic = 'force-dynamic';
  * - departure_at: YYYY-MM или YYYY-MM-DD
  * - return_at: YYYY-MM или YYYY-MM-DD
  * - currency: RUB, USD, EUR (default: RUB)
+ * - locale: ru, en (default: ru)
  * - limit: number (default: 30)
  */
 export async function GET(request: NextRequest) {
@@ -56,6 +57,7 @@ export async function GET(request: NextRequest) {
     value_max: parseInt(valueMax, 10),
     one_way: searchParams.get('one_way') === 'true' ? true : undefined,
     direct: searchParams.get('direct') === 'true' ? true : undefined,
+    locale: searchParams.get('locale')?.toLowerCase(),
     currency: searchParams.get('currency') || 'RUB',
     limit: searchParams.get('limit') ? parseInt(searchParams.get('limit')!, 10) : 30,
   };

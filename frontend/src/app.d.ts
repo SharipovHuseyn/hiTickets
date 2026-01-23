@@ -9,6 +9,10 @@ declare global {
 				city: string | null;
 				country: string | null;
 			};
+			userPrefs: {
+				currency: string;
+				locale: string;
+			};
 		}
 		// interface PageData {}
 		// interface PageState {}

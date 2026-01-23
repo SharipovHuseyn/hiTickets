@@ -1,8 +1,9 @@
-import type { Currency } from './types';
+import type { Currency, Locale } from './types';
 
 // используется для хранения и оперирования показателем выбранной валюты
 
 export const activeCurrency = $state<{ value: Currency | undefined }>({ value: undefined });
+export const activeLocale = $state<{ value: Locale | undefined }>({ value: undefined });
 
 // ----- управления модальными окнами и состояниями ------
 

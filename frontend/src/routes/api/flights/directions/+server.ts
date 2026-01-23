@@ -6,7 +6,7 @@ import { getFlightDirections } from '$lib/server/cms/flights';
  * API endpoint для получения данных о рейсах
  * GET /api/flights/directions?origin=LED&mode=cheapest&destination=BUS&limit=10
  */
-export const GET: RequestHandler = async ({ url }) => {
+export const GET: RequestHandler = async ({ url, cookies }) => {
 	try {
 		// Валидация обязательных параметров
 		const origin = url.searchParams.get('origin');
@@ -22,6 +22,8 @@ export const GET: RequestHandler = async ({ url }) => {
 		const destination = url.searchParams.get('destination') || undefined;
 		const limit = parseInt(url.searchParams.get('limit') || '10');
 		const departDate = url.searchParams.get('departDate') || new Date().toISOString().split('T')[0];
+		const currency = url.searchParams.get('currency') || cookies.get('currency') || 'RUB';
+		const locale = url.searchParams.get('locale') || cookies.get('locale') || 'ru';
 
 		// Базовые параметры
 		const baseParams = {
@@ -29,7 +31,9 @@ export const GET: RequestHandler = async ({ url }) => {
 			destination,
 			departDate,
 			mode: 'from' as const,
-			limit
+			limit,
+			currency,
+			locale
 		};
 
 		// Параметры в зависимости от режима

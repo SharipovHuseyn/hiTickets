@@ -19,24 +19,19 @@
 	import * as Section from '$lib/components/Section';
 	import Breadcrumbs from '$lib/components/ui/Breadcrumbs.svelte';
 	import {
-		airlines,
-		airports,
 		blogCategories,
 		cardsData,
-		cities,
-		countries,
-		countryCards,
 		popularDirections,
 		qa,
-		routes,
 		seoDataFlights
 	} from '$lib/placeholder.data';
+	import type { PageData } from './$types';
+
+	const { data }: { data: PageData } = $props();
 
 	let visibleQuestion = $state<string | number | null>(null);
 	let popularRoutesFilter = $state<string | null>(null);
 	let blogArticlesFilter = $state<string | null>(null);
-
-	const flightNavItems = [countries, cities, airlines, airports, routes];
 
 </script>
 
@@ -89,8 +84,13 @@
 		<div
 			class=" tablet:gap-4 tablet:grid-cols-2 desktop:grid-cols-4 mb-2.5 grid grid-cols-1 gap-2.5"
 		>
-			{#each countryCards as card}
-				<CountryCard href="/" name={card.name} imgSrc={card.img} price={card.price} />
+			{#each data.countryCards as card}
+				<CountryCard
+					href={`/countries/${card.isoCode}/flights`}
+					name={card.name}
+					imgSrc={card.image ?? 'https://www.sourcesplash.com/i/random?q=city'}
+					price={card.price ? card.price.toLocaleString('ru-RU') : '0'}
+				/>
 			{/each}
 			<CountriesButton class="grow" href="/countries" />
 		</div>
@@ -173,7 +173,7 @@
 		<InfoBlockSEO title={seoDataFlights.title} content={seoDataFlights.content} subTitle={seoDataFlights.subTitle} />
 	</Section.Root>
 	<Section.Root aria-labelledby="title-flights-nav-block">
-		<FlightsNavigationBlock menuData={flightNavItems}/>
+		<FlightsNavigationBlock navigationData={data.flightNavigation}/>
 	</Section.Root>
 	<Section.Root className="mb-6.75">
 		<Breadcrumbs

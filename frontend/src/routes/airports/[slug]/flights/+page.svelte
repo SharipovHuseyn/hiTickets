@@ -1,4 +1,4 @@
-<script lang="ts">
+	<script lang="ts">
 	import { browser } from '$app/environment';
 	import type { NormalizedDirection } from '$lib/api/flights';
 	import { fetchFlightDirections } from '$lib/api/flights-client';
@@ -10,15 +10,7 @@
 	import * as Sections from '$lib/components/PremadeSections';
 	import * as Section from '$lib/components/Section';
 	import TicketPreviewItem from '$lib/components/TicketPreviewItem.svelte';
-	import {
-		airlines,
-		airports,
-		anchorsButtons,
-		cities,
-		countries,
-		routes,
-		seoDataAirportSherem
-	} from '$lib/placeholder.data';
+	import { anchorsButtons, seoDataAirportSherem } from '$lib/placeholder.data';
 	import { cn } from '$lib/utils';
 	import { getAirlineLogoUrl } from '$lib/utils/airline-logo';
 	import type { PageProps } from './$types';
@@ -26,8 +18,6 @@
 	const { data }: PageProps = $props();
 
 	let visibleCount = $state<number>(10);
-	let directFlightsVisibleCount = $state<number>(10);
-	const flightNavItems = [countries, cities, airlines, airports, routes];
 
 	// Защита от null
 	const airport = $derived(data.airport);
@@ -69,7 +59,9 @@
 			const result = await fetchFlightDirections({
 				origin: airport.iataCode,
 				mode,
-				destination: data.userGeo || undefined,
+				destination: data.userGeo?.iataCode || undefined,
+				currency: data.userPrefs?.currency,
+				locale: data.userPrefs?.locale,
 				limit: 10
 			});
 
@@ -101,7 +93,6 @@
 			<Section.NavGroup menuItems={anchorsButtons.airports} />
 			{#if airport}
 				<Section.TitleGroup
-					classContainer="mb-10"
 					title={`Онлайн табло аэропорта ${airport.name}: вылет и прилет`}
 					subtitle={`Здесь вы можете просмотреть актуальное расписание рейсов в ${airport.name} и из него. Узнайте точное время вылета и прилёта, сравните предложения разных авиакомпаний и спланируйте поездку заранее. Все данные обновляются в реальном времени, а подробная информация о задержках и отменах рейсов доступна на официальном сайте аэропорта.`}
 				/>
@@ -122,17 +113,18 @@
 			<Section.Root>
 				<h3 class="text-22 tablet:text-23 desktop:text-29 mb-5 text-center">
 					Авиабилеты из аэропорта {airport.name} ({airport.iataCode})
-					{#if data.userGeo}
-						в {data.userGeo}
+				{#if data.userGeo?.city}
+					в {data.userGeo.city}
 					{/if}
 				</h3>
-				<ul class="mb-7.5 flex max-w-full justify-center gap-2.5 overflow-x-auto">
+				<div class="mb-7.5 grid place-items-start tablet:place-items-center w-full overflow-x-auto">
+				<ul class="flex justify-center gap-2.5">
 					<li>
 						<button
 							type="button"
 							onclick={() => setMode('upcoming')}
 							class={cn(
-								'rounded-default transition-default px-4.5 h-10 border',
+								'rounded-default transition-default px-4.5 h-10 border whitespace-nowrap',
 								'hover:text-accent-blue hover:bg-selected-blue hover:border-blue-stroke',
 								currentMode === 'upcoming'
 									? 'border-blue-stroke bg-selected-blue text-accent-blue'
@@ -145,7 +137,7 @@
 							type="button"
 							onclick={() => setMode('cheapest')}
 							class={cn(
-								'rounded-default transition-default px-4.5 h-10 border',
+								'rounded-default transition-default px-4.5 h-10 border whitespace-nowrap',
 								'hover:text-accent-blue hover:bg-selected-blue hover:border-blue-stroke',
 								currentMode === 'cheapest'
 									? 'border-blue-stroke bg-selected-blue text-accent-blue'
@@ -158,7 +150,7 @@
 							type="button"
 							onclick={() => setMode('direct')}
 							class={cn(
-								'rounded-default transition-default px-4.5 h-10 border',
+								'rounded-default transition-default px-4.5 h-10 border whitespace-nowrap',
 								'hover:text-accent-blue hover:bg-selected-blue hover:border-blue-stroke',
 								currentMode === 'direct'
 									? 'border-blue-stroke bg-selected-blue text-accent-blue'
@@ -167,7 +159,7 @@
 						>
 					</li>
 				</ul>
-
+				</div>
 				{#if loading}
 					<!-- Loading spinner -->
 					<div class="flex items-center justify-center py-10">
@@ -295,7 +287,7 @@
 				<Sections.AirlinesFlyingTo
 					title={`Авиакомпании, летающие в аэропорт ${airport.name} (${airport.iataCode})`}
 					subtitle={`Долететь до ${airport.name} можно на рейсах более 36 авиакомпаний. Среди ведущих перевозчиков с прямым сообщением выделяются: Аэрофлот, Победа, Turkish Airlines и другие. Самый короткий перелёт по маршруту Череповец – Москва выполняет авиакомпания Аэрофлот, рейс D2 151. Самолёт Bombardier CRJ200 преодолевает расстояние между аэропортами примерно за 00:50 мин.`}
-					airlines={airlines.items}
+					airlines={data?.airlines?.items }
 				/>
 				<!-- Прямые рейсы ИЗ аэропорта -->
 				<Sections.DirectFlights
@@ -324,7 +316,7 @@
 				></PictureSeoBlock>
 			</Section.Root>
 		{/if}
-		<Sections.FlightsNavigationMenu menuData={flightNavItems} />
+		<Sections.FlightsNavigationMenu navigationData={data.flightNavigation} />
 		<Sections.Breadcrumbs
 			items={[
 				{ label: 'Главная', href: '/flights', current: false },

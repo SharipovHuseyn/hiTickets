@@ -20,16 +20,4 @@ export interface DayPrice {
  */
 export type FilterType = 'one-way' | 'round-trip' | 'direct-only';
 
-/**
- * Props for TicketsPriceCalendar component
- */
-export interface TicketsPriceCalendarProps {
-	/** Month name to display (e.g., "Август 2025") */
-	monthName: string;
-	/** Array of price data for each day */
-	prices?: DayPrice[];
-	/** Callback when next month button is clicked */
-	onNextMonth?: () => void;
-	/** Current filter selection */
-	filterType?: FilterType;
-}
+

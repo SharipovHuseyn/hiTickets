@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state';
+	import type { FlightNavigationData } from '$lib/server/cms/flights-types';
 	import type { Snippet } from 'svelte';
 	import { quintOut } from 'svelte/easing';
 	import { slide } from 'svelte/transition';
@@ -10,14 +11,68 @@
 	import IconArrowBottom from './icons/IconArrowBottom.svelte';
 	import IconArrowTopRight from './icons/IconArrowTopRight.svelte';
 
-	interface Props {
-		className?: string;
-		menuData: any[];
+	interface MenuSection {
+		title: string;
+		items: Array<{ url: string; title: string }>;
+		button: { label: string; url: string };
 	}
 
-	let { className, menuData }: Props = $props();
+	interface Props {
+		className?: string;
+		navigationData: FlightNavigationData | null;
+	}
+
+	let { className, navigationData }: Props = $props();
 
 	let selectedMenuItem = $state<string | null>(null);
+
+	// Формируем разделы меню из navigationData
+	const menuSections = $derived<MenuSection[]>(
+		navigationData
+			? [
+					{
+						title: 'Страны',
+						items: navigationData.countries.map((item) => ({
+							url: `/countries/${item.iataCode.toLowerCase()}/flights`,
+							title: item.name
+						})),
+						button: { label: 'Все страны', url: '/countries' }
+					},
+					{
+						title: 'Города',
+						items: navigationData.cities.map((item) => ({
+							url: `/cities/${item.iataCode.toLowerCase()}/flights`,
+							title: item.name
+						})),
+						button: { label: 'Все города', url: '/cities' }
+					},
+					{
+						title: 'Авиакомпании',
+						items: navigationData.airlines.map((item) => ({
+							url: `/airlines/${item.iataCode.toLowerCase()}/flights`,
+							title: item.name
+						})),
+						button: { label: 'Все авиакомпании', url: '/airlines' }
+					},
+					{
+						title: 'Аэропорты',
+						items: navigationData.airports.map((item) => ({
+							url: `/airports/${item.iataCode.toLowerCase()}/flights`,
+							title: item.name
+						})),
+						button: { label: 'Все аэропорты', url: '/airports' }
+					},
+					{
+						title: 'Популярные маршруты',
+						items: navigationData.routes.map((route) => ({
+							url: `/flights/routes/${route.origin.iataCode.toLowerCase()}-${route.destination.iataCode.toLowerCase()}`,
+							title: `${route.destination.name} — ${route.origin.name}`
+						})),
+						button: { label: 'Все маршруты', url: '/flights' }
+					}
+				]
+			: []
+	);
 
 </script>
 
@@ -30,11 +85,15 @@
 	<h2 id="title-flights-nav-block" class="desktop:pb-6.25 desktop:mb-6.25 desktop:border-b desktop:border-b-gray-border">
 		Навигация по авиаперелетам
 	</h2>
-	<div class="rounded-default desktop:flex-row desktop:gap-0 flex flex-col justify-between gap-2.5">
-		{#each menuData as menu}
-			{@render menuListTransformer(menu.title, menu.items, menu.button)}
-		{/each}
-	</div>
+	{#if menuSections.length > 0}
+		<div class="rounded-default desktop:flex-row desktop:gap-0 flex flex-col justify-between gap-2.5">
+			{#each menuSections as menu}
+				{@render menuListTransformer(menu.title, menu.items, menu.button)}
+			{/each}
+		</div>
+	{:else}
+		<p class="text-secondary-text">Загрузка данных навигации...</p>
+	{/if}
 </div>
 
 {#snippet menuListTransformer(

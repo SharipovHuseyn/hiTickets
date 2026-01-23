@@ -89,6 +89,7 @@ export interface FlightSearchParams {
 	departDate?: string;
 	returnDate?: string;
 	currency?: string;
+	locale?: 'ru' | 'en';
 	direct?: boolean;
 	oneWay?: boolean;
 	sorting?: 'price' | 'route' | 'distance_unit_price';
@@ -99,9 +100,12 @@ export interface DirectionsParams {
 	origin?: string;
 	destination?: string;
 	mode?: 'from' | 'to';
+	locale?: 'ru' | 'en';
 	currency?: string;
 	limit?: number;
 	direct?: boolean;
+	sorting?: 'price' | 'route';
+	departDate?: string;
 }
 
 export interface CalendarParams {
@@ -112,6 +116,7 @@ export interface CalendarParams {
 	min_trip_duration?: number;
 	max_trip_duration?: number;
 	currency?: string;
+	locale?: 'ru' | 'en';
 }
 
 export interface SpecialOffersParams {
@@ -129,5 +134,44 @@ export interface PriceRangeParams {
 	one_way?: boolean;
 	direct?: boolean;
 	currency?: string;
+	locale?: 'ru' | 'en';
 	limit?: number;
 }
+
+/**
+ * Элемент навигационного меню
+ */
+export interface NavigationMenuItem {
+	iataCode: string;
+	name: string;
+}
+
+/**
+ * Популярный маршрут с destination и origin
+ */
+export interface NavigationRoute {
+	destination: NavigationMenuItem;
+	origin: NavigationMenuItem;
+}
+
+/**
+ * Данные для навигационного меню FlightsNavigationMenu
+ */
+export interface FlightNavigationData {
+	countries: NavigationMenuItem[];
+	cities: NavigationMenuItem[];
+	airlines: NavigationMenuItem[];
+	airports: NavigationMenuItem[];
+	routes: NavigationRoute[]; // Маршруты с destination и origin
+}
+
+/**
+ * Параметры для получения данных навигационного меню
+ */
+export interface NavigationParams {
+	origin?: string;
+	currency?: string;
+	locale?: 'ru' | 'en';
+	limit?: number;
+}
+

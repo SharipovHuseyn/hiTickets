@@ -34,6 +34,7 @@ export const load: PageServerLoad = async ({ params, url, locals }) => {
 	// Получаем геолокацию пользователя из locals (установлено в hooks)
 	const userGeo = locals.userGeo.iataCode;
 	const userGeoCity = locals.userGeo.city;
+	const { currency, locale } = locals.userPrefs;
 	console.log('[FLIGHTS] User geolocation from locals:', userGeo);
 
 	// Получаем название города пользователя из CMS, если не указано
@@ -61,6 +62,8 @@ export const load: PageServerLoad = async ({ params, url, locals }) => {
 		destination: userGeo || undefined,
 		departDate: today,
 		mode: 'from' as const,
+		currency,
+		locale,
 		limit
 	};
 
@@ -103,6 +106,8 @@ export const load: PageServerLoad = async ({ params, url, locals }) => {
 			departDate: today,
 			mode: 'from' as const,
 			direct: true,
+			currency,
+			locale,
 			limit: 10
 		};
 		directFlights = await getFlightDirections(directParams);
@@ -119,6 +124,7 @@ export const load: PageServerLoad = async ({ params, url, locals }) => {
 		directFlights,
 		filters: { mode, limit },
 		userGeo,
+		userPrefs: locals.userPrefs,
 		searchFormData
 	};
 };

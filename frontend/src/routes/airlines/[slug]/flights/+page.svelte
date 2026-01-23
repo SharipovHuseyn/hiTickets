@@ -8,15 +8,7 @@
 	import MainRoot from '$lib/components/MainRoot.svelte';
 	import SearchTicketsButton from '$lib/components/SearchTicketsButton.svelte';
 	import * as Section from '$lib/components/Section';
-	import {
-		airlines,
-		airports,
-		anchorsButtons,
-		cities,
-		countries,
-		routes,
-		seoDataFlights
-	} from '$lib/placeholder.data';
+	import { anchorsButtons, seoDataFlights } from '$lib/placeholder.data';
 	import type { PageData } from './$types';
 
 	interface Props {
@@ -26,8 +18,6 @@
 	let { data }: Props = $props();
 
 	let selectedButtonState = $state<string>('direct-flight');
-
-	const flightNavItems = [countries, cities, airlines, airports, routes];
 </script>
 
 <svelte:boundary>
@@ -37,11 +27,11 @@
 	<MainRoot>
 		<Section.Root class="mb-7.5">
 			<Section.NavGroup menuItems={anchorsButtons.airlines} />
-			<Section.TitleGroup title={`Билеты на самолеты ${data.airline.name}`} />
+			<Section.TitleGroup title={`Билеты на самолеты ${data.airline?.name}`} />
 			<p class="p3 max-w-2/3 mt-5 mx-auto text-center">
-				Выбирайте авиабилеты {data.airline.name} онлайн — прямые рейсы и маршруты с пересадками доступны
+				Выбирайте авиабилеты {data.airline?.name} онлайн — прямые рейсы и маршруты с пересадками доступны
 				ниже. Сравните цены, время в пути и выберите оптимальный вариант перелёта без комиссии. При необходимости
-				вы можете оформить покупку билетов на официальном сайте {data.airline.name} на русском языке
+				вы можете оформить покупку билетов на официальном сайте {data.airline?.name} на русском языке
 				или связаться с поддержкой по контактам ниже.
 			</p>
 			<div class="flex justify-center gap-2.5 mt-5">
@@ -103,7 +93,7 @@
 			></MainPageSeoBlock>
 		</Section.Root>
 		<Section.Root>
-			<FlightsNavigationBlock menuData={flightNavItems}></FlightsNavigationBlock>
+			<FlightsNavigationBlock navigationData={data.flightNavigation}></FlightsNavigationBlock>
 		</Section.Root>
 		<Section.Root className="mb-6.75">
 			<Breadcrumbs

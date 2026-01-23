@@ -10,7 +10,7 @@ import IconUZS from '$lib/assets/figma/flags/UZ.svelte';
 
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
-import type { Currency } from './types';
+import type { Currency, Locale } from './types';
 
 export function cn(...inputs: ClassValue[]) {
 	return twMerge(clsx(inputs));
@@ -34,7 +34,17 @@ export const currencyData: Currency[] = [
 
 export const initialCurrency: Currency = { name: 'Российский рубль', code: 'RUB', Icon: IconRUB };
 
+// ----- LOCALE DATA -----
+
+export const languageData: Locale[] = [
+	{ name: 'Русский', code: 'ru' },
+	{ name: 'English', code: 'en' }
+];
+
+export const initialLocale: Locale = { name: 'Русский', code: 'ru' };
+
 const storagePrefix = '@hitickets';
 export const localStorageKeys = {
-	currency: storagePrefix + '/active-currency'
+	currency: storagePrefix + '/active-currency',
+	locale: storagePrefix + '/active-locale'
 };

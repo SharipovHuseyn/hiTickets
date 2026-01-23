@@ -1,22 +1,40 @@
 import { getUserGeolocation } from '$lib/server/geo';
+import { getFlightNavigationData } from '$lib/server/cms/flights';
 import type { LayoutServerLoad } from './$types';
 
 /**
  * Root layout server load - выполняется один раз при загрузке приложения
  * Получает геолокацию пользователя через cookie или определяет заново
+ * Загружает данные для навигационного меню FlightsNavigationMenu
  */
 export const load: LayoutServerLoad = async ({ request, cookies }) => {
-	// Попытка прочитать из cookie (установленного при предыдущем визите)
-	let userGeoCode = cookies.get('userGeo');
+	// Попытка прочитать geo информацию из cookie
+	const userGeoRaw = cookies.get('userGeo');
+	let userGeo = null;
+
+	if (userGeoRaw) {
+		try {
+			userGeo = JSON.parse(userGeoRaw);
+			console.log('[+layout.server] Using cached userGeo from cookie:', userGeo);
+		} catch (e) {
+			console.error('[+layout.server] Failed to parse userGeo cookie:', e);
+		}
+	}
 
 	// Если cookie нет - определить геолокацию и установить cookie
-	if (!userGeoCode) {
+	if (!userGeo) {
 		console.log('[+layout.server] No userGeo cookie, determining geolocation...');
 
 		const geo = await getUserGeolocation(request);
 
+		userGeo = {
+			iataCode: geo.iataCode,
+			city: geo.city,
+			country: geo.country
+		};
+
 		// Установить cookie для последующих запросов
-		cookies.set('userGeo', geo.iataCode, {
+		cookies.set('userGeo', JSON.stringify(userGeo), {
 			path: '/',
 			maxAge: 3600, // 1 час
 			httpOnly: false, // Доступно в JavaScript
@@ -24,53 +42,47 @@ export const load: LayoutServerLoad = async ({ request, cookies }) => {
 			secure: process.env.NODE_ENV === 'production'
 		});
 
-		// Также сохраняем полную информацию
-		cookies.set(
-			'userGeoFull',
-			JSON.stringify({
-				iataCode: geo.iataCode,
-				city: geo.city,
-				country: geo.country
-			}),
-			{
-				path: '/',
-				maxAge: 3600,
-				httpOnly: false,
-				sameSite: 'lax',
-				secure: process.env.NODE_ENV === 'production'
-			}
-		);
-
-		userGeoCode = geo.iataCode;
-
 		console.log('[+layout.server] Geolocation determined:', {
-			iataCode: geo.iataCode,
-			city: geo.city,
-			country: geo.country,
+			...userGeo,
 			detected: geo.detected,
 			method: geo.method
 		});
-	} else {
-		console.log('[+layout.server] Using cached userGeo from cookie:', userGeoCode);
 	}
 
-	// Получить полную информацию из cookie userGeoFull
-	const userGeoFullRaw = cookies.get('userGeoFull');
-	let userGeoFull = null;
+	// Загрузить данные для навигационного меню
+	let flightNavigation = null;
+	try {
+		console.log('[+layout.server] Fetching flight navigation data for origin:', userGeo.iataCode);
+		const navigationResponse = await getFlightNavigationData({
+			origin: userGeo.iataCode,
+			locale: 'ru',
+			currency: 'RUB',
+			limit: 7
+		});
 
-	if (userGeoFullRaw) {
-		try {
-			userGeoFull = JSON.parse(userGeoFullRaw);
-		} catch (e) {
-			console.error('[+layout.server] Failed to parse userGeoFull cookie:', e);
+		if (navigationResponse.success && navigationResponse.data) {
+			flightNavigation = navigationResponse.data;
+			console.log('[+layout.server] Flight navigation data loaded:', {
+				countries: flightNavigation.countries.length,
+				cities: flightNavigation.cities.length,
+				airlines: flightNavigation.airlines.length,
+				airports: flightNavigation.airports.length,
+				routes: flightNavigation.routes.length
+			});
+		} else {
+			console.error('[+layout.server] Failed to load flight navigation:', navigationResponse.error);
 		}
+	} catch (error) {
+		console.error('[+layout.server] Error loading flight navigation:', error);
 	}
 
 	return {
 		userGeo: {
-			iataCode: userGeoCode,
-			city: userGeoFull?.city || null,
-			country: userGeoFull?.country || null
-		}
+			iataCode: userGeo.iataCode,
+			city: userGeo.city,
+			country: userGeo.country
+		},
+		flightNavigation
 	};
 };
+

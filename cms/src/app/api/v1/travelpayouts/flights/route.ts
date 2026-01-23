@@ -15,6 +15,7 @@ export const dynamic = 'force-dynamic';
  * - departDate: YYYY-MM-DD или YYYY-MM
  * - returnDate: YYYY-MM-DD или YYYY-MM
  * - currency: RUB, USD, EUR (default: RUB)
+ * - locale: ru, en (default: ru)
  * - direct: true/false
  * - oneWay: true/false
  * - sorting: price | route | distance_unit_price (default: price)
@@ -45,6 +46,7 @@ export async function GET(request: NextRequest) {
     departure_at: searchParams.get('departDate') || undefined,
     return_at: searchParams.get('returnDate') || undefined,
     currency: searchParams.get('currency') || 'RUB',
+    market: searchParams.get('locale')?.toLowerCase(),
     direct: searchParams.get('direct') === 'true' ? true : undefined,
     one_way: searchParams.get('oneWay') === 'true' ? true : undefined,
     sorting: (searchParams.get('sorting') as 'price' | 'route' | 'distance_unit_price') || 'price',

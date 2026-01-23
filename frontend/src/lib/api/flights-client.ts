@@ -9,6 +9,8 @@ export interface FlightDirectionsParams {
 	origin: string;
 	mode: 'upcoming' | 'cheapest' | 'direct';
 	destination?: string;
+	currency?: string;
+	locale?: string;
 	limit?: number;
 	departDate?: string;
 }
@@ -40,8 +42,8 @@ const flightsCache = createCache<FlightDirectionsResponse>({
  * Генерирует ключ кеша на основе параметров
  */
 function getCacheKey(params: FlightDirectionsParams): string {
-	const { origin, mode, destination, limit, departDate } = params;
-	return `${origin}:${mode}:${destination || 'any'}:${limit || 10}:${departDate || 'today'}`;
+	const { origin, mode, destination, limit, departDate, currency, locale } = params;
+	return `${origin}:${mode}:${destination || 'any'}:${limit || 10}:${departDate || 'today'}:${currency || 'RUB'}:${locale || 'ru'}`;
 }
 
 /**
@@ -71,6 +73,8 @@ export async function fetchFlightDirections(
 		origin: params.origin,
 		mode: params.mode,
 		...(params.destination && { destination: params.destination }),
+		...(params.currency && { currency: params.currency }),
+		...(params.locale && { locale: params.locale }),
 		...(params.limit && { limit: params.limit.toString() }),
 		...(params.departDate && { departDate: params.departDate })
 	});

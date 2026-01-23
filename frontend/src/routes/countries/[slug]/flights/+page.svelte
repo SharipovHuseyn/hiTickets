@@ -12,13 +12,12 @@
 	import * as Section from '$lib/components/Section';
 	import TicketPreviewItem from '$lib/components/TicketPreviewItem.svelte';
 	import TicketsPriceCalendar from '$lib/components/TicketsPriceCalendar.svelte';
-	import { airlines, airports, anchorsButtons, cities, countries, routes } from '$lib/placeholder.data';
+	import { anchorsButtons } from '$lib/placeholder.data';
 	import { cn } from '$lib/utils';
 	import { getAirlineLogoUrl } from '$lib/utils/airline-logo';
 	import type { PageProps } from './$types';
 
 	const { data }: PageProps = $props();
-	const flightNavItems = [countries, cities, airlines, airports, routes];
 
 	// Защита от null
 	const slug = $derived(data.slug);
@@ -65,8 +64,10 @@
 			const result = await fetchFlightDirections({
 				origin: country.isoCode, // IATA код страны (RU, US и т.д.)
 				mode,
-				destination: typeof data.userGeo === 'string' ? data.userGeo : undefined, // Ensure destination is a valid string
-				limit: 10
+				destination: data.userGeo?.iataCode || undefined,
+				limit: 10,
+				currency: data.userPrefs?.currency,
+				locale: data.userPrefs?.locale,
 			});
 
 			// Обновляем данные
@@ -90,12 +91,6 @@
 		}
 	}
 
-	// Fallback для no-JS: обычные ссылки
-	function getFallbackHref(mode: 'upcoming' | 'cheapest' | 'direct'): string {
-		const url = new URL(window.location.href);
-		url.searchParams.set('mode', mode);
-		return url.toString();
-	}
 </script>
 
 <svelte:boundary onerror={(error) => console.error(error)}>
@@ -103,18 +98,18 @@
 		<Section.Root className="grid grid-cols-1">
 			<Section.NavGroup menuItems={anchorsButtons.countries} />
 			{#if country}
-				<Section.TitleGroup classDiv="mb-10 mx-auto" title={`Цены на авиабилеты в ${country.name}`} />
+				<Section.TitleGroup classContainer="mb-10 mx-auto" title={`Цены на авиабилеты в ${country.name}`} />
 			{/if}
 		</Section.Root>
 		<Section.Root>
-			<TicketsPriceCalendar monthName={''}></TicketsPriceCalendar>
+			<TicketsPriceCalendar monthName={'Январь 2026'}></TicketsPriceCalendar>
 		</Section.Root>
 		{#if country}
 			<Section.Root>
 				<h3 class="text-22 tablet:text-23 desktop:text-29 mb-5 text-center">
 					Авиабилеты из {country.name} ({country.isoCode})
-					{#if data.userGeo}
-						в {data.userGeo}
+					{#if data.userGeo?.city}
+						в {data.userGeo.city}
 					{/if}
 				</h3>
 				<ul class="mb-7.5 flex max-w-full justify-center gap-2.5 overflow-x-auto">
@@ -343,7 +338,7 @@
 
 		<!-- SEO блок для страны -->
 		<Section.Root>
-			<FlightsNavigationBlock menuData={flightNavItems} />
+			<FlightsNavigationBlock navigationData={data.flightNavigation} />
 		</Section.Root>
 		<Section.Root className="mb-6.75">
 			<Breadcrumbs

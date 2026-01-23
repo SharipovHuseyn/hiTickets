@@ -161,6 +161,28 @@ export const Countries: CollectionConfig = {
       ],
     },
 
+    // Связи с другими коллекциями
+    {
+      name: 'cities',
+      type: 'relationship',
+      relationTo: 'cities',
+      label: 'Города в стране',
+      admin: {
+        description: 'Все города, принадлежащие этой стране',
+      },
+      hasMany: true,
+    },
+    {
+      name: 'airports',
+      type: 'relationship',
+      relationTo: 'airports',
+      label: 'Аэропорты в стране',
+      admin: {
+        description: 'Все аэропорты, расположенные в этой стране',
+      },
+      hasMany: true,
+    },
+
     // Медиа и флаги
     {
       name: 'media',

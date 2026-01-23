@@ -2,6 +2,7 @@
 	import type { Component, Snippet } from 'svelte';
 	import StatGridItem from '../StatsGrid/StatGridItem.svelte';
 	import * as Section from '$lib/components/Section';
+	import { cn } from '$lib/utils';
 
 	interface Props {
 		title: string;
@@ -13,11 +14,21 @@
 </script>
 
 <Section.Root className="bg-white rounded-default px-11.25 py-10">
-	<Section.TitleGroup {title} {subtitle} classTitle="mb-5" />
+	<Section.TitleGroup {title} {subtitle} />
 
-	<div class="desktop:grid desktop:grid-cols-4 grid grid-cols-1 tablet:grid-cols-2 gap-8">
+	<div
+		class={cn(
+			'desktop:grid tablet:grid-cols-2 desktop:grid-cols-4 grid grid-cols-1 gap-8',
+			items.length < 4 && 'desktop:grid-cols-3'
+		)}
+	>
 		{#each items as item, i}
-			<StatGridItem Icon={item.Icon} title={item.title} subtitle={item.subtitle} />
+			<StatGridItem
+				Icon={item.Icon}
+				title={item.title}
+				subtitle={item.subtitle}
+				className="flex-1"
+			/>
 		{/each}
 	</div>
 </Section.Root>

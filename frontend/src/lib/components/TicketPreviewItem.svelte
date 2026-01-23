@@ -71,7 +71,7 @@
 
 <div
 	class={cn(
-		'p-7.5 rounded-default relative flex overflow-hidden bg-white',
+		'tablet:p-7.5 p-3.5 rounded-default relative flex flex-col desktop:flex-row overflow-hidden bg-white',
 		variant === 'bordered' && 'border-gray-82/20 border'
 	)}
 >
@@ -84,64 +84,80 @@
 	{#if isLongLayover}
 		{@render badgeLongOver('bottom-left')}
 	{/if}
-	<div class="w-1/7 flex flex-col">
-		{#if imgUrl}
-			<img src={imgUrl} alt={airline} class="mb-2.5 h-12 w-12 object-contain" />
-		{:else}
-			<span>ЛОГО</span>
-		{/if}
-		<div class="text-sm">
-			<span class="font-medium">{airline}</span>
-			<span class="text-gray-500">{iataCode}</span>
-		</div>
-	</div>
-	<div class="me-10 flex grow flex-col">
-		<div class="text-29 border-b-gray-82/20 grid grid-cols-1 justify-between font-medium">
-			<!-- START TIME - END TIME -->
-			<div class="-mb-3 flex justify-between text-3xl font-semibold">
-				<span>{start.time}</span>
-				<span>{end.time}</span>
+
+	<div class="flex w-full justify-between mb-7 
+	tablet:mb-9 tablet:grid tablet:grid-cols-[0.2fr_1fr] 
+	desktop:grid-cols-[0.3fr_1fr] desktop:mb-0 
+	flex-col
+	">
+		<!-- Airline Logo and Info -->
+		<div class="flex items-center gap-2.5 mb-7 tablet:mb-0">
+			{#if imgUrl}
+				<img src={imgUrl} alt={airline} class="mb-2.5 h-12 w-12 object-contain" />
+			{:else}
+				<span>ЛОГО</span>
+			{/if}
+			<div class="flex flex-col gap-0.5 text-sm">
+				<span class="font-medium">{airline}</span>
+				<span class="text-gray-500">{iataCode}</span>
 			</div>
-			<!-- TIMELINE -->
-			<div class="flex flex-col items-center justify-center gap-0.5 text-gray-500">
-				<span class="text-base">{formattedDuration}</span>
-				<div class="timeline">
-					<div class="timeline__track"></div>
+		</div>
+		<!-- Flight Time and Details -->
+		<div class="desktop:me-14 flex grow flex-col">
+			<div class="text-29 border-b-gray-82/20 grid grid-cols-1 justify-between font-medium">
+				<!-- START TIME - END TIME -->
+				<div class="-mb-3 flex justify-between text-[19px] desktop:text-3xl font-semibold">
+					<span>{start.time}</span>
+					<span>{end.time}</span>
 				</div>
-				<span class=" text-xs">{transfersText} | {tripClassText}</span>
+				<!-- TIMELINE -->
+				<div class="flex flex-col items-center justify-center gap-0.5 text-gray-500">
+					<span class="desktop:text-base text-xs">{formattedDuration}</span>
+					<div class="timeline">
+						<div class="timeline__track"></div>
+					</div>
+					<span class="text-xs">{transfersText} | {tripClassText}</span>
+				</div>
+			</div>
+			<div class="flex justify-between text-gray-500 desktop:text-base text-xs">
+				<span
+					>{new Date(start.date).toLocaleDateString('ru-RU', {
+						day: 'numeric',
+						month: 'long',
+						weekday: 'short'
+					})}</span
+				>
+				<span
+					>{new Date(end.date).toLocaleDateString('ru-RU', {
+						day: 'numeric',
+						month: 'long',
+						weekday: 'short'
+					})}</span
+				>
+			</div>
+			<div class="flex justify-between desktop:text-sm text-xs">
+				<span>{start.city}, <span class="text-gray-500">{start.airport}</span></span>
+				<span>{end.city}, <span class="text-gray-500">{end.airport}</span></span>
 			</div>
 		</div>
-		<div class="flex justify-between text-gray-500">
-			<span
-				>{new Date(start.date).toLocaleDateString('ru-RU', {
-					day: 'numeric',
-					month: 'long',
-					weekday: 'short'
-				})}</span
-			>
-			<span
-				>{new Date(end.date).toLocaleDateString('ru-RU', {
-					day: 'numeric',
-					month: 'long',
-					weekday: 'short'
-				})}</span
-			>
-		</div>
-		<div class="flex justify-between text-sm">
-			<span>{start.city}, <span class="text-gray-500">{start.airport}</span></span>
-			<span>{end.city}, <span class="text-gray-500">{end.airport}</span></span>
-		</div>
 	</div>
-	<div class="border-l-gray-82/20 w-2/7 grid grid-cols-1 justify-items-end border-l">
-		<div>
-			<span class="text-28 font-medium"
+	<!-- Price and Buy Button -->
+	<div
+		class="
+		desktop:border-l-gray-82/20 desktop:w-2/7 desktop:border-l desktop:grid-cols-1 desktop:pl-10
+		tablet:grid tablet:grid-cols-[0.2fr_1fr] tablet:justify-items-end
+		flex justify-between
+		"
+	>
+		<div class="tablet:justify-self-start desktop:justify-self-end grid place-items-center">
+			<span class="text-lg tablet:text-28 font-medium whitespace-nowrap"
 				>от {price.toLocaleString('ru-RU')}
 				{currencyData.find((c) => c.code === activeCurrency.value?.code)?.symbol}</span
 			>
 		</div>
-		<div class="flex items-end gap-2">
+		<div class="flex items-end gap-2 tablet:flex-1 tablet:w-full">
 			<InfoButton />
-			<SearchTicketsButton href={bookingUrl} className="h-[37px] tablet:h-12.5 desktop:h-12.5"
+			<SearchTicketsButton href={bookingUrl} className="h-9.25 tablet:h-12.5 desktop:h-12.5 tablet:w-full w-[136px]"
 				>Найти билеты</SearchTicketsButton
 			>
 		</div>
@@ -176,10 +192,10 @@
 			'py-1.25 absolute z-10 bg-yellow-500 px-5 text-xs font-medium text-white',
 			variant === 'red' && 'bg-red-500',
 			variant === 'green' && 'bg-green-500',
-			position === 'top-right' && 'rounded-bl-default end-2.5 top-2.5',
-			position === 'top-left' && 'rounded-br-default start-0 top-0',
-			position === 'bottom-right' && 'rounded-tl-default bottom-2.5 end-2.5',
-			position === 'bottom-left' && 'rounded-tr-default bottom-2.5 start-2.5'
+			position === 'top-right' && 'tablet:rounded-bl-default rounded-bl-default end-0 top-0',
+			position === 'top-left' && 'tablet:rounded-br-default rounded-bl-default tablet:start-0 top-0 end-0',
+			position === 'bottom-right' && 'tablet:rounded-tl-default tablet:bottom-0 tablet:end-0',
+			position === 'bottom-left' && 'rounded-tr-default tablet:bottom-0 tablet:start-0'
 		)}
 	>
 		{name}

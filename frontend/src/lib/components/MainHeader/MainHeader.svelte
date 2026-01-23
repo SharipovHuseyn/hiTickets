@@ -168,4 +168,3 @@
 	</a>
 {/snippet}
 
-<!-- styles moved inline to Tailwind utility classes -->

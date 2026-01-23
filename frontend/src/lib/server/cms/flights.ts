@@ -5,7 +5,9 @@ import type {
 	CalendarParams,
 	CalendarPrice,
 	DirectionsParams,
+	FlightNavigationData,
 	FlightSearchParams,
+	NavigationParams,
 	NormalizedDirection,
 	NormalizedFlight,
 	PriceRangeParams,
@@ -24,7 +26,7 @@ async function fetchFlightsApi<T>(
 	endpoint: string,
 	params?: Record<string, string | number | boolean | undefined>
 ): Promise<ApiResponse<T>> {
-	const url = new URL(`${CMS_URL}/api/travelpayouts${endpoint}`);
+	const url = new URL(`${CMS_URL}/api/v1/travelpayouts${endpoint}`);
 
 	if (params) {
 		Object.entries(params).forEach(([key, value]) => {
@@ -116,3 +118,25 @@ export async function searchByPriceRange(
 ): Promise<ApiResponse<NormalizedFlight[]>> {
 	return fetchFlightsApi<NormalizedFlight[]>('/flights/price-range', params);
 }
+
+/**
+ * Получить данные для навигационного меню
+ * Возвращает популярные направления, страны, города, авиакомпании, аэропорты и маршруты
+ * Кеширование: 24 часа на стороне CMS
+ */
+export async function getFlightNavigationData(
+	params?: NavigationParams
+): Promise<
+	ApiResponse<FlightNavigationData> & {
+		meta?: {
+			origin: string;
+			detectedOrigin: boolean;
+			locale: string;
+			currency: string;
+			limit: number;
+		};
+	}
+> {
+	return fetchFlightsApi('/flights/navigation', params);
+}
+

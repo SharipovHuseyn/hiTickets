@@ -10,6 +10,29 @@ export const Cities: CollectionConfig = {
 	access: {
 		read: () => true,
 	},
+	hooks: {
+		// Автоматическая привязка country по countryCode
+		beforeChange: [
+			async ({ data, req }) => {
+				// Привязываем country по countryCode
+				if (data.countryCode && !data.country) {
+					const countryResult = await req.payload.find({
+						collection: 'countries',
+						where: {
+							isoCode: { equals: data.countryCode },
+						},
+						limit: 1,
+					})
+					if (countryResult.docs.length > 0) {
+						data.country = countryResult.docs[0].id
+						console.log(`🔗 Привязана страна ${data.countryCode} → ${countryResult.docs[0].name}`)
+					}
+				}
+
+				return data
+			},
+		],
+	},
 	fields: [
 		// Основная информация
 		{
@@ -47,9 +70,13 @@ export const Cities: CollectionConfig = {
 		},
 		{
 			name: 'country',
-			type: 'text',
+			type: 'relationship',
+			relationTo: 'countries',
 			label: 'Страна',
-			localized: true,
+			required: false,
+			admin: {
+				description: 'Связь с коллекцией Countries. Автоматически устанавливается по countryCode',
+			},
 		},
 		{
 			name: 'countryCode',
@@ -89,6 +116,16 @@ export const Cities: CollectionConfig = {
 					},
 				},
 			],
+		},
+		{
+			name: 'airports',
+			type: 'relationship',
+			relationTo: 'airports',
+			label: 'Аэропорты города',
+			admin: {
+				description: 'Все аэропорты, расположенные в этом городе',
+			},
+			hasMany: true,
 		},
 		{
 			name: 'hasFlightableAirport',

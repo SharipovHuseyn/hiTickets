@@ -26,19 +26,10 @@ export const GET: RequestHandler = async ({ request, cookies }) => {
 	try {
 		const geo = await getUserGeolocation(request);
 
-		// Установить cookie для последующих запросов
+		// Установить cookie с geo информацией
 		// httpOnly: false - доступно в JavaScript для client-side навигации
-		cookies.set('userGeo', geo.iataCode, {
-			path: '/',
-			maxAge: 3600, // 1 час
-			httpOnly: false,
-			sameSite: 'lax',
-			secure: process.env.NODE_ENV === 'production'
-		});
-
-		// Также сохраняем полную информацию в отдельный cookie (опционально)
 		cookies.set(
-			'userGeoFull',
+			'userGeo',
 			JSON.stringify({
 				iataCode: geo.iataCode,
 				city: geo.city,
@@ -46,7 +37,7 @@ export const GET: RequestHandler = async ({ request, cookies }) => {
 			}),
 			{
 				path: '/',
-				maxAge: 3600,
+				maxAge: 3600, // 1 час
 				httpOnly: false,
 				sameSite: 'lax',
 				secure: process.env.NODE_ENV === 'production'
