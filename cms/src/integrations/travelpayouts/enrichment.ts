@@ -48,6 +48,33 @@ export interface EnrichedDirection extends Omit<NormalizedDirection, 'origin' | 
 }
 
 /**
+ * Обогащённая информация о стране
+ */
+export interface EnrichedCountry {
+  code: string
+  name: string | null
+}
+
+/**
+ * Элемент навигационного меню
+ */
+export interface NavigationMenuItem {
+  iataCode: string
+  name: string
+}
+
+/**
+ * Данные для навигационного меню FlightsNavigationMenu
+ */
+export interface FlightNavigationData {
+  countries: NavigationMenuItem[]
+  cities: NavigationMenuItem[]
+  airlines: NavigationMenuItem[]
+  airports: NavigationMenuItem[]
+  routes: NavigationMenuItem[]
+}
+
+/**
  * Кэш для запросов к БД (в рамках одного запроса)
  */
 interface EnrichmentCache {
@@ -343,3 +370,176 @@ export async function enrichDirections(
 
   return enrichedDirections
 }
+
+/**
+ * Создать данные для навигационного меню из популярных направлений
+ * Извлекает уникальные страны, города, авиакомпании, аэропорты и маршруты
+ */
+export async function buildFlightNavigationData(
+  payload: Payload,
+  directions: NormalizedFlight[],
+  locale: string = 'ru',
+  limit: number = 7,
+): Promise<FlightNavigationData> {
+  console.log('[NAVIGATION] Building flight navigation data for', directions.length, 'directions')
+
+  // Собираем уникальные коды
+  const uniqueOrigins = new Set<string>()
+  const uniqueDestinations = new Set<string>()
+  const uniqueAirlines = new Set<string>()
+  const uniqueOriginAirports = new Set<string>()
+  const uniqueDestinationAirports = new Set<string>()
+
+  directions.forEach((flight) => {
+    uniqueOrigins.add(flight.origin)
+    uniqueDestinations.add(flight.destination)
+    if (flight.airline) uniqueAirlines.add(flight.airline)
+    if (flight.originAirport) uniqueOriginAirports.add(flight.originAirport)
+    if (flight.destinationAirport) uniqueDestinationAirports.add(flight.destinationAirport)
+  })
+
+  // Для корректного построения стран и маршрутов нужно иметь данные как по origin, так и по destination
+  const allCityCodes = new Set<string>([...uniqueOrigins, ...uniqueDestinations])
+
+  console.log('[NAVIGATION] Unique origins:', uniqueOrigins.size)
+  console.log('[NAVIGATION] Unique destinations:', uniqueDestinations.size)
+  console.log('[NAVIGATION] Unique airlines:', uniqueAirlines.size)
+  console.log('[NAVIGATION] Unique airports:', uniqueOriginAirports.size + uniqueDestinationAirports.size)
+
+  // Получаем полные данные городов (с populate для country)
+  const citiesData = await payload.find({
+    collection: 'cities',
+    where: {
+      iataCode: { in: Array.from(allCityCodes) },
+    },
+    limit: allCityCodes.size,
+    locale,
+    depth: 2, // Загружаем связанные данные country
+  })
+
+  console.log('[NAVIGATION] Loaded cities:', citiesData.docs.length)
+
+  // Собираем уникальные страны из загруженных городов
+  const countriesMap = new Map<string, { name: string; iataCode: string }>()
+  const citiesMap = new Map<string, { name: string; countryCode: string }>()
+
+  citiesData.docs.forEach((city) => {
+    if (city.iataCode && city.name) {
+      citiesMap.set(city.iataCode, {
+        name: city.name,
+        countryCode: city.countryCode || '',
+      })
+
+      // Если есть связанная страна
+      if (city.country && typeof city.country === 'object' && 'isoCode' in city.country && 'name' in city.country) {
+        const countryData = city.country as { isoCode: string; name: string }
+        if (countryData.isoCode && countryData.name) {
+          countriesMap.set(countryData.isoCode, {
+            name: countryData.name,
+            iataCode: countryData.isoCode,
+          })
+        }
+      }
+    }
+  })
+
+  console.log('[NAVIGATION] Unique countries from cities:', countriesMap.size)
+
+  // Получаем данные авиакомпаний
+  const airlinesData = await payload.find({
+    collection: 'airlines',
+    where: {
+      iataCode: { in: Array.from(uniqueAirlines) },
+    },
+    limit: uniqueAirlines.size,
+    locale,
+  })
+
+  console.log('[NAVIGATION] Loaded airlines:', airlinesData.docs.length)
+
+  const airlinesMap = new Map<string, string>()
+  airlinesData.docs.forEach((airline) => {
+    if (airline.iataCode && airline.name) {
+      airlinesMap.set(airline.iataCode, airline.name)
+    }
+  })
+
+  // Получаем данные аэропортов
+  const allAirportCodes = new Set([...uniqueOriginAirports, ...uniqueDestinationAirports])
+  const airportsData = await payload.find({
+    collection: 'airports',
+    where: {
+      iataCode: { in: Array.from(allAirportCodes) },
+    },
+    limit: allAirportCodes.size,
+    locale,
+  })
+
+  console.log('[NAVIGATION] Loaded airports:', airportsData.docs.length)
+
+  const airportsMap = new Map<string, string>()
+  airportsData.docs.forEach((airport) => {
+    if (airport.iataCode && airport.name) {
+      airportsMap.set(airport.iataCode, airport.name)
+    }
+  })
+
+  // Формируем популярные маршруты (destination-origin пары)
+  const routesMap = new Map<string, { name: string; iataCode: string }>()
+  directions.slice(0, limit).forEach((flight) => {
+    const originCity = citiesMap.get(flight.origin)
+    const destCity = citiesMap.get(flight.destination)
+
+    if (originCity && destCity) {
+      const routeCode = `${flight.destination}-${flight.origin}`
+      routesMap.set(routeCode, {
+        name: `${originCity.name} — ${destCity.name}`,
+        iataCode: routeCode,
+      })
+    }
+  })
+
+  console.log('[NAVIGATION] Popular routes:', routesMap.size)
+
+  // Формируем итоговые массивы (ограничиваем limit)
+  const countries: NavigationMenuItem[] = Array.from(countriesMap.entries())
+    .slice(0, limit)
+    .map(([code, data]) => ({
+      iataCode: code,
+      name: data.name,
+    }))
+
+  const cities: NavigationMenuItem[] = Array.from(citiesMap.entries())
+    .slice(0, limit)
+    .map(([code, data]) => ({
+      iataCode: code,
+      name: data.name,
+    }))
+
+  const airlines: NavigationMenuItem[] = Array.from(airlinesMap.entries())
+    .slice(0, limit)
+    .map(([code, name]) => ({
+      iataCode: code,
+      name,
+    }))
+
+  const airports: NavigationMenuItem[] = Array.from(airportsMap.entries())
+    .slice(0, limit)
+    .map(([code, name]) => ({
+      iataCode: code,
+      name,
+    }))
+
+  const routes: NavigationMenuItem[] = Array.from(routesMap.values()).slice(0, limit)
+
+  console.log('[NAVIGATION] Final counts - Countries:', countries.length, 'Cities:', cities.length, 'Airlines:', airlines.length, 'Airports:', airports.length, 'Routes:', routes.length)
+
+  return {
+    countries,
+    cities,
+    airlines,
+    airports,
+    routes,
+  }
+}
+

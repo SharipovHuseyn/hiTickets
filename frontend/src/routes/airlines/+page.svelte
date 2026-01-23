@@ -11,14 +11,7 @@
 	import SearchSimple from '$lib/components/SearchFormSimple/SearchSimple.svelte';
 	import * as Section from '$lib/components/Section';
 	import { filterAndSearch } from '$lib/helpers';
-	import {
-		airlines,
-		airports,
-		cities,
-		countries,
-		routes,
-		seoDataFlights
-	} from '$lib/placeholder.data';
+	import { seoDataFlights } from '$lib/placeholder.data';
 	import type { Airline } from '$lib/server/cms/payload-types';
 	import type { ActionData, PageData } from './$types';
 
@@ -33,8 +26,6 @@
 		if (!airlines) return;
 		return filterAndSearch<Airline>(airlines, selectedChar, searchValue);
 	});
-
-	const flightNavItems = [countries, cities, airlines, airports, routes];
 </script>
 
 <svelte:boundary>
@@ -86,7 +77,7 @@
 			></MainPageSeoBlock>
 		</Section.Root>
 		<Section.Root>
-			<FlightsNavigationBlock menuData={flightNavItems}></FlightsNavigationBlock>
+			<FlightsNavigationBlock navigationData={data.flightNavigation} origin={data.userGeo?.iataCode}></FlightsNavigationBlock>
 		</Section.Root>
 		<Section.Root className="mb-6.75">
 			<Breadcrumbs

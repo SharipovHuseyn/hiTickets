@@ -19,24 +19,20 @@
 	import * as Section from '$lib/components/Section';
 	import Breadcrumbs from '$lib/components/ui/Breadcrumbs.svelte';
 	import {
-		airlines,
-		airports,
 		blogCategories,
 		cardsData,
-		cities,
-		countries,
 		countryCards,
 		popularDirections,
 		qa,
-		routes,
 		seoDataFlights
 	} from '$lib/placeholder.data';
+	import type { PageData } from './$types';
+
+	const { data }: { data: PageData } = $props();
 
 	let visibleQuestion = $state<string | number | null>(null);
 	let popularRoutesFilter = $state<string | null>(null);
 	let blogArticlesFilter = $state<string | null>(null);
-
-	const flightNavItems = [countries, cities, airlines, airports, routes];
 
 </script>
 
@@ -173,7 +169,7 @@
 		<InfoBlockSEO title={seoDataFlights.title} content={seoDataFlights.content} subTitle={seoDataFlights.subTitle} />
 	</Section.Root>
 	<Section.Root aria-labelledby="title-flights-nav-block">
-		<FlightsNavigationBlock menuData={flightNavItems}/>
+		<FlightsNavigationBlock navigationData={data.flightNavigation} origin={data.userGeo?.iataCode}/>
 	</Section.Root>
 	<Section.Root className="mb-6.75">
 		<Breadcrumbs

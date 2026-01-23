@@ -9,19 +9,11 @@
 	import * as Section from '$lib/components/Section';
 	import AirportStatsGrid from '$lib/components/StatsGrid/AirportStatsGrid.svelte';
 	import TicketPreviewItem from '$lib/components/TicketPreviewItem.svelte';
-	import {
-		airlines,
-		airports,
-		anchorsButtons,
-		cities,
-		countries,
-		routes
-	} from '$lib/placeholder.data';
+	import { anchorsButtons } from '$lib/placeholder.data';
 	import { getAirlineLogoUrl } from '$lib/utils/airline-logo';
 	import type { PageProps } from './$types';
 
 	const { data }: PageProps = $props();
-	const flightNavItems = [countries, cities, airlines, airports, routes];
 
 	// Защита от null
 	const slug = $derived(data.slug);
@@ -245,7 +237,7 @@
 
 		<!-- SEO блок для города -->
 		<!-- Меню навигации по маршрутам -->
-		<Sections.FlightsNavigationMenu menuData={flightNavItems} />
+		<Sections.FlightsNavigationMenu navigationData={data.flightNavigation} origin={data.userGeo?.iataCode} />
 		<!-- Хлебные крошки -->
 		<Sections.Breadcrumbs items={breadcrumbs} />
 	</MainRoot>
@@ -255,8 +247,8 @@
 			<Section.Root>
 				<h3 class="text-22 tablet:text-23 desktop:text-29 mb-5 text-center">
 					Авиабилеты из {city.name} ({city.iataCode})
-					{#if data.userGeo}
-						в {data.userGeo}
+					{#if data.userGeo?.city}
+						в {data.userGeo.city}
 					{/if}
 				</h3>
 				<ul class="mb-7.5 flex max-w-full justify-center gap-2.5 overflow-x-auto">

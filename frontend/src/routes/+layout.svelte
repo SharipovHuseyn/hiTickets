@@ -4,7 +4,13 @@
 	import Header from '$lib/components/Header.svelte';
 	import HeroSection from '$lib/components/HeroSection.svelte';
 	import { activeCurrency, activeLocale } from '$lib/share.svelte';
-	import { currencyData, initialCurrency, initialLocale, languageData, localStorageKeys } from '$lib/utils';
+	import {
+		currencyData,
+		initialCurrency,
+		initialLocale,
+		languageData,
+		localStorageKeys
+	} from '$lib/utils';
 	import { ModeWatcher } from 'mode-watcher';
 	import { onMount } from 'svelte';
 	import type { LayoutData } from './$types';

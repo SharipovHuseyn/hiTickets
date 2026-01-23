@@ -11,14 +11,7 @@
 	import * as Section from '$lib/components/Section';
 	import BoundaryError from '$lib/components/BoundaryError.svelte';
 	import { filterAndSearch } from '$lib/helpers';
-	import {
-		airlines,
-		airports,
-		cities,
-		countries,
-		routes,
-		seoDataAirports
-	} from '$lib/placeholder.data';
+	import { seoDataAirports } from '$lib/placeholder.data';
 	import type { Country } from '$lib/server/cms/payload-types';
 	import type { PageData } from './$types';
 
@@ -33,8 +26,6 @@
 		if (!countries) return;
 		return filterAndSearch<Country>(countries, selectedChar, searchValue);
 	});
-
-	const flightNavItems = [countries, cities, airlines, airports, routes];
 </script>
 
 <svelte:boundary>
@@ -79,7 +70,7 @@
 		></PictureSeoBlock>
 	</Section.Root>
 	<Section.Root>
-		<FlightsNavigationBlock menuData={flightNavItems} />
+		<FlightsNavigationBlock navigationData={data.flightNavigation} origin={data.userGeo?.iataCode} />
 	</Section.Root>
 	<Section.Root className="mb-6.75">
 		<Breadcrumbs

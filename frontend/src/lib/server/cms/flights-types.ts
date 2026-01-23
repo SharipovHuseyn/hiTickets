@@ -137,3 +137,33 @@ export interface PriceRangeParams {
 	locale?: 'ru' | 'en';
 	limit?: number;
 }
+
+/**
+ * Элемент навигационного меню
+ */
+export interface NavigationMenuItem {
+	iataCode: string;
+	name: string;
+}
+
+/**
+ * Данные для навигационного меню FlightsNavigationMenu
+ */
+export interface FlightNavigationData {
+	countries: NavigationMenuItem[];
+	cities: NavigationMenuItem[];
+	airlines: NavigationMenuItem[];
+	airports: NavigationMenuItem[];
+	routes: NavigationMenuItem[];
+}
+
+/**
+ * Параметры для получения данных навигационного меню
+ */
+export interface NavigationParams {
+	origin?: string;
+	currency?: string;
+	locale?: 'ru' | 'en';
+	limit?: number;
+}
+

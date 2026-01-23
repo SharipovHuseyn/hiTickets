@@ -34,7 +34,7 @@
 			fontSize === 'large' && 'tablet:text-28 desktop:text-37 text-xl'
 		)}
 	>
-		{text}
+		{@html text}
 	</h2>
 {/snippet}
 

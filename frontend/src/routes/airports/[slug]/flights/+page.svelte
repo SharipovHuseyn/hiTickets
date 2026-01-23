@@ -1,4 +1,4 @@
-<script lang="ts">
+	<script lang="ts">
 	import { browser } from '$app/environment';
 	import type { NormalizedDirection } from '$lib/api/flights';
 	import { fetchFlightDirections } from '$lib/api/flights-client';
@@ -10,15 +10,7 @@
 	import * as Sections from '$lib/components/PremadeSections';
 	import * as Section from '$lib/components/Section';
 	import TicketPreviewItem from '$lib/components/TicketPreviewItem.svelte';
-	import {
-		airlines,
-		airports,
-		anchorsButtons,
-		cities,
-		countries,
-		routes,
-		seoDataAirportSherem
-	} from '$lib/placeholder.data';
+	import { anchorsButtons, seoDataAirportSherem } from '$lib/placeholder.data';
 	import { cn } from '$lib/utils';
 	import { getAirlineLogoUrl } from '$lib/utils/airline-logo';
 	import type { PageProps } from './$types';
@@ -26,7 +18,6 @@
 	const { data }: PageProps = $props();
 
 	let visibleCount = $state<number>(10);
-	const flightNavItems = [countries, cities, airlines, airports, routes];
 
 	// Защита от null
 	const airport = $derived(data.airport);
@@ -68,7 +59,7 @@
 			const result = await fetchFlightDirections({
 				origin: airport.iataCode,
 				mode,
-				destination: data.userGeo || undefined,
+				destination: data.userGeo?.iataCode || undefined,
 				currency: data.userPrefs?.currency,
 				locale: data.userPrefs?.locale,
 				limit: 10
@@ -102,7 +93,6 @@
 			<Section.NavGroup menuItems={anchorsButtons.airports} />
 			{#if airport}
 				<Section.TitleGroup
-					classContainer="mb-10"
 					title={`Онлайн табло аэропорта ${airport.name}: вылет и прилет`}
 					subtitle={`Здесь вы можете просмотреть актуальное расписание рейсов в ${airport.name} и из него. Узнайте точное время вылета и прилёта, сравните предложения разных авиакомпаний и спланируйте поездку заранее. Все данные обновляются в реальном времени, а подробная информация о задержках и отменах рейсов доступна на официальном сайте аэропорта.`}
 				/>
@@ -123,8 +113,8 @@
 			<Section.Root>
 				<h3 class="text-22 tablet:text-23 desktop:text-29 mb-5 text-center">
 					Авиабилеты из аэропорта {airport.name} ({airport.iataCode})
-					{#if data.userGeo}
-						в {data.userGeo}
+				{#if data.userGeo?.city}
+					в {data.userGeo.city}
 					{/if}
 				</h3>
 				<div class="mb-7.5 grid place-items-start tablet:place-items-center w-full overflow-x-auto">
@@ -326,7 +316,7 @@
 				></PictureSeoBlock>
 			</Section.Root>
 		{/if}
-		<Sections.FlightsNavigationMenu menuData={flightNavItems} />
+		<Sections.FlightsNavigationMenu navigationData={data.flightNavigation} origin={data.userGeo?.iataCode} />
 		<Sections.Breadcrumbs
 			items={[
 				{ label: 'Главная', href: '/flights', current: false },

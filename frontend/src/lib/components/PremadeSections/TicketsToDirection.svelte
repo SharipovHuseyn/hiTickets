@@ -7,12 +7,19 @@
 	import TicketPreviewItem from '$lib/components/TicketPreviewItem.svelte';
 	import { getAirlineLogoUrl } from '$lib/utils/airline-logo';
 	import { IconChevronDown } from '../icons';
+	import SelectorButtonGroup from '../ui/SelectorButtonGroup.svelte';
 
 	interface Props {
 		title: string;
 		subtitle?: string;
 		city: any;
-		userGeo: string | undefined;
+		userGeo:
+			| {
+					iataCode: string;
+					city: string | null;
+					country: string | null;
+			  }
+			| undefined;
 		userPrefs:
 			| {
 					currency: string;
@@ -33,7 +40,7 @@
 	let currentMode = $state<'upcoming' | 'cheapest' | 'direct'>(
 		(filters?.mode as 'upcoming' | 'cheapest' | 'direct') || 'upcoming'
 	);
-    
+
 	// Мутабельные данные рейсов (для client-side обновлений)
 	let flights = $state<NormalizedDirection[]>(
 		flightsData?.success && flightsData.data ? flightsData.data : []
@@ -53,10 +60,7 @@
 			const result = await fetchFlightDirections({
 				origin: city.iataCode, // IATA города (MOW, SPB и т.д.)
 				mode,
-				destination: userGeo || undefined,
-				currency: userPrefs?.currency,
-				locale: userPrefs?.locale,
-				limit: 10
+				destination: userGeo?.iataCode || undefined
 			});
 
 			// Обновляем данные
@@ -83,7 +87,16 @@
 
 <Section.Root>
 	<Section.TitleGroup {title} {subtitle} />
-	<ul class="mb-7.5 flex max-w-full justify-center gap-2.5 overflow-x-auto">
+	<SelectorButtonGroup
+		activeMode={currentMode}
+		buttons={[
+			{ label: 'На ближайшие даты', value: 'upcoming' },
+			{ label: 'Самые дешевые', value: 'cheapest' },
+			{ label: 'Прямые рейсы', value: 'direct' }
+		]}
+		{setMode}
+	/>
+	<!-- <ul class="mb-7.5 flex max-w-full justify-center gap-2.5 overflow-x-auto">
 		<li>
 			<button
 				type="button"
@@ -123,7 +136,7 @@
 				)}>Прямые рейсы</button
 			>
 		</li>
-	</ul>
+	</ul> -->
 
 	{#if loading}
 		<!-- Loading spinner -->
