@@ -24,7 +24,8 @@
                 "url": {
                   "raw": "{{cms_base_url}}/api/v1/travelpayouts/flights?origin={{origin}}&destination={{destination}}&departDate={{departure_at}}&returnDate={{return_at}}&currency={{currency}}&locale={{locale}}&sorting=price&limit=50",
                   "protocol": "http",
-                  "host": ["{{cms_base_url}}"],
+                  "host": ["localhost"],
+                  "port": "3000",
                   "path": ["api", "v1", "travelpayouts", "flights"],
                   "query": [
                     { "key": "origin", "value": "{{origin}}", "description": "Origin IATA", "disabled": false },
@@ -71,7 +72,8 @@
                 "url": {
                   "raw": "{{cms_base_url}}/api/v1/travelpayouts/flights/directions?origin={{origin}}&mode=from&currency={{currency}}&locale={{locale}}",
                   "protocol": "http",
-                  "host": ["{{cms_base_url}}"],
+                  "host": ["localhost"],
+                  "port": "3000",
                   "path": ["api", "v1", "travelpayouts", "flights", "directions"],
                   "query": [
                     { "key": "origin", "value": "{{origin}}", "description": "IATA code", "disabled": false },
@@ -105,7 +107,8 @@
                 "url": {
                   "raw": "{{cms_base_url}}/api/v1/travelpayouts/flights/directions?origin=CDG&mode=to&currency={{currency}}&locale={{locale}}",
                   "protocol": "http",
-                  "host": ["{{cms_base_url}}"],
+                  "host": ["localhost"],
+                  "port": "3000",
                   "path": ["api", "v1", "travelpayouts", "flights", "directions"],
                   "query": [
                     { "key": "origin", "value": "CDG", "disabled": false },
@@ -131,7 +134,8 @@
                 "url": {
                   "raw": "{{cms_base_url}}/api/v1/travelpayouts/flights/calendar?origin={{origin}}&destination={{destination}}&month=2026-02&currency={{currency}}&locale={{locale}}",
                   "protocol": "http",
-                  "host": ["{{cms_base_url}}"],
+                  "host": ["localhost"],
+                  "port": "3000",
                   "path": ["api", "v1", "travelpayouts", "flights", "calendar"],
                   "query": [
                     { "key": "origin", "value": "{{origin}}", "disabled": false },
@@ -172,7 +176,8 @@
                 "url": {
                   "raw": "{{cms_base_url}}/api/v1/travelpayouts/flights/price-range?origin={{origin}}&destination={{destination}}&departDate={{departure_at}}&returnDate={{return_at}}&value_min=10000&value_max=100000&currency={{currency}}",
                   "protocol": "http",
-                  "host": ["{{cms_base_url}}"],
+                  "host": ["localhost"],
+                  "port": "3000",
                   "path": ["api", "v1", "travelpayouts", "flights", "price-range"],
                   "query": [
                     { "key": "origin", "value": "{{origin}}", "disabled": false },
@@ -214,7 +219,8 @@
                 "url": {
                   "raw": "{{cms_base_url}}/api/v1/travelpayouts/flights/city-directions?origin={{origin}}&currency={{currency}}",
                   "protocol": "http",
-                  "host": ["{{cms_base_url}}"],
+                  "host": ["localhost"],
+                  "port": "3000",
                   "path": ["api", "v1", "travelpayouts", "flights", "city-directions"],
                   "query": [
                     { "key": "origin", "value": "{{origin}}", "disabled": false },
@@ -251,7 +257,8 @@
                 "url": {
                   "raw": "{{cms_base_url}}/api/v1/travelpayouts/flights/special-offers?currency={{currency}}&locale={{locale}}",
                   "protocol": "http",
-                  "host": ["{{cms_base_url}}"],
+                  "host": ["localhost"],
+                  "port": "3000",
                   "path": ["api", "v1", "travelpayouts", "flights", "special-offers"],
                   "query": [
                     { "key": "currency", "value": "{{currency}}", "disabled": false },
@@ -292,7 +299,8 @@
                 "url": {
                   "raw": "{{cms_base_url}}/api/v1/travelpayouts/flights/navigation?currency={{currency}}&locale={{locale}}",
                   "protocol": "http",
-                  "host": ["{{cms_base_url}}"],
+                  "host": ["localhost"],
+                  "port": "3000",
                   "path": ["api", "v1", "travelpayouts", "flights", "navigation"],
                   "query": [
                     { "key": "currency", "value": "{{currency}}", "disabled": false },
@@ -328,7 +336,8 @@
                 "url": {
                   "raw": "{{cms_base_url}}/api/v1/travelpayouts/flights/navigation?currency=usd&locale=en",
                   "protocol": "http",
-                  "host": ["{{cms_base_url}}"],
+                  "host": ["localhost"],
+                  "port": "3000",
                   "path": ["api", "v1", "travelpayouts", "flights", "navigation"],
                   "query": [
                     { "key": "currency", "value": "usd", "disabled": false },
