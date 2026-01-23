@@ -95,7 +95,7 @@ export function transformLatestPrices(
 ): NormalizedFlight[] {
   const flights = raw.map((price) => transformLatestPrice(price, currency, marker));
   // Обогащаем бейджами
-  return enrichWithBadges<NormalizedFlight>(flights);
+  return enrichWithBadges(flights);
 }
 
 /**
@@ -340,7 +340,7 @@ export function transformCityDirections(
     .sort((a, b) => a.price - b.price);
   
   // Обогащаем бейджами
-  return enrichWithBadges<NormalizedDirection>(directions);
+  return enrichWithBadges(directions);
 }
 
 /**
@@ -421,7 +421,7 @@ export function transformPricesForDates(
   });
 
   // Обогащаем бейджами
-  return enrichWithBadges<NormalizedFlight>(flights);
+  return enrichWithBadges(flights);
 }
 
 /**
@@ -595,7 +595,7 @@ export function transformPopularDirections(
     .sort((a, b) => a.price - b.price);
 
   // Обогащаем бейджами
-  return enrichWithBadges<NormalizedDirection>(directions);
+  return enrichWithBadges(directions);
 }
 
 /**

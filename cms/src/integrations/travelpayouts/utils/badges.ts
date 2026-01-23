@@ -12,13 +12,13 @@ export type TicketBadge = 'cheapest' | 'fastest' | 'long_layover';
 
 /**
  * Интерфейс для билета с возможными бейджами
+ * Требует минимальные поля для расчета бейджей
  */
 export interface BadgeableTicket {
 	price: number;
 	duration?: number; // Длительность полета в минутах
 	transfers: number; // Количество пересадок
-	// Дополнительные поля для контекста
-	[key: string]: unknown;
+	badges?: TicketBadge[]; // Поле для бейджей (будет заполнено)
 }
 
 /**
@@ -136,7 +136,7 @@ function assignBadges<T extends BadgeableTicket>(
  *   }
  * });
  */
-export function enrichWithBadges<T extends BadgeableTicket & { badges?: TicketBadge[] }>(
+export function enrichWithBadges<T extends BadgeableTicket>(
 	tickets: T[]
 ): T[] {
 	// Пустой массив или 1 билет - бейджи не имеют смысла
@@ -144,7 +144,7 @@ export function enrichWithBadges<T extends BadgeableTicket & { badges?: TicketBa
 		return tickets.map(ticket => ({
 			...ticket,
 			badges: []
-		})) as T[];
+		} as T));
 	}
 
 	// Рассчитываем статистику
@@ -154,7 +154,7 @@ export function enrichWithBadges<T extends BadgeableTicket & { badges?: TicketBa
 	return tickets.map(ticket => ({
 		...ticket,
 		badges: assignBadges(ticket, stats)
-	})) as T[];
+	} as T));
 }
 
 /**
