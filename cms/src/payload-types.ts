@@ -308,7 +308,10 @@ export interface City {
    * Например: Phuket International Airport
    */
   fullName?: string | null;
-  country?: string | null;
+  /**
+   * Связь с коллекцией Countries. Автоматически устанавливается по countryCode
+   */
+  country?: (string | null) | Country;
   /**
    * Двухбуквенный код страны. Например: US, GB, DE
    */
@@ -321,6 +324,10 @@ export interface City {
     lat?: number | null;
     lon?: number | null;
   };
+  /**
+   * Все аэропорты, расположенные в этом городе
+   */
+  airports?: (string | Airport)[] | null;
   hasFlightableAirport?: boolean | null;
   cases?: {
     /**
@@ -468,6 +475,14 @@ export interface Country {
      */
     population?: number | null;
   };
+  /**
+   * Все города, принадлежащие этой стране
+   */
+  cities?: (string | City)[] | null;
+  /**
+   * Все аэропорты, расположенные в этой стране
+   */
+  airports?: (string | Airport)[] | null;
   media?: {
     image?: (string | null) | Media;
     /**
@@ -830,6 +845,7 @@ export interface CitiesSelect<T extends boolean = true> {
         lat?: T;
         lon?: T;
       };
+  airports?: T;
   hasFlightableAirport?: T;
   cases?:
     | T
@@ -900,6 +916,8 @@ export interface CountriesSelect<T extends boolean = true> {
         area?: T;
         population?: T;
       };
+  cities?: T;
+  airports?: T;
   media?:
     | T
     | {
