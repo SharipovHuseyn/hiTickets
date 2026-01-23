@@ -87,14 +87,14 @@ function makeRequest(url: string) {
   } as any
 }
 
-describe('GET /api/travelpayouts/flights/navigation (int)', () => {
+describe('GET /api/v1/travelpayouts/flights/navigation (int)', () => {
   beforeEach(() => {
     // ensure fresh mocks per test if needed
   })
 
   it('returns enriched navigation data with routes containing destination and origin', async () => {
-    const { GET: getNavigation } = await import('@/app/api/travelpayouts/flights/navigation/route')
-    const req = makeRequest('http://localhost/api/travelpayouts/flights/navigation?origin=MOW&locale=ru&currency=RUB&limit=7')
+    const { GET: getNavigation } = await import('@/app/api/v1/travelpayouts/flights/navigation/route')
+    const req = makeRequest('http://localhost/api/v1/travelpayouts/flights/navigation?origin=MOW&locale=ru&currency=RUB&limit=7')
     const res = await getNavigation(req)
 
     expect(res.status).toBe(200)
@@ -114,11 +114,11 @@ describe('GET /api/travelpayouts/flights/navigation (int)', () => {
   })
 
   it('handles upstream errors gracefully', async () => {
-    const { GET: getNavigation } = await import('@/app/api/travelpayouts/flights/navigation/route')
+    const { GET: getNavigation } = await import('@/app/api/v1/travelpayouts/flights/navigation/route')
     const { aviasalesProvider } = await import('@/integrations/travelpayouts/providers/aviasales')
     ;(aviasalesProvider.getCityDirections as any).mockResolvedValueOnce({ success: false, error: { code: 'UPSTREAM', message: 'fail' } })
 
-    const req = makeRequest('http://localhost/api/travelpayouts/flights/navigation?origin=MOW')
+    const req = makeRequest('http://localhost/api/v1/travelpayouts/flights/navigation?origin=MOW')
     const res = await getNavigation(req)
 
     expect(res.status).toBe(500)

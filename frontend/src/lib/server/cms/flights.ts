@@ -26,7 +26,7 @@ async function fetchFlightsApi<T>(
 	endpoint: string,
 	params?: Record<string, string | number | boolean | undefined>
 ): Promise<ApiResponse<T>> {
-	const url = new URL(`${CMS_URL}/api/travelpayouts${endpoint}`);
+	const url = new URL(`${CMS_URL}/api/v1/travelpayouts${endpoint}`);
 
 	if (params) {
 		Object.entries(params).forEach(([key, value]) => {
