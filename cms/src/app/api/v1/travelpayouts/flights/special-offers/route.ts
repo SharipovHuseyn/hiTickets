@@ -31,15 +31,31 @@ export async function GET(request: NextRequest) {
     currency: searchParams.get('currency') || 'RUB',
   };
 
-  const result = await aviasalesProvider.getSpecialOffers(params);
+  try {
+    console.log('[special-offers] Request params:', params);
+    const result = await aviasalesProvider.getSpecialOffers(params);
 
-  if (!result.success) {
-    return NextResponse.json(result, { status: 500 });
+    if (!result.success) {
+      console.error('[special-offers] Travelpayouts error:', result.error);
+      return NextResponse.json(result, { status: 500 });
+    }
+
+    return NextResponse.json(result, {
+      headers: {
+        'Cache-Control': 'public, s-maxage=7200, stale-while-revalidate=14400',
+      },
+    });
+  } catch (error) {
+    console.error('[special-offers] Unexpected error:', error);
+    return NextResponse.json(
+      {
+        success: false,
+        error: {
+          code: 'UNEXPECTED_ERROR',
+          message: error instanceof Error ? error.message : 'Unknown error',
+        },
+      },
+      { status: 500 },
+    );
   }
-
-  return NextResponse.json(result, {
-    headers: {
-      'Cache-Control': 'public, s-maxage=7200, stale-while-revalidate=14400',
-    },
-  });
 }

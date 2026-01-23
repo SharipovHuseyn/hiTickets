@@ -39,26 +39,58 @@ export async function GET(request: NextRequest) {
     );
   }
 
+  const minTrip = searchParams.get('min_trip_duration');
+  const maxTrip = searchParams.get('max_trip_duration');
+  const minTripDuration = minTrip ? parseInt(minTrip, 10) : undefined;
+  const maxTripDuration = maxTrip ? parseInt(maxTrip, 10) : undefined;
+
+  if ([minTripDuration, maxTripDuration].some((n) => n !== undefined && Number.isNaN(n))) {
+    console.warn('[calendar] Invalid trip duration params:', { minTrip, maxTrip });
+    return NextResponse.json(
+      {
+        success: false,
+        error: {
+          code: 'INVALID_DURATION',
+          message: 'Trip duration parameters must be numbers',
+        },
+      },
+      { status: 400 },
+    );
+  }
+
   // 🌟 Используем v3 API: getGroupedPrices
   const params = {
     origin: origin.toUpperCase(),
     destination: destination.toUpperCase(),
     departure_at: searchParams.get('departure_at') || searchParams.get('month') || undefined,
     group_by: (searchParams.get('group_by') as 'departure_at' | 'month') || 'departure_at',
-    min_trip_duration: searchParams.get('min_trip_duration')
-      ? parseInt(searchParams.get('min_trip_duration')!, 10)
-      : undefined,
-    max_trip_duration: searchParams.get('max_trip_duration')
-      ? parseInt(searchParams.get('max_trip_duration')!, 10)
-      : undefined,
+    min_trip_duration: minTripDuration,
+    max_trip_duration: maxTripDuration,
     currency: searchParams.get('currency') || 'RUB',
     market: searchParams.get('locale')?.toLowerCase(),
   };
 
-  const result = await aviasalesProvider.getGroupedPrices(params);
+  let result;
+  try {
+    console.log('[calendar] Request params:', params);
+    result = await aviasalesProvider.getGroupedPrices(params);
 
-  if (!result.success) {
-    return NextResponse.json(result, { status: 500 });
+    if (!result.success) {
+      console.error('[calendar] Travelpayouts error:', result.error);
+      return NextResponse.json(result, { status: 500 });
+    }
+  } catch (error) {
+    console.error('[calendar] Unexpected error:', error);
+    return NextResponse.json(
+      {
+        success: false,
+        error: {
+          code: 'UNEXPECTED_ERROR',
+          message: error instanceof Error ? error.message : 'Unknown error',
+        },
+      },
+      { status: 500 },
+    );
   }
 
   // Добавить агрегированную статистику

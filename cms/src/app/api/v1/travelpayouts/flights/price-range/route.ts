@@ -49,28 +49,60 @@ export async function GET(request: NextRequest) {
     );
   }
 
+  const limitParam = searchParams.get('limit');
+  const limit = limitParam ? parseInt(limitParam, 10) : 30;
+  const valueMinNum = parseInt(valueMin, 10);
+  const valueMaxNum = parseInt(valueMax, 10);
+
+  if ([limit, valueMinNum, valueMaxNum].some((n) => Number.isNaN(n))) {
+    console.warn('[price-range] Invalid numeric params:', { limitParam, valueMin, valueMax });
+    return NextResponse.json(
+      {
+        success: false,
+        error: { code: 'INVALID_NUMBER', message: 'Numeric params must be valid numbers' },
+      },
+      { status: 400 },
+    );
+  }
+
   // 🌟 Используем v3 API: searchByPriceRange
   const params = {
     origin: origin.toUpperCase(),
     destination: destination.toUpperCase(),
-    value_min: parseInt(valueMin, 10),
-    value_max: parseInt(valueMax, 10),
+    value_min: valueMinNum,
+    value_max: valueMaxNum,
     one_way: searchParams.get('one_way') === 'true' ? true : undefined,
     direct: searchParams.get('direct') === 'true' ? true : undefined,
     locale: searchParams.get('locale')?.toLowerCase(),
     currency: searchParams.get('currency') || 'RUB',
-    limit: searchParams.get('limit') ? parseInt(searchParams.get('limit')!, 10) : 30,
+    limit,
   };
 
-  const result = await aviasalesProvider.searchByPriceRange(params);
+  try {
+    console.log('[price-range] Request params:', params);
+    const result = await aviasalesProvider.searchByPriceRange(params);
 
-  if (!result.success) {
-    return NextResponse.json(result, { status: 500 });
+    if (!result.success) {
+      console.error('[price-range] Travelpayouts error:', result.error);
+      return NextResponse.json(result, { status: 500 });
+    }
+
+    return NextResponse.json(result, {
+      headers: {
+        'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600',
+      },
+    });
+  } catch (error) {
+    console.error('[price-range] Unexpected error:', error);
+    return NextResponse.json(
+      {
+        success: false,
+        error: {
+          code: 'UNEXPECTED_ERROR',
+          message: error instanceof Error ? error.message : 'Unknown error',
+        },
+      },
+      { status: 500 },
+    );
   }
-
-  return NextResponse.json(result, {
-    headers: {
-      'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600',
-    },
-  });
 }

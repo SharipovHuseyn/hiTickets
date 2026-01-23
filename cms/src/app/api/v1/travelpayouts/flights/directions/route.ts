@@ -39,7 +39,18 @@ export async function GET(request: NextRequest) {
   const mode = searchParams.get('mode') || 'from';
   const currency = searchParams.get('currency') || 'RUB';
   const locale = searchParams.get('locale')?.toLowerCase();
-  const limit = searchParams.get('limit') ? parseInt(searchParams.get('limit')!, 10) : 10;
+  const limitParam = searchParams.get('limit');
+  const limit = limitParam ? parseInt(limitParam, 10) : 10;
+  if (Number.isNaN(limit) || limit < 1) {
+    console.warn('[directions] Invalid limit param:', limitParam);
+    return NextResponse.json(
+      {
+        success: false,
+        error: { code: 'INVALID_LIMIT', message: '"limit" must be a positive number' },
+      },
+      { status: 400 },
+    );
+  }
   const destination = searchParams.get('destination')?.toUpperCase();
   const departDate = searchParams.get('departDate');
   const direct = searchParams.get('direct') === 'true';
@@ -57,51 +68,65 @@ export async function GET(request: NextRequest) {
   const effectiveSorting = isSpecificRoute ? (searchParams.get('sorting') || 'price') : 'route';
   const effectiveUnique = !isSpecificRoute;
 
-  if (mode === 'to') {
-    // 🌟 Направления В город — используем prices_for_dates только с destination (без origin)
-    // API вернёт популярные направления откуда летят В указанный город
-    // Это даёт полные данные: duration, airline, flightNumber, arrivalDate и т.д.
-    if (!destination) {
-      return NextResponse.json(
-        {
-          success: false,
-          error: { code: 'MISSING_DESTINATION', message: '"destination" required for mode=to' },
-        },
-        { status: 400 },
-      );
+  try {
+    if (mode === 'to') {
+      // 🌟 Направления В город — используем prices_for_dates только с destination (без origin)
+      // API вернёт популярные направления откуда летят В указанный город
+      // Это даёт полные данные: duration, airline, flightNumber, arrivalDate и т.д.
+      if (!destination) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: { code: 'MISSING_DESTINATION', message: '"destination" required for mode=to' },
+          },
+          { status: 400 },
+        );
+      }
+
+      detectedOrigin = explicitOrigin || '';
+
+      console.log(`[directions] ${isSpecificRoute ? 'Route' : 'Directions TO'} ${destination}${explicitOrigin ? ` FROM ${explicitOrigin}` : ' from ANY'} depart=${departDate || 'any'} direct=${direct}`);
+      result = await aviasalesProvider.getPricesForDates({
+        origin: explicitOrigin, // undefined если не указан = ищем из любого города
+        destination,
+        departure_at: departDate,
+        direct: direct || undefined,
+        currency,
+        market: locale,
+        sorting: effectiveSorting,
+        unique: effectiveUnique,
+        limit,
+      });
+    } else {
+      // 🌟 Направления ИЗ города — v3/prices_for_dates
+      const origin = explicitOrigin || getCityFromGeo(geo);
+      detectedOrigin = origin;
+
+      console.log(`[directions] ${isSpecificRoute ? 'Route' : 'Directions FROM'} ${origin}${destination ? ` TO ${destination}` : ' to ANY'} depart=${departDate || 'any'} direct=${direct}`);
+      result = await aviasalesProvider.getPricesForDates({
+        origin,
+        destination, // может быть undefined
+        departure_at: departDate, // может быть undefined
+        direct: direct || undefined,
+        currency,
+        market: locale,
+        sorting: effectiveSorting,
+        unique: effectiveUnique,
+        limit,
+      });
     }
-
-    detectedOrigin = explicitOrigin || '';
-
-    console.log(`[directions] ${isSpecificRoute ? 'Route' : 'Directions TO'} ${destination}${explicitOrigin ? ` FROM ${explicitOrigin}` : ' from ANY'} depart=${departDate || 'any'} direct=${direct}`);
-    result = await aviasalesProvider.getPricesForDates({
-      origin: explicitOrigin, // undefined если не указан = ищем из любого города
-      destination,
-      departure_at: departDate,
-      direct: direct || undefined,
-      currency,
-      market: locale,
-      sorting: effectiveSorting,
-      unique: effectiveUnique,
-      limit,
-    });
-  } else {
-    // 🌟 Направления ИЗ города — v3/prices_for_dates
-    const origin = explicitOrigin || getCityFromGeo(geo);
-    detectedOrigin = origin;
-
-    console.log(`[directions] ${isSpecificRoute ? 'Route' : 'Directions FROM'} ${origin}${destination ? ` TO ${destination}` : ' to ANY'} depart=${departDate || 'any'} direct=${direct}`);
-    result = await aviasalesProvider.getPricesForDates({
-      origin,
-      destination, // может быть undefined
-      departure_at: departDate, // может быть undefined
-      direct: direct || undefined,
-      currency,
-      market: locale,
-      sorting: effectiveSorting,
-      unique: effectiveUnique,
-      limit,
-    });
+  } catch (error) {
+    console.error('[directions] Travelpayouts request failed:', error);
+    return NextResponse.json(
+      {
+        success: false,
+        error: {
+          code: 'API_ERROR',
+          message: error instanceof Error ? error.message : 'Unknown error',
+        },
+      },
+      { status: 500 },
+    );
   }
 
   if (!result.success) {
