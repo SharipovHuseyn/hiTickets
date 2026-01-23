@@ -415,14 +415,6 @@ export async function buildFlightNavigationData(
   });
 
   console.log('[NAVIGATION] Loaded cities:', citiesData.docs.length);
-  console.log('[NAVIGATION] Cities data from CMS:', JSON.stringify(citiesData.docs.map(c => ({
-    iataCode: c.iataCode,
-    name: c.name,
-    countryCode: c.countryCode,
-    country: c.country,
-    countryType: typeof c.country,
-    countryKeys: c.country && typeof c.country === 'object' ? Object.keys(c.country) : null
-  })), null, 2));
 
   // Собираем уникальные страны из загруженных городов
   const countriesMap = new Map<string, { name: string; iataCode: string }>();
@@ -448,13 +440,12 @@ export async function buildFlightNavigationData(
           });
         }
       } else {
-        console.log(`[NAVIGATION] ❌ No country object for city ${city.iataCode}`);
+        console.info(`[NAVIGATION] ❌ No country object for city ${city.iataCode}`);
       }
     }
   });
 
   console.log('[NAVIGATION] Unique countries from cities:', countriesMap.size);
-  console.log('[NAVIGATION] Countries map:', Array.from(countriesMap.entries()));
 
   // Собираем уникальные авиакомпании и аэропорты из directions
   const uniqueAirlines = new Set<string>();
@@ -480,10 +471,6 @@ export async function buildFlightNavigationData(
   });
 
   console.log('[NAVIGATION] Loaded airlines:', airlinesData.docs.length);
-  console.log('[NAVIGATION] Airlines data from CMS:', JSON.stringify(airlinesData.docs.map(a => ({
-    iataCode: a.iataCode,
-    name: a.name
-  })), null, 2));
 
   const airlinesMap = new Map<string, string>();
   airlinesData.docs.forEach((airline) => {
@@ -503,12 +490,6 @@ export async function buildFlightNavigationData(
   });
 
   console.log('[NAVIGATION] Loaded airports:', airportsData.docs.length);
-  console.log('[NAVIGATION] Airports data from CMS:', JSON.stringify(airportsData.docs.map(a => ({
-    iataCode: a.iataCode,
-    name: a.name,
-    cityCode: a.cityCode,
-    countryCode: a.countryCode
-  })), null, 2));
 
   const airportsMap = new Map<string, string>();
   airportsData.docs.forEach((airport) => {
