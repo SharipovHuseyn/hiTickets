@@ -86,7 +86,7 @@
 		>
 			{#each data.countryCards as card}
 				<CountryCard
-					href="/"
+					href={`/countries/${card.isoCode}/flights`}
 					name={card.name}
 					imgSrc={card.image ?? 'https://www.sourcesplash.com/i/random?q=city'}
 					price={card.price ? card.price.toLocaleString('ru-RU') : '0'}
