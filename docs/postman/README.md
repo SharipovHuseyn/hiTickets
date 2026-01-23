@@ -7,7 +7,7 @@
 - Окружение (переменные): [docs/postman/hitickets-ru-dev.environment.json](docs/postman/hitickets-ru-dev.environment.json)
 
 ## Структура коллекции
-Коллекция содержит 7 групп (папок) запросов (все пути начинаются с `/api/v1`):
+Все запросы вложены в родительский item **Flights Data CMS API v1**. Внутри него 7 групп (папок) запросов (пути начинаются с `/api/v1`):
 - Travelpayouts Flights — Search
 - Travelpayouts Flights — Directions (from/to)
 - Travelpayouts Flights — Calendar

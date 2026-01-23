@@ -7,11 +7,15 @@
   "variable": [],
   "item": [
     {
-      "name": "Travelpayouts Flights — Search",
-      "description": "Search flights between two cities with filters.",
+      "name": "Flights Data CMS API v1",
+      "description": "CMS-hosted Travelpayouts flights endpoints (v1) aggregated for convenience.",
       "item": [
         {
-          "name": "Search flights by route",
+          "name": "Travelpayouts Flights — Search",
+          "description": "Search flights between two cities with filters.",
+          "item": [
+            {
+              "name": "Search flights by route",
           "request": {
             "method": "GET",
             "header": [
