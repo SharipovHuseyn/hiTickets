@@ -180,6 +180,7 @@ export function transformNearestPlace(
       raw.return_date,
       marker,
     ),
+    badges: [],
   };
 }
 
@@ -496,6 +497,7 @@ export function transformLatestPricesV3(
         price.return_date || null,
         marker,
       ),
+      badges: [],
     };
   });
 }
@@ -544,6 +546,7 @@ export function transformSpecialOffers(
       foundAt: now,
       fetchedAt: now,
       bookingUrl: buildBookingUrl(offer.link, marker),
+      badges: [],
     };
   });
 }
@@ -640,6 +643,7 @@ export function transformSearchByPriceRange(
       foundAt: now,
       fetchedAt: now,
       bookingUrl: buildBookingUrl(price.link, marker),
+      badges: [],
     };
   });
 }
