@@ -427,12 +427,11 @@ export async function buildFlightNavigationData(
         countryCode: city.countryCode || '',
       });
 
-      console.log(`[NAVIGATION] Processing city ${city.iataCode}: country =`, city.country, 'type:', typeof city.country);
+      console.info(`[NAVIGATION] Processing city ${city.iataCode}: country =`, city.country, 'type:', typeof city.country);
 
       // Если есть связанная страна
       if (city.country && typeof city.country === 'object' && 'isoCode' in city.country && 'name' in city.country) {
         const countryData = city.country as { isoCode: string; name: string };
-        console.log(`[NAVIGATION] Found country for ${city.iataCode}:`, countryData);
         if (countryData.isoCode && countryData.name) {
           countriesMap.set(countryData.isoCode, {
             name: countryData.name,
