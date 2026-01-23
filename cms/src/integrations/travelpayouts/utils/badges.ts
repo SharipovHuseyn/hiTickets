@@ -136,15 +136,15 @@ function assignBadges<T extends BadgeableTicket>(
  *   }
  * });
  */
-export function enrichWithBadges<T extends BadgeableTicket>(
+export function enrichWithBadges<T extends BadgeableTicket & { badges?: TicketBadge[] }>(
 	tickets: T[]
-): Array<T & { badges: TicketBadge[] }> {
+): T[] {
 	// Пустой массив или 1 билет - бейджи не имеют смысла
 	if (tickets.length <= 1) {
 		return tickets.map(ticket => ({
 			...ticket,
 			badges: []
-		}));
+		})) as T[];
 	}
 
 	// Рассчитываем статистику
@@ -154,7 +154,7 @@ export function enrichWithBadges<T extends BadgeableTicket>(
 	return tickets.map(ticket => ({
 		...ticket,
 		badges: assignBadges(ticket, stats)
-	}));
+	})) as T[];
 }
 
 /**
