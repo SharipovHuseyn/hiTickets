@@ -5,6 +5,7 @@
 	import GhostButton from '$lib/components/GhostButton.svelte';
 	import * as Icons from '$lib/components/icons';
 	import MainRoot from '$lib/components/MainRoot.svelte';
+	import MicroCardRoot from '$lib/components/MicroCards/MicroCardRoot.svelte';
 	import * as Sections from '$lib/components/PremadeSections';
 	import * as Section from '$lib/components/Section';
 	import { anchorsButtons } from '$lib/placeholder.data';
@@ -13,7 +14,6 @@
 	const { data }: PageProps = $props();
 
 	// Защита от null
-	const slug = $derived(data.slug);
 	const city = $derived(data.city);
 	const cityAirports = $derived(data.cityAirports || []);
 
@@ -162,19 +162,17 @@
 				{/if}
 			</Section.Root>
 			<!-- Список аэропортов города -->
-			<Section.Root
-				className="bg-section-bg rounded-default py-11.25 px-10.5 flex flex-col"
-			>
+			<Section.Root className="bg-section-bg rounded-default py-11.25 px-10.5 flex flex-col">
 				<Section.TitleGroup title={`Аэропорты ${city?.name || ''}`} />
-				<div class="tablet:grid-cols-2 desktop:grid-cols-3 grid grid-cols-1 gap-4">
+				<div class="tablet:grid-cols-2 desktop:grid-cols-5 grid grid-cols-1 gap-2">
 					{#each cityAirports as airport}
-						<a
-							href={`/airports/${airport.slug}`}
-							class="rounded-default hover:border-accent-blue transition-default border border-gray-200 bg-white p-5"
+						<MicroCardRoot
+							href={`/airports/${airport.slug}/flights`}
+							className="py-4.25 px-5.75 text-left space-y-2 border border-[#898F9A]/20 rounded-default text-black dark:text-white"
 						>
-							<h4 class="mb-2 text-lg font-semibold">{airport.name}</h4>
-							<p class="text-sm text-gray-500">IATA: {airport.iataCode}</p>
-						</a>
+							<h5 class="group-hover:text-accent-blue font-medium">{airport.name}</h5>
+							<span class="text-accent-blue text-[18px] font-normal">{airport.iataCode}</span>
+						</MicroCardRoot>
 					{/each}
 				</div>
 			</Section.Root>
