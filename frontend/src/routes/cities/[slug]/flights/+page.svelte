@@ -6,6 +6,7 @@
 	import * as Icons from '$lib/components/icons';
 	import MainRoot from '$lib/components/MainRoot.svelte';
 	import MicroCardRoot from '$lib/components/MicroCards/MicroCardRoot.svelte';
+	import PictureSeoBlock from '$lib/components/PictureSeoBlock.svelte';
 	import * as Sections from '$lib/components/PremadeSections';
 	import * as Section from '$lib/components/Section';
 	import { anchorsButtons } from '$lib/placeholder.data';
@@ -165,26 +166,31 @@
 				{/if}
 			</Section.Root>
 			<!-- Список аэропортов города -->
-			<Section.Root
-				id="airports"
-				className="bg-section-bg rounded-default py-11.25 px-10.5 flex flex-col"
-			>
-				<Section.TitleGroup title={`Аэропорты ${city?.name || ''}`} />
-				<div class="tablet:grid-cols-2 desktop:grid-cols-5 grid grid-cols-1 gap-2">
-					{#each cityAirports as airport}
-						<MicroCardRoot
-							href={`/airports/${airport.slug}/flights`}
-							className="py-4.25 px-5.75 text-left space-y-2 border border-[#898F9A]/20 rounded-default text-black dark:text-white"
-						>
-							<h5 class="group-hover:text-accent-blue font-medium">{airport.name}</h5>
-							<span class="text-accent-blue text-[18px] font-normal">{airport.iataCode}</span>
-						</MicroCardRoot>
-					{/each}
-				</div>
-			</Section.Root>
+			<Sections.AirportsList
+				sectionId="airports"
+				title={city.name ? `Аэропорты ${city.name}` : 'Аэропорты'}
+				airports={cityAirports}
+			/>
 		</CondensedSectionGrid>
 
 		<!-- SEO блок для города -->
+		<Section.Root>
+			<PictureSeoBlock
+				layout="image-top"
+				title={data?.seoDataCity?.title
+					? data?.seoDataCity?.title
+					: `Самое интересное о городе ${city.name}`}
+				content={data?.seoDataCity?.content
+					? data?.seoDataCity?.content
+					: `Ищете дешевые авиабилеты в ${city.name} или из ${city.name}? На нашем сайте вы найдете лучшие предложения на рейсы в ${city.name} от ведущих авиакомпаний. Сравнивайте цены, выбирайте удобные даты и бронируйте билеты онлайн быстро и просто. Планируйте свое путешествие в ${city.name} с нами и наслаждайтесь комфортным перелетом по выгодным ценам. Ищете дешевые авиабилеты в ${city.name} или из ${city.name}? На нашем сайте вы найдете лучшие предложения на рейсы в ${city.name} от ведущих авиакомпаний. Сравнивайте цены, выбирайте удобные даты и бронируйте билеты онлайн быстро и просто. Планируйте свое путешествие в ${city.name} с нами и наслаждайтесь комфортным перелетом по выгодным ценам.`}
+				imgUrl={data?.seoDataCity?.imgUrl
+					? data?.seoDataCity?.imgUrl
+					: 'https://www.sourcesplash.com/i/random?q=city'}
+				imgAlt={data?.seoDataCity?.imgAlt
+					? data?.seoDataCity?.imgAlt
+					: `Авиабилеты в ${city.name} и из ${city.name}`}
+			></PictureSeoBlock>
+		</Section.Root>
 		<!-- Меню навигации по маршрутам -->
 		<Sections.FlightsNavigationMenu navigationData={data.flightNavigation} />
 		<!-- Хлебные крошки -->
