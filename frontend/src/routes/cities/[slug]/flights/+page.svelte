@@ -26,7 +26,7 @@
 	);
 
 	// Pagination
-	let visibleCountCities = $state<number>(10);
+	let visibleCountCities = $state<number>(15);
 
 	let cityInboundData = $derived(
 		data.cityInboundData || {
@@ -110,26 +110,18 @@
 				{#if cityInboundData.directRoutes.length === 0}
 					<p class="mb-3 text-center text-gray-500">Данные о прямых рейсах загружаются...</p>
 				{:else}
-					<div class="tablet:grid-cols-2 mb-5 grid w-full grid-cols-1 gap-4">
+					<div class="desktop:grid-cols-5 tablet:grid-cols-2 mb-5 grid w-full grid-cols-1 gap-4">
 						<!-- limit visible quantity to 15 (5x3 grid) -->
 						{#each cityInboundData.directRoutes.slice(0, visibleCountCities) as route (route.airportCode)}
 							<div
-								class="rounded-default hover:border-accent-blue transition-default border border-gray-200 p-4"
+								class="rounded-default hover:border-accent-blue transition-default px-7.5 desktop:px-[23px] desktop:py-[17px] flex flex-col items-start justify-between gap-0.5 border border-gray-200 py-5"
 							>
-								<div class="flex items-center justify-between">
-									<div class="flex-1">
-										<p class="mb-1 text-base font-semibold">
-											{route.cityName || route.airportCode}
-										</p>
-										<p class="text-sm text-gray-500">{route.airportCode}</p>
-									</div>
-									<div class="text-right">
-										<p class="mb-1 text-sm text-gray-500">от</p>
-										<p class="text-accent-blue text-lg font-bold">
-											{route.minPrice.toLocaleString('ru-RU')} ₽
-										</p>
-									</div>
-								</div>
+								<p class="text-lg tablet:text-xl desktop:text-lg font-medium">
+									{route.cityName || route.airportCode}
+								</p>
+								<p class="text-accent-blue text-lg desktop:text-base">
+									от {route.minPrice.toLocaleString('ru-RU')} ₽
+								</p>
 							</div>
 						{/each}
 					</div>

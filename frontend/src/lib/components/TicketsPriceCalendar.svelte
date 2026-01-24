@@ -16,14 +16,16 @@
 		onPrevMonth?: () => void;
 		/** Current filter selection */
 		filterType?: FilterType;
+		skeleton?: boolean;
 	}
 
 	let {
-		monthName = 'Август 2025',
+		monthName = '',
 		prices = [],
 		onNextMonth = () => {},
 		onPrevMonth = () => {},
-		filterType = $bindable<FilterType>('one-way')
+		filterType = $bindable<FilterType>('one-way'),
+		skeleton = false
 	}: Props = $props();
 	const weekDays = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
 
@@ -45,7 +47,12 @@
 	<!-- First Column: Filters -->
 	<div class="desktop:w-[241px] flex w-full flex-col gap-[9px]">
 		<!-- Month Header -->
-		<div class="flex h-[54px] items-center justify-between rounded-2xl bg-white px-4">
+		<div
+			class={cn(
+				'flex h-[54px] items-center justify-between rounded-2xl bg-white px-4',
+				skeleton && 'animate-pulse bg-white *:invisible'
+			)}
+		>
 			<button
 				type="button"
 				onclick={onPrevMonth}
@@ -68,10 +75,10 @@
 
 		<!-- Filters Body -->
 		<div
-			class="
-			tablet:items-center tablet:flex-row
-			desktop:flex-col desktop:justify-between desktop:items-start
-			desktop:h-[376px] desktop:px-[25px] p-6.25 flex flex-col rounded-2xl bg-white"
+			class={cn(
+				'tablet:items-center tablet:flex-row desktop:flex-col desktop:justify-between desktop:items-start desktop:h-[376px] desktop:px-[25px] p-6.25 flex flex-col rounded-2xl bg-white',
+				skeleton && 'animate-pulse bg-white *:invisible'
+			)}
 		>
 			<!-- Radio Button Group -->
 			<RadioGroup.Root
@@ -92,7 +99,7 @@
 					</RadioGroup.Item>
 					<Label.Root
 						for="one-way"
-						class="data-[state=checked]:text-accent-blue cursor-pointer text-base leading-[140%] text-black"
+						class="data-[state=checked]:text-accent-blue cursor-pointer text-base text-black"
 					>
 						В одну сторону
 					</Label.Root>
@@ -110,7 +117,7 @@
 							{/if}
 						{/snippet}
 					</RadioGroup.Item>
-					<Label.Root for="round-trip" class="cursor-pointer text-base leading-[140%] text-black">
+					<Label.Root for="round-trip" class="cursor-pointer text-base text-black">
 						Туда и обратно
 					</Label.Root>
 				</div>
@@ -127,7 +134,7 @@
 							{/if}
 						{/snippet}
 					</RadioGroup.Item>
-					<Label.Root for="direct-only" class="cursor-pointer text-base leading-[140%] text-black">
+					<Label.Root for="direct-only" class="cursor-pointer text-base text-black">
 						Только прямые рейсы
 					</Label.Root>
 				</div>
@@ -160,16 +167,19 @@
 			<div class="flex gap-[9px]">
 				{#each weekDays as day}
 					<div
-						class="tablet:w-32 flex h-[54px] w-[75px] items-center justify-center rounded-2xl bg-[#F7F8FA]"
+						class={cn(
+							'tablet:w-32 flex h-[54px] w-[75px] items-center justify-center rounded-2xl bg-[#F7F8FA]',
+							skeleton && 'animate-pulse bg-white'
+						)}
 					>
-						<span class="text-lg font-medium leading-[140%] text-gray-500">{day}</span>
+						<span class="text-lg font-medium text-gray-500">{day}</span>
 					</div>
 				{/each}
 			</div>
 
 			<!-- Calendar Rows -->
 			{#each { length: 5 } as _, weekIndex}
-				<div class="flex gap-[9px]">
+				<div class={cn('flex gap-[9px]', skeleton && '[&>div]:animate-pulse [&>div]:bg-white')}>
 					{#each { length: 7 } as _, dayIndex}
 						{@const cellIndex = weekIndex * 7 + dayIndex}
 						{@const dayData = calendarGrid()[cellIndex]}
@@ -177,17 +187,18 @@
 						<div
 							class={cn(
 								'tablet:w-32 relative h-[68px] w-[75px] rounded-2xl bg-white/50 px-[15px] py-2.5 text-black',
-							dayData?.category === 'cheap' && 'bg-(--ticket-cheap) text-white',
-							dayData?.category === 'fastest' && 'bg-(--ticket-fastest) text-white',
-							dayData?.category === 'expensive' && 'bg-(--ticket-expensive) text-white'
+								dayData?.category === 'cheap' && 'bg-(--ticket-cheap) text-white',
+								dayData?.category === 'fastest' && 'bg-(--ticket-fastest) text-white',
+								dayData?.category === 'expensive' && 'bg-(--ticket-expensive) text-white',
+								skeleton && '*:invisible'
 							)}
 						>
 							{#if dayData?.day}
-								<div class="text-base font-medium leading-[140%]">
+								<div class="text-base font-medium">
 									{dayData.day}
 								</div>
 								{#if dayData.price}
-									<div class="mt-1.5 text-[15px] font-medium leading-[140%]">
+									<div class="mt-1.5 text-[15px] font-medium" id="day-price">
 										от {dayData.price.toLocaleString('ru-RU')} ₽
 									</div>
 								{/if}
@@ -200,7 +211,10 @@
 	</div>
 	<!-- Color Legend Tablet and Mobile -->
 	<div
-		class="desktop:hidden p-6.25 tablet:flex-row tablet:items-center tablet:justify-between flex w-full flex-col gap-[15px] rounded-2xl bg-white"
+		class={cn(
+			'desktop:hidden p-6.25 tablet:flex-row tablet:items-center tablet:justify-between flex w-full flex-col gap-[15px] rounded-2xl bg-white',
+			skeleton && 'animate-pulse bg-white *:invisible'
+		)}
 	>
 		<div class="flex items-center gap-[18px]">
 			<div class="bg-(--ticket-cheap) size-[13px] rounded-full"></div>

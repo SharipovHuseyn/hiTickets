@@ -118,16 +118,10 @@
 
 <Section.Root id={sectionId}>
 	<Section.TitleGroup {title} {subtitle} />
-	{#if loading}
-		<div class="py-10 text-center text-gray-500">Загрузка календаря цен...</div>
-	{:else if error}
+	{#if error}
 		<div class="rounded-default bg-red-50 px-4 py-3 text-red-700">
 			<p class="font-medium">Ошибка загрузки данных</p>
 			<p class="text-sm">{error}</p>
-		</div>
-	{:else if !origin || !destination}
-		<div class="py-10 text-center text-gray-500">
-			Укажите маршрут для отображения календаря цен
 		</div>
 	{:else}
 		<TicketsPriceCalendar
@@ -136,6 +130,7 @@
 			{onNextMonth}
 			onPrevMonth={onPrevMonth}
 			bind:filterType
+			skeleton={true}
 		/>
 	{/if}
 </Section.Root>
