@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { cn } from '$lib/utils';
-	import type { Snippet } from 'svelte';
 	import SearchTicketsButton from '../SearchTicketsButton.svelte';
 
 	let {
@@ -9,18 +8,24 @@
 		value = $bindable(),
 		onChange,
 		onKeyDown
-	}: { className?: string; placeholder: string; value: string; onChange?: () => void, onKeyDown?: () => void } = $props();
+	}: {
+		className?: string;
+		placeholder: string;
+		value: string;
+		onChange?: () => void;
+		onKeyDown?: () => void;
+	} = $props();
 </script>
 
-<div class={cn('rounded-default flex h-[66px] w-full bg-white', className)}>
-	<div class={cn('rounded-default relative h-full w-full overflow-hidden', className)}>
+<div class={cn('rounded-default flex h-[66px] w-full bg-input-bg', className)}>
+	<div class={cn('rounded-l-default relative h-full w-full overflow-hidden', className)}>
 		<input
 			type="text"
 			bind:value
 			{placeholder}
 			onchange={onChange}
 			onkeydown={onKeyDown}
-			class="focus:ring-accent-blue rounded-small absolute inset-0 h-full w-full border-0 px-5 py-[21.5px] text-base font-normal text-black placeholder:text-gray-500 focus:outline-none focus:ring-2"
+			class="focus:ring-accent-blue rounded-small bg-input-bg text-input-text placeholder:text-input-placeholder absolute inset-0 h-full w-full border-0 px-5 py-[21.5px] focus:outline-none"
 		/>
 	</div>
 	<SearchTicketsButton>Искать</SearchTicketsButton>

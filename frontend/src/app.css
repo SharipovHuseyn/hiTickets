@@ -10,6 +10,9 @@
 @plugin '@tailwindcss/forms';
 @plugin '@tailwindcss/typography';
 
+@custom-variant dark (&:where(.dark, .dark *));
+
+
 :root {
 	/* Color variables */
 	--white: #ffffff;
@@ -60,6 +63,11 @@
 	/* lang selector */
 	--hover-lang-selector-bg: #e9e9e9;
 	--active-lang-selector-bg: #e9e9e9;
+
+	/* input element */
+	--input-background: #ffffff;
+	--input-placeholder-color: #969696;
+	--input-text-color: var(--black);
 }
 
 .dark {
@@ -88,6 +96,11 @@
 	--gray-100: #2a2a2a;
 	--gray-200: #333333;
 	--gray-300: #404040;
+
+
+	/* input element dark theme*/
+	--input-background: #343434;
+	--input-text-color: var(--white);
 }
 
 @theme inline {
@@ -130,6 +143,11 @@
 	--color-footer-bg: var(--footer-bg);
 	--color-footer-section-bg: var(--footer-section-bg);
 	--color-footer-accordion-active-bg: var(--footer-accordion-active-bg);
+
+	/* input element */
+	--color-input-bg: var(--input-background);
+	--color-input-placeholder: var(--input-placeholder-color);
+	--color-input-text: var(--input-text-color);
 
 	/* main menu */
 	--color-menu-root-bg: var(--menu-root-bg);
