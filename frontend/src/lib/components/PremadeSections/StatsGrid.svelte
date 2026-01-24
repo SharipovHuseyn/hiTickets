@@ -13,7 +13,7 @@
 	let { title, subtitle, items }: Props = $props();
 </script>
 
-<Section.Root className="bg-white rounded-default px-11.25 py-10">
+<Section.Root className="bg-section-bg rounded-default py-11.25 px-10.5 ">
 	<Section.TitleGroup {title} {subtitle} />
 
 	<div
