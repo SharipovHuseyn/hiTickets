@@ -4,10 +4,11 @@ A travel booking platform monorepo with SvelteKit frontend and Payload CMS backe
 
 ## Architecture Overview
 
-**Two independent apps:**
-
+**Monorepo structure** (`ramis.code-workspace`):
 - `frontend/` — SvelteKit 2 + Svelte 5 (runes), TailwindCSS 4, adapter-node for production
 - `cms/` — Payload CMS 3 + Next.js 15, MongoDB, bilingual (ru/en) content management
+- `devops/` — Docker Compose orchestration (Traefik, Portainer, Redis, MongoDB)
+- `docs/` — Integration guides (Travelpayouts API, Postman collections)
 
 **Package manager:** pnpm v10 (pinned via `packageManager` field). Always use `pnpm` commands.
 
@@ -18,12 +19,19 @@ A travel booking platform monorepo with SvelteKit frontend and Payload CMS backe
 ```bash
 cd frontend
 pnpm install
-pnpm dev          # Dev server with HMR
-pnpm build        # Production build
+pnpm dev          # Dev server with HMR at :5173
+pnpm build        # Production build (adapter-node)
 pnpm check        # Type-check Svelte components
-pnpm test         # Run unit + e2e tests
+pnpm test         # Run unit (Vitest browser) + e2e (Playwright)
 pnpm storybook    # Component dev at :6006
+pnpm sync-cms-types  # Copy payload-types.ts from CMS
 ```
+
+**Testing patterns** (`frontend/vite.config.ts`):
+- Client tests: `src/**/*.svelte.{test,spec}.{js,ts}` — Vitest browser mode with Playwright/Chromium
+- Server tests: `src/**/*.{test,spec}.{js,ts}` (exclude `.svelte.*`) — Node environment
+- E2e tests: `e2e/*.test.ts` — Playwright
+- Run `pnpm test:unit` for unit tests only
 
 ### CMS Development
 
@@ -33,37 +41,68 @@ pnpm install
 pnpm dev          # Next dev + Payload admin at :3000
 pnpm generate:types        # Generate TypeScript types from collections
 pnpm generate:importmap    # Regenerate admin UI import map
+pnpm seed         # Seed database (countries, cities, airports, airlines)
 pnpm test         # Vitest integration + Playwright e2e
 ```
 
-**Local MongoDB:** Run `docker-compose up` from `cms/` directory. Set `DATABASE_URI=mongodb://127.0.0.1/<dbname>` in `cms/.env`.
+**CRITICAL after schema changes:**
+1. `pnpm generate:types` in `cms/` (creates `payload-types.ts`)
+2. `pnpm sync-cms-types` in `frontend/` (copies types for API consumption)
+
+**Local MongoDB:** Run `docker-compose up -d` from `cms/` directory. Set `DATABASE_URI=mongodb://127.0.0.1:27017/ramis-travel` in `cms/.env`.
 
 ## Project Conventions
 
 ### Frontend (Svelte 5 Runes)
 
-**Component patterns** (`frontend/src/routes/flights/+page.svelte`):
-
-- Use `$state`, `$derived`, `$effect` runes (not deprecated stores)
-- Inline reusable markup with `{#snippet name(...)}` blocks (see flights page for examples)
-- State management: `let variable = $state(initialValue)`
+**Component patterns** (see `frontend/src/routes/flights/+page.svelte`):
+- Use `$state`, `$derived`, `$derived.by`, `$effect` runes (not deprecated stores)
+- Inline reusable markup with `{#snippet name(...)}` blocks:
+  ```svelte
+  {#snippet qaItem(id: string, title: string, content: string)}
+    <div>{title}</div>
+  {/snippet}
+  {@render qaItem('1', 'Question', 'Answer')}
+  ```
+- NO `let:` syntax — use snippets or components
 - Transitions: Import from `svelte/transition` (e.g., `slide`, `quintOut`)
 
-**Styling** (`frontend/src/app.css`):
+**Component props typing** (see `frontend/src/lib/components/AllCountriesButton.svelte`):
+- Props type must always be named `Props`
+- Preferred format for simple props:
+  ```typescript
+  interface Props {
+    propName: propType;
+  }
+  ```
+- For extending types, use type intersection:
+  ```typescript
+  type Props = {
+    class?: string;
+    href?: string;
+  } & HTMLAnchorAttributes
+  ```
+- When excluding properties from extended types:
+  ```typescript
+  type Props = {
+    class?: string;
+  } & Omit<HTMLAnchorAttributes, 'class'>
+  ```
 
-- TailwindCSS 4 with `@theme` directive for design tokens
+**Styling** (`frontend/src/app.css`):
+- TailwindCSS 4 with `@theme inline` directive for design tokens
 - Custom CSS variables: `--color-*`, `--breakpoint-*`, `--radius-*`
 - Responsive breakpoints: `tablet` (768px), `desktop` (1600px)
 - Typography classes: `h1-h6`, `.p1`, `.p2`, `.p3`, `.p4` with responsive sizing
-- Never inline hex colors — use CSS variables
+- **NEVER inline hex colors** — use CSS variables like `var(--accent-blue)`, `var(--gray-600)`
+- Dark mode: `.dark` class overrides variables (e.g., `--base-text-color: var(--white)`)
 
 **Icons:**
-
-- Extract SVGs as standalone `.svelte` components
-- Import and use as `<IconName />` (see `IconArrowRight`, `IconTelegram` usage in routes)
+- Extract SVGs as standalone `.svelte` components in `frontend/src/lib/assets/figma/icons/`
+- Import and use as `<IconArrowRight />`, `<IconTelegram />`
+- Accept optional props: `class`, `size`, etc.
 
 **Testing:**
-
 - Unit tests: `src/**/*.svelte.spec.ts` with Vitest browser mode (`@vitest/browser`)
 - E2e tests: `e2e/*.test.ts` with Playwright
 - Storybook: `src/stories/*.stories.svelte` for component docs
@@ -71,51 +110,63 @@ pnpm test         # Vitest integration + Playwright e2e
 ### CMS (Payload v3)
 
 **Collections vs Globals** (`cms/src/payload.config.ts`):
-
-- Collections: repeatable content (Users, Media, BlogArticles) — use `CollectionConfig`
-- Globals: singleton content (AirTicketsPage, Airlines, Airports) — use `GlobalConfig`
-- All definitions in `cms/src/collections/<Name>/config.ts`
+- **Collections** (repeatable): `Users`, `Media`, `BlogArticles`, `Countries`, `Cities`, `Airlines`, `Airports`, `TravelpayoutsCache`
+  - Use `CollectionConfig` type
+  - All in `cms/src/collections/<Name>/config.ts`
+- **Globals** (singleton): `AirTicketsPage`, `AirRoutes`, `FlightNavigation`, `PrivacyPolicy`, `TermsOfUse`
+  - Use `GlobalConfig` type
+  - Access control: typically `read: () => true` for public content
 
 **Localization:**
-
 - Default locale: `ru`, fallback to `en`
 - All content fields support both languages
 - Configure in `payload.config.ts` → `localization.locales`
+- Use `name_translations` pattern for externally seeded data (see `cms/src/seed/index.ts`)
 
 **Type generation:**
-
 - After modifying collections: `cd cms && pnpm generate:types`
-- Creates `cms/src/payload-types.ts` (never edit manually)
-- Use generated types in API routes and components
+- Creates `cms/src/payload-types.ts` (NEVER edit manually)
+- Use generated types in API routes and frontend via `sync-cms-types`
 
 **SEO plugin:**
-
 - Applied to collections: `blog-articles`, `air-routes`, `countries`, `cities`, `airlines`, `airports`
 - Applied to globals: `air-tickets`, `privacy-policy`, `terms-of-use`
-- Auto-generates title as `hitickets.ru — {doc.title}`
+- Auto-generates title: `hitickets.ru — {doc.title}`
+- Generates description from `doc.excerpt`
 
 **API access:**
-
 - REST: `http://localhost:3000/api/<collection-slug>`
 - GraphQL: `http://localhost:3000/api/graphql`
-- Custom routes: `cms/src/app/my-route/route.ts` (see example)
+- Custom routes: `cms/src/app/my-route/route.ts`
+
+**Seeding data** (`cms/src/seed/`):
+- Run `pnpm seed` or `pnpm seed countries cities airports`
+- Sources: REST Countries API, Travelpayouts API, Yandex Rasp API
+- Uses cyrillicToLatin transliteration for slugs
+- Automatically fetches Yandex station codes for airports
 
 ## Integration Points
 
-**Frontend ↔ CMS:**
-
-- Frontend consumes Payload REST/GraphQL APIs
+### Frontend ↔ CMS
+- Frontend consumes Payload REST/GraphQL APIs via `@payloadcms/sdk`
+- Type safety: `frontend/src/lib/server/cms/payload-types.ts` (synced from CMS)
 - Environment config: `frontend/build/env.js` (adapter-node env handling)
-- CMS serves admin at `/admin`, content API at `/api`
 
-**Database:**
+### Travelpayouts Integration
+- Architecture: `docs/travelpayouts/01-CORE-INFRASTRUCTURE.md`, `02-AVIASALES-FLIGHTS.md`, `03-TUTU-RAILWAYS.md`
+- Implementation: `cms/src/integrations/travelpayouts/`
+  - `core/` — HttpClient, CacheManager, RateLimiter
+  - `providers/` — AviasalesProvider, BaseProvider
+  - `utils/` — Geo utilities (city/country from headers)
+- Provider registry pattern: `providerRegistry.register('aviasales', aviasalesProvider)`
+- Cache: `TravelpayoutsCache` collection stores API responses
 
+### Database
 - MongoDB required for CMS (mongoose adapter)
 - Local dev: `cms/docker-compose.yml` or `devops/mongo/`
 - Connection string: `DATABASE_URI` in `cms/.env`
 
-**Docker orchestration:**
-
+### Docker Orchestration
 - `devops/backend.compose.yml` — CMS + MongoDB
 - `devops/frontend.compose.yml` — SvelteKit app
 - `devops/devops.compose.yml` — Traefik, Portainer, Redis
@@ -123,52 +174,43 @@ pnpm test         # Vitest integration + Playwright e2e
 ## Key Files
 
 **Frontend:**
-
 - `frontend/svelte.config.js` — SvelteKit + adapter-node config
-- `frontend/vite.config.ts` — Vite + TailwindCSS plugin, test setup
+- `frontend/vite.config.ts` — Vite + TailwindCSS plugin, dual test projects (client/server)
 - `frontend/src/app.css` — Design system tokens and base styles
 - `frontend/src/routes/+layout.svelte` — Root layout
 - `frontend/src/lib/components/` — Shared components
 
 **CMS:**
-
-- `cms/src/payload.config.ts` — Payload entry point, plugin registration
-- `cms/src/collections/*/config.ts` — Collection schemas
-- `cms/src/payload-types.ts` — Generated TypeScript types (do not edit)
-- `cms/next.config.mjs` — Next.js configuration
+- `cms/src/payload.config.ts` — Payload entry point, plugin registration, localization
+- `cms/src/collections/*/config.ts` — Collection/global schemas
+- `cms/src/payload-types.ts` — Generated TypeScript types (NEVER edit)
+- `cms/src/seed/index.ts` — Seeding logic with transliteration
+- `cms/src/integrations/travelpayouts/` — External API integration
 
 ## Pre-commit Checks
 
 ```bash
 # Frontend
-cd frontend && pnpm run check && pnpm run lint && pnpm test
+cd frontend && pnpm check && pnpm lint && pnpm test
 
 # CMS
-cd cms && pnpm run lint && pnpm test
+cd cms && pnpm lint && pnpm test
 ```
 
 ## Rules
 
-0. **Always** apply best development practices: DRY (Don't Repeat Yourself), KISS (Keep It Simple, Stupid), performance optimization, accessibility, security, minimal code invasiveness, and code generation.
-1. **Do not** create additional documents such as instructions, READMEs, explanations, or similar materials unless explicitly requested by the user. Always ask the user if they need any supplementary documentation that you consider necessary for the task. Create only what the user actually needs.
-2. **Always** If the task is unclear or lacks information, ask 1-2 questions or request additional information from the user.
-3. **Always** request documentation for frameworks, SDKs, and other modules using context7. If context7 is not available as a tool, explicitly inform the user about it.
+0. **Always** apply best practices: DRY, KISS, performance, accessibility, security, minimal code invasiveness
+1. **Do not** create additional documentation (READMEs, summaries) unless explicitly requested
+2. **Always** ask 1-2 clarifying questions if task is unclear or lacks information
+3. **Always** request framework/SDK documentation using `context7` tool when available
 4. **Never** modify generated files (`payload-types.ts`, `importMap.js`)
 5. **Never** commit `.env` files or hardcode secrets
 6. **Always** run `pnpm generate:types` after changing CMS collections
 7. **Always** use CSS variables from `app.css`, not hardcoded colors
-8. **Always** extract inline SVGs to `frontend/src/lib/assets/figma/icons/`
-9. **Always** use native web standards if it solves a task adequately instead of adding new dependencies
-10. **Code Style**: Follow consistent code style. Use Prettier and ESLint configurations provided in the project
-11. **Commit Messages**: Use clear and descriptive commit messages. Follow Conventional Commits format
-12. **Branching Strategy**: Use feature branches for new features and bug fixes. Merge into `main` via pull requests
-13. **Testing**: Write unit and integration tests for new features. Ensure all tests pass before merging
-14. **Documentation**: Update documentation for any new features or changes
-15. **Security**: Follow best practices for handling sensitive data. Use Google Secret Manager for secrets. Don't log user data
-16. Follow Svelte 5 runes patterns — no `let:`, use `$state` and `{#snippet}`
-<!-- coding best practices -->
-
-## Coding Best Practices
-
-- **Modular Code**: Break down code into reusable modules and functions.
-- **Prefer Built-in Solutions**: Always use native language features, framework utilities, and standard library modules when available. Do not create custom implementations for functionality that already exists in the language, framework, or established libraries.
+9. **Always** prefer native web standards over adding dependencies
+10. Follow Svelte 5 runes patterns — NO `let:` syntax, use `$state` and `{#snippet}`
+11. **Code Style**: Use Prettier and ESLint configurations in project
+12. **Commit Messages**: Follow Conventional Commits format
+13. **Branching**: Feature branches → merge to `main` via PRs
+14. **Testing**: Write unit/integration tests for new features
+15. **Security**: Use Google Secret Manager for secrets, don't log user data

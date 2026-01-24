@@ -2,7 +2,37 @@
 
 **Версия архитектуры:** A1  
 **Модуль:** Tutu Provider (Railways)  
-**Дата:** 2026-01-05
+**Дата:** 2026-01-24  
+**Статус:** ⏸️ PLANNED (не реализовано)
+
+---
+
+## ⚠️ ВАЖНО: Этот модуль ещё не реализован
+
+**Статус:** Запланировано, конфигурация подготовлена
+
+### Подготовленная инфраструктура
+
+- ✅ `tutuConfig` в `cms/src/integrations/travelpayouts/config.ts`
+- ✅ Базовая инфраструктура (HttpClient, CacheManager, RateLimiter) готова к использованию
+- ❌ `TutuProvider` класс не создан
+- ❌ API routes не реализованы
+- ❌ Types для Railways API не определены
+
+### Что нужно сделать
+
+1. Создать `cms/src/integrations/travelpayouts/providers/tutu/`
+   - `index.ts` — TutuProvider класс
+   - `types.ts` — типы API
+   - `endpoints.ts` — конфигурация эндпоинтов
+   - `transformers.ts` — трансформеры ответов
+
+2. Создать API routes в `cms/src/app/api/v1/travelpayouts/railways/`
+   - `route.ts` — список направлений
+   - `schedule/route.ts` — расписание
+   - `stations/route.ts` — автокомплит станций
+
+3. Зарегистрировать провайдер в `cms/src/integrations/travelpayouts/index.ts`
 
 ---
 

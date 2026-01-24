@@ -1,8 +1,39 @@
 # Travelpayouts Core Infrastructure
 
-**Версия архитектуры:** A1  
+**Версия архитектуры:** A2  
 **Модуль:** Core (ядро)  
-**Дата:** 2026-01-05
+**Дата:** 2026-01-24  
+**Статус:** ✅ COMPLETED
+
+---
+
+## ⚠️ ВАЖНО: Этот документ является архивной документацией
+
+**Все компоненты полностью реализованы и работают в продакшене.**
+
+Этот документ сохранён для исторической справки и документации архитектурных решений.
+
+### Актуальная реализация
+
+Смотрите код в:
+- `cms/src/integrations/travelpayouts/core/` — все компоненты
+- `cms/src/integrations/travelpayouts/types.ts` — типы и CACHE_TTL
+- `cms/src/integrations/travelpayouts/config.ts` — конфигурация
+- `cms/src/integrations/travelpayouts/enrichment.ts` — обогащение данных
+- `cms/src/integrations/travelpayouts/utils/geo.ts` — геолокация
+
+### Реализованные компоненты
+
+| Компонент | Файл | Статус |
+|-----------|------|--------|
+| Types & Config | `types.ts`, `config.ts` | ✅ |
+| HTTP Client | `core/http-client.ts` | ✅ |
+| Rate Limiter | `core/rate-limiter.ts` | ✅ |
+| Cache Manager | `core/cache-manager.ts` | ✅ |
+| Base Provider | `providers/base-provider.ts` | ✅ |
+| Provider Registry | `core/provider-registry.ts` | ✅ |
+| Geo Utilities | `utils/geo.ts` | ✅ |
+| Data Enrichment | `enrichment.ts` | ✅ |
 
 ---
 
@@ -71,21 +102,26 @@ Core — базовая инфраструктура для всех интег�
 ```
 cms/src/integrations/travelpayouts/
 ├── index.ts                    # Главный экспорт
-├── types.ts                    # Общие типы
-├── config.ts                   # Конфигурация
+├── types.ts                    # Общие типы + CACHE_TTL
+├── config.ts                   # Конфигурация провайдеров
+├── enrichment.ts               # Обогащение данных из Payload collections
 │
 ├── core/
-│   ├── http-client.ts          # HTTP клиент
-│   ├── cache-manager.ts        # Менеджер кеша
-│   ├── rate-limiter.ts         # Rate limiter
+│   ├── http-client.ts          # HTTP клиент с retry
+│   ├── cache-manager.ts        # L1 (memory) + L2 (MongoDB)
+│   ├── rate-limiter.ts         # Token bucket алгоритм
 │   └── provider-registry.ts    # Реестр провайдеров
 │
 ├── providers/
-│   └── base-provider.ts        # Абстрактный провайдер
+│   ├── base-provider.ts        # Абстрактный базовый класс
+│   └── aviasales/              # Aviasales Provider (полностью реализован)
+│       ├── index.ts            # AviasalesProvider class
+│       ├── types.ts            # v1/v2/v3 API types
+│       ├── endpoints.ts        # Endpoint configurations
+│       └── transformers.ts     # Response transformers
 │
 └── utils/
-    ├── logger.ts               # Логирование
-    └── geo.ts                  # Геолокация посетителя
+    └── geo.ts                  # parseGeoHeaders, getCityFromGeo, getCountryFromGeo
 ```
 
 ---

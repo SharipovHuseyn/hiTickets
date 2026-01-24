@@ -2,8 +2,47 @@
 
 **Версия архитектуры:** A2 (v3 API приоритет)  
 **Модуль:** Aviasales Provider  
-**Дата:** 2026-01-05  
+**Дата:** 2026-01-24  
+**Статус:** ✅ COMPLETED  
 **Источник:** [API данных Aviasales для партнёров](https://support.travelpayouts.com/hc/ru/articles/203956163)
+
+---
+
+## ⚠️ ВАЖНО: Этот документ является архивной документацией
+
+**Aviasales Provider полностью реализован и работает в продакшене.**
+
+### Актуальная реализация
+
+Смотрите код в:
+- `cms/src/integrations/travelpayouts/providers/aviasales/` — все файлы провайдера
+- `cms/src/app/api/v1/travelpayouts/` — Next.js API routes
+- `cms/src/integrations/travelpayouts/enrichment.ts` — обогащение данных
+
+### Реализованные API endpoints
+
+| Route | Method | Описание |
+|-------|--------|----------|
+| `/api/v1/travelpayouts/flights` | GET | Поиск рейсов (v3/prices_for_dates) |
+| `/api/v1/travelpayouts/flights/navigation` | GET | Навигационное меню с enrichment |
+| `/api/v1/travelpayouts/flights/price-range` | GET | Поиск по бюджету (v3/search_by_price_range) |
+| `/api/v1/travelpayouts/country-cards` | GET | Карточки стран с ценами |
+
+### Реализованные методы AviasalesProvider
+
+**v3 API (основные):**
+- ✅ `getPricesForDates` — основной универсальный метод
+- ✅ `searchByPriceRange` — поиск по бюджету
+- ✅ `getGroupedPrices` — календари цен
+- ✅ `getLatestPricesV3` — последние цены
+- ✅ `getSpecialOffers` — спецпредложения
+- ✅ `getPopularDirections` — популярные направления
+
+**v2 API (legacy):**
+- ✅ `getMonthMatrix`, `getWeekMatrix`, `getNearestPlacesMatrix`
+
+**v1 API (legacy):**
+- ✅ `getCityDirections`
 
 ---
 

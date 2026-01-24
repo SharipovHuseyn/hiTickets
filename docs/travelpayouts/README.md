@@ -33,79 +33,66 @@ docs/travelpayouts/
 
 ## 📋 Порядок выполнения
 
-### Фаза 1: Core Infrastructure (10 задач)
+### Фаза 1: Core Infrastructure ✅ COMPLETED
 
 > **Документ:** [01-CORE-INFRASTRUCTURE.md](01-CORE-INFRASTRUCTURE.md)
 
-| ID | Задача | Зависимости |
-|----|--------|-------------|
-| CORE-1 | Типы и конфигурация | — |
-| CORE-2 | HTTP Client | CORE-1 |
-| CORE-3 | Rate Limiter | CORE-1 |
-| CORE-4 | Cache Manager | CORE-1 |
-| CORE-5 | Base Provider | CORE-2, CORE-3, CORE-4 |
-| CORE-6 | Provider Registry | CORE-5 |
-| CORE-7 | Geo Utilities | CORE-1 |
-| CORE-8 | Main Exports | CORE-6, CORE-7 |
-| CORE-9 | Payload Integration | CORE-4 |
-| CORE-10 | Unit Tests | CORE-8 |
+**Статус:** Полностью реализовано
 
-**Оценка:** 4-5 дней
+**Реализованные компоненты:**
+- ✅ Types & Configuration (`types.ts`, `config.ts`)
+- ✅ HTTP Client с retry и timeout
+- ✅ Rate Limiter (token bucket)
+- ✅ Cache Manager (L1 memory + L2 MongoDB)
+- ✅ Base Provider (абстрактный класс)
+- ✅ Provider Registry
+- ✅ Geo Utilities (parseGeoHeaders, getCityFromGeo, getCountryFromGeo)
+- ✅ Data Enrichment (enrichment.ts)
 
 ---
 
-### Фаза 2: Aviasales Provider (11 задач)
+### Фаза 2: Aviasales Provider ✅ COMPLETED
 
 > **Документ:** [02-AVIASALES-FLIGHTS.md](02-AVIASALES-FLIGHTS.md)
 
-| ID | Задача | Зависимости |
-|----|--------|-------------|
-| AVIA-1 | Типы Aviasales | CORE-10 |
-| AVIA-2 | Endpoints | AVIA-1 |
-| AVIA-3 | Transformers | AVIA-1, AVIA-2 |
-| AVIA-4 | Provider | AVIA-3 |
-| AVIA-5 | API /flights | AVIA-4 |
-| AVIA-6 | API /flights/directions | AVIA-4 |
-| AVIA-7 | API /flights/calendar | AVIA-4 |
-| AVIA-8 | API /flights/cheap | AVIA-4 |
-| AVIA-9 | Register Provider | AVIA-4 |
-| AVIA-10 | Unit Tests | AVIA-9 |
-| AVIA-11 | Frontend Client | AVIA-5–AVIA-8 |
+**Статус:** Реализовано (v3 API)
 
-**Оценка:** 5-6 дней
+**Реализованные методы:**
+- ✅ `getPricesForDates` (v3/prices_for_dates) — основной метод
+- ✅ `searchByPriceRange` (v3/search_by_price_range)
+- ✅ `getGroupedPrices` (v3/grouped_prices)
+- ✅ `getLatestPricesV3` (v3/get_latest_prices)
+- ✅ `getSpecialOffers` (v3/get_special_offers)
+- ✅ `getPopularDirections` (v3/get_popular_directions)
+- ✅ Legacy v2 methods (month-matrix, week-matrix, nearest-places)
+- ✅ Legacy v1 methods (city-directions)
+
+**API Routes:**
+- ✅ `/api/v1/travelpayouts/flights` — поиск рейсов
+- ✅ `/api/v1/travelpayouts/flights/navigation` — навигационное меню с enrichment
+- ✅ `/api/v1/travelpayouts/flights/price-range` — поиск по бюджету
+- ✅ `/api/v1/travelpayouts/country-cards` — карточки стран
 
 ---
 
-### Фаза 3: Tutu Railways Provider (11 задач)
+### Фаза 3: Tutu Railways Provider ⏸️ PLANNED
 
 > **Документ:** [03-TUTU-RAILWAYS.md](03-TUTU-RAILWAYS.md)
 
-| ID | Задача | Зависимости |
-|----|--------|-------------|
-| RAIL-1 | Типы Railways | CORE-10 |
-| RAIL-2 | Endpoints | RAIL-1 |
-| RAIL-3 | Transformers | RAIL-1, RAIL-2 |
-| RAIL-4 | Provider | RAIL-3 |
-| RAIL-5 | API /railways/directions | RAIL-4 |
-| RAIL-6 | API /railways/schedule | RAIL-4 |
-| RAIL-7 | API /railways/stations | RAIL-4 |
-| RAIL-8 | API /railways (info) | RAIL-5–RAIL-7 |
-| RAIL-9 | Register Provider | RAIL-4 |
-| RAIL-10 | Unit Tests | RAIL-9 |
-| RAIL-11 | Frontend Client | RAIL-5–RAIL-8 |
+**Статус:** Запланировано, не реализовано
 
-**Оценка:** 4-5 дней
+**Примечание:** Конфигурация для Tutu Railways подготовлена в `config.ts`, но провайдер и API роуты ещё не созданы.
 
 ---
 
-## ⏱️ Общая оценка
+## ⏱️ Статус реализации
 
-| Фаза | Задачи | Дни |
-|------|--------|-----|
-| Core Infrastructure | 10 | 4-5 |
-| Aviasales Flights | 11 | 5-6 |
-| Tutu Railways | 11 | 4-5 |
-| **Итого** | **32** | **13-16** |
+| Фаза | Статус | Примечания |
+|------|--------|------------|
+| Core Infrastructure | ✅ Завершено | Все компоненты работают |
+| Aviasales Flights | ✅ Завершено | v3 API полностью интегрирован |
+| Data Enrichment | ✅ Завершено | Автоматическое обогащение данными из Payload |
+| Tutu Railways | ⏸️ Запланировано | Конфигурация готова |
 
 ---
 
@@ -117,8 +104,9 @@ docs/travelpayouts/
 - **CMS:** Payload CMS 3 + Next.js 15
 - **Frontend:** SvelteKit 2 + Svelte 5
 - **Database:** MongoDB
-- **Cache:** L1 (Memory Map) + L2 (MongoDB TTL)
+- **Cache:** L1 (Memory Map) + L2 (MongoDB TTL via TravelpayoutsCache collection)
 - **HTTP:** Native fetch с retry
+- **Data Enrichment:** Automatic enrichment with Payload collections (Countries, Cities, Airlines, Airports)
 
 ### Структура файлов (CMS)
 
@@ -127,6 +115,7 @@ cms/src/integrations/travelpayouts/
 ├── index.ts                    # Main exports
 ├── types.ts                    # Base types
 ├── config.ts                   # Provider configs
+├── enrichment.ts               # Data enrichment utilities
 ├── core/
 │   ├── http-client.ts          # HTTP with retry
 │   ├── rate-limiter.ts         # Token bucket
@@ -134,16 +123,11 @@ cms/src/integrations/travelpayouts/
 │   └── provider-registry.ts    # Provider registry
 ├── providers/
 │   ├── base-provider.ts        # Abstract base
-│   ├── aviasales/
-│   │   ├── index.ts
-│   │   ├── types.ts
-│   │   ├── endpoints.ts
-│   │   └── transformers.ts
-│   └── tutu/
-│       ├── index.ts
-│       ├── types.ts
-│       ├── endpoints.ts
-│       └── transformers.ts
+│   └── aviasales/
+│       ├── index.ts            # AviasalesProvider class
+│       ├── types.ts            # API types (v1/v2/v3)
+│       ├── endpoints.ts        # Endpoint configs
+│       └── transformers.ts     # Response transformers
 └── utils/
     └── geo.ts                  # Geolocation helpers
 ```
@@ -151,17 +135,13 @@ cms/src/integrations/travelpayouts/
 ### API Endpoints
 
 ```
-/api/travelpayouts/
+/api/v1/travelpayouts/
 ├── flights/
-│   ├── route.ts              # Info
-│   ├── directions/route.ts   # Popular (geo-based)
-│   ├── calendar/route.ts     # Price calendar
-│   └── cheap/route.ts        # Cheapest tickets
-└── railways/
-    ├── route.ts              # Info
-    ├── directions/route.ts   # Popular (geo-based)
-    ├── schedule/route.ts     # Train schedule
-    └── stations/route.ts     # Autocomplete
+│   ├── route.ts              # Prices for specific dates (v3/prices_for_dates)
+│   ├── navigation/route.ts   # Popular destinations with enrichment
+│   └── price-range/route.ts  # Search by price range (v3/search_by_price_range)
+└── country-cards/
+    └── route.ts              # Country cards with flight prices
 ```
 
 ---
@@ -218,7 +198,10 @@ cd frontend && pnpm run check
 
 ### Ключевые файлы для review
 
-- `cms/src/integrations/travelpayouts/config.ts` — конфиги и TTL
-- `cms/src/integrations/travelpayouts/providers/*/types.ts` — типы API
-- `cms/src/app/api/travelpayouts/*/route.ts` — API endpoints
-- `frontend/src/lib/api/*.ts` — frontend клиенты
+- `cms/src/integrations/travelpayouts/config.ts` — конфиги провайдеров
+- `cms/src/integrations/travelpayouts/types.ts` — базовые типы и CACHE_TTL
+- `cms/src/integrations/travelpayouts/enrichment.ts` — обогащение данных
+- `cms/src/integrations/travelpayouts/providers/aviasales/types.ts` — типы API v1/v2/v3
+- `cms/src/integrations/travelpayouts/providers/aviasales/index.ts` — AviasalesProvider
+- `cms/src/app/api/v1/travelpayouts/*/route.ts` — Next.js API routes
+- `cms/src/collections/TravelpayoutsCache/config.ts` — L2 cache collection
