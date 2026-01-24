@@ -12,13 +12,7 @@
  */
 
 import type { NormalizedDirection } from './flights-types';
-import type {
-	AirlineInfo,
-	AirportPrice,
-	DirectRoute,
-	TopAirline,
-	ShortestRoute
-} from '$lib/types';
+import type { AirlineInfo, AirportPrice, DirectRoute, TopAirline, ShortestRoute } from '$lib/types';
 
 // ============================================
 // Types
@@ -104,16 +98,10 @@ class MinHeap<T> {
 			const rightChild = 2 * index + 2;
 			let smallest = index;
 
-			if (
-				leftChild < length &&
-				this.compareFn(this.heap[leftChild], this.heap[smallest]) < 0
-			) {
+			if (leftChild < length && this.compareFn(this.heap[leftChild], this.heap[smallest]) < 0) {
 				smallest = leftChild;
 			}
-			if (
-				rightChild < length &&
-				this.compareFn(this.heap[rightChild], this.heap[smallest]) < 0
-			) {
+			if (rightChild < length && this.compareFn(this.heap[rightChild], this.heap[smallest]) < 0) {
 				smallest = rightChild;
 			}
 

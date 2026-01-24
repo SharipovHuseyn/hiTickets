@@ -3,6 +3,7 @@
 	import { Label, RadioGroup } from 'bits-ui';
 	import type { DayPrice, FilterType, PriceCategory } from '$lib/types/tickets-calendar';
 	import IconCalendar from '$lib/assets/figma/icons/IconCalendar.svelte';
+	import { cn } from '$lib/utils';
 
 	interface Props {
 		/** Month name to display (e.g., "Август 2025") */
@@ -11,6 +12,8 @@
 		prices?: DayPrice[];
 		/** Callback when next month button is clicked */
 		onNextMonth?: () => void;
+		/** Callback when previous month button is clicked */
+		onPrevMonth?: () => void;
 		/** Current filter selection */
 		filterType?: FilterType;
 	}
@@ -19,9 +22,9 @@
 		monthName = 'Август 2025',
 		prices = [],
 		onNextMonth = () => {},
+		onPrevMonth = () => {},
 		filterType = $bindable<FilterType>('one-way')
 	}: Props = $props();
-
 	const weekDays = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
 
 	// Generate calendar grid (5 weeks x 7 days = 35 cells)
@@ -36,33 +39,29 @@
 
 		return grid;
 	});
-
-	const getCategoryClass = (category: PriceCategory | undefined) => {
-		switch (category) {
-			case 'cheap':
-				return 'bg-(--ticket-cheap) text-white';
-			case 'fastest':
-				return 'bg-(--ticket-fastest) text-white';
-			case 'expensive':
-				return 'bg-(--ticket-expensive) text-white';
-			default:
-				return 'bg-white/50 text-[var(--black)]';
-		}
-	};
 </script>
 
 <div class="desktop:flex-row flex flex-col items-center justify-center gap-[9px]">
 	<!-- First Column: Filters -->
 	<div class="desktop:w-[241px] flex w-full flex-col gap-[9px]">
 		<!-- Month Header -->
-		<div class="flex h-[54px] items-center justify-center rounded-2xl bg-white px-[31px]">
+		<div class="flex h-[54px] items-center justify-between rounded-2xl bg-white px-4">
+			<button
+				type="button"
+				onclick={onPrevMonth}
+				class="text-accent-blue hover:text-hover-blue flex cursor-pointer items-center gap-2.5 transition-colors"
+			>
+				<IconChevronRight class="h-6 w-6 rotate-180" />
+			</button>
+			<div class="gap-2.25 inline-flex items-center">
+				<IconCalendar />
+				<span class="text-accent-blue text-[19px] font-medium">{monthName}</span>
+			</div>
 			<button
 				type="button"
 				onclick={onNextMonth}
-				class="text-accent-blue hover:text-hover-blue flex items-center gap-2.5 transition-colors"
+				class="text-accent-blue hover:text-hover-blue flex cursor-pointer items-center gap-2.5 transition-colors"
 			>
-				<IconCalendar />
-				<span class="text-[19px] font-medium">{monthName}</span>
 				<IconChevronRight class="h-6 w-6" />
 			</button>
 		</div>
@@ -72,12 +71,12 @@
 			class="
 			tablet:items-center tablet:flex-row
 			desktop:flex-col desktop:justify-between desktop:items-start
-			desktop:h-[376px] desktop:px-[25px] flex flex-col rounded-2xl bg-white p-6.25"
+			desktop:h-[376px] desktop:px-[25px] p-6.25 flex flex-col rounded-2xl bg-white"
 		>
 			<!-- Radio Button Group -->
 			<RadioGroup.Root
 				bind:value={filterType}
-				class="tablet:flex-row tablet:justify-between tablet:items-center desktop:flex-col desktop:items-start flex flex-col gap-[25px] w-full"
+				class="tablet:flex-row tablet:justify-between tablet:items-center desktop:flex-col desktop:items-start flex w-full flex-col gap-[25px]"
 			>
 				<div class="flex cursor-pointer items-center gap-2.5">
 					<RadioGroup.Item
@@ -120,9 +119,7 @@
 					<RadioGroup.Item
 						id="direct-only"
 						value="direct-only"
-						class=" 
-						data-[state=checked]:border-accent-blue 
-						flex h-5 w-5 items-center justify-center rounded-full border-2 border-gray-400 transition-colors"
+						class="data-[state=checked]:border-accent-blue flex h-5 w-5 items-center justify-center rounded-full border-2 border-gray-400 transition-colors"
 					>
 						{#snippet children({ checked })}
 							{#if checked}
@@ -156,7 +153,7 @@
 		</div>
 	</div>
 
-	<div class="tablet:block tablet:overflow-x-auto grid grid-cols-1 overflow-x-auto max-w-full">
+	<div class="tablet:block tablet:overflow-x-auto grid max-w-full grid-cols-1 overflow-x-auto">
 		<!-- Second Column: Calendar Grid -->
 		<div class="flex flex-col gap-[9px]">
 			<!-- Week Day Headers -->
@@ -178,9 +175,12 @@
 						{@const dayData = calendarGrid()[cellIndex]}
 
 						<div
-							class="tablet:w-32 relative h-[68px] w-[75px] rounded-2xl {getCategoryClass(
-								dayData?.category
-							)} px-[15px] py-2.5"
+							class={cn(
+								'tablet:w-32 relative h-[68px] w-[75px] rounded-2xl bg-white/50 px-[15px] py-2.5 text-black',
+							dayData?.category === 'cheap' && 'bg-(--ticket-cheap) text-white',
+							dayData?.category === 'fastest' && 'bg-(--ticket-fastest) text-white',
+							dayData?.category === 'expensive' && 'bg-(--ticket-expensive) text-white'
+							)}
 						>
 							{#if dayData?.day}
 								<div class="text-base font-medium leading-[140%]">
@@ -199,7 +199,9 @@
 		</div>
 	</div>
 	<!-- Color Legend Tablet and Mobile -->
-	<div class="desktop:hidden p-6.25 flex flex-col tablet:flex-row tablet:items-center tablet:justify-between w-full gap-[15px] rounded-2xl bg-white">
+	<div
+		class="desktop:hidden p-6.25 tablet:flex-row tablet:items-center tablet:justify-between flex w-full flex-col gap-[15px] rounded-2xl bg-white"
+	>
 		<div class="flex items-center gap-[18px]">
 			<div class="bg-(--ticket-cheap) size-[13px] rounded-full"></div>
 			<span>Самые выгодные</span>

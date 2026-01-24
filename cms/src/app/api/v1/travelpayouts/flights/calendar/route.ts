@@ -68,6 +68,7 @@ export async function GET(request: NextRequest) {
     max_trip_duration: maxTripDuration,
     currency: searchParams.get('currency') || 'RUB',
     market: searchParams.get('locale')?.toLowerCase(),
+    direct: searchParams.get('direct') === 'true',
   };
 
   let result;

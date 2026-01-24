@@ -443,6 +443,7 @@ export function transformGroupedPrices(
       destination: price.destination,
       airline: price.airline,
       transfers: price.transfers,
+      duration: price.duration,
       tripClass: 0 as const,
       returnDate: price.return_at || null,
       actual: true,

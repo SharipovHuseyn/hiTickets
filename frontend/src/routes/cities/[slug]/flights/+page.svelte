@@ -18,15 +18,6 @@
 	const city = $derived(data.city);
 	const cityAirports = $derived(data.cityAirports || []);
 
-	// Данные о рейсах В город
-	const cityInboundData = $derived(
-		data.cityInboundData || {
-			directRoutes: [],
-			airlines: [],
-			airportPrices: []
-		}
-	);
-
 	// Реактивные данные прямых рейсов (не обновляются при переключении mode)
 	const directFlights = $derived<NormalizedDirection[]>(
 		(data.directFlights as any)?.success && (data.directFlights as any).data
@@ -35,8 +26,19 @@
 	);
 
 	// Pagination
-	let visibleCountAirlines = $state<number>(10);
 	let visibleCountCities = $state<number>(10);
+
+	let cityInboundData = $derived(
+		data.cityInboundData || {
+			directRoutes: [],
+			airlines: [],
+			airportPrices: [],
+			topAirlines: [],
+			shortestRoute: null
+		}
+	);
+
+	const popularAirlines = $derived(cityInboundData.topAirlines.map((a) => a.name).join(', ') || '');
 
 	const breadcrumbs = [
 		{ label: 'Главная', href: '/flights', current: false },
@@ -52,7 +54,12 @@
 		</Section.Root>
 		<Sections.TicketsCalendar
 			sectionId="price-calendar"
-			prices={[]}
+			origin={data.userGeo?.iataCode}
+			destination={city?.iataCode}
+			currency={data.userPrefs?.currency}
+			locale={data.userPrefs?.locale}
+			initialPrices={data.calendarPrices?.prices}
+			initialMonth={data.calendarPrices?.month}
 			title={city ? `Цены на авиабилеты в ${city.name}` : 'Цены на авиабилеты'}
 		/>
 		<Sections.TicketsToDirection
@@ -139,18 +146,17 @@
 				sectionId="airlines"
 				title={`В ${city.name} летает <span class="text-accent-blue">${cityInboundData.airlines.length} авиакомпаний</span>`}
 				subtitle={cityInboundData.airlines.length > 0
-					? `На ${city.name} можно добраться рейсами более чем ${cityInboundData.airlines.length} авиакомпаний. Среди наиболее востребованных — (Thai AirAsia, Thai Lion Air и Bangkok Airways). Продолжительность перелёта зависит от выбранного маршрута и пересадок. (Самый короткий рейс — 0 часов 50 минут), выполняется авиакомпанией (Nok Air (DD 8315) по маршруту Чиангмай — Пхукет).`
+					? `На ${city.name} можно добраться рейсами более чем ${cityInboundData.airlines.length} авиакомпаний. Среди наиболее востребованных — ${popularAirlines}. Продолжительность перелёта зависит от выбранного маршрута и пересадок. Самый короткий рейс — ${cityInboundData.shortestRoute?.duration} минут, выполняется авиакомпанией ${cityInboundData.shortestRoute?.airline.name} (${cityInboundData.shortestRoute?.airline.code}) по маршруту ${cityInboundData.shortestRoute?.origin.name} — ${cityInboundData.shortestRoute?.destination.name}.`
 					: `Загрузка данных об авиакомпаниях...`}
 				airlines={cityInboundData.airlines}
 			/>
-		
+
 			<!-- Список аэропортов города -->
 			<Sections.AirportsList
 				sectionId="airports"
 				title={city.name ? `Аэропорты ${city.name}` : 'Аэропорты'}
 				airports={cityAirports}
 			/>
-
 		</CondensedSectionGrid>
 
 		<!-- SEO блок для города -->

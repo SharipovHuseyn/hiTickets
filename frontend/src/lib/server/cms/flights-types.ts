@@ -64,6 +64,7 @@ export interface CalendarPrice {
 	destination: string;
 	airline?: string;
 	transfers: number;
+	duration?: number; // Duration in minutes
 	tripClass: 0 | 1 | 2;
 	distance?: number;
 	returnDate: string | null;
@@ -117,6 +118,7 @@ export interface CalendarParams {
 	max_trip_duration?: number;
 	currency?: string;
 	locale?: 'ru' | 'en';
+	direct?: boolean;
 }
 
 export interface SpecialOffersParams {

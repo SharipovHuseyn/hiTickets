@@ -688,6 +688,7 @@ export interface NormalizedCalendarPrice {
   destination: string;
   airline?: string;
   transfers: number;
+  duration?: number; // Duration in minutes
   tripClass: 0 | 1 | 2;
   distance?: number;
   returnDate: string | null;
