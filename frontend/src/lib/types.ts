@@ -29,3 +29,25 @@ export interface AirportPrice {
 	airportName: string | null;
 	minPrice: number;
 }
+
+export interface TopAirline {
+	code: string;
+	name: string | null;
+	flightCount: number;
+}
+
+export interface ShortestRoute {
+	duration: number;
+	airline: {
+		code: string;
+		name: string | null;
+	};
+	origin: {
+		code: string;
+		name: string | null;
+	};
+	destination: {
+		code: string;
+		name: string | null;
+	};
+}
