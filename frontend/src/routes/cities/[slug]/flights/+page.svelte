@@ -7,10 +7,7 @@
 	import MainRoot from '$lib/components/MainRoot.svelte';
 	import * as Sections from '$lib/components/PremadeSections';
 	import * as Section from '$lib/components/Section';
-	import AirportStatsGrid from '$lib/components/StatsGrid/AirportStatsGrid.svelte';
-	import TicketPreviewItem from '$lib/components/TicketPreviewItem.svelte';
 	import { anchorsButtons } from '$lib/placeholder.data';
-	import { getAirlineLogoUrl } from '$lib/utils/airline-logo';
 	import type { PageProps } from './$types';
 
 	const { data }: PageProps = $props();
@@ -38,7 +35,6 @@
 
 	// Pagination
 	let visibleCount = $state<number>(10);
-	let directFlightsVisibleCount = $state<number>(10);
 
 	const breadcrumbs = [
 		{ label: 'Главная', href: '/flights', current: false },
@@ -71,7 +67,6 @@
 			/>
 		{/if}
 		<CondensedSectionGrid>
-
 			<!-- City Stats Grid -->
 			<Sections.StatsGrid
 				title={`Дешевые авиабилеты в ${city.name}`}
@@ -79,33 +74,31 @@
 					{
 						Icon: Icons.IconAirplane45,
 						title: `${cityInboundData.directRoutes.length}`,
-						subtitle: 'Прямых рейсов в город'
+						subtitle: `Кол-во прямых рейсов в ${city.name}`
 					},
 					{
 						Icon: Icons.IconRouteAndPoints,
-						title: `${directFlights.length}`,
-						subtitle: 'Прямых рейсов из города'
+						title: `${cityInboundData.airlines.length}`,
+						subtitle: `Кол-во авиакомпаний летающих в ${city.name}`
 					},
 					{
 						Icon: Icons.IconClocks45,
 						title: `${cityAirports.length ?? '-'}`,
-						subtitle: `Количество аэропортов в городе ${city.name}`
+						subtitle: `Количество аэропортов ${city.name}`
 					}
 				]}
 			/>
 
-	
 			<!-- Direct flights to the city -->
 			<Section.Root className="bg-white rounded-default px-11.25 py-10 flex flex-col items-center">
 				<Section.TitleGroup
-					title={`Прямые рейсы в ${city.name} летают <span class="text-accent-blue">из ${directFlights.length} городов</span>`}
-					subtitle={`Минимальные цены на прямые рейсы в ${city.name} из популярных городов`}
-					className="mb-7.5"
+					title={`Прямые рейсы в ${city.name} летают <span class="text-accent-blue">из ${cityInboundData.directRoutes.length} городов</span>`}
 				/>
 				{#if cityInboundData.directRoutes.length === 0}
 					<p class="mb-3 text-center text-gray-500">Данные о прямых рейсах загружаются...</p>
 				{:else}
 					<div class="tablet:grid-cols-2 mb-5 grid w-full grid-cols-1 gap-4">
+						<!-- limit visible quantity to 15 (5x3 grid) -->
 						{#each cityInboundData.directRoutes as route (route.airportCode)}
 							<div
 								class="rounded-default hover:border-accent-blue transition-default border border-gray-200 p-4"
@@ -130,7 +123,7 @@
 				{/if}
 			</Section.Root>
 
-				<!-- List of aircompanies flying to the city -->
+			<!-- List of aircompanies flying to the city -->
 			<Section.Root className="bg-white rounded-default px-11.25 py-10 flex flex-col items-center">
 				<Section.TitleGroup
 					title={`В ${city.name} летает ${cityInboundData.airlines.length} авиакомпаний`}
@@ -158,8 +151,36 @@
 					{/if}
 				{/if}
 			</Section.Root>
+		</CondensedSectionGrid>
 
-			<!-- Direct Flights FROM the city -->
+		<!-- Список аэропортов города -->
+		{#if cityAirports.length > 0}
+			<Section.Root>
+				<Section.TitleGroup title={`Аэропорты ${city?.name || ''}`} className="mb-5" />
+				<div class="tablet:grid-cols-2 desktop:grid-cols-3 grid grid-cols-1 gap-4">
+					{#each cityAirports as airport}
+						<a
+							href={`/airports/${airport.slug}`}
+							class="rounded-default hover:border-accent-blue transition-default border border-gray-200 bg-white p-5"
+						>
+							<h4 class="mb-2 text-lg font-semibold">{airport.name}</h4>
+							<p class="text-sm text-gray-500">IATA: {airport.iataCode}</p>
+						</a>
+					{/each}
+				</div>
+			</Section.Root>
+		{/if}
+
+		<!-- SEO блок для города -->
+		<!-- Меню навигации по маршрутам -->
+		<Sections.FlightsNavigationMenu navigationData={data.flightNavigation} />
+		<!-- Хлебные крошки -->
+		<Sections.Breadcrumbs items={breadcrumbs} />
+	</MainRoot>
+</svelte:boundary>
+
+<!-- 
+			Direct Flights FROM the city
 			<Section.Root className="bg-white rounded-default px-11.25 py-10 flex flex-col items-center">
 				<Section.TitleGroup
 					title={`Прямые рейсы в ${city.name} летают из ${directFlights.length} городов`}
@@ -214,31 +235,5 @@
 						</button>
 					{/if}
 				{/if}
-			</Section.Root>
-		</CondensedSectionGrid>
-
-		<!-- Список аэропортов города -->
-		{#if cityAirports.length > 0}
-			<Section.Root>
-				<Section.TitleGroup title={`Аэропорты ${city?.name || ''}`} className="mb-5" />
-				<div class="tablet:grid-cols-2 desktop:grid-cols-3 grid grid-cols-1 gap-4">
-					{#each cityAirports as airport}
-						<a
-							href={`/airports/${airport.slug}`}
-							class="rounded-default hover:border-accent-blue transition-default border border-gray-200 bg-white p-5"
-						>
-							<h4 class="mb-2 text-lg font-semibold">{airport.name}</h4>
-							<p class="text-sm text-gray-500">IATA: {airport.iataCode}</p>
-						</a>
-					{/each}
-				</div>
-			</Section.Root>
-		{/if}
-
-		<!-- SEO блок для города -->
-		<!-- Меню навигации по маршрутам -->
-		<Sections.FlightsNavigationMenu navigationData={data.flightNavigation} />
-		<!-- Хлебные крошки -->
-		<Sections.Breadcrumbs items={breadcrumbs} />
-	</MainRoot>
-</svelte:boundary>
+			</Section.Root> 
+-->

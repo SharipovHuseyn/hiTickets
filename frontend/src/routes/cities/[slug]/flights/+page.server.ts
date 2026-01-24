@@ -225,7 +225,7 @@ export const load: PageServerLoad = async ({ params, url, locals }) => {
 			departDate: currentMonth, // Используем формат YYYY-MM для поиска в текущем месяце
 			direct: true,
 			sorting: 'price',
-			limit: 50,
+			limit: 200,
 			currency,
 			locale: locale as 'ru' | 'en'
 		});
