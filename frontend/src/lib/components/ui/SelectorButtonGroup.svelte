@@ -15,7 +15,7 @@
 </script>
 
 <div class="mb-7.5 tablet:overflow-auto grid max-w-full place-items-center overflow-x-auto">
-	<div class="flex justify-center gap-2.5" role="radiogroup" aria-label="Фильтр рейсов">
+	<div class="flex justify-center gap-2.5 mb-2" role="radiogroup" aria-label="Фильтр рейсов">
 		{#each buttons as button (button.value)}
 			<button
 				type="button"
