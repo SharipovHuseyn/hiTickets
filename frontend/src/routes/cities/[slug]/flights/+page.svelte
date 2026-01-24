@@ -135,42 +135,22 @@
 			</Section.Root>
 
 			<!-- List of airlines flying to the city -->
-			<Section.Root
-				id="airlines"
-				className="bg-section-bg rounded-default py-11.25 px-10.5 flex flex-col items-center"
-			>
-				<Section.TitleGroup
-					title={`В ${city.name} летает ${cityInboundData.airlines.length} авиакомпаний`}
-					subtitle={cityInboundData.airlines.length > 0
-						? `На ${city.name} можно добраться рейсами более чем ${cityInboundData.airlines.length} авиакомпаний. Среди наиболее востребованных — (Thai AirAsia, Thai Lion Air и Bangkok Airways). Продолжительность перелёта зависит от выбранного маршрута и пересадок. (Самый короткий рейс — 0 часов 50 минут), выполняется авиакомпанией (Nok Air (DD 8315) по маршруту Чиангмай — Пхукет).`
-						: `Загрузка данных об авиакомпаниях...`}
-					className="mb-7.5"
-				/>
-				{#if cityInboundData.airlines.length === 0}
-					<p class="mb-3 text-center text-gray-500">Данные загружаются...</p>
-				{:else}
-					<div class="mb-7.5 grid grid-cols-5 gap-4">
-						{#each cityInboundData.airlines.slice(0, visibleCountAirlines) as airline (airline.code)}
-							<AirlineItem
-								href={`/airlines/${airline.code}/flights`}
-								name={airline.name || airline.code}
-								code={airline.code}
-							/>
-						{/each}
-					</div>
-					{#if cityInboundData.airlines.length > visibleCountAirlines}
-						<GhostButton className="self-center" onClick={() => (visibleCountAirlines += 10)}>
-							Показать ещё ({cityInboundData.airlines.length - visibleCountAirlines})
-						</GhostButton>
-					{/if}
-				{/if}
-			</Section.Root>
+			<Sections.AirlinesList
+				sectionId="airlines"
+				title={`В ${city.name} летает <span class="text-accent-blue">${cityInboundData.airlines.length} авиакомпаний</span>`}
+				subtitle={cityInboundData.airlines.length > 0
+					? `На ${city.name} можно добраться рейсами более чем ${cityInboundData.airlines.length} авиакомпаний. Среди наиболее востребованных — (Thai AirAsia, Thai Lion Air и Bangkok Airways). Продолжительность перелёта зависит от выбранного маршрута и пересадок. (Самый короткий рейс — 0 часов 50 минут), выполняется авиакомпанией (Nok Air (DD 8315) по маршруту Чиангмай — Пхукет).`
+					: `Загрузка данных об авиакомпаниях...`}
+				airlines={cityInboundData.airlines}
+			/>
+		
 			<!-- Список аэропортов города -->
 			<Sections.AirportsList
 				sectionId="airports"
 				title={city.name ? `Аэропорты ${city.name}` : 'Аэропорты'}
 				airports={cityAirports}
 			/>
+
 		</CondensedSectionGrid>
 
 		<!-- SEO блок для города -->

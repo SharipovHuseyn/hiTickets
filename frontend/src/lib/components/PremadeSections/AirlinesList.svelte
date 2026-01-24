@@ -1,14 +1,13 @@
 <script lang="ts">
-	import type { Snippet } from 'svelte';
-	import * as Section from '$lib/components/Section';
 	import AirlineItem from '$lib/components/AirlineItem.svelte';
 	import GhostButton from '$lib/components/GhostButton.svelte';
-	import type { Airline } from '$lib/server/cms/payload-types';
+	import * as Section from '$lib/components/Section';
+	import type { AirlineInfo } from '$lib/types';
 
 	interface Props {
 		title: string;
 		subtitle?: string;
-		airlines: Airline[];
+		airlines: AirlineInfo[];
 		sectionId?: string;
 	}
 
@@ -18,19 +17,20 @@
 </script>
 
 <Section.Root
-	className="bg-white rounded-default px-11.25 py-10 flex flex-col items-center"
+	className="bg-white rounded-default py-5 tablet:p-7.5 desktop:px-11.25 desktop:py-10 flex flex-col items-center"
 	id={sectionId}
 >
-	<Section.TitleGroup {title} {subtitle} />
+	<Section.TitleGroup className="px-5 tablet:px-0" {title} {subtitle} />
 	{#if airlines.length === 0}
 		<p class="mb-3 text-center text-gray-500">Данные загружаются...</p>
 	{:else}
-		<div class="mb-7.5 grid grid-cols-5 gap-4">
-			{#each airlines.slice(0, visibleCount) as airline (airline.id)}
+		<div class="mb-7.5 grid desktop:grid-cols-5 tablet:grid-cols-3 grid-cols-1 tablet:gap-2 w-full">
+			{#each airlines.slice(0, visibleCount) as airline (airline.code)}
 				<AirlineItem
-					href={`/airlines/${airline.iataCode}/flights`}
-					name={airline.name || airline.iataCode}
-					code={airline.iataCode}
+					href={`/airlines/${airline.code}/flights`}
+					name={airline.name || airline.code}
+					code={airline.code}
+					className="border-none"
 				/>
 			{/each}
 		</div>
@@ -40,16 +40,5 @@
 			</GhostButton>
 		{/if}
 	{/if}
-	<GhostButton className="self-center" onClick={() => (visibleCount += 5)}>
-		Все авиакомпании
-	</GhostButton>
 </Section.Root>
 
-<!-- <div class="mb-7.5 grid grid-cols-5 gap-4">
-	{#each airlines as airline, index (airline.id)}
-		{#if index < visibleCount}
-			<AirlineItem href={`/airlines/${airline.slug}`} name={airline.name} code={airline.iataCode}
-			></AirlineItem>
-		{/if}
-	{/each}
-</div> -->

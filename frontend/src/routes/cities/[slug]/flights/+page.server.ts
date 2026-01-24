@@ -1,29 +1,8 @@
 import { getCityBySlug, getAirportsByCity, getCityByIataCode } from '$lib/server/cms/city';
 import { getFlightDirections } from '$lib/server/cms/flights';
 import type { NormalizedDirection, NormalizedFlight } from '$lib/server/cms/flights-types';
+import type { AirlineInfo, AirportPrice, DirectRoute } from '$lib/types';
 import type { PageServerLoad } from './$types';
-
-// ============================================
-// Вспомогательные функции для обработки данных
-// ============================================
-
-interface DirectRoute {
-	airportCode: string;
-	airportName: string | null;
-	cityName: string | null;
-	minPrice: number;
-}
-
-interface AirlineInfo {
-	code: string;
-	name: string | null;
-}
-
-interface AirportPrice {
-	airportCode: string;
-	airportName: string | null;
-	minPrice: number;
-}
 
 /**
  * Группирует рейсы по origin аэропортам и находит минимальную цену
@@ -113,7 +92,7 @@ export const load: PageServerLoad = async ({ params, url, locals }) => {
 	}
 
 	const cityData = city.docs[0];
-
+	console.log('[FLIGHTS] Loaded city data:', cityData);
 	// Получаем все аэропорты города
 	const airportsResponse = await getAirportsByCity(cityData.iataCode);
 	const cityAirports = airportsResponse?.docs || [];

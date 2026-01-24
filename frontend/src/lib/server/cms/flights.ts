@@ -7,6 +7,7 @@ import type {
 	DirectionsParams,
 	FlightNavigationData,
 	FlightSearchParams,
+	GeoInfo,
 	NavigationParams,
 	NormalizedDirection,
 	NormalizedFlight,
@@ -89,9 +90,7 @@ export async function getFlightDirections(
  * Календарь цен
  * Использует v3 API (grouped_prices)
  */
-export async function getCalendarPrices(
-	params: CalendarParams
-): Promise<
+export async function getCalendarPrices(params: CalendarParams): Promise<
 	ApiResponse<CalendarPrice[]> & {
 		stats?: { minPrice: number; maxPrice: number; avgPrice: number };
 	}
@@ -124,9 +123,7 @@ export async function searchByPriceRange(
  * Возвращает популярные направления, страны, города, авиакомпании, аэропорты и маршруты
  * Кеширование: 24 часа на стороне CMS
  */
-export async function getFlightNavigationData(
-	params?: NavigationParams
-): Promise<
+export async function getFlightNavigationData(params?: NavigationParams): Promise<
 	ApiResponse<FlightNavigationData> & {
 		meta?: {
 			origin: string;
@@ -139,4 +136,3 @@ export async function getFlightNavigationData(
 > {
 	return fetchFlightsApi('/flights/navigation', params);
 }
-
