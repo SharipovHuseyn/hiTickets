@@ -31,7 +31,7 @@
 		flightsData: { success: boolean; data: NormalizedDirection[] } | undefined;
 	}
 
-	let { title, subtitle, city, userGeo, userPrefs, filters, flightsData, sectionId }: Props = $props();
+	let { title, subtitle, city, userGeo, filters, flightsData, sectionId }: Props = $props();
 
 	let visibleCount = $state<number>(10);
 	let loading = $state(false);
@@ -97,48 +97,6 @@
 		]}
 		{setMode}
 	/>
-	<!-- <ul class="mb-7.5 flex max-w-full justify-center gap-2.5 overflow-x-auto">
-		<li>
-			<button
-				type="button"
-				onclick={() => setMode('upcoming')}
-				class={cn(
-					'rounded-default transition-default px-4.5 h-10 border',
-					'hover:text-accent-blue hover:bg-selected-blue hover:border-blue-stroke',
-					currentMode === 'upcoming'
-						? 'border-blue-stroke bg-selected-blue text-accent-blue'
-						: 'border-white bg-white'
-				)}>На ближайшие даты</button
-			>
-		</li>
-		<li>
-			<button
-				type="button"
-				onclick={() => setMode('cheapest')}
-				class={cn(
-					'rounded-default transition-default px-4.5 h-10 border',
-					'hover:text-accent-blue hover:bg-selected-blue hover:border-blue-stroke',
-					currentMode === 'cheapest'
-						? 'border-blue-stroke bg-selected-blue text-accent-blue'
-						: 'border-white bg-white'
-				)}>Самые дешевые</button
-			>
-		</li>
-		<li>
-			<button
-				type="button"
-				onclick={() => setMode('direct')}
-				class={cn(
-					'rounded-default transition-default px-4.5 h-10 border',
-					'hover:text-accent-blue hover:bg-selected-blue hover:border-blue-stroke',
-					currentMode === 'direct'
-						? 'border-blue-stroke bg-selected-blue text-accent-blue'
-						: 'border-white bg-white'
-				)}>Прямые рейсы</button
-			>
-		</li>
-	</ul> -->
-
 	{#if loading}
 		<!-- Loading spinner -->
 		<div class="flex items-center justify-center py-10">
