@@ -8,9 +8,9 @@
 		className?: string;
 	}
 
-	let { children, className }: Props = $props();
+	let { children, className, ...restProps }: Props = $props();
 </script>
 
-<section class={cn('desktop:max-w-[1200px] mx-auto w-full', className)}>
+<section class={cn('desktop:max-w-[1200px] mx-auto w-full', className)} {...restProps}>
 	{@render children?.()}
 </section>

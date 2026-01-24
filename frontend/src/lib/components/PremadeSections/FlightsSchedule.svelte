@@ -5,13 +5,14 @@
 	interface Props {
 		title: string;
 		subtitle?: string;
+		sectionId?: string;
 	}
-	let { title, subtitle }: Props = $props();
+	let { title, subtitle, sectionId }: Props = $props();
 
 	let selectedMode = $state<string>('today');
 </script>
 
-<Section.Root>
+<Section.Root id={sectionId}>
 	<Section.TitleGroup {title} {subtitle} />
 	<SelectorButtonGroup
 		activeMode={selectedMode}

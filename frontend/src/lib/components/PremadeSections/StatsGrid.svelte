@@ -8,12 +8,13 @@
 		title: string;
 		subtitle?: string;
 		items: { Icon: Component; title: string; subtitle: string }[];
+		sectionId?: string;
 	}
 
-	let { title, subtitle, items }: Props = $props();
+	let { title, subtitle, items, sectionId }: Props = $props();
 </script>
 
-<Section.Root className="bg-section-bg rounded-default py-11.25 px-10.5 ">
+<Section.Root id={sectionId} className="bg-section-bg rounded-default py-11.25 px-10.5 ">
 	<Section.TitleGroup {title} {subtitle} />
 
 	<div

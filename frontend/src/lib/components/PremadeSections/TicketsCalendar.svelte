@@ -6,9 +6,10 @@
 		title: string;
 		prices?: any[];
 		subtitle?: string;
+		sectionId?: string;
 	}
 
-	let { prices, title, subtitle }: Props = $props();
+	let { prices, title, subtitle, sectionId }: Props = $props();
 
 	let currentMonthName = $state<string>(
 		new Date().toLocaleString('ru-RU', { month: 'long', year: 'numeric' }).replace('г.', '')
@@ -28,7 +29,7 @@
 	}
 </script>
 
-<Section.Root>
+<Section.Root id={sectionId}>
 	<Section.TitleGroup {title} {subtitle} />
 	<TicketsPriceCalendar monthName={currentMonthName} {prices} {onNextMonth} bind:filterType />
 </Section.Root>

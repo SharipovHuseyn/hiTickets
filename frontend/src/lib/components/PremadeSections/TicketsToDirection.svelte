@@ -10,6 +10,7 @@
 	import SelectorButtonGroup from '../ui/SelectorButtonGroup.svelte';
 
 	interface Props {
+		sectionId: string;
 		title: string;
 		subtitle?: string;
 		city: any;
@@ -30,7 +31,7 @@
 		flightsData: { success: boolean; data: NormalizedDirection[] } | undefined;
 	}
 
-	let { title, subtitle, city, userGeo, userPrefs, filters, flightsData }: Props = $props();
+	let { title, subtitle, city, userGeo, userPrefs, filters, flightsData, sectionId }: Props = $props();
 
 	let visibleCount = $state<number>(10);
 	let loading = $state(false);
@@ -85,7 +86,7 @@
 	}
 </script>
 
-<Section.Root>
+<Section.Root id={sectionId}>
 	<Section.TitleGroup {title} {subtitle} />
 	<SelectorButtonGroup
 		activeMode={currentMode}

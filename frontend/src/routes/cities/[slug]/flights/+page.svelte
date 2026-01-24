@@ -50,10 +50,12 @@
 			<Section.NavGroup menuItems={anchorsButtons.cities} />
 		</Section.Root>
 		<Sections.TicketsCalendar
+			sectionId="price-calendar"
 			prices={[]}
 			title={city ? `Цены на авиабилеты в ${city.name}` : 'Цены на авиабилеты'}
 		/>
 		<Sections.TicketsToDirection
+			sectionId="flight-tickets"
 			title={city ? `Билеты на самолет на ${city.name}` : 'Билеты на самолет'}
 			{city}
 			userGeo={data.userGeo}
@@ -61,15 +63,15 @@
 			filters={data.filters}
 			flightsData={data.flights}
 		/>
-		{#if city}
-			<Sections.FlightsSchedule
-				title={`Расписание самолётов в ${city.name} на сегодня и завтра`}
-				subtitle={`Здесь представлено актуальное расписание рейсов в ${city.name} на сегодня и завтра. Вы также можете выбрать любую другую дату, чтобы заранее спланировать поездку. В расписании указано точное время вылета и прибытия, а также авиакомпании, выполняющие рейсы в ${city.name} в ближайшие дни. Все данные обновляются автоматически и отражают текущее состояние рейсов, включая изменения, задержки и отмены.`}
-			/>
-		{/if}
+		<Sections.FlightsSchedule
+			sectionId="flight-schedule"
+			title={`Расписание самолётов в ${city.name} на сегодня и завтра`}
+			subtitle={`Здесь представлено актуальное расписание рейсов в ${city.name} на сегодня и завтра. Вы также можете выбрать любую другую дату, чтобы заранее спланировать поездку. В расписании указано точное время вылета и прибытия, а также авиакомпании, выполняющие рейсы в ${city.name} в ближайшие дни. Все данные обновляются автоматически и отражают текущее состояние рейсов, включая изменения, задержки и отмены.`}
+		/>
 		<CondensedSectionGrid>
 			<!-- City Stats Grid -->
 			<Sections.StatsGrid
+				sectionId="facts"
 				title={`Дешевые авиабилеты в ${city.name}`}
 				items={[
 					{
@@ -131,8 +133,9 @@
 				{/if}
 			</Section.Root>
 
-			<!-- List of aircompanies flying to the city -->
+			<!-- List of airlines flying to the city -->
 			<Section.Root
+				id="airlines"
 				className="bg-section-bg rounded-default py-11.25 px-10.5 flex flex-col items-center"
 			>
 				<Section.TitleGroup
@@ -162,7 +165,10 @@
 				{/if}
 			</Section.Root>
 			<!-- Список аэропортов города -->
-			<Section.Root className="bg-section-bg rounded-default py-11.25 px-10.5 flex flex-col">
+			<Section.Root
+				id="airports"
+				className="bg-section-bg rounded-default py-11.25 px-10.5 flex flex-col"
+			>
 				<Section.TitleGroup title={`Аэропорты ${city?.name || ''}`} />
 				<div class="tablet:grid-cols-2 desktop:grid-cols-5 grid grid-cols-1 gap-2">
 					{#each cityAirports as airport}
