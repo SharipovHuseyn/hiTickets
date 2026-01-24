@@ -12,7 +12,7 @@
 	import * as Section from '$lib/components/Section';
 	import { filterAndSearch } from '$lib/helpers';
 	import { seoDataAirports } from '$lib/placeholder.data';
-	import type { City } from '$lib/server/cms/payload-types';
+	import type { City, Country } from '$lib/server/cms/payload-types';
 	import type { PageData } from './$types';
 
 	const { data }: { data: PageData } = $props();
@@ -48,10 +48,11 @@
 		<MicroCardsGrid>
 			{#if filteredCities}
 				{#each filteredCities.slice(0, visibleCount) as city (city.id)}
+					{@const countryData = city.country as Country}
 					<CitiyCard
 						href={`/cities/${city.slug}/flights`}
 						city={city.name}
-						country={city.country}
+						country={countryData.name}
 					/>
 				{/each}
 			{/if}
