@@ -77,6 +77,7 @@ export interface Config {
     countries: Country;
     airports: Airport;
     airlines: Airline;
+    'travelpayouts-cache': TravelpayoutsCache;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
     'payload-migrations': PayloadMigration;
@@ -93,6 +94,7 @@ export interface Config {
     countries: CountriesSelect<false> | CountriesSelect<true>;
     airports: AirportsSelect<false> | AirportsSelect<true>;
     airlines: AirlinesSelect<false> | AirlinesSelect<true>;
+    'travelpayouts-cache': TravelpayoutsCacheSelect<false> | TravelpayoutsCacheSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
     'payload-migrations': PayloadMigrationsSelect<false> | PayloadMigrationsSelect<true>;
@@ -306,7 +308,10 @@ export interface City {
    * Например: Phuket International Airport
    */
   fullName?: string | null;
-  country?: string | null;
+  /**
+   * Связь с коллекцией Countries. Автоматически устанавливается по countryCode
+   */
+  country?: (string | null) | Country;
   /**
    * Двухбуквенный код страны. Например: US, GB, DE
    */
@@ -319,6 +324,10 @@ export interface City {
     lat?: number | null;
     lon?: number | null;
   };
+  /**
+   * Все аэропорты, расположенные в этом городе
+   */
+  airports?: (string | Airport)[] | null;
   hasFlightableAirport?: boolean | null;
   cases?: {
     /**
@@ -466,6 +475,14 @@ export interface Country {
      */
     population?: number | null;
   };
+  /**
+   * Все города, принадлежащие этой стране
+   */
+  cities?: (string | City)[] | null;
+  /**
+   * Все аэропорты, расположенные в этой стране
+   */
+  airports?: (string | Airport)[] | null;
   media?: {
     image?: (string | null) | Media;
     /**
@@ -602,6 +619,27 @@ export interface Airline {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "travelpayouts-cache".
+ */
+export interface TravelpayoutsCache {
+  id: string;
+  key: string;
+  provider: string;
+  data:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  expiresAt: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-locked-documents".
  */
 export interface PayloadLockedDocument {
@@ -646,6 +684,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'airlines';
         value: string | Airline;
+      } | null)
+    | ({
+        relationTo: 'travelpayouts-cache';
+        value: string | TravelpayoutsCache;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -803,6 +845,7 @@ export interface CitiesSelect<T extends boolean = true> {
         lat?: T;
         lon?: T;
       };
+  airports?: T;
   hasFlightableAirport?: T;
   cases?:
     | T
@@ -873,6 +916,8 @@ export interface CountriesSelect<T extends boolean = true> {
         area?: T;
         population?: T;
       };
+  cities?: T;
+  airports?: T;
   media?:
     | T
     | {
@@ -947,6 +992,18 @@ export interface AirlinesSelect<T extends boolean = true> {
         description?: T;
         image?: T;
       };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "travelpayouts-cache_select".
+ */
+export interface TravelpayoutsCacheSelect<T extends boolean = true> {
+  key?: T;
+  provider?: T;
+  data?: T;
+  expiresAt?: T;
   updatedAt?: T;
   createdAt?: T;
 }

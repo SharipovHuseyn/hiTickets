@@ -6,5 +6,5 @@
  * @returns URL логотипа авиалинии
  */
 export function getAirlineLogoUrl(iataCode: string, width: number = 200, height: number = 200): string {
-	return `http://img.wway.io/pics/root/${iataCode}@png?exar=1&rs=fit:${width}:${height}`;
+	return `https://img.wway.io/pics/root/${iataCode}@png?exar=1&rs=fit:${width}:${height}`;
 }
