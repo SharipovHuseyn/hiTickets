@@ -34,7 +34,8 @@
 	);
 
 	// Pagination
-	let visibleCount = $state<number>(10);
+	let visibleCountAirlines = $state<number>(10);
+	let visibleCountCities = $state<number>(10);
 
 	const breadcrumbs = [
 		{ label: 'Главная', href: '/flights', current: false },
@@ -90,7 +91,9 @@
 			/>
 
 			<!-- Direct flights to the city -->
-			<Section.Root className="bg-white rounded-default px-11.25 py-10 flex flex-col items-center">
+			<Section.Root
+				className="bg-section-bg rounded-default py-11.25 px-10.5 flex flex-col items-center"
+			>
 				<Section.TitleGroup
 					title={`Прямые рейсы в ${city.name} летают <span class="text-accent-blue">из ${cityInboundData.directRoutes.length} городов</span>`}
 				/>
@@ -99,7 +102,7 @@
 				{:else}
 					<div class="tablet:grid-cols-2 mb-5 grid w-full grid-cols-1 gap-4">
 						<!-- limit visible quantity to 15 (5x3 grid) -->
-						{#each cityInboundData.directRoutes as route (route.airportCode)}
+						{#each cityInboundData.directRoutes.slice(0, visibleCountCities) as route (route.airportCode)}
 							<div
 								class="rounded-default hover:border-accent-blue transition-default border border-gray-200 p-4"
 							>
@@ -121,14 +124,21 @@
 						{/each}
 					</div>
 				{/if}
+				{#if cityInboundData.directRoutes.length > visibleCountCities}
+					<GhostButton className="self-center" onClick={() => (visibleCountCities += 10)}>
+						Показать ещё ({cityInboundData.directRoutes.length - visibleCountCities})
+					</GhostButton>
+				{/if}
 			</Section.Root>
 
 			<!-- List of aircompanies flying to the city -->
-			<Section.Root className="bg-white rounded-default px-11.25 py-10 flex flex-col items-center">
+			<Section.Root
+				className="bg-section-bg rounded-default py-11.25 px-10.5 flex flex-col items-center"
+			>
 				<Section.TitleGroup
 					title={`В ${city.name} летает ${cityInboundData.airlines.length} авиакомпаний`}
 					subtitle={cityInboundData.airlines.length > 0
-						? `Долететь в ${city.name} можно на рейсах ${cityInboundData.airlines.length} авиакомпаний с прямым сообщением из разных городов.`
+						? `На ${city.name} можно добраться рейсами более чем ${cityInboundData.airlines.length} авиакомпаний. Среди наиболее востребованных — (Thai AirAsia, Thai Lion Air и Bangkok Airways). Продолжительность перелёта зависит от выбранного маршрута и пересадок. (Самый короткий рейс — 0 часов 50 минут), выполняется авиакомпанией (Nok Air (DD 8315) по маршруту Чиангмай — Пхукет).`
 						: `Загрузка данных об авиакомпаниях...`}
 					className="mb-7.5"
 				/>
@@ -136,7 +146,7 @@
 					<p class="mb-3 text-center text-gray-500">Данные загружаются...</p>
 				{:else}
 					<div class="mb-7.5 grid grid-cols-5 gap-4">
-						{#each cityInboundData.airlines.slice(0, visibleCount) as airline (airline.code)}
+						{#each cityInboundData.airlines.slice(0, visibleCountAirlines) as airline (airline.code)}
 							<AirlineItem
 								href={`/airlines/${airline.code}/flights`}
 								name={airline.name || airline.code}
@@ -144,19 +154,18 @@
 							/>
 						{/each}
 					</div>
-					{#if cityInboundData.airlines.length > visibleCount}
-						<GhostButton className="self-center" onClick={() => (visibleCount += 10)}>
-							Показать ещё ({cityInboundData.airlines.length - visibleCount})
+					{#if cityInboundData.airlines.length > visibleCountAirlines}
+						<GhostButton className="self-center" onClick={() => (visibleCountAirlines += 10)}>
+							Показать ещё ({cityInboundData.airlines.length - visibleCountAirlines})
 						</GhostButton>
 					{/if}
 				{/if}
 			</Section.Root>
-		</CondensedSectionGrid>
-
-		<!-- Список аэропортов города -->
-		{#if cityAirports.length > 0}
-			<Section.Root>
-				<Section.TitleGroup title={`Аэропорты ${city?.name || ''}`} className="mb-5" />
+			<!-- Список аэропортов города -->
+			<Section.Root
+				className="bg-section-bg rounded-default py-11.25 px-10.5 flex flex-col"
+			>
+				<Section.TitleGroup title={`Аэропорты ${city?.name || ''}`} />
 				<div class="tablet:grid-cols-2 desktop:grid-cols-3 grid grid-cols-1 gap-4">
 					{#each cityAirports as airport}
 						<a
@@ -169,7 +178,7 @@
 					{/each}
 				</div>
 			</Section.Root>
-		{/if}
+		</CondensedSectionGrid>
 
 		<!-- SEO блок для города -->
 		<!-- Меню навигации по маршрутам -->
