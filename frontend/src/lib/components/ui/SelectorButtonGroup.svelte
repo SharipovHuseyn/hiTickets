@@ -23,7 +23,7 @@
 				aria-checked={activeMode === button.value}
 				onclick={() => handleSelect(button.value)}
 				class={cn(
-					'rounded-default transition-default px-4.5 h-10 border',
+					'rounded-default transition-default px-4.5 h-10 border whitespace-nowrap',
 					'hover:text-accent-blue hover:bg-selected-blue hover:border-blue-stroke',
 					activeMode === button.value
 						? 'border-blue-stroke bg-selected-blue text-accent-blue'
