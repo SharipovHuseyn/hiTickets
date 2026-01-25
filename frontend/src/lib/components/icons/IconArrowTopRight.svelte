@@ -1,7 +1,9 @@
 <script lang="ts">
-	interface Props {
+	import type { SVGAttributes } from 'svelte/elements';
+
+	type Props = {
 		color?: string;
-	}
+	} & SVGAttributes<SVGElement>;
 
 	let { color = '#1A63FF', ...props }: Props = $props();
 </script>
