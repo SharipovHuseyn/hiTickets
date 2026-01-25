@@ -22,12 +22,12 @@
 <button
 	type="button"
 	class={cn(
-		'menu-btn rounded-default flex h-full w-[46px] cursor-pointer items-center justify-center gap-2.5',
+		'menu-btn rounded-default flex h-full w-[46px] cursor-pointer items-center justify-center gap-2.5 ',
 		'tablet:py-2 tablet:px-4 tablet:w-[115px]',
 		'border border-white/20 transition-all duration-200 ease-in-out',
 		'hover:border-white/30 hover:bg-white/10 active:bg-white/15',
 		modalWindowsState.mainMenu.show &&
-			'border-accent-blue hover:border-accent-blue active:border-accent-blue bg-white hover:bg-white',
+			'border-accent-blue hover:border-accent-blue active:border-accent-blue bg-white hover:bg-white text-accent-blue',
 		className
 	)}
 	{onclick}
