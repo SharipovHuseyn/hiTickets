@@ -86,7 +86,7 @@
 		>
 			Навигация по авиаперелетам
 		</h2>
-		
+
 		{#if menuSections.length > 0}
 			<div
 				class="rounded-default desktop:flex-row desktop:gap-0 flex flex-col justify-between gap-2.5"
@@ -131,7 +131,6 @@
 		<BaseButton type="link" href={button.url} className="flex gap-2 group"
 			><span>{button.label}</span><IconArrowTopRight
 				class="text-group-hover:text-white"
-				color={null}
 			/></BaseButton
 		>
 	</div>
