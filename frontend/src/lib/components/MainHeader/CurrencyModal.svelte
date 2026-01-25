@@ -39,7 +39,7 @@
 
 <!-- DESKTOP POPUP LIST -->
 <div
-	class="tablet:block tablet:right-0 tablet:top-12.5 tablet:w-86 bg-gray-bg absolute z-120 hidden w-full overflow-hidden rounded-sm text-sm"
+	class="tablet:block tablet:right-0 tablet:top-12.5 tablet:w-86 bg-gray-bg z-120 absolute hidden w-full overflow-hidden rounded-sm text-sm"
 	transition:fade={{ delay: 50, duration: 300 }}
 >
 	{@render modalContent()}
@@ -84,35 +84,6 @@
 
 {#snippet modalContent()}
 	<div class="py-3.25 flex items-center px-4">
-		<label for="locale-selector" class="text-base-text-color">Язык</label>
-	</div>
-	<ul id="locale-selector-list" role="listbox" aria-labelledby="locale-selector">
-		{#each languageData as item}
-			<li role="option" aria-selected={activeLocale.value?.code ? 'true' : 'false'}>
-				<button
-					type="button"
-					aria-label={item.name}
-					onclick={() => handleSelectLocale(item)}
-					class="ps-3.25 pe-3.75 py-3.25 hover:bg-hover-lang-selector-bg flex h-full w-full items-center justify-between {activeLocale
-						.value?.code === item.code
-						? 'bg-active-lang-selector-bg'
-						: ''}"
-				>
-					<span
-						class="text-nowrap {activeLocale.value?.code === item.code
-							? 'text-accent-blue'
-							: 'text-base-text-color'}">{item.name}</span
-					>
-					<span
-						class="font-medium {activeLocale.value?.code === item.code
-							? 'text-accent-blue'
-							: 'text-gray-400'}">{item.code.toUpperCase()}</span
-					>
-				</button>
-			</li>
-		{/each}
-	</ul>
-	<div class="py-3.25 flex items-center px-4">
 		<label for="currency-selector" class="text-base-text-color">Валюта</label>
 	</div>
 	<ul id="currency-selector-list" role="listbox" aria-labelledby="currency-selector">
@@ -151,5 +122,34 @@
 	</ul>
 {/snippet}
 
-<style>
-</style>
+{#snippet languageList()}
+	<div class="py-3.25 flex items-center px-4">
+		<label for="locale-selector" class="text-base-text-color">Язык</label>
+	</div>
+	<ul id="locale-selector-list" role="listbox" aria-labelledby="locale-selector">
+		{#each languageData as item}
+			<li role="option" aria-selected={activeLocale.value?.code ? 'true' : 'false'}>
+				<button
+					type="button"
+					aria-label={item.name}
+					onclick={() => handleSelectLocale(item)}
+					class="ps-3.25 pe-3.75 py-3.25 hover:bg-hover-lang-selector-bg flex h-full w-full items-center justify-between {activeLocale
+						.value?.code === item.code
+						? 'bg-active-lang-selector-bg'
+						: ''}"
+				>
+					<span
+						class="text-nowrap {activeLocale.value?.code === item.code
+							? 'text-accent-blue'
+							: 'text-base-text-color'}">{item.name}</span
+					>
+					<span
+						class="font-medium {activeLocale.value?.code === item.code
+							? 'text-accent-blue'
+							: 'text-gray-400'}">{item.code.toUpperCase()}</span
+					>
+				</button>
+			</li>
+		{/each}
+	</ul>
+{/snippet}

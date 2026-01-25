@@ -21,7 +21,15 @@
 
 	let { class: className = '', onMenuClick, onCurrencyClick }: Props = $props();
 
-	const flightUrls = ['/flights', '/cities', '/countries', '/airlines', '/airports', '/routes', '/countries/'];
+	const flightUrls = [
+		'/flights',
+		'/cities',
+		'/countries',
+		'/airlines',
+		'/airports',
+		'/routes',
+		'/countries/'
+	];
 	const railUrls = ['/railways', '/railways/routes', '/railways/stations', '/railways/trains'];
 	const hotelsUrls = ['/hotels', '/hotel-deals', '/hotel-chains'];
 
@@ -38,7 +46,7 @@
 			if (urlList.includes(currentPath)) {
 				return true;
 			}
-			
+
 			// Проверка динамических маршрутов вида /:category/:slug/endpoint
 			// Например: /airlines/v8/flights, /cities/moscow/flights и т.д.
 			const dynamicPattern = /^\/[a-z-]+\/[a-z0-9-]+\/(flights|railways|hotels)$/i;
@@ -91,9 +99,9 @@
 		</h1>
 
 		<!-- Right section with controls -->
-		<div class="gap-13 flex">
+		<div class="gap-13 tablet:h-[50px] desktop:h-10 flex h-10">
 			<!-- Desktop navigation (hidden on mobile/tablet) -->
-			<nav class="desktop:flex hidden" aria-label="Основная навигация">
+			<nav class="desktop:flex hidden h-full" aria-label="Основная навигация">
 				<ul class="m-0 flex list-none items-center gap-2.5 p-0">
 					{#each navLinks as item (item.url)}
 						<li>
@@ -113,19 +121,13 @@
 							class="tablet:flex hidden"
 							aria-label="Открыть меню навигации"
 						/>
-						<MenuButton
-							showLabel={false}
-							onclick={onMenuClick}
-							class="tablet:hidden flex"
-							aria-label="Открыть меню"
-						/>
 					</li>
 				</ul>
 			</nav>
 
 			<!-- Right controls block -->
-			<div class="flex items-center gap-2" role="group" aria-label="Элементы управления сайтом">
-				<div class="relative">
+			<div class="flex items-center gap-2 h-full" role="group" aria-label="Элементы управления сайтом">
+				<div class="relative h-full">
 					<CurrencySelector
 						currency={activeCurrency.value?.code}
 						Icon={activeCurrency.value?.Icon}
@@ -137,6 +139,12 @@
 					{/if}
 				</div>
 				<ThemeToggle aria-label="Переключение темы оформления" />
+				<MenuButton
+					showLabel={true}
+					onclick={onMenuClick}
+					class="desktop:hidden flex"
+					aria-label="Открыть меню навигации"
+				/>
 			</div>
 		</div>
 	</div>
@@ -167,4 +175,3 @@
 		<span>{title}</span>
 	</a>
 {/snippet}
-
