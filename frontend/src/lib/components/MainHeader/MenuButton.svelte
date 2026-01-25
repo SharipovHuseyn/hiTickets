@@ -27,7 +27,7 @@
 		'border border-white/20 transition-all duration-200 ease-in-out',
 		'hover:border-white/30 hover:bg-white/10 active:bg-white/15',
 		modalWindowsState.mainMenu.show &&
-			'border-accent-blue hover:border-accent-blue active:border-accent-blue bg-white hover:bg-white text-accent-blue',
+			'border-accent-blue hover:border-accent-blue active:border-accent-blue text-accent-blue',
 		className
 	)}
 	{onclick}
