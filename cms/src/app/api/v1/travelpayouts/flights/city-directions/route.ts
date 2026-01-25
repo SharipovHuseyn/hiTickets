@@ -1,5 +1,10 @@
 // cms/src/app/api/travelpayouts/flights/city-directions/route.ts
 
+/**
+ * Ссылка на документацию Travelpayouts city-directions endpoint: 
+ * https://support.travelpayouts.com/hc/en-us/articles/203956163-Aviasales-Data-API#:~:text=The%20popular%20destinations
+ */
+
 import { NextRequest, NextResponse } from 'next/server';
 import { aviasalesProvider } from '@/integrations/travelpayouts/providers/aviasales';
 import { parseGeoHeaders, getCityFromGeo } from '@/integrations/travelpayouts/utils/geo';
@@ -8,7 +13,7 @@ export const dynamic = 'force-dynamic';
 
 /**
  * GET /api/travelpayouts/flights/city-directions
- *
+ * 
  * Популярные направления из города (v1/city-directions endpoint)
  * Возвращает объект с ключами по IATA кодам destination городов
  *

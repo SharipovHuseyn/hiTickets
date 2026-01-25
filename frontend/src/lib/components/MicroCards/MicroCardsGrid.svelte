@@ -1,10 +1,11 @@
 <script lang="ts">
+	import { cn } from '$lib/utils';
 	import type { Snippet } from 'svelte';
 
-	let { children }: { children: Snippet } = $props();
+	let { children, className }: { children: Snippet; className?: string } = $props();
 </script>
 
-<div class="tablet:grid-cols-2 desktop:grid-cols-4 grid w-full grid-cols-1 gap-4">
+<div class={cn("tablet:grid-cols-2 desktop:grid-cols-4 grid w-full grid-cols-1 gap-4", className)}>
 	{@render children()}
 </div>
 

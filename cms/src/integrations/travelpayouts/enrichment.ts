@@ -72,6 +72,22 @@ export interface NavigationRoute {
 }
 
 /**
+ * Популярный маршрут с ценой для страницы /flights/routes
+ */
+export interface PopularRoute {
+  origin: {
+    iataCode: string
+    name: string
+  }
+  destination: {
+    iataCode: string
+    name: string
+  }
+  price: number
+  currency: string
+}
+
+/**
  * Данные для навигационного меню FlightsNavigationMenu
  */
 export interface FlightNavigationData {
@@ -573,3 +589,89 @@ export async function buildFlightNavigationData(
   };
 }
 
+/**
+ * Создать обогащённые данные популярных маршрутов для страницы /flights/routes
+ * Возвращает массив маршрутов с origin/destination names и ценами,
+ * отсортированный по первой букве названия города назначения (А-Я, A-Z)
+ *
+ * @param payload - Payload CMS instance
+ * @param directions - Объект из v1/city-directions: { "AER": {...}, "CDG": {...} }
+ * @param originIataCode - IATA код города отправления
+ * @param currency - Валюта (RUB, USD, EUR)
+ * @param locale - Локаль (ru, en)
+ */
+export async function buildPopularRoutesData(
+  payload: Payload,
+  directions: Record<string, { price?: number; origin?: string; destination?: string }>,
+  originIataCode: string,
+  currency: string = 'RUB',
+  locale: string = 'ru',
+): Promise<PopularRoute[]> {
+  console.log('[POPULAR_ROUTES] Building popular routes for', Object.keys(directions).length, 'directions from', originIataCode);
+
+  // Собираем все IATA коды городов (origin + destinations)
+  const destinationCodes = new Set<string>(Object.keys(directions));
+  const allCityCodes = new Set<string>([originIataCode, ...destinationCodes]);
+
+  // Загружаем все города одним запросом
+  const citiesData = await payload.find({
+    collection: 'cities',
+    where: {
+      iataCode: { in: Array.from(allCityCodes) },
+    },
+    limit: allCityCodes.size,
+    locale: locale as 'ru' | 'en',
+  });
+
+  console.log('[POPULAR_ROUTES] Loaded cities:', citiesData.docs.length);
+
+  // Создаём маппинг iataCode -> name
+  const citiesMap = new Map<string, string>();
+  citiesData.docs.forEach((city) => {
+    if (city.iataCode && city.name) {
+      citiesMap.set(city.iataCode, city.name);
+    }
+  });
+
+  // Получаем название origin города
+  const originName = citiesMap.get(originIataCode) || originIataCode;
+
+  // Формируем массив маршрутов
+  const routes: PopularRoute[] = [];
+  
+  Object.entries(directions).forEach(([destinationCode, direction]) => {
+    const destinationName = citiesMap.get(destinationCode);
+    
+    // Пропускаем если нет названия или цены
+    if (!destinationName || direction.price === undefined) {
+      console.log(`[POPULAR_ROUTES] Skipping ${destinationCode}: no name or price`);
+      return;
+    }
+
+    routes.push({
+      origin: {
+        iataCode: originIataCode,
+        name: originName,
+      },
+      destination: {
+        iataCode: destinationCode,
+        name: destinationName,
+      },
+      price: direction.price,
+      currency,
+    });
+  });
+
+  console.log('[POPULAR_ROUTES] Built', routes.length, 'routes before sorting');
+
+  // Сортируем по первой букве названия destination city (А-Я, A-Z)
+  routes.sort((a, b) => {
+    const nameA = a.destination.name.toLowerCase();
+    const nameB = b.destination.name.toLowerCase();
+    return nameA.localeCompare(nameB, locale, { sensitivity: 'base' });
+  });
+
+  console.log('[POPULAR_ROUTES] Sorted', routes.length, 'routes by destination name');
+
+  return routes;
+}

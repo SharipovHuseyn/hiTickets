@@ -410,7 +410,7 @@ export const mainMenuData = [
 			{ name: 'Страны', url: '/countries' },
 			{ name: 'Города', url: '/cities' },
 			{ name: 'Аэропорты', url: '/airports' },
-			{ name: 'Маршруты', url: '/routes' }
+			{ name: 'Маршруты', url: '/flights/routes' }
 		]
 	},
 	{

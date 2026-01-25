@@ -177,3 +177,35 @@ export interface NavigationParams {
 	limit?: number;
 }
 
+/**
+ * Популярный маршрут с ценой для страницы /flights/routes
+ */
+export interface PopularRoute {
+	origin: {
+		iataCode: string;
+		name: string;
+	};
+	destination: {
+		iataCode: string;
+		name: string;
+	};
+	price: number;
+	currency: string;
+}
+
+/**
+ * Ответ API популярных маршрутов
+ */
+export interface PopularRoutesResponse {
+	success: boolean;
+	data?: PopularRoute[];
+	error?: { code: string; message: string };
+	meta?: {
+		origin: string;
+		detectedOrigin: boolean;
+		locale: string;
+		currency: string;
+		count: number;
+		fromCache: boolean;
+	};
+}
