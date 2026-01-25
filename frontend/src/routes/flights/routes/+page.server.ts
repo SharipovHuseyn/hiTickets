@@ -19,7 +19,8 @@ export const load: PageServerLoad = async (event) => {
 	if (!userGeo?.iataCode) {
 		console.error('[routes/+page.server] Missing userGeo.iataCode');
 		throw error(400, {
-			message: 'Не удалось определить ваше местоположение. Пожалуйста, разрешите геолокацию или попробуйте позже.'
+			message:
+				'Не удалось определить ваше местоположение. Пожалуйста, разрешите геолокацию или попробуйте позже.'
 		});
 	}
 
@@ -27,15 +28,8 @@ export const load: PageServerLoad = async (event) => {
 	const currency = userPrefs?.currency || 'RUB';
 	const locale = userPrefs?.locale || 'ru';
 
-	console.log(`[routes/+page.server] Loading popular routes from ${origin}, currency: ${currency}, locale: ${locale}`);
-
 	try {
-		const result = await fetchPopularRoutes(
-			{ origin, currency, locale },
-			fetch
-		);
-        console.log('[routes/+page.server] Popular routes result:', result);
-		console.log(`[routes/+page.server] Loaded ${result.data?.length || 0} popular routes`);
+		const result = await fetchPopularRoutes({ origin, currency, locale }, fetch);
 
 		return {
 			popularRoutes: result.data || [],
