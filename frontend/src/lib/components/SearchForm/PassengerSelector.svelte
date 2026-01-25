@@ -7,7 +7,7 @@
 		cabinClass: string;
 		onOpen?: () => void;
 		className?: string;
-		visible: boolean;
+		visible?: boolean;
 	}
 
 	let {

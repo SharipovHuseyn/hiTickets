@@ -4,10 +4,9 @@
 
 	type Props = {
 		fill?: string;
-	} & SVGAttributes<SVGSVGElement> &
-		ComponentProps<T>;
+	} & SVGAttributes<SVGSVGElement>;
 
-	let { fill = '#1A63FF', restProps }: Props = $props();
+	let { fill = '#1A63FF', ...restProps }: Props = $props();
 </script>
 
 <svg

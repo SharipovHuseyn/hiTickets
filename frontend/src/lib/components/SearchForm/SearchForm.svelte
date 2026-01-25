@@ -67,13 +67,13 @@
 				bind:value={from}
 				bind:code={fromCode}
 				placeholder="Откуда"
-				class="col-1 row-1 w-[212px]"
+				className="col-1 row-1 w-[212px]"
 			/>
 			<SearchInput
 				bind:value={to}
 				bind:code={toCode}
 				placeholder="Куда"
-				class="col-1 row-1 ml-[220px]"
+				className="col-1 row-1 ml-[220px]"
 			/>
 
 			<!-- Swap Button -->
@@ -94,19 +94,19 @@
 					bind:value={departureDate}
 					placeholder="Туда"
 					showClose={!!departureDate}
-					class="border-gray-border rounded-l-small w-[188px] border-r rounded-sm"
+					className="border-gray-border rounded-l-small w-[188px] border-r rounded-sm"
 				/>
 				<DateInput
 					bind:value={returnDate}
 					placeholder="Обратно"
 					showClose={!!returnDate}
-					class="w-[188px] rounded-sm"
+					className="w-[188px] rounded-sm"
 				/>
 			</div>
 		</div>
 
 		<!-- Passengers Section -->
-		<PassengerSelector bind:passengers bind:cabinClass class="w-[165px]" />
+		<PassengerSelector bind:passengers bind:cabinClass className="w-[165px]" />
 
 		<!-- Search Button -->
 		<button
