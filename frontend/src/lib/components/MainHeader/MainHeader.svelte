@@ -81,7 +81,11 @@
 	)}
 >
 	<div
-		class="tablet:h-[95px] tablet:px-5 desktop:max-w-[1200px] mx-auto flex h-[70px] max-w-full items-center justify-between px-4"
+		class={cn(
+			'mx-auto flex h-[70px] max-w-full items-center justify-between px-4',
+			'tablet:h-[95px] tablet:px-5 desktop:max-w-[1200px]',
+			modalWindowsState.mainMenu.show && 'fixed top-0 left-0 right-0 z-101 bg-menu-root-bg desktop:static'
+		)}
 	>
 		<!-- Logo - h1 for SEO importance -->
 		<h1 class="m-0 p-0">
@@ -126,7 +130,11 @@
 			</nav>
 
 			<!-- Right controls block -->
-			<div class="flex items-center gap-2 h-full" role="group" aria-label="Элементы управления сайтом">
+			<div
+				class="flex h-full items-center gap-2"
+				role="group"
+				aria-label="Элементы управления сайтом"
+			>
 				<div class="relative h-full">
 					<CurrencySelector
 						currency={activeCurrency.value?.code}

@@ -10,6 +10,7 @@
 	import IconVK from './icons/IconVK.svelte';
 	import InputEmail from './InputEmail.svelte';
 	import * as Section from './Section';
+	import { cn } from '$lib/utils';
 
 	let { children }: { children?: Snippet } = $props();
 
@@ -24,12 +25,17 @@
 </script>
 
 <div
-	class="py-3.75 z-100 bg-menu-root-bg absolute top-24 w-full"
+	class={cn(
+		'z-100 bg-menu-root-bg fixed inset-0 max-h-screen overflow-y-auto border-t border-t-gray-200 px-4 pb-4 pt-[86px]',
+		'desktop:absolute desktop:top-24 tablet:pt-[95px] desktop:py-3.75 desktop:inset-auto desktop:right-0 desktop:left-0'
+	)}
 	in:slide={{ duration: 300, easing: quintOut, axis: 'y' }}
 >
 	<Section.Root>
-		<div class="gap-3.75 grid grid-cols-[3fr_1fr]">
-			<div class="bg-menu-section-bg rounded-default p-6.25 grid grid-cols-4 gap-8">
+		<div class="gap-3.75 desktop:grid-cols-[3fr_1fr] grid grid-cols-1">
+			<div
+				class="bg-menu-section-bg rounded-default p-6.25 desktop:grid-cols-4 grid grid-cols-1 gap-8"
+			>
 				{#each mainMenuData as data}
 					{#if data.title === 'Полезное' || data.title === 'Авиабилеты'}
 						{@render menuBlock(data)}
@@ -107,7 +113,7 @@
 {/snippet}
 
 {#snippet imgCard(href: string, title: string, imgUrl: string, imgAlt: string)}
-	<a {href} class="relative flex h-[76px] items-center justify-center">
+	<a {href} class="relative flex h-[76px] items-center justify-center overflow-hidden">
 		<span class="z-10 text-base font-medium text-white">{title}</span>
 		<img
 			src={imgUrl}
