@@ -58,7 +58,6 @@
 							href={`/airlines/${airline.slug}/flights`}
 							name={airline.name}
 							code={airline.iataCode}
-							logo={airline?.logo}
 						/>
 					{/each}
 				{/if}
