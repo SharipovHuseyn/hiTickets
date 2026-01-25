@@ -286,12 +286,12 @@
 		font-size: 18px;
 		line-height: 140%;
 
-		@media (min-width: var(--breakpoint-tablet)) {
+		@media (min-width: 768px) {
 			font-size: 18px;
 			line-height: 120%;
 		}
 
-		@media (min-width: var(--breakpoint-desktop)) {
+		@media (min-width: 1600px) {
 			font-size: 20px;
 			line-height: 115%;
 		}
@@ -302,12 +302,12 @@
 		font-size: 18px;
 		line-height: 140%;
 
-		@media (min-width: var(--breakpoint-tablet)) {
+		@media (min-width: 768px) {
 			font-size: 18px;
 			line-height: 120%;
 		}
 
-		@media (min-width: var(--breakpoint-desktop)) {
+		@media (min-width: 1600px) {
 			font-size: 20px;
 			line-height: 140%;
 		}
@@ -319,12 +319,12 @@
 		font-size: 16px;
 		line-height: 138%;
 
-		@media (min-width: var(--breakpoint-tablet)) {
+		@media (min-width: 768px) {
 			font-size: 18px;
 			line-height: 117%;
 		}
 
-		@media (min-width: var(--breakpoint-desktop)) {
+		@media (min-width: 1600px) {
 			font-size: 18px;
 			line-height: 117%;
 		}
@@ -335,12 +335,12 @@
 		font-size: 16px;
 		line-height: 138%;
 
-		@media (min-width: var(--breakpoint-tablet)) {
+		@media (min-width: 768px) {
 			font-size: 18px;
 			line-height: 122%;
 		}
 
-		@media (min-width: var(--breakpoint-desktop)) {
+		@media (min-width: 1600px) {
 			font-size: 18px;
 			line-height: 122%;
 		}
@@ -351,12 +351,12 @@
 		font-size: 14px;
 		line-height: 140%;
 
-		@media (min-width: var(--breakpoint-tablet)) {
+		@media (min-width: 768px) {
 			font-size: 16px;
 			line-height: 138%;
 		}
 
-		@media (min-width: var(--breakpoint-desktop)) {
+		@media (min-width: 1600px) {
 			font-size: 16px;
 			line-height: 138%;
 		}
@@ -367,12 +367,12 @@
 		font-size: 16px;
 		line-height: 120%;
 
-		@media (min-width: var(--breakpoint-tablet)) {
+		@media (min-width: 768px) {
 			font-size: 16px;
 			line-height: 140%;
 		}
 
-		@media (min-width: var(--breakpoint-desktop)) {
+		@media (min-width: 1600px) {
 			font-size: 16px;
 			line-height: 140%;
 		}
@@ -383,12 +383,12 @@
 		font-size: 14px;
 		line-height: 157%;
 
-		@media (min-width: var(--breakpoint-tablet)) {
+		@media (min-width: 768px) {
 			font-size: 14px;
 			line-height: 157%;
 		}
 
-		@media (min-width: var(--breakpoint-desktop)) {
+		@media (min-width: 1600px) {
 			font-size: 14px;
 			line-height: 157%;
 		}
