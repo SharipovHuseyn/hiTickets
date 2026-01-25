@@ -11,6 +11,13 @@
 	import InputEmail from './InputEmail.svelte';
 	import * as Section from './Section';
 	import { cn } from '$lib/utils';
+	import IconChevronDown from './icons/IconChevronDown.svelte';
+	import { MediaQuery } from 'svelte/reactivity';
+
+	const tablet = new MediaQuery('(min-width: 768px)');
+	const desktop = new MediaQuery('(min-width: 1600px)');
+	console.log('tablet', tablet.current);
+	console.log('desktop', desktop.current);
 
 	let { children }: { children?: Snippet } = $props();
 
@@ -22,6 +29,13 @@
 	}
 
 	let emailValue = $state<string>('');
+
+	let opened = $state<Record<string, boolean>>({});
+	const toggle = (title: string) => {
+		const next = { ...opened };
+		next[title] = !next[title];
+		opened = next;
+	};
 </script>
 
 <div
@@ -34,24 +48,30 @@
 	<Section.Root>
 		<div class="gap-3.75 desktop:grid-cols-[3fr_1fr] grid grid-cols-1">
 			<div
-				class="bg-menu-section-bg rounded-default p-6.25 desktop:grid-cols-4 grid grid-cols-1 gap-8"
+				class="bg-menu-section-bg rounded-default p-6.25 desktop:grid-cols-4 tablet:gap-8 gap-3.75 grid grid-cols-1"
 			>
 				{#each mainMenuData as data}
 					{#if data.title === 'Полезное' || data.title === 'Авиабилеты'}
 						{@render menuBlock(data)}
 					{/if}
 				{/each}
-				<div class="flex flex-col justify-between">
+				<div
+					class="tablet:flex-row desktop:flex-col tablet:gap-5 gap-3.75 flex flex-col justify-between"
+				>
 					{#each mainMenuData as data}
 						{#if data.title === 'Отели' || data.title === 'Автобусы'}
-							{@render menuBlock(data)}
+							{@const menuBlockClass = data.title === 'Отели' ? 'flex-1' : ''}
+							{@render menuBlock(data, menuBlockClass)}
 						{/if}
 					{/each}
 				</div>
-				<div class="flex flex-col justify-between">
+				<div
+					class="tablet:flex-row desktop:flex-col tablet:gap-5 gap-3.75 flex flex-col justify-between"
+				>
 					{#each mainMenuData as data}
 						{#if data.title === 'Ж/Д билеты' || data.title === 'Как добраться?'}
-							{@render menuBlock(data)}
+							{@const menuBlockClass = data.title === 'Ж/Д билеты' ? 'flex-1' : ''}
+							{@render menuBlock(data, menuBlockClass)}
 						{/if}
 					{/each}
 				</div>
@@ -95,33 +115,58 @@
 	</Section.Root>
 </div>
 
-{#snippet menuBlock(menu: MenuBlock)}
-	<div class="flex flex-col gap-5">
-		{@render imgCard(menu.url, menu.title, menu.image.url, menu.image.alt)}
-		<ul class="gap-4.5 flex flex-col">
-			{#each menu.items as item}
-				<li>
-					<a
-						href={item.url}
-						class="text-menu-text-variable font-normal"
-						onclick={() => (modalWindowsState.mainMenu.show = false)}>{item.name}</a
+{#snippet menuBlock(menu: MenuBlock, className?: string)}
+	<div class={cn('flex flex-col gap-5', className)}>
+		{@render imgCard(menu.title, menu.image.url, menu.image.alt)}
+		{#if opened[menu.title] && !tablet.current}
+			<ul class="gap-4.5 tablet:grid-cols-3 tablet:gap-5.25 desktop:grid-cols-1 grid grid-cols-1">
+				{#each menu.items as item}
+					<li
+						class="tablet:h-[59px] desktop:h-fit tablet:items-center tablet:justify-start desktop:border-none flex h-14 items-center border-b border-b-gray-200"
 					>
-				</li>
-			{/each}
-		</ul>
+						<a
+							href={item.url}
+							class="text-menu-text-variable font-normal"
+							onclick={() => (modalWindowsState.mainMenu.show = false)}>{item.name}</a
+						>
+					</li>
+				{/each}
+			</ul>
+		{:else if tablet.current}
+			<ul class="gap-4.5 tablet:grid-cols-3 tablet:gap-5.25 desktop:grid-cols-1 grid grid-cols-1">
+				{#each menu.items as item}
+					<li
+						class="tablet:h-[59px] desktop:h-fit tablet:items-center tablet:justify-start desktop:border-none flex h-14 items-center border-b border-b-gray-200"
+					>
+						<a
+							href={item.url}
+							class="text-menu-text-variable font-normal"
+							onclick={() => (modalWindowsState.mainMenu.show = false)}>{item.name}</a
+						>
+					</li>
+				{/each}
+			</ul>
+		{/if}
 	</div>
 {/snippet}
 
-{#snippet imgCard(href: string, title: string, imgUrl: string, imgAlt: string)}
-	<a {href} class="relative flex h-[76px] items-center justify-center overflow-hidden">
+{#snippet imgCard(title: string, imgUrl: string, imgAlt: string)}
+	<button
+		class="rounded-default h-15 tablet:h-[76px] tablet:px-0 tablet:justify-center relative flex items-center justify-between overflow-hidden px-7"
+		aria-label={title}
+		onclick={() => toggle(title)}
+	>
 		<span class="z-10 text-base font-medium text-white">{title}</span>
+		<IconChevronDown
+			class={cn(
+				'tablet:hidden z-10 text-white transition-transform',
+				opened[title] && 'rotate-180'
+			)}
+		/>
 		<img
 			src={imgUrl}
 			alt={imgAlt}
 			class="absolute inset-0 h-full w-full object-cover brightness-50"
 		/>
-	</a>
+	</button>
 {/snippet}
-
-<style>
-</style>
