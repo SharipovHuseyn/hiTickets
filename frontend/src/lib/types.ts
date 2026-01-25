@@ -51,3 +51,6 @@ export interface ShortestRoute {
 		name: string | null;
 	};
 }
+
+
+export type FlightSearchMode = 'upcoming' | 'cheapest' | 'direct';

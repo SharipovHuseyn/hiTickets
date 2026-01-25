@@ -3,6 +3,7 @@ import { analyzeFlightData } from '$lib/server/cms/flight-analysis';
 import { getFlightDirections, getCalendarPrices } from '$lib/server/cms/flights';
 import { transformCalendarPrices, type CalendarStats } from '$lib/api/calendar-transform';
 import type { PageServerLoad } from './$types';
+import type { FlightSearchMode } from '$lib/types';
 
 // ============================================
 // Загрузчик страницы
@@ -29,7 +30,7 @@ export const load: PageServerLoad = async ({ params, url, locals }) => {
 	const cityAirports = airportsResponse?.docs || [];
 
 	// Определяем режим фильтрации
-	const mode = url.searchParams.get('mode') || 'upcoming';
+	const mode = (url.searchParams.get('mode') as FlightSearchMode) || 'upcoming';
 	const limit = parseInt(url.searchParams.get('limit') || '10');
 
 	// Получаем геолокацию пользователя из locals (установлено в hooks)

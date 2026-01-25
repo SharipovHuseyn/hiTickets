@@ -1,6 +1,7 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { getFlightDirections } from '$lib/server/cms/flights';
+import type { FlightSearchMode } from '$lib';
 
 /**
  * API endpoint для получения данных о рейсах
@@ -18,7 +19,7 @@ export const GET: RequestHandler = async ({ url, cookies }) => {
 		}
 
 		// Извлекаем параметры
-		const mode = url.searchParams.get('mode') || 'upcoming';
+		const mode = (url.searchParams.get('mode') as FlightSearchMode) || 'upcoming';
 		const destination = url.searchParams.get('destination') || undefined;
 		const limit = parseInt(url.searchParams.get('limit') || '10');
 		const departDate = url.searchParams.get('departDate') || new Date().toISOString().split('T')[0];

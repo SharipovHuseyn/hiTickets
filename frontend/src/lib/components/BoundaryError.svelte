@@ -1,6 +1,6 @@
 <script lang="ts">
 	interface Props {
-		error: string;
+		error: string | unknown;
 	}
 
 	let { error }: Props = $props();

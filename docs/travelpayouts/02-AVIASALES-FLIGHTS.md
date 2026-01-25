@@ -2720,7 +2720,7 @@ export async function GET(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams;
   const geo = parseGeoHeaders(request.headers);
   
-  const mode = searchParams.get('mode') || 'from';
+	const mode = (url.searchParams.get('mode') as FlightSearchMode) || 'upcoming';
   const currency = searchParams.get('currency') || 'RUB';
   const limit = searchParams.get('limit') ? parseInt(searchParams.get('limit')!, 10) : 10;
 

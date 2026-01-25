@@ -67,7 +67,7 @@
 				destination: data.userGeo?.iataCode || undefined,
 				limit: 10,
 				currency: data.userPrefs?.currency,
-				locale: data.userPrefs?.locale,
+				locale: data.userPrefs?.locale
 			});
 
 			// Обновляем данные
@@ -90,7 +90,6 @@
 			loading = false;
 		}
 	}
-
 </script>
 
 <svelte:boundary onerror={(error) => console.error(error)}>
@@ -98,7 +97,7 @@
 		<Section.Root className="grid grid-cols-1">
 			<Section.NavGroup menuItems={anchorsButtons.countries} />
 			{#if country}
-				<Section.TitleGroup classContainer="mb-10 mx-auto" title={`Цены на авиабилеты в ${country.name}`} />
+				<Section.TitleGroup title={`Цены на авиабилеты в ${country.name}`} />
 			{/if}
 		</Section.Root>
 		<Section.Root>
@@ -232,17 +231,18 @@
 		{#if country && countryCities.length > 0}
 			<CondensedSectionGrid>
 				<Section.Root className="bg-white rounded-default px-11.25 py-10">
-					<Section.TitleGroup title={`Страна ${country.name} (${country.isoCode})`} classTitle="mb-5" />
+					<Section.TitleGroup title={`Страна ${country.name} (${country.isoCode})`} />
 					<div class="space-y-3">
 						<p class="text-gray-700">Код страны: <strong>{country.isoCode}</strong></p>
 						<p class="text-gray-700">Городов: <strong>{countryCities.length}</strong></p>
 					</div>
 				</Section.Root>
-				<Section.Root className="bg-white rounded-default px-11.25 py-10 flex flex-col items-center">
+				<Section.Root
+					className="bg-white rounded-default px-11.25 py-10 flex flex-col items-center"
+				>
 					<Section.TitleGroup
 						title={`36 авиакомпаний, летающие из ${country.name} (${country.isoCode})`}
-						subTitle={`Долететь из ${country.name} можно на рейсах более 36 авиакомпаний. Среди ведущих перевозчиков с прямым сообщением выделяются: Аэрофлот, Победа, Turkish Airlines и другие. Самый короткий перелёт по маршруту Череповец – Москва выполняет авиакомпания Аэрофлот, рейс D2 151. Самолёт Bombardier CRJ200 преодолевает расстояние между аэропортами примерно за 00:50 мин.`}
-						classContainer="mb-7.5"
+						subtitle={`Долететь из ${country.name} можно на рейсах более 36 авиакомпаний. Среди ведущих перевозчиков с прямым сообщением выделяются: Аэрофлот, Победа, Turkish Airlines и другие. Самый короткий перелёт по маршруту Череповец – Москва выполняет авиакомпания Аэрофлот, рейс D2 151. Самолёт Bombardier CRJ200 преодолевает расстояние между аэропортами примерно за 00:50 мин.`}
 					/>
 					<div class="mb-7.5 grid grid-cols-5 gap-4">
 						<AirlineItem href="/airlines/SU" name="Аэрофлот" code="SU"></AirlineItem>
@@ -260,10 +260,11 @@
 						Все авиакомпании
 					</GhostButton>
 				</Section.Root>
-				<Section.Root className="bg-white rounded-default px-11.25 py-10 flex flex-col items-center">
+				<Section.Root
+					className="bg-white rounded-default px-11.25 py-10 flex flex-col items-center"
+				>
 					<Section.TitleGroup
 						title={`Прямые рейсы из ${country.name} (${directFlights.length} рейсов)`}
-						classContainer="mb-7.5"
 					/>
 					{#if directFlights.length === 0}
 						<p class="mb-3 text-center text-gray-500">Прямые рейсы не найдены</p>
@@ -321,7 +322,7 @@
 		<!-- Список городов страны -->
 		{#if countryCities.length > 0}
 			<Section.Root>
-				<Section.TitleGroup title={`Города ${country?.name || ''}`} classContainer="mb-5" />
+				<Section.TitleGroup title={`Города ${country?.name || ''}`} />
 				<div class="tablet:grid-cols-2 desktop:grid-cols-3 grid grid-cols-1 gap-4">
 					{#each countryCities as city}
 						<a

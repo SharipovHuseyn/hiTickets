@@ -1,6 +1,7 @@
 import { getAirportBySlug } from '$lib/server/cms/airport';
 import { getCityByIataCode } from '$lib/server/cms/city';
 import { getFlightDirections } from '$lib/server/cms/flights';
+import type { FlightSearchMode } from '$lib/types';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ params, url, locals }) => {
@@ -19,19 +20,17 @@ export const load: PageServerLoad = async ({ params, url, locals }) => {
 	const airportData = airport.docs[0];
 
 	// Определяем режим фильтрации
-	const mode = url.searchParams.get('mode') || 'upcoming';
+	const mode = (url.searchParams.get('mode') as FlightSearchMode) || 'upcoming';
 	const limit = parseInt(url.searchParams.get('limit') || '10');
 
 	// Получаем геолокацию пользователя из locals (установлено в hooks)
-	const userGeo = locals.userGeo.iataCode;
-	const userGeoCity = locals.userGeo.city;
 	const { currency, locale } = locals.userPrefs;
-	console.log('[FLIGHTS] User geolocation from locals:', userGeo);
+	console.log('[FLIGHTS] User geolocation from locals:', locals.userGeo);
 
 	// Получаем название города пользователя из CMS, если не указано
-	let fromCityName = userGeoCity;
-	if (!fromCityName && userGeo) {
-		const cityResponse = await getCityByIataCode(userGeo);
+	let fromCityName = locals.userGeo.city;
+	if (!fromCityName && locals.userGeo) {
+		const cityResponse = await getCityByIataCode(locals.userGeo.iataCode);
 		const fromCity = cityResponse?.docs?.[0];
 		if (fromCity) {
 			fromCityName = fromCity.name;
@@ -41,7 +40,7 @@ export const load: PageServerLoad = async ({ params, url, locals }) => {
 
 	// Формируем данные для SearchForm
 	const searchFormData = {
-		from: fromCityName && userGeo ? { name: fromCityName, iataCode: userGeo } : null,
+		from: fromCityName && locals.userGeo ? { name: fromCityName, iataCode: locals.userGeo.iataCode } : null,
 		to: { name: airportData.name, iataCode: airportData.iataCode }
 	};
 
@@ -51,7 +50,7 @@ export const load: PageServerLoad = async ({ params, url, locals }) => {
 	// Базовые параметры для всех режимов
 	const baseParams = {
 		origin: airportData.iataCode,
-		destination: userGeo || undefined,
+		destination: locals.userGeo ? locals.userGeo.iataCode : undefined,
 		departDate: today,
 		mode: 'from' as const,
 		currency,
@@ -121,7 +120,7 @@ export const load: PageServerLoad = async ({ params, url, locals }) => {
 			directFlightsFrom,
 			directFlightsTo,
 			filters: { mode, limit },
-			userGeo,
+			userGeo: locals.userGeo,
 			userPrefs: locals.userPrefs,
 			searchFormData
 		};
@@ -134,7 +133,7 @@ export const load: PageServerLoad = async ({ params, url, locals }) => {
 			directFlightsFrom: { success: false, error: { message: 'Не удалось загрузить прямые рейсы' } },
 			directFlightsTo: { success: false, error: { message: 'Не удалось загрузить входящие рейсы' } },
 			filters: { mode, limit },
-			userGeo,
+			userGeo: locals.userGeo,
 			userPrefs: locals.userPrefs,
 			searchFormData: {
 				from: null,
