@@ -130,7 +130,7 @@
 			{onNextMonth}
 			onPrevMonth={onPrevMonth}
 			bind:filterType
-			skeleton={true}
+			skeleton={loading}
 		/>
 	{/if}
 </Section.Root>
