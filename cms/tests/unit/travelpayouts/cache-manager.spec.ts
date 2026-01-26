@@ -10,11 +10,79 @@ describe('CacheManager (L1 only)', () => {
     manager = new CacheManager();
   });
 
-  it('should generate consistent cache keys', () => {
-    const key1 = manager.generateKey('provider', '/endpoint', { a: 1, b: 2 });
-    const key2 = manager.generateKey('provider', '/endpoint', { b: 2, a: 1 });
-    
-    expect(key1).toBe(key2);
+  describe('generateKey', () => {
+    it('should generate consistent hash regardless of param order', () => {
+      const key1 = manager.generateKey('aviasales', 'prices_for_dates', { a: 1, b: 2 });
+      const key2 = manager.generateKey('aviasales', 'prices_for_dates', { b: 2, a: 1 });
+
+      expect(key1).toBe(key2);
+    });
+
+    it('should generate key without hash when no params', () => {
+      const key = manager.generateKey('aviasales', 'prices_for_dates');
+
+      expect(key).toBe('aviasales:prices_for_dates');
+    });
+
+    it('should filter out undefined and null params', () => {
+      const key1 = manager.generateKey('aviasales', 'prices_for_dates', {
+        origin: 'MOW',
+        destination: 'LED',
+        departure_at: undefined,
+        return_at: null,
+      });
+      const key2 = manager.generateKey('aviasales', 'prices_for_dates', {
+        origin: 'MOW',
+        destination: 'LED',
+      });
+
+      expect(key1).toBe(key2);
+    });
+
+    it('should filter out empty string params', () => {
+      const key1 = manager.generateKey('aviasales', 'prices_for_dates', {
+        origin: 'MOW',
+        destination: '',
+      });
+      const key2 = manager.generateKey('aviasales', 'prices_for_dates', {
+        origin: 'MOW',
+      });
+
+      expect(key1).toBe(key2);
+    });
+
+    it('should generate different keys for different params', () => {
+      const key1 = manager.generateKey('aviasales', 'prices_for_dates', {
+        origin: 'MOW',
+        destination: 'LED',
+        departure_at: '2026-02-01',
+      });
+      const key2 = manager.generateKey('aviasales', 'prices_for_dates', {
+        origin: 'MOW',
+        destination: 'LED',
+        departure_at: '2026-03-01',
+      });
+
+      expect(key1).not.toBe(key2);
+    });
+
+    it('should produce short hash keys (16 chars)', () => {
+      const key = manager.generateKey('aviasales', 'prices_for_dates', {
+        origin: 'MOW',
+        destination: 'LED',
+        departure_at: '2026-02-01',
+        return_at: '2026-02-15',
+        currency: 'RUB',
+        locale: 'ru',
+      });
+
+      // Format: provider:endpoint:hash
+      const parts = key.split(':');
+      expect(parts).toHaveLength(3);
+      expect(parts[0]).toBe('aviasales');
+      expect(parts[1]).toBe('prices_for_dates');
+      expect(parts[2]).toHaveLength(16);
+    });
   });
 
   it('should return null for cache miss', async () => {

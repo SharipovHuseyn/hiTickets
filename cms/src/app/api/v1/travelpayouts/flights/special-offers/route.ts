@@ -1,15 +1,20 @@
-// cms/src/app/api/travelpayouts/flights/special-offers/route.ts
+// cms/src/app/api/v1/travelpayouts/flights/special-offers/route.ts
 
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest } from 'next/server';
 import { aviasalesProvider } from '@/integrations/travelpayouts/providers/aviasales';
-import { parseGeoHeaders, getCityFromGeo } from '@/integrations/travelpayouts/utils/geo';
+import {
+  errorResponse,
+  cachedResponse,
+  parseOriginFromRequest,
+  HTTP_CACHE_TTL,
+} from '../../utils';
 
 export const dynamic = 'force-dynamic';
 
 /**
- * GET /api/travelpayouts/flights/special-offers
+ * GET /api/v1/travelpayouts/flights/special-offers
  *
- * 🌟 Спецпредложения (v3 API)
+ * Спецпредложения (v3 API)
  *
  * Query params:
  * - origin: IATA код (опционально, по гео)
@@ -19,11 +24,9 @@ export const dynamic = 'force-dynamic';
  */
 export async function GET(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams;
-  const geo = parseGeoHeaders(request.headers);
 
-  const origin = searchParams.get('origin')?.toUpperCase() || getCityFromGeo(geo);
+  const { origin, geo } = parseOriginFromRequest(searchParams, request.headers);
 
-  // 🌟 Используем v3 API: getSpecialOffers
   const params = {
     origin,
     destination: searchParams.get('destination')?.toUpperCase(),
@@ -31,31 +34,22 @@ export async function GET(request: NextRequest) {
     currency: searchParams.get('currency') || 'RUB',
   };
 
-  try {
-    console.log('[special-offers] Request params:', params);
-    const result = await aviasalesProvider.getSpecialOffers(params);
+  console.log('[special-offers] Request params:', params);
+  const result = await aviasalesProvider.getSpecialOffers(params);
 
-    if (!result.success) {
-      console.error('[special-offers] Travelpayouts error:', result.error);
-      return NextResponse.json(result, { status: 500 });
-    }
-
-    return NextResponse.json(result, {
-      headers: {
-        'Cache-Control': 'public, s-maxage=7200, stale-while-revalidate=14400',
-      },
-    });
-  } catch (error) {
-    console.error('[special-offers] Unexpected error:', error);
-    return NextResponse.json(
-      {
-        success: false,
-        error: {
-          code: 'UNEXPECTED_ERROR',
-          message: error instanceof Error ? error.message : 'Unknown error',
-        },
-      },
-      { status: 500 },
-    );
+  if (!result.success) {
+    console.error('[special-offers] Travelpayouts error:', result.error);
+    return errorResponse('API_ERROR', result.error?.message || 'Travelpayouts API error', 500);
   }
+
+  return cachedResponse(
+    result.data,
+    HTTP_CACHE_TTL.SPECIAL_OFFERS_V3,
+    {
+      geo: {
+        origin,
+        visitorCountry: geo.country,
+      },
+    },
+  );
 }

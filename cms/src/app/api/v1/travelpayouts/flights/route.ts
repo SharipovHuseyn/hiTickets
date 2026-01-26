@@ -1,8 +1,14 @@
-// cms/src/app/api/travelpayouts/flights/route.ts
+// cms/src/app/api/v1/travelpayouts/flights/route.ts
 
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest } from 'next/server';
 import { aviasalesProvider } from '@/integrations/travelpayouts/providers/aviasales';
 import { parseGeoHeaders } from '@/integrations/travelpayouts/utils/geo';
+import {
+  errorResponse,
+  cachedResponse,
+  parseCommonFlightParams,
+  HTTP_CACHE_TTL,
+} from '../utils';
 
 export const dynamic = 'force-dynamic';
 
@@ -24,45 +30,26 @@ export const dynamic = 'force-dynamic';
 export async function GET(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams;
 
-  // Валидация
+  // Валидация origin
   const origin = searchParams.get('origin');
   if (!origin) {
-    return NextResponse.json(
-      {
-        success: false,
-        error: {
-          code: 'MISSING_ORIGIN',
-          message: 'Query parameter "origin" is required',
-        },
-      },
-      { status: 400 },
-    );
+    return errorResponse('MISSING_PARAMS', 'Query parameter "origin" is required', 400);
   }
 
-  // Собрать параметры для v3 API
-  const limitParam = searchParams.get('limit');
-  const limit = limitParam ? parseInt(limitParam, 10) : 30;
-  if (Number.isNaN(limit) || limit < 1) {
-    console.warn('[flights] Invalid limit param:', limitParam);
-    return NextResponse.json(
-      {
-        success: false,
-        error: {
-          code: 'INVALID_LIMIT',
-          message: 'Query parameter "limit" must be a positive number',
-        },
-      },
-      { status: 400 },
-    );
+  // Парсинг общих параметров
+  const commonParams = parseCommonFlightParams(searchParams);
+  if ('error' in commonParams) {
+    return commonParams.error;
   }
+  const { currency, locale, limit } = commonParams;
 
   const params = {
     origin: origin.toUpperCase(),
     destination: searchParams.get('destination')?.toUpperCase(),
     departure_at: searchParams.get('departDate') || undefined,
     return_at: searchParams.get('returnDate') || undefined,
-    currency: searchParams.get('currency') || 'RUB',
-    market: searchParams.get('locale')?.toLowerCase(),
+    currency,
+    market: locale,
     direct: searchParams.get('direct') === 'true' ? true : undefined,
     one_way: searchParams.get('oneWay') === 'true' ? true : undefined,
     sorting: (searchParams.get('sorting') as 'price' | 'route' | 'distance_unit_price') || 'price',
@@ -71,36 +58,15 @@ export async function GET(request: NextRequest) {
 
   // Геоконтекст для логирования
   const geo = parseGeoHeaders(request.headers);
-  console.log(
-    `[flights] Search from ${geo.ip}: ${params.origin} → ${params.destination || 'any'}`,
-  );
+  console.log(`[flights] Search from ${geo.ip}: ${params.origin} → ${params.destination || 'any'}`);
 
-  // 🌟 Всегда используем v3 API: getPricesForDates
-  try {
-    console.log('[flights] Request params:', params);
-    const result = await aviasalesProvider.getPricesForDates(params);
+  // Запрос к v3 API
+  const result = await aviasalesProvider.getPricesForDates(params);
 
-    if (!result.success) {
-      console.error('[flights] Travelpayouts error:', result.error);
-      return NextResponse.json(result, { status: 500 });
-    }
-
-    return NextResponse.json(result, {
-      headers: {
-        'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600',
-      },
-    });
-  } catch (error) {
-    console.error('[flights] Unexpected error:', error);
-    return NextResponse.json(
-      {
-        success: false,
-        error: {
-          code: 'UNEXPECTED_ERROR',
-          message: error instanceof Error ? error.message : 'Unknown error',
-        },
-      },
-      { status: 500 },
-    );
+  if (!result.success) {
+    console.error('[flights] Travelpayouts error:', result.error);
+    return errorResponse('API_ERROR', result.error?.message || 'Travelpayouts API error', 500);
   }
+
+  return cachedResponse(result.data, HTTP_CACHE_TTL.PRICES_V3);
 }

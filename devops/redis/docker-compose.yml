@@ -1,19 +1,26 @@
-# services:
-#   redis:
-#     image: redis:8.2-alpine
-#     container_name: redis
-#     restart: unless-stopped
-#     environment:
-#       - REDIS_PASSWORD=${REDIS_PASSWORD}
-#     command: ["redis-server", "--requirepass", "${REDIS_PASSWORD}"]
-#     volumes:
-#       - redis_data:/data
-#     networks:
-#       - traefik_network
+services:
+  redis:
+    image: redis:8-alpine
+    container_name: redis
+    restart: unless-stopped
+    environment:
+      - REDIS_PASSWORD=${REDIS_PASSWORD}
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD}", "--appendonly", "yes"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - traefik_network
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD}", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
-# volumes:
-#   redis_data:
-  
-# networks:
-#   traefik_network:
-#     external: true
+volumes:
+  redis_data:
+
+networks:
+  traefik_network:
+    external: true

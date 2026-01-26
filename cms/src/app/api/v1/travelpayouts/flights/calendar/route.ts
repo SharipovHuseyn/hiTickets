@@ -1,7 +1,12 @@
-// cms/src/app/api/travelpayouts/flights/calendar/route.ts
+// cms/src/app/api/v1/travelpayouts/flights/calendar/route.ts
 
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest } from 'next/server';
 import { aviasalesProvider } from '@/integrations/travelpayouts/providers/aviasales';
+import {
+  errorResponse,
+  cachedResponse,
+  HTTP_CACHE_TTL,
+} from '../../utils';
 
 export const dynamic = 'force-dynamic';
 
@@ -27,16 +32,7 @@ export async function GET(request: NextRequest) {
   const destination = searchParams.get('destination');
 
   if (!origin || !destination) {
-    return NextResponse.json(
-      {
-        success: false,
-        error: {
-          code: 'MISSING_PARAMS',
-          message: 'Both "origin" and "destination" are required',
-        },
-      },
-      { status: 400 },
-    );
+    return errorResponse('MISSING_PARAMS', 'Both "origin" and "destination" are required', 400);
   }
 
   const minTrip = searchParams.get('min_trip_duration');
@@ -45,20 +41,10 @@ export async function GET(request: NextRequest) {
   const maxTripDuration = maxTrip ? parseInt(maxTrip, 10) : undefined;
 
   if ([minTripDuration, maxTripDuration].some((n) => n !== undefined && Number.isNaN(n))) {
-    console.warn('[calendar] Invalid trip duration params:', { minTrip, maxTrip });
-    return NextResponse.json(
-      {
-        success: false,
-        error: {
-          code: 'INVALID_DURATION',
-          message: 'Trip duration parameters must be numbers',
-        },
-      },
-      { status: 400 },
-    );
+    return errorResponse('INVALID_PARAMS', 'Trip duration parameters must be numbers', 400);
   }
 
-  // 🌟 Используем v3 API: getGroupedPrices
+  // v3 API: getGroupedPrices
   const params = {
     origin: origin.toUpperCase(),
     destination: destination.toUpperCase(),
@@ -71,27 +57,12 @@ export async function GET(request: NextRequest) {
     direct: searchParams.get('direct') === 'true',
   };
 
-  let result;
-  try {
-    console.log('[calendar] Request params:', params);
-    result = await aviasalesProvider.getGroupedPrices(params);
+  console.log('[calendar] Request params:', params);
+  const result = await aviasalesProvider.getGroupedPrices(params);
 
-    if (!result.success) {
-      console.error('[calendar] Travelpayouts error:', result.error);
-      return NextResponse.json(result, { status: 500 });
-    }
-  } catch (error) {
-    console.error('[calendar] Unexpected error:', error);
-    return NextResponse.json(
-      {
-        success: false,
-        error: {
-          code: 'UNEXPECTED_ERROR',
-          message: error instanceof Error ? error.message : 'Unknown error',
-        },
-      },
-      { status: 500 },
-    );
+  if (!result.success) {
+    console.error('[calendar] Travelpayouts error:', result.error);
+    return errorResponse('API_ERROR', result.error?.message || 'Travelpayouts API error', 500);
   }
 
   // Добавить агрегированную статистику
@@ -107,15 +78,8 @@ export async function GET(request: NextRequest) {
     groupBy: params.group_by,
   };
 
-  return NextResponse.json(
-    {
-      ...result,
-      stats,
-    },
-    {
-      headers: {
-        'Cache-Control': 'public, s-maxage=21600, stale-while-revalidate=43200',
-      },
-    },
+  return cachedResponse(
+    { ...result, stats },
+    HTTP_CACHE_TTL.GROUPED_V3,
   );
 }

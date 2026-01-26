@@ -1,10 +1,15 @@
 // cms/src/app/api/v1/travelpayouts/country-cards/route.ts
 
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest } from 'next/server';
 import { aviasalesProvider } from '@/integrations/travelpayouts/providers/aviasales';
-import { parseGeoHeaders, getCityFromGeo } from '@/integrations/travelpayouts/utils/geo';
 import { getPayload } from 'payload';
 import config from '@payload-config';
+import {
+  errorResponse,
+  cachedResponse,
+  parseOriginFromRequest,
+  HTTP_CACHE_TTL,
+} from '../utils';
 
 export const dynamic = 'force-dynamic';
 
@@ -37,53 +42,29 @@ export const dynamic = 'force-dynamic';
  */
 export async function GET(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams;
-  const geo = parseGeoHeaders(request.headers);
 
   const currency = searchParams.get('currency') || 'RUB';
   const localeParam = searchParams.get('locale')?.toLowerCase();
   const locale = localeParam === 'en' ? 'en' : 'ru';
   const limit = searchParams.get('limit') ? parseInt(searchParams.get('limit')!, 10) : 7;
 
-  // Определяем origin из параметра или геолокации
-  const explicitOrigin = searchParams.get('origin')?.toUpperCase();
-  const origin = explicitOrigin || getCityFromGeo(geo);
+  const { origin, geo } = parseOriginFromRequest(searchParams, request.headers);
 
   console.log(`[country-cards] Fetching top ${limit} directions FROM ${origin}`);
 
   // Получаем популярные направления используя v1/city-directions
-  let directionsResult;
-  try {
-    directionsResult = await aviasalesProvider.getCityDirections({
-      origin,
-      currency,
-      market: locale,
-    });
+  const directionsResult = await aviasalesProvider.getCityDirections({
+    origin,
+    currency,
+    market: locale,
+  });
 
-    if (!directionsResult.success || !directionsResult.data) {
-      console.error('[country-cards] Failed to fetch directions:', directionsResult.error);
-      return NextResponse.json(
-        {
-          success: false,
-          error: directionsResult.error || { code: 'NO_DATA', message: 'No data returned' },
-        },
-        { status: 500 }
-      );
-    }
-
-    console.log('[country-cards] Received', Object.keys(directionsResult.data).length, 'directions from Travelpayouts');
-  } catch (error) {
-    console.error('[country-cards] Error fetching directions:', error);
-    return NextResponse.json(
-      {
-        success: false,
-        error: {
-          code: 'API_ERROR',
-          message: error instanceof Error ? error.message : 'Unknown error',
-        },
-      },
-      { status: 500 }
-    );
+  if (!directionsResult.success || !directionsResult.data) {
+    console.error('[country-cards] Failed to fetch directions:', directionsResult.error);
+    return errorResponse('API_ERROR', directionsResult.error?.message || 'No data returned', 500);
   }
+
+  console.log('[country-cards] Received', Object.keys(directionsResult.data).length, 'directions');
 
   try {
     const payload = await getPayload({ config });
@@ -172,35 +153,25 @@ export async function GET(request: NextRequest) {
 
     console.log('[country-cards] Country cards:', countryCards);
 
-    // Возвращаем результат с кешированием на 24 часа
-    return NextResponse.json(
+    return cachedResponse(
+      countryCards,
+      HTTP_CACHE_TTL.CITY_DIRECTIONS_V1,
       {
-        success: true,
-        data: countryCards,
         meta: {
           origin,
           locale,
           limit,
           count: countryCards.length,
         },
+        geo: { visitorCountry: geo.country },
       },
-      {
-        headers: {
-          'Cache-Control': 'public, s-maxage=86400, stale-while-revalidate=172800',
-        },
-      }
     );
   } catch (error) {
     console.error('[country-cards] Error processing country cards:', error);
-    return NextResponse.json(
-      {
-        success: false,
-        error: {
-          code: 'PROCESSING_ERROR',
-          message: error instanceof Error ? error.message : 'Unknown error',
-        },
-      },
-      { status: 500 }
+    return errorResponse(
+      'INTERNAL_ERROR',
+      error instanceof Error ? error.message : 'Unknown error',
+      500,
     );
   }
 }

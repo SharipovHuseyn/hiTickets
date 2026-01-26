@@ -1,7 +1,12 @@
-// cms/src/app/api/travelpayouts/flights/price-range/route.ts
+// cms/src/app/api/v1/travelpayouts/flights/price-range/route.ts
 
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest } from 'next/server';
 import { aviasalesProvider } from '@/integrations/travelpayouts/providers/aviasales';
+import {
+  errorResponse,
+  cachedResponse,
+  HTTP_CACHE_TTL,
+} from '../../utils';
 
 export const dynamic = 'force-dynamic';
 
@@ -30,23 +35,11 @@ export async function GET(request: NextRequest) {
   const valueMax = searchParams.get('value_max');
 
   if (!origin || !destination) {
-    return NextResponse.json(
-      {
-        success: false,
-        error: { code: 'MISSING_PARAMS', message: '"origin" and "destination" are required' },
-      },
-      { status: 400 },
-    );
+    return errorResponse('MISSING_PARAMS', '"origin" and "destination" are required', 400);
   }
 
   if (!valueMin || !valueMax) {
-    return NextResponse.json(
-      {
-        success: false,
-        error: { code: 'MISSING_PRICES', message: '"value_min" and "value_max" are required' },
-      },
-      { status: 400 },
-    );
+    return errorResponse('MISSING_PARAMS', '"value_min" and "value_max" are required', 400);
   }
 
   const limitParam = searchParams.get('limit');
@@ -55,17 +48,10 @@ export async function GET(request: NextRequest) {
   const valueMaxNum = parseInt(valueMax, 10);
 
   if ([limit, valueMinNum, valueMaxNum].some((n) => Number.isNaN(n))) {
-    console.warn('[price-range] Invalid numeric params:', { limitParam, valueMin, valueMax });
-    return NextResponse.json(
-      {
-        success: false,
-        error: { code: 'INVALID_NUMBER', message: 'Numeric params must be valid numbers' },
-      },
-      { status: 400 },
-    );
+    return errorResponse('INVALID_PARAMS', 'Numeric params must be valid numbers', 400);
   }
 
-  // 🌟 Используем v3 API: searchByPriceRange
+  // v3 API: searchByPriceRange
   const params = {
     origin: origin.toUpperCase(),
     destination: destination.toUpperCase(),
@@ -78,31 +64,13 @@ export async function GET(request: NextRequest) {
     limit,
   };
 
-  try {
-    console.log('[price-range] Request params:', params);
-    const result = await aviasalesProvider.searchByPriceRange(params);
+  console.log('[price-range] Request params:', params);
+  const result = await aviasalesProvider.searchByPriceRange(params);
 
-    if (!result.success) {
-      console.error('[price-range] Travelpayouts error:', result.error);
-      return NextResponse.json(result, { status: 500 });
-    }
-
-    return NextResponse.json(result, {
-      headers: {
-        'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600',
-      },
-    });
-  } catch (error) {
-    console.error('[price-range] Unexpected error:', error);
-    return NextResponse.json(
-      {
-        success: false,
-        error: {
-          code: 'UNEXPECTED_ERROR',
-          message: error instanceof Error ? error.message : 'Unknown error',
-        },
-      },
-      { status: 500 },
-    );
+  if (!result.success) {
+    console.error('[price-range] Travelpayouts error:', result.error);
+    return errorResponse('API_ERROR', result.error?.message || 'Travelpayouts API error', 500);
   }
+
+  return cachedResponse(result.data, HTTP_CACHE_TTL.PRICE_RANGE_V3);
 }

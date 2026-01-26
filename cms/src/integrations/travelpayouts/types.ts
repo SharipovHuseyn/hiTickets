@@ -66,28 +66,34 @@ export interface ResponseMeta {
 }
 
 /**
- * TTL конфигурация по типам данных
+ * TTL конфигурация по типам данных (в секундах)
+ * Основано на документации Travelpayouts API:
+ * - v3/prices_for_dates, grouped_prices: данные 48 часов → кеш 24 часа
+ * - v3/get_special_offers, search_by_price_range, get_popular_directions: 7 дней
+ * - v1/city-directions, v1/prices/*: 7 дней
  */
 export const CACHE_TTL = {
-  // Aviasales v3
-  'flights.prices.v3.dates': 60 * 60,           // 1 час - основной v3
-  'flights.prices.v3.grouped': 60 * 60 * 6,     // 6 часов - календари
-  'flights.prices.v3.latest': 60 * 60,          // 1 час
-  'flights.prices.v3.special': 60 * 60 * 12,    // 12 часов - спецпредложения
-  'flights.prices.v3.range': 60 * 60 * 2,       // 2 часа - по диапазону
-  'flights.directions.v3.popular': 60 * 60 * 12, // 12 часов
-  
-  // Aviasales v2 (legacy)
-  'flights.prices.latest': 60 * 60,           // 1 час
-  'flights.prices.calendar': 60 * 60 * 6,     // 6 часов
-  'flights.prices.cheap': 60 * 60 * 2,        // 2 часа
-  'flights.prices.nearest': 60 * 60 * 2,      // 2 часа
-  
-  // Aviasales v1
-  'flights.directions.popular': 60 * 60 * 12, // 12 часов
-  'flights.directions.city': 60 * 60 * 24,    // 24 часа
-  'flights.geo': 60 * 60 * 24,                // 24 часа (geolocation)
-  
+  // Aviasales v3 - данные 48 часов, кешируем 24 часа
+  'flights.prices.v3.dates': 60 * 60 * 24,      // 24 часа (данные актуальны 48ч)
+  'flights.prices.v3.grouped': 60 * 60 * 24,    // 24 часа (данные актуальны 48ч)
+  'flights.prices.v3.latest': 60 * 60 * 24,     // 24 часа
+
+  // Aviasales v3 - данные 7 дней
+  'flights.prices.v3.special': 60 * 60 * 24 * 7,    // 7 дней
+  'flights.prices.v3.range': 60 * 60 * 24 * 7,      // 7 дней
+  'flights.directions.v3.popular': 60 * 60 * 24 * 7, // 7 дней
+
+  // Aviasales v2 (legacy) - данные 7 дней
+  'flights.prices.latest': 60 * 60 * 24 * 7,  // 7 дней
+  'flights.prices.calendar': 60 * 60 * 24 * 7, // 7 дней
+  'flights.prices.cheap': 60 * 60 * 24 * 7,   // 7 дней
+  'flights.prices.nearest': 60 * 60 * 24 * 7, // 7 дней (±7 дней матрица)
+
+  // Aviasales v1 - данные 7 дней
+  'flights.directions.popular': 60 * 60 * 24 * 7, // 7 дней
+  'flights.directions.city': 60 * 60 * 24 * 7,    // 7 дней
+  'flights.geo': 60 * 60 * 24,                    // 24 часа (geolocation)
+
   // Railways (Tutu)
   'railways.directions.popular': 60 * 60 * 12, // 12 часов
   'railways.schedule': 60 * 30,                // 30 мин

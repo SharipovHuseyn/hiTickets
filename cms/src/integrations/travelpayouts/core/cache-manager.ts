@@ -3,6 +3,8 @@
 import type { Payload } from 'payload';
 import type { CacheOptions, CachedResponse } from '../types';
 import { cacheConfig } from '../config';
+import { redisCache } from './redis-client';
+import { createHash } from 'crypto';
 
 interface L1Entry<T> {
   data: T;
@@ -10,10 +12,18 @@ interface L1Entry<T> {
   expiresAt: Date;
 }
 
+/**
+ * Трёхуровневый кеш:
+ * - L1: Redis (распределённый, быстрый) с fallback на in-memory Map
+ * - L2: MongoDB (persistent storage через TravelpayoutsCache collection)
+ *
+ * При наличии REDIS_URL используется Redis, иначе in-memory Map.
+ */
 export class CacheManager {
-  private l1: Map<string, L1Entry<unknown>> = new Map();
+  private memoryCache: Map<string, L1Entry<unknown>> = new Map();
   private payload: Payload | null = null;
   private initialized = false;
+  private redisAvailable = false;
 
   /**
    * Инициализировать менеджер кеша с Payload
@@ -21,48 +31,29 @@ export class CacheManager {
   async init(payload: Payload): Promise<void> {
     this.payload = payload;
     this.initialized = true;
-    console.log('[CacheManager] Initialized with Payload');
+
+    // Попробовать подключиться к Redis
+    this.redisAvailable = await redisCache.connect();
+
+    if (this.redisAvailable) {
+      console.log('[CacheManager] Initialized with Payload + Redis');
+    } else {
+      console.log('[CacheManager] Initialized with Payload + in-memory fallback');
+    }
   }
 
   /**
-   * Получить данные из кеша (L1 → L2)
+   * Получить данные из кеша (L1: Redis/Memory → L2: MongoDB)
    */
   async get<T>(options: CacheOptions): Promise<CachedResponse<T> | null> {
     if (!cacheConfig.enabled) {
       return null;
     }
 
-    // Проверить L1 (memory)
-    const l1Entry = this.l1.get(options.key) as L1Entry<T> | undefined;
-    if (l1Entry) {
-      const now = new Date();
-      const isExpired = now > l1Entry.expiresAt;
-      
-      if (!isExpired) {
-        console.log(`[CacheManager] L1 hit: ${options.key}`);
-        return {
-          data: l1Entry.data,
-          fromCache: true,
-          cachedAt: l1Entry.cachedAt,
-          expiresAt: l1Entry.expiresAt,
-          isStale: false,
-        };
-      }
-
-      // Если staleWhileRevalidate — вернуть устаревшие данные
-      if (options.staleWhileRevalidate) {
-        console.log(`[CacheManager] L1 stale: ${options.key}`);
-        return {
-          data: l1Entry.data,
-          fromCache: true,
-          cachedAt: l1Entry.cachedAt,
-          expiresAt: l1Entry.expiresAt,
-          isStale: true,
-        };
-      }
-
-      // Удалить устаревшую запись
-      this.l1.delete(options.key);
+    // Проверить L1 (Redis или Memory)
+    const l1Result = await this.getFromL1<T>(options.key, options.staleWhileRevalidate);
+    if (l1Result) {
+      return l1Result;
     }
 
     // Проверить L2 (MongoDB)
@@ -84,7 +75,8 @@ export class CacheManager {
           const expiresAt = new Date(doc.expiresAt);
 
           // Восстановить в L1
-          this.setL1(options.key, cachedData, expiresAt);
+          const remainingTtl = Math.max(0, Math.floor((expiresAt.getTime() - Date.now()) / 1000));
+          await this.setToL1(options.key, cachedData, remainingTtl);
 
           console.log(`[CacheManager] L2 hit: ${options.key}`);
           return {
@@ -115,8 +107,8 @@ export class CacheManager {
     const now = new Date();
     const expiresAt = new Date(now.getTime() + options.ttl * 1000);
 
-    // Сохранить в L1
-    this.setL1(options.key, data, expiresAt);
+    // Сохранить в L1 (Redis или Memory)
+    await this.setToL1(options.key, data, options.ttl);
 
     // Сохранить в L2 (MongoDB)
     if (this.initialized && this.payload) {
@@ -164,7 +156,7 @@ export class CacheManager {
    */
   async invalidate(key: string): Promise<void> {
     // Удалить из L1
-    this.l1.delete(key);
+    await this.deleteFromL1(key);
 
     // Удалить из L2
     if (this.initialized && this.payload) {
@@ -193,10 +185,15 @@ export class CacheManager {
    * Инвалидировать все записи провайдера
    */
   async invalidateProvider(provider: string): Promise<void> {
-    // Удалить из L1
-    for (const [key, _entry] of this.l1) {
-      if (key.startsWith(`${provider}:`)) {
-        this.l1.delete(key);
+    // Удалить из L1 (Redis или Memory)
+    if (this.redisAvailable) {
+      const deleted = await redisCache.deleteByPattern(`${provider}:*`);
+      console.log(`[CacheManager] Redis: deleted ${deleted} keys for provider ${provider}`);
+    } else {
+      for (const [key] of this.memoryCache) {
+        if (key.startsWith(`${provider}:`)) {
+          this.memoryCache.delete(key);
+        }
       }
     }
 
@@ -224,36 +221,205 @@ export class CacheManager {
   }
 
   /**
-   * Генерация детерминированного ключа кеша
+   * Генерация детерминированного ключа кеша с хешированием параметров
+   *
+   * Формат: provider:endpoint:<hash>
+   * Где hash — SHA256 от отсортированных параметров (первые 16 символов)
    */
   generateKey(provider: string, endpoint: string, params?: Record<string, unknown>): string {
-    const sortedParams = params
-      ? Object.keys(params)
-          .sort()
-          .map(key => `${key}=${JSON.stringify(params[key])}`)
-          .join('&')
-      : '';
+    if (!params || Object.keys(params).length === 0) {
+      return `${provider}:${endpoint}`;
+    }
 
-    return `${provider}:${endpoint}${sortedParams ? ':' + sortedParams : ''}`;
+    // Фильтруем undefined/null и сортируем ключи для детерминированности
+    const filteredParams: Record<string, unknown> = {};
+    for (const key of Object.keys(params).sort()) {
+      const value = params[key];
+      if (value !== undefined && value !== null && value !== '') {
+        filteredParams[key] = value;
+      }
+    }
+
+    if (Object.keys(filteredParams).length === 0) {
+      return `${provider}:${endpoint}`;
+    }
+
+    // Создаём стабильную строку для хеширования
+    const paramsString = JSON.stringify(filteredParams);
+
+    // SHA256 hash, первые 16 символов для компактности
+    const hash = createHash('sha256').update(paramsString).digest('hex').slice(0, 16);
+
+    return `${provider}:${endpoint}:${hash}`;
+  }
+
+  /**
+   * Получить данные с фоновым обновлением (stale-while-revalidate pattern)
+   *
+   * Возвращает кешированные данные немедленно (даже если устаревшие),
+   * и запускает фоновое обновление через callback.
+   *
+   * @param options - опции кеша
+   * @param refreshFn - async функция для получения свежих данных
+   * @returns кешированные данные или null, плюс промис обновления
+   */
+  async getWithBackgroundRefresh<T>(
+    options: CacheOptions,
+    refreshFn: () => Promise<T>,
+  ): Promise<{ data: T | null; isStale: boolean; refreshPromise: Promise<void> | null }> {
+    // Попробовать получить из кеша (включая stale данные)
+    const cached = await this.get<T>({ ...options, staleWhileRevalidate: true });
+
+    if (cached) {
+      if (cached.isStale) {
+        // Данные устарели — запускаем фоновое обновление
+        const refreshPromise = this.backgroundRefresh(options, refreshFn);
+        return { data: cached.data, isStale: true, refreshPromise };
+      }
+      // Данные свежие
+      return { data: cached.data, isStale: false, refreshPromise: null };
+    }
+
+    // Кеш пуст — нужно получить данные синхронно
+    return { data: null, isStale: false, refreshPromise: null };
+  }
+
+  /**
+   * Запустить фоновое обновление кеша
+   */
+  private async backgroundRefresh<T>(
+    options: CacheOptions,
+    refreshFn: () => Promise<T>,
+  ): Promise<void> {
+    // Используем setImmediate для non-blocking выполнения
+    return new Promise(resolve => {
+      setImmediate(async () => {
+        try {
+          console.log(`[CacheManager] Background refresh: ${options.key}`);
+          const freshData = await refreshFn();
+          await this.set(options, freshData);
+          console.log(`[CacheManager] Background refresh complete: ${options.key}`);
+        } catch (error) {
+          console.error(`[CacheManager] Background refresh failed: ${options.key}`, error);
+        }
+        resolve();
+      });
+    });
   }
 
   /**
    * Сохранить в L1 с контролем размера
    */
-  private setL1<T>(key: string, data: T, expiresAt: Date): void {
-    // Если превышен лимит — удалить самую старую запись
-    if (this.l1.size >= cacheConfig.maxL1Size) {
-      const oldestKey = this.l1.keys().next().value;
+  private async setToL1<T>(key: string, data: T, ttlSeconds: number): Promise<void> {
+    // Попробовать Redis
+    if (this.redisAvailable) {
+      const success = await redisCache.set(key, data, ttlSeconds);
+      if (success) return;
+      // Redis недоступен, переключаемся на memory
+      this.redisAvailable = false;
+    }
+
+    // Fallback на memory cache
+    const expiresAt = new Date(Date.now() + ttlSeconds * 1000);
+
+    // Если превышен лимит — удалить самую старую запись (FIFO)
+    if (this.memoryCache.size >= cacheConfig.maxL1Size) {
+      const oldestKey = this.memoryCache.keys().next().value;
       if (oldestKey) {
-        this.l1.delete(oldestKey);
+        this.memoryCache.delete(oldestKey);
       }
     }
 
-    this.l1.set(key, {
+    this.memoryCache.set(key, {
       data,
       cachedAt: new Date(),
       expiresAt,
     });
+  }
+
+  /**
+   * Получить из L1 (Redis или Memory)
+   */
+  private async getFromL1<T>(
+    key: string,
+    staleWhileRevalidate?: boolean,
+  ): Promise<CachedResponse<T> | null> {
+    // Попробовать Redis
+    if (this.redisAvailable) {
+      const entry = await redisCache.get<T>(key);
+      if (entry) {
+        const now = new Date();
+        const expiresAt = new Date(entry.expiresAt);
+        const cachedAt = new Date(entry.cachedAt);
+        const isExpired = now > expiresAt;
+
+        if (!isExpired) {
+          console.log(`[CacheManager] Redis hit: ${key}`);
+          return {
+            data: entry.data,
+            fromCache: true,
+            cachedAt,
+            expiresAt,
+            isStale: false,
+          };
+        }
+
+        if (staleWhileRevalidate) {
+          console.log(`[CacheManager] Redis stale: ${key}`);
+          return {
+            data: entry.data,
+            fromCache: true,
+            cachedAt,
+            expiresAt,
+            isStale: true,
+          };
+        }
+      }
+    }
+
+    // Fallback на memory cache
+    const memEntry = this.memoryCache.get(key) as L1Entry<T> | undefined;
+    if (memEntry) {
+      const now = new Date();
+      const isExpired = now > memEntry.expiresAt;
+
+      if (!isExpired) {
+        console.log(`[CacheManager] Memory hit: ${key}`);
+        return {
+          data: memEntry.data,
+          fromCache: true,
+          cachedAt: memEntry.cachedAt,
+          expiresAt: memEntry.expiresAt,
+          isStale: false,
+        };
+      }
+
+      if (staleWhileRevalidate) {
+        console.log(`[CacheManager] Memory stale: ${key}`);
+        return {
+          data: memEntry.data,
+          fromCache: true,
+          cachedAt: memEntry.cachedAt,
+          expiresAt: memEntry.expiresAt,
+          isStale: true,
+        };
+      }
+
+      // Удалить устаревшую запись
+      this.memoryCache.delete(key);
+    }
+
+    return null;
+  }
+
+  /**
+   * Удалить из L1 (Redis и Memory)
+   */
+  private async deleteFromL1(key: string): Promise<void> {
+    if (this.redisAvailable) {
+      await redisCache.delete(key);
+    }
+    this.memoryCache.delete(key);
   }
 
   /**

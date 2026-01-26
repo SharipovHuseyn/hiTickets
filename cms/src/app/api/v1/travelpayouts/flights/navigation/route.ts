@@ -1,11 +1,16 @@
-// cms/src/app/api/travelpayouts/flights/navigation/route.ts
+// cms/src/app/api/v1/travelpayouts/flights/navigation/route.ts
 
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest } from 'next/server';
 import { aviasalesProvider } from '@/integrations/travelpayouts/providers/aviasales';
-import { parseGeoHeaders, getCityFromGeo } from '@/integrations/travelpayouts/utils/geo';
 import { buildFlightNavigationData } from '@/integrations/travelpayouts/enrichment';
 import { getPayload } from 'payload';
 import config from '@payload-config';
+import {
+  errorResponse,
+  cachedResponse,
+  parseOriginFromRequest,
+  HTTP_CACHE_TTL,
+} from '../../utils';
 
 export const dynamic = 'force-dynamic';
 
@@ -32,102 +37,60 @@ export const dynamic = 'force-dynamic';
  */
 export async function GET(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams;
-  const geo = parseGeoHeaders(request.headers);
 
   const currency = searchParams.get('currency') || 'RUB';
   const localeParam = searchParams.get('locale')?.toLowerCase();
   const locale = localeParam === 'en' ? 'en' : 'ru';
   const limit = searchParams.get('limit') ? parseInt(searchParams.get('limit')!, 10) : 7;
 
-  // Определяем origin из параметра или геолокации
-  const explicitOrigin = searchParams.get('origin')?.toUpperCase();
-  const origin = explicitOrigin || getCityFromGeo(geo);
+  const { origin, isExplicit, geo } = parseOriginFromRequest(searchParams, request.headers);
 
-  console.log(`[flights/navigation] Fetching popular directions FROM ${origin} (detected: ${!explicitOrigin})`);
+  console.log(`[navigation] Fetching popular directions FROM ${origin} (detected: ${!isExplicit})`);
 
   // Получаем популярные направления используя v1/city-directions
-  let directionsResult;
-  try {
-    directionsResult = await aviasalesProvider.getCityDirections({
-      origin,
-      currency,
-      market: locale,
-    });
+  const directionsResult = await aviasalesProvider.getCityDirections({
+    origin,
+    currency,
+    market: locale,
+  });
 
-    if (!directionsResult.success || !directionsResult.data) {
-      console.error('[flights/navigation] Failed to fetch directions:', directionsResult.error);
-      return NextResponse.json(
-        {
-          success: false,
-          error: directionsResult.error || { code: 'NO_DATA', message: 'No data returned' },
-        },
-        { status: 500 }
-      );
-    }
-
-    console.log('[flights/navigation] Received', Object.keys(directionsResult.data).length, 'directions from Travelpayouts');
-  } catch (error) {
-    console.error('[flights/navigation] Error fetching directions:', error);
-    return NextResponse.json(
-      {
-        success: false,
-        error: {
-          code: 'API_ERROR',
-          message: error instanceof Error ? error.message : 'Unknown error',
-        },
-      },
-      { status: 500 }
-    );
+  if (!directionsResult.success || !directionsResult.data) {
+    console.error('[navigation] Failed to fetch directions:', directionsResult.error);
+    return errorResponse('API_ERROR', directionsResult.error?.message || 'No data returned', 500);
   }
+
+  console.log('[navigation] Received', Object.keys(directionsResult.data).length, 'directions');
 
   // Обогащаем данные и формируем структуру для навигационного меню
   let navigationData;
   try {
     const payload = await getPayload({ config });
-    console.log('[flights/navigation] Building navigation data from', Object.keys(directionsResult.data).length, 'directions');
-
     navigationData = await buildFlightNavigationData(
       payload,
       directionsResult.data,
       origin,
       locale,
-      limit
+      limit,
     );
-
-    console.log('[flights/navigation] Navigation data built successfully');
   } catch (error) {
-    console.error('[flights/navigation] Error building navigation data:', error);
-    return NextResponse.json(
-      {
-        success: false,
-        error: {
-          code: 'ENRICHMENT_ERROR',
-          message: 'Failed to build navigation data',
-        },
-      },
-      { status: 500 }
-    );
+    console.error('[navigation] Error building navigation data:', error);
+    return errorResponse('ENRICHMENT_ERROR', 'Failed to build navigation data', 500);
   }
 
-  // Возвращаем обогащённые данные с кешированием на 24 часа
-  return NextResponse.json(
+  return cachedResponse(
+    navigationData,
+    HTTP_CACHE_TTL.CITY_DIRECTIONS_V1,
     {
-      success: true,
-      data: navigationData,
       meta: {
         origin,
-        detectedOrigin: !explicitOrigin,
+        detectedOrigin: !isExplicit,
         locale,
         currency,
         limit,
       },
-    },
-    {
-      headers: {
-        // Кеширование на 24 часа (86400 секунд)
-        // stale-while-revalidate позволяет возвращать устаревший кеш, пока обновляется в фоне
-        'Cache-Control': 'public, s-maxage=86400, stale-while-revalidate=172800',
+      geo: {
+        visitorCountry: geo.country,
       },
-    }
+    },
   );
 }
