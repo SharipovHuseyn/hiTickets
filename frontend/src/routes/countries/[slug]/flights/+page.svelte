@@ -1,17 +1,18 @@
 <script lang="ts">
+	import * as Icons from '$lib/components/icons';
 	import { browser } from '$app/environment';
 	import type { NormalizedDirection } from '$lib/api/flights';
 	import { fetchFlightDirections } from '$lib/api/flights-client';
 	import AirlineItem from '$lib/components/AirlineItem.svelte';
-	import Breadcrumbs from '$lib/components/ui/Breadcrumbs.svelte';
 	import CondensedSectionGrid from '$lib/components/CondensedSectionGrid.svelte';
 	import FlightsNavigationBlock from '$lib/components/FlightsNavigationBlock.svelte';
 	import GhostButton from '$lib/components/GhostButton.svelte';
 	import IconChevronDown from '$lib/components/icons/IconChevronDown.svelte';
 	import MainRoot from '$lib/components/MainRoot.svelte';
+	import * as Sections from '$lib/components/PremadeSections';
 	import * as Section from '$lib/components/Section';
 	import TicketPreviewItem from '$lib/components/TicketPreviewItem.svelte';
-	import TicketsPriceCalendar from '$lib/components/TicketsPriceCalendar.svelte';
+	import Breadcrumbs from '$lib/components/ui/Breadcrumbs.svelte';
 	import { anchorsButtons } from '$lib/placeholder.data';
 	import { cn } from '$lib/utils';
 	import { getAirlineLogoUrl } from '$lib/utils/airline-logo';
@@ -100,143 +101,55 @@
 				<Section.TitleGroup title={`Цены на авиабилеты в ${country.name}`} />
 			{/if}
 		</Section.Root>
-		<Section.Root>
-			<TicketsPriceCalendar monthName={'Январь 2026'}></TicketsPriceCalendar>
-		</Section.Root>
-		{#if country}
-			<Section.Root>
-				<h3 class="text-22 tablet:text-23 desktop:text-29 mb-5 text-center">
-					Авиабилеты из {country.name} ({country.isoCode})
-					{#if data.userGeo?.city}
-						в {data.userGeo.city}
-					{/if}
-				</h3>
-				<ul class="mb-7.5 flex max-w-full justify-center gap-2.5 overflow-x-auto">
-					<li>
-						<button
-							type="button"
-							onclick={() => setMode('upcoming')}
-							class={cn(
-								'rounded-default transition-default px-4.5 h-10 border',
-								'hover:text-accent-blue hover:bg-selected-blue hover:border-blue-stroke',
-								currentMode === 'upcoming'
-									? 'border-blue-stroke bg-selected-blue text-accent-blue'
-									: 'border-white bg-white'
-							)}>На ближайшие даты</button
-						>
-					</li>
-					<li>
-						<button
-							type="button"
-							onclick={() => setMode('cheapest')}
-							class={cn(
-								'rounded-default transition-default px-4.5 h-10 border',
-								'hover:text-accent-blue hover:bg-selected-blue hover:border-blue-stroke',
-								currentMode === 'cheapest'
-									? 'border-blue-stroke bg-selected-blue text-accent-blue'
-									: 'border-white bg-white'
-							)}>Самые дешевые</button
-						>
-					</li>
-					<li>
-						<button
-							type="button"
-							onclick={() => setMode('direct')}
-							class={cn(
-								'rounded-default transition-default px-4.5 h-10 border',
-								'hover:text-accent-blue hover:bg-selected-blue hover:border-blue-stroke',
-								currentMode === 'direct'
-									? 'border-blue-stroke bg-selected-blue text-accent-blue'
-									: 'border-white bg-white'
-							)}>Прямые рейсы</button
-						>
-					</li>
-				</ul>
-
-				{#if loading}
-					<!-- Loading spinner -->
-					<div class="flex items-center justify-center py-10">
-						<div class="border-accent-blue h-12 w-12 animate-spin rounded-full border-b-2"></div>
-					</div>
-				{:else if error}
-					<!-- Inline error -->
-					<div class="rounded-default mb-5 border border-red-200 bg-red-50 px-6 py-4">
-						<p class="text-center text-red-700">{error}</p>
-						<button
-							type="button"
-							onclick={() => setMode(currentMode)}
-							class="text-accent-blue mx-auto mt-3 block hover:underline"
-						>
-							Попробовать снова
-						</button>
-					</div>
-				{:else if flights.length === 0}
-					<p class="mb-3 text-center text-gray-500">Билеты не найдены</p>
-				{:else}
-					<ul class="mb-3 flex flex-col gap-3">
-						{#each flights.slice(0, visibleCount) as flight (flight.id)}
-							<li>
-								<TicketPreviewItem
-									imgUrl={flight.airline ? getAirlineLogoUrl(flight.airline.code) : ''}
-									airline={flight.airline?.name || 'Неизвестная авиакомпания'}
-									iataCode={flight.airline?.code || '-'}
-									start={{
-										city: flight.origin.name || flight.origin.code,
-										airport: flight.origin.code,
-										time: new Date(flight.departDate).toLocaleTimeString('ru-RU', {
-											hour: '2-digit',
-											minute: '2-digit'
-										}),
-										date: flight.departDate
-									}}
-									end={{
-										city: flight.destination.name || flight.destination.code,
-										airport: flight.destination.code,
-										time: flight.arrivalDate
-											? new Date(flight.arrivalDate).toLocaleTimeString('ru-RU', {
-													hour: '2-digit',
-													minute: '2-digit'
-												})
-											: '—',
-										date: flight.arrivalDate || flight.departDate
-									}}
-									price={flight.price}
-									transfers={flight.transfers}
-									duration={flight.duration}
-									isCheapest={flight.badges?.includes('cheapest') ?? false}
-									isFastest={flight.badges?.includes('fastest') ?? false}
-									isLongLayover={flight.badges?.includes('long_layover') ?? false}
-									bookingUrl={flight.bookingUrl}
-								/>
-							</li>
-						{/each}
-					</ul>
-					{#if flights.length > visibleCount}
-						<button
-							onclick={() => (visibleCount += 10)}
-							disabled={loading}
-							class={cn(
-								'rounded-default inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2',
-								'transition-default border border-gray-200 font-medium',
-								'hover:bg-selected-blue hover:text-accent-blue',
-								loading ? 'cursor-not-allowed bg-gray-100 opacity-50' : 'bg-white'
-							)}
-						>
-							<span>Показать ещё</span><IconChevronDown />
-						</button>
-					{/if}
-				{/if}
-			</Section.Root>
-		{/if}
+		<Sections.TicketsCalendar
+			sectionId="price-calendar"
+			origin={data.userGeo?.iataCode}
+			destination={city?.iataCode}
+			currency={data.userPrefs?.currency}
+			locale={data.userPrefs?.locale}
+			initialPrices={data.calendarPrices?.prices}
+			initialMonth={data.calendarPrices?.month}
+			title={city ? `Цены на авиабилеты в ${city.name}` : 'Цены на авиабилеты'}
+		/>
+	
+<Sections.TicketsToDirection
+			sectionId="flight-tickets"
+			title={city ? `Билеты на самолет на ${city.name}` : 'Билеты на самолет'}
+			{city}
+			userGeo={data.userGeo}
+			userPrefs={data.userPrefs}
+			filters={data.filters}
+			flightsData={data.flights}
+		/>
+		<Sections.FlightsSchedule
+			sectionId="flight-schedule"
+			title={`Расписание самолётов в ${city.name} на сегодня и завтра`}
+			subtitle={`Здесь представлено актуальное расписание рейсов в ${city.name} на сегодня и завтра. Вы также можете выбрать любую другую дату, чтобы заранее спланировать поездку. В расписании указано точное время вылета и прибытия, а также авиакомпании, выполняющие рейсы в ${city.name} в ближайшие дни. Все данные обновляются автоматически и отражают текущее состояние рейсов, включая изменения, задержки и отмены.`}
+		/>
 		{#if country && countryCities.length > 0}
 			<CondensedSectionGrid>
-				<Section.Root className="bg-white rounded-default px-11.25 py-10">
-					<Section.TitleGroup title={`Страна ${country.name} (${country.isoCode})`} />
-					<div class="space-y-3">
-						<p class="text-gray-700">Код страны: <strong>{country.isoCode}</strong></p>
-						<p class="text-gray-700">Городов: <strong>{countryCities.length}</strong></p>
-					</div>
-				</Section.Root>
+				<Sections.StatsGrid
+					sectionId="facts"
+					title={`Дешевые авиабилеты в ${country.name}`}
+					items={[
+						{
+							Icon: Icons.IconAirplane45,
+							title: `${countryInboundData.directRoutes.length}`,
+							subtitle: `Кол-во прямых рейсов в ${country.name}`
+						},
+						{
+							Icon: Icons.IconRouteAndPoints,
+							title: `${countryInboundData.airlines.length}`,
+							subtitle: `Кол-во авиакомпаний летающих в ${country.name}`
+						},
+						{
+							Icon: Icons.IconClocks45,
+							title: `${countryAirports.length ?? '-'}`,
+							subtitle: `Количество аэропортов ${country.name}`
+						}
+					]}
+				/>
+
 				<Section.Root
 					className="bg-white rounded-default px-11.25 py-10 flex flex-col items-center"
 				>
