@@ -1,11 +1,9 @@
 <script lang="ts">
 	import type { NormalizedDirection } from '$lib/api/flights';
-	import AirlineItem from '$lib/components/AirlineItem.svelte';
 	import CondensedSectionGrid from '$lib/components/CondensedSectionGrid.svelte';
 	import GhostButton from '$lib/components/GhostButton.svelte';
 	import * as Icons from '$lib/components/icons';
 	import MainRoot from '$lib/components/MainRoot.svelte';
-	import MicroCardRoot from '$lib/components/MicroCards/MicroCardRoot.svelte';
 	import PictureSeoBlock from '$lib/components/PictureSeoBlock.svelte';
 	import * as Sections from '$lib/components/PremadeSections';
 	import * as Section from '$lib/components/Section';
