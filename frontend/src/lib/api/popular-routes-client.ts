@@ -1,9 +1,16 @@
 // frontend/src/lib/api/popular-routes-client.ts
 
 import type { PopularRoute, PopularRoutesResponse } from '$lib/server/cms/flights-types';
+import { createCache } from '$lib/utils/cache.svelte';
 
 /** Базовый URL CMS API */
 const CMS_API_URL = import.meta.env.VITE_PAYLOAD_API_URL || 'http://localhost:3000/api';
+
+// Кеш с TTL 1 час (популярные маршруты меняются редко)
+const popularRoutesCache = createCache<PopularRoutesResponse>({
+	ttl: 60 * 60 * 1000,
+	maxSize: 50
+});
 
 /**
  * Параметры запроса популярных маршрутов
@@ -15,16 +22,11 @@ export interface PopularRoutesParams {
 }
 
 /**
- * Получает популярные маршруты из CMS
- *
- * @param params - Параметры запроса (origin, currency, locale)
- * @param fetchFn - Функция fetch (для SSR используется event.fetch)
- * @returns Ответ с популярными маршрутами
- * @throws Error если API недоступен или вернул ошибку
+ * Внутренняя функция получения популярных маршрутов из CMS
  */
-export async function fetchPopularRoutes(
+async function fetchPopularRoutesInternal(
 	params: PopularRoutesParams,
-	fetchFn: typeof fetch = fetch
+	fetchFn: typeof fetch
 ): Promise<PopularRoutesResponse> {
 	const { origin, currency = 'RUB', locale = 'ru' } = params;
 
@@ -57,6 +59,35 @@ export async function fetchPopularRoutes(
 	}
 
 	console.log(`[POPULAR_ROUTES_CLIENT] Loaded ${result.data?.length || 0} routes`);
+
+	return result;
+}
+
+/**
+ * Получает популярные маршруты из CMS с кешем
+ *
+ * @param params - Параметры запроса (origin, currency, locale)
+ * @param fetchFn - Функция fetch (для SSR используется event.fetch)
+ * @returns Ответ с популярными маршрутами
+ * @throws Error если API недоступен или вернул ошибку
+ */
+export async function fetchPopularRoutes(
+	params: PopularRoutesParams,
+	fetchFn: typeof fetch = fetch
+): Promise<PopularRoutesResponse> {
+	const { origin, currency = 'RUB', locale = 'ru' } = params;
+
+	// Генерируем ключ кеша
+	const cacheKey = `${origin}:${currency}:${locale}`;
+
+	// Используем кеш с автоматической загрузкой
+	const result = await popularRoutesCache.get(cacheKey, () =>
+		fetchPopularRoutesInternal(params, fetchFn)
+	);
+
+	if (!result) {
+		throw new Error('Failed to load popular routes from cache');
+	}
 
 	return result;
 }

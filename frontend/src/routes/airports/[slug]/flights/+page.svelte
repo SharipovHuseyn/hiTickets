@@ -1,4 +1,4 @@
-	<script lang="ts">
+<script lang="ts">
 	import { browser } from '$app/environment';
 	import type { NormalizedDirection } from '$lib/api/flights';
 	import { fetchFlightDirections } from '$lib/api/flights-client';
@@ -29,7 +29,9 @@
 
 	// Прямые рейсы ИЗ аэропорта (не обновляются при переключении mode)
 	const directFlightsFrom = $derived<NormalizedDirection[]>(
-		data.directFlightsFrom?.success && data.directFlightsFrom.data ? data.directFlightsFrom.data : []
+		data.directFlightsFrom?.success && data.directFlightsFrom.data
+			? data.directFlightsFrom.data
+			: []
 	);
 
 	// Прямые рейсы В аэропорт
@@ -111,68 +113,68 @@
 		</Section.Root>
 		{#if airport}
 			<Section.Root>
-				<h3 class="text-22 tablet:text-23 desktop:text-29 mb-5 text-center">
+				<h3 class="mb-5 text-center text-22 tablet:text-23 desktop:text-29">
 					Авиабилеты из аэропорта {airport.name} ({airport.iataCode})
-				{#if data.userGeo?.city}
-					в {data.userGeo.city}
+					{#if data.userGeo?.city}
+						в {data.userGeo.city}
 					{/if}
 				</h3>
-				<div class="mb-7.5 grid place-items-start tablet:place-items-center w-full overflow-x-auto">
-				<ul class="flex justify-center gap-2.5">
-					<li>
-						<button
-							type="button"
-							onclick={() => setMode('upcoming')}
-							class={cn(
-								'rounded-default transition-default px-4.5 h-10 border whitespace-nowrap',
-								'hover:text-accent-blue hover:bg-selected-blue hover:border-blue-stroke',
-								currentMode === 'upcoming'
-									? 'border-blue-stroke bg-selected-blue text-accent-blue'
-									: 'border-white bg-white'
-							)}>На ближайшие даты</button
-						>
-					</li>
-					<li>
-						<button
-							type="button"
-							onclick={() => setMode('cheapest')}
-							class={cn(
-								'rounded-default transition-default px-4.5 h-10 border whitespace-nowrap',
-								'hover:text-accent-blue hover:bg-selected-blue hover:border-blue-stroke',
-								currentMode === 'cheapest'
-									? 'border-blue-stroke bg-selected-blue text-accent-blue'
-									: 'border-white bg-white'
-							)}>Самые дешевые</button
-						>
-					</li>
-					<li>
-						<button
-							type="button"
-							onclick={() => setMode('direct')}
-							class={cn(
-								'rounded-default transition-default px-4.5 h-10 border whitespace-nowrap',
-								'hover:text-accent-blue hover:bg-selected-blue hover:border-blue-stroke',
-								currentMode === 'direct'
-									? 'border-blue-stroke bg-selected-blue text-accent-blue'
-									: 'border-white bg-white'
-							)}>Прямые рейсы</button
-						>
-					</li>
-				</ul>
+				<div class="mb-7.5 grid w-full place-items-start overflow-x-auto tablet:place-items-center">
+					<ul class="flex justify-center gap-2.5">
+						<li>
+							<button
+								type="button"
+								onclick={() => setMode('upcoming')}
+								class={cn(
+									'transition-default h-10 rounded-default border px-4.5 whitespace-nowrap',
+									'hover:border-blue-stroke hover:bg-selected-blue hover:text-accent-blue',
+									currentMode === 'upcoming'
+										? 'border-blue-stroke bg-selected-blue text-accent-blue'
+										: 'border-white bg-white'
+								)}>На ближайшие даты</button
+							>
+						</li>
+						<li>
+							<button
+								type="button"
+								onclick={() => setMode('cheapest')}
+								class={cn(
+									'transition-default h-10 rounded-default border px-4.5 whitespace-nowrap',
+									'hover:border-blue-stroke hover:bg-selected-blue hover:text-accent-blue',
+									currentMode === 'cheapest'
+										? 'border-blue-stroke bg-selected-blue text-accent-blue'
+										: 'border-white bg-white'
+								)}>Самые дешевые</button
+							>
+						</li>
+						<li>
+							<button
+								type="button"
+								onclick={() => setMode('direct')}
+								class={cn(
+									'transition-default h-10 rounded-default border px-4.5 whitespace-nowrap',
+									'hover:border-blue-stroke hover:bg-selected-blue hover:text-accent-blue',
+									currentMode === 'direct'
+										? 'border-blue-stroke bg-selected-blue text-accent-blue'
+										: 'border-white bg-white'
+								)}>Прямые рейсы</button
+							>
+						</li>
+					</ul>
 				</div>
 				{#if loading}
 					<!-- Loading spinner -->
 					<div class="flex items-center justify-center py-10">
-						<div class="border-accent-blue h-12 w-12 animate-spin rounded-full border-b-2"></div>
+						<div class="h-12 w-12 animate-spin rounded-full border-b-2 border-accent-blue"></div>
 					</div>
 				{:else if error}
 					<!-- Inline error -->
-					<div class="rounded-default mb-5 border border-red-200 bg-red-50 px-6 py-4">
+					<div class="mb-5 rounded-default border border-red-200 bg-red-50 px-6 py-4">
 						<p class="text-center text-red-700">{error}</p>
 						<button
 							type="button"
 							onclick={() => setMode(currentMode)}
-							class="text-accent-blue mx-auto mt-3 block hover:underline"
+							class="mx-auto mt-3 block text-accent-blue hover:underline"
 						>
 							Попробовать снова
 						</button>
@@ -225,7 +227,7 @@
 							onclick={() => (visibleCount += 10)}
 							disabled={loading}
 							class={cn(
-								'rounded-default inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2',
+								'inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-default',
 								'transition-default border border-gray-200 font-medium',
 								'hover:bg-selected-blue hover:text-accent-blue',
 								loading ? 'cursor-not-allowed bg-gray-100 opacity-50' : 'bg-white'
@@ -287,7 +289,7 @@
 				<Sections.AirlinesList
 					title={`Авиакомпании, летающие в аэропорт ${airport.name} (${airport.iataCode})`}
 					subtitle={`Долететь до ${airport.name} можно на рейсах более 36 авиакомпаний. Среди ведущих перевозчиков с прямым сообщением выделяются: Аэрофлот, Победа, Turkish Airlines и другие. Самый короткий перелёт по маршруту Череповец – Москва выполняет авиакомпания Аэрофлот, рейс D2 151. Самолёт Bombardier CRJ200 преодолевает расстояние между аэропортами примерно за 00:50 мин.`}
-					airlines={data?.airlines?.items }
+					airlines={data?.airlines?.items}
 				/>
 				<!-- Прямые рейсы ИЗ аэропорта -->
 				<Sections.DirectFlights

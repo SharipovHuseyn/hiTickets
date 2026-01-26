@@ -11,13 +11,13 @@ const TRAVELPAYOUTS_API_URL = 'http://api.travelpayouts.com';
 
 /**
  * Определить геолокацию пользователя
- * 
+ *
  * Алгоритм:
  * 1. Извлечь IP из заголовков
  * 2. Попытка вызова Travelpayouts /whereami?ip={ip}
  * 3. Fallback: заголовки (cf-ipcountry) + маппинг страна→город
  * 4. Ultimate fallback: дефолтный город (MOW)
- * 
+ *
  * @param request - HTTP запрос (для извлечения headers)
  * @returns Информация о геолокации
  */
@@ -56,9 +56,9 @@ export async function getUserGeolocation(request: Request): Promise<GeoInfo> {
 
 /**
  * Получить геолокацию через Travelpayouts /whereami API
- * 
+ *
  * Документация: https://support.travelpayouts.com/hc/ru/articles/205895898
- * 
+ *
  * @param ip - IP адрес для определения геолокации
  * @returns Геоинформация или null при ошибке
  */
@@ -70,7 +70,7 @@ async function fetchTravelpayoutsGeo(ip: string): Promise<GeoInfo | null> {
 
 		const response = await fetch(url, {
 			headers: {
-				'Accept': 'application/json'
+				Accept: 'application/json'
 			},
 			// Таймаут 5 секунд
 			signal: AbortSignal.timeout(5000)
@@ -101,19 +101,22 @@ async function fetchTravelpayoutsGeo(ip: string): Promise<GeoInfo | null> {
 		};
 	} catch (error) {
 		// Логируем ошибку но не пробрасываем - используем fallback
-		console.error('[GEO] Travelpayouts fetch failed:', error instanceof Error ? error.message : error);
+		console.error(
+			'[GEO] Travelpayouts fetch failed:',
+			error instanceof Error ? error.message : error
+		);
 		return null;
 	}
 }
 
 /**
  * Определить геолокацию из HTTP заголовков (fallback)
- * 
+ *
  * Использует:
  * 1. cf-ipcity (Cloudflare) - если доступен
  * 2. cf-ipcountry + маппинг страна→город
  * 3. Дефолтный город (MOW)
- * 
+ *
  * @param headers - HTTP заголовки
  * @returns Геоинформация
  */

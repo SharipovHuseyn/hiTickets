@@ -128,7 +128,7 @@
 			monthName={currentMonthName}
 			{prices}
 			{onNextMonth}
-			onPrevMonth={onPrevMonth}
+			{onPrevMonth}
 			bind:filterType
 			skeleton={loading}
 		/>

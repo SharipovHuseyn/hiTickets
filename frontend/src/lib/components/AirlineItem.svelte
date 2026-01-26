@@ -20,7 +20,7 @@
 <a
 	{href}
 	class={cn(
-		'rounded-default tablet:border-none border-b-gray-bg group flex cursor-pointer items-center gap-2.5 border-b px-[21px] py-[17px] text-start',
+		'group flex cursor-pointer items-center gap-2.5 rounded-default border-b border-b-gray-bg px-[21px] py-[17px] text-start tablet:border-none',
 		className
 	)}
 >
@@ -36,7 +36,7 @@
 			{/if}
 			{#if showFallback || !imgUrl}
 				<div
-					class="bg-active-blue absolute inset-0 flex h-full w-full items-center justify-center rounded-full object-cover font-normal text-white"
+					class="absolute inset-0 flex h-full w-full items-center justify-center rounded-full bg-active-blue object-cover font-normal text-white"
 				>
 					{code}
 				</div>
@@ -45,13 +45,13 @@
 	</div>
 	<div class="relative flex min-h-px min-w-px flex-1 flex-col">
 		<p
-			class="p4 text-(--base-text-color) group-hover:text-hover-blue group-active:text-active-blue overflow-hidden overflow-ellipsis text-sm font-medium leading-[22px]"
+			class="p4 overflow-hidden text-sm leading-[22px] font-medium overflow-ellipsis text-(--base-text-color) group-hover:text-hover-blue group-active:text-active-blue"
 		>
 			{name}
 		</p>
-		<p class="overflow-hidden overflow-ellipsis text-sm font-normal leading-[22px] text-gray-500">
+		<p class="overflow-hidden text-sm leading-[22px] font-normal overflow-ellipsis text-gray-500">
 			{code}
 		</p>
 	</div>
-	<ArrowForwardIos class="tablet:hidden size-[18.92px] shrink-0 text-gray-400" />
+	<ArrowForwardIos class="size-[18.92px] shrink-0 text-gray-400 tablet:hidden" />
 </a>

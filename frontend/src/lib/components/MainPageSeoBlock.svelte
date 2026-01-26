@@ -18,7 +18,7 @@
 
 <div
 	class={cn(
-		'transition-default rounded-default desktop:flex desktop:gap-17 desktop:justify-between desktop:items-start desktop:py-8.75 desktop:px-10 tablet:p-7.5 p-3.75 bg-section-bg',
+		'transition-default rounded-default bg-section-bg p-3.75 tablet:p-7.5 desktop:flex desktop:items-start desktop:justify-between desktop:gap-17 desktop:px-10 desktop:py-8.75',
 		className
 	)}
 >
@@ -29,7 +29,7 @@
 		</h3>
 		<div class="mb-[30px] flex items-center justify-start gap-[19px]">
 			<div
-				class="rounded-default flex h-11 w-[47px] items-center justify-center bg-white shadow-xl"
+				class="flex h-11 w-[47px] items-center justify-center rounded-default bg-white shadow-xl"
 			>
 				<IconRocketUp />
 			</div>
@@ -43,7 +43,7 @@
 		<button
 			type="button"
 			onclick={() => (isTextExpanded = !isTextExpanded)}
-			class="text-accent-blue items-center-safe gap-1.25 flex text-sm"
+			class="flex items-center-safe gap-1.25 text-sm text-accent-blue"
 			><span>Развернуть</span><span class="transition-default {isTextExpanded ? 'rotate-180' : ''}">
 				<IconArrowBottom />
 			</span></button

@@ -48,7 +48,10 @@ export const load: PageServerLoad = async ({ params, url, locals }) => {
 
 	// Формируем данные для SearchForm
 	const searchFormData = {
-		from: fromCityName && locals.userGeo.iataCode ? { name: fromCityName, iataCode: locals.userGeo.iataCode } : null,
+		from:
+			fromCityName && locals.userGeo.iataCode
+				? { name: fromCityName, iataCode: locals.userGeo.iataCode }
+				: null,
 		to: mainCity ? { name: mainCity.name, iataCode: mainCity.iataCode } : null
 	};
 
@@ -89,7 +92,7 @@ export const load: PageServerLoad = async ({ params, url, locals }) => {
 
 	// Загружаем популярные направления из страны
 	let flights, directFlights;
-	
+
 	try {
 		flights = await getFlightDirections(requestParams);
 	} catch (error) {

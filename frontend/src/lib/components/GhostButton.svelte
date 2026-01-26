@@ -11,7 +11,10 @@
 
 <button
 	onclick={onClick}
-	class={cn("desktop:w-fit w-full px-4.5 desktop:h-10 tablet:h-14 h-13 rounded-default border-accent-blue text-accent-blue hover:bg-hover-blue hover:border-hover-blue hover:text-white active:bg-active-blue active:border-active-blue border text-sm", className)}
+	class={cn(
+		'h-13 w-full rounded-default border border-accent-blue px-4.5 text-sm text-accent-blue hover:border-hover-blue hover:bg-hover-blue hover:text-white active:border-active-blue active:bg-active-blue tablet:h-14 desktop:h-10 desktop:w-fit',
+		className
+	)}
 >
 	{#if children}
 		{@render children()}

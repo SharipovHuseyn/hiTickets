@@ -30,6 +30,9 @@ providers:
     endpoint: "unix:///var/run/docker.sock"
     exposedByDefault: false
     network: traefik_network
+  file:
+    filename: /etc/traefik/dynamic.yaml
+    watch: true
 
 serversTransport:
   insecureSkipVerify: true

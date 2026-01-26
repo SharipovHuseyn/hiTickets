@@ -19,7 +19,7 @@
 
 	<div
 		class={cn(
-			'desktop:grid tablet:grid-cols-2 desktop:grid-cols-4 grid grid-cols-1 gap-8',
+			'grid grid-cols-1 gap-8 tablet:grid-cols-2 desktop:grid desktop:grid-cols-4',
 			items.length < 4 && 'desktop:grid-cols-3'
 		)}
 	>

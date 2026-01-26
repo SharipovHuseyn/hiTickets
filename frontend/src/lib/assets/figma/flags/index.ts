@@ -11,11 +11,11 @@ import UZ from './UZ.svelte';
 export const flagsList = [
 	{ code: 'am', icon: AM },
 	{ code: 'az', icon: AZ },
-    { code: 'by', icon: BY },
-    { code: 'kg', icon: KG },
-    { code: 'kz', icon: KZ },
-    { code: 'ru', icon: RU },
-    { code: 'tr', icon: TR },
-    { code: 'ua', icon: UA },
-    { code: 'uz', icon: UZ },
+	{ code: 'by', icon: BY },
+	{ code: 'kg', icon: KG },
+	{ code: 'kz', icon: KZ },
+	{ code: 'ru', icon: RU },
+	{ code: 'tr', icon: TR },
+	{ code: 'ua', icon: UA },
+	{ code: 'uz', icon: UZ }
 ];

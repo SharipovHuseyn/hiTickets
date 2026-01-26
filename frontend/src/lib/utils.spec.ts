@@ -223,7 +223,7 @@ describe('lib/utils.ts', () => {
 		it('должно быть возможно получить код валюты для сохранения в хранилище', () => {
 			const testCurrencyCode = 'BYN';
 			const storedKey = localStorageKeys.currency;
-			
+
 			// Имитируем сохранение кода валюты в объект (как в localStorage)
 			const mockStorage: Record<string, string> = {};
 			mockStorage[storedKey] = testCurrencyCode;

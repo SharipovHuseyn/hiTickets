@@ -40,14 +40,14 @@
 				{/each}
 			</p>
 			<!-- Country Name -->
-			<p class="text-accent-blue text-sm font-normal leading-[22px]">
+			<p class="text-sm leading-[22px] font-normal text-accent-blue">
 				{country}
 			</p>
 		</div>
 	</div>
 
 	<!-- IATA Code -->
-	<p class="text-base font-medium leading-[1.4] text-gray-500">
+	<p class="text-base leading-[1.4] font-medium text-gray-500">
 		{iataCode}
 	</p>
 </button>

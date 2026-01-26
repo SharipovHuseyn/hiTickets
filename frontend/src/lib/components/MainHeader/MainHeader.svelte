@@ -84,7 +84,8 @@
 		class={cn(
 			'mx-auto flex h-[70px] max-w-full items-center justify-between px-4',
 			'tablet:h-[95px] tablet:px-5 desktop:max-w-[1200px]',
-			modalWindowsState.mainMenu.show && 'fixed top-0 left-0 right-0 z-101 bg-menu-root-bg desktop:static'
+			modalWindowsState.mainMenu.show &&
+				'fixed top-0 right-0 left-0 z-101 bg-menu-root-bg desktop:static'
 		)}
 	>
 		<!-- Logo - h1 for SEO importance -->
@@ -94,7 +95,7 @@
 				aria-label="На главную страницу"
 				title="Главная страница"
 				class={cn(
-					'tablet:text-[34px] text-29 block font-semibold leading-[1.4] text-white no-underline transition-all',
+					'block text-29 leading-[1.4] font-semibold text-white no-underline transition-all tablet:text-[34px]',
 					modalWindowsState.mainMenu.show && 'text-menu-text-variable'
 				)}
 			>
@@ -103,9 +104,9 @@
 		</h1>
 
 		<!-- Right section with controls -->
-		<div class="gap-13 tablet:h-[50px] desktop:h-10 flex h-10">
+		<div class="flex h-10 gap-13 tablet:h-[50px] desktop:h-10">
 			<!-- Desktop navigation (hidden on mobile/tablet) -->
-			<nav class="desktop:flex hidden h-full" aria-label="Основная навигация">
+			<nav class="hidden h-full desktop:flex" aria-label="Основная навигация">
 				<ul class="m-0 flex list-none items-center gap-2.5 p-0">
 					{#each navLinks as item (item.url)}
 						<li>
@@ -122,7 +123,7 @@
 						<MenuButton
 							showLabel={true}
 							onclick={onMenuClick}
-							class="tablet:flex hidden"
+							class="hidden tablet:flex"
 							aria-label="Открыть меню навигации"
 						/>
 					</li>
@@ -150,7 +151,7 @@
 				<MenuButton
 					showLabel={true}
 					onclick={onMenuClick}
-					class="desktop:hidden flex"
+					class="flex desktop:hidden"
 					aria-label="Открыть меню навигации"
 				/>
 			</div>
@@ -165,11 +166,11 @@
 	<a
 		{href}
 		class={cn(
-			'rounded-default flex h-10 items-center gap-[9px] whitespace-nowrap border border-white/20 px-4 py-[9px] text-[16px] font-normal leading-[1.4] text-white no-underline',
+			'flex h-10 items-center gap-[9px] rounded-default border border-white/20 px-4 py-[9px] text-[16px] leading-[1.4] font-normal whitespace-nowrap text-white no-underline',
 			'transition-all duration-200 hover:border-white/30 hover:bg-white/10 active:bg-white/15',
 			isActive && 'border-[rgba(255,255,255,0.3)] bg-[rgba(255,255,255,0.17)] backdrop-blur-sm',
 			modalWindowsState.mainMenu.show &&
-				'text-menu-text-variable border-menu-text-variable/20 hover:border-menu-text-variable/30 hover:bg-menu-text-variable/10 active:bg-menu-text-variable/15'
+				'border-menu-text-variable/20 text-menu-text-variable hover:border-menu-text-variable/30 hover:bg-menu-text-variable/10 active:bg-menu-text-variable/15'
 		)}
 		aria-current={isActive ? 'page' : undefined}
 	>

@@ -11,6 +11,6 @@
 	let { children, className, ...restProps }: Props = $props();
 </script>
 
-<section class={cn('desktop:max-w-[1200px] mx-auto w-full', className)} {...restProps}>
+<section class={cn('mx-auto w-full desktop:max-w-[1200px]', className)} {...restProps}>
 	{@render children?.()}
 </section>

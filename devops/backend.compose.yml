@@ -29,6 +29,9 @@ services:
       - "traefik.http.routers.payload-secure.tls.certresolver=tlschallenge"
       - "traefik.http.routers.payload-secure.service=payload"
       - "traefik.http.services.payload.loadbalancer.server.port=${PAYLOAD_LOADBALANCER_PORT}"
+      # Cache headers middleware (preserves upstream Cache-Control from CMS)
+      - "traefik.http.middlewares.payload-cache.headers.customresponseheaders.X-Cache-Status=HIT-FROM-TRAEFIK"
+      - "traefik.http.routers.payload-secure.middlewares=payload-cache"
     networks:
       - traefik_network
 

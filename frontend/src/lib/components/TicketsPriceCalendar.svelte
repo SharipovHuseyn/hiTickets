@@ -43,9 +43,9 @@
 	});
 </script>
 
-<div class="desktop:flex-row flex flex-col items-center justify-center gap-[9px]">
+<div class="flex flex-col items-center justify-center gap-[9px] desktop:flex-row">
 	<!-- First Column: Filters -->
-	<div class="desktop:w-[241px] flex w-full flex-col gap-[9px]">
+	<div class="flex w-full flex-col gap-[9px] desktop:w-[241px]">
 		<!-- Month Header -->
 		<div
 			class={cn(
@@ -56,18 +56,18 @@
 			<button
 				type="button"
 				onclick={onPrevMonth}
-				class="text-accent-blue hover:text-hover-blue flex cursor-pointer items-center gap-2.5 transition-colors"
+				class="flex cursor-pointer items-center gap-2.5 text-accent-blue transition-colors hover:text-hover-blue"
 			>
 				<IconChevronRight class="h-6 w-6 rotate-180" />
 			</button>
-			<div class="gap-2.25 inline-flex items-center">
+			<div class="inline-flex items-center gap-2.25">
 				<IconCalendar />
-				<span class="text-accent-blue text-[19px] font-medium">{monthName}</span>
+				<span class="text-[19px] font-medium text-accent-blue">{monthName}</span>
 			</div>
 			<button
 				type="button"
 				onclick={onNextMonth}
-				class="text-accent-blue hover:text-hover-blue flex cursor-pointer items-center gap-2.5 transition-colors"
+				class="flex cursor-pointer items-center gap-2.5 text-accent-blue transition-colors hover:text-hover-blue"
 			>
 				<IconChevronRight class="h-6 w-6" />
 			</button>
@@ -76,30 +76,30 @@
 		<!-- Filters Body -->
 		<div
 			class={cn(
-				'tablet:items-center tablet:flex-row desktop:flex-col desktop:justify-between desktop:items-start desktop:h-[376px] desktop:px-[25px] p-6.25 flex flex-col rounded-2xl bg-white',
+				'flex flex-col rounded-2xl bg-white p-6.25 tablet:flex-row tablet:items-center desktop:h-[376px] desktop:flex-col desktop:items-start desktop:justify-between desktop:px-[25px]',
 				skeleton && 'animate-pulse bg-white *:invisible'
 			)}
 		>
 			<!-- Radio Button Group -->
 			<RadioGroup.Root
 				bind:value={filterType}
-				class="tablet:flex-row tablet:justify-between tablet:items-center desktop:flex-col desktop:items-start flex w-full flex-col gap-[25px]"
+				class="flex w-full flex-col gap-[25px] tablet:flex-row tablet:items-center tablet:justify-between desktop:flex-col desktop:items-start"
 			>
 				<div class="flex cursor-pointer items-center gap-2.5">
 					<RadioGroup.Item
 						id="one-way"
 						value="one-way"
-						class="data-[state=checked]:border-accent-blue flex h-5 w-5 items-center justify-center rounded-full border-2 border-gray-400 transition-colors"
+						class="flex h-5 w-5 items-center justify-center rounded-full border-2 border-gray-400 transition-colors data-[state=checked]:border-accent-blue"
 					>
 						{#snippet children({ checked })}
 							{#if checked}
-								<div class="bg-accent-blue h-2.5 w-2.5 rounded-full"></div>
+								<div class="h-2.5 w-2.5 rounded-full bg-accent-blue"></div>
 							{/if}
 						{/snippet}
 					</RadioGroup.Item>
 					<Label.Root
 						for="one-way"
-						class="data-[state=checked]:text-accent-blue cursor-pointer text-base text-black"
+						class="cursor-pointer text-base text-black data-[state=checked]:text-accent-blue"
 					>
 						В одну сторону
 					</Label.Root>
@@ -109,11 +109,11 @@
 					<RadioGroup.Item
 						id="round-trip"
 						value="round-trip"
-						class="data-[state=checked]:border-accent-blue flex h-5 w-5 items-center justify-center rounded-full border-2 border-gray-400 transition-colors"
+						class="flex h-5 w-5 items-center justify-center rounded-full border-2 border-gray-400 transition-colors data-[state=checked]:border-accent-blue"
 					>
 						{#snippet children({ checked })}
 							{#if checked}
-								<div class="bg-accent-blue h-2.5 w-2.5 rounded-full"></div>
+								<div class="h-2.5 w-2.5 rounded-full bg-accent-blue"></div>
 							{/if}
 						{/snippet}
 					</RadioGroup.Item>
@@ -126,11 +126,11 @@
 					<RadioGroup.Item
 						id="direct-only"
 						value="direct-only"
-						class="data-[state=checked]:border-accent-blue flex h-5 w-5 items-center justify-center rounded-full border-2 border-gray-400 transition-colors"
+						class="flex h-5 w-5 items-center justify-center rounded-full border-2 border-gray-400 transition-colors data-[state=checked]:border-accent-blue"
 					>
 						{#snippet children({ checked })}
 							{#if checked}
-								<div class="bg-accent-blue h-2.5 w-2.5 rounded-full"></div>
+								<div class="h-2.5 w-2.5 rounded-full bg-accent-blue"></div>
 							{/if}
 						{/snippet}
 					</RadioGroup.Item>
@@ -141,26 +141,26 @@
 			</RadioGroup.Root>
 
 			<!-- Color Legend -->
-			<div class="desktop:flex desktop:flex-col desktop:gap-[15px] hidden">
+			<div class="hidden desktop:flex desktop:flex-col desktop:gap-[15px]">
 				<div class="flex items-center gap-[18px]">
-					<div class="bg-(--ticket-cheap) size-[13px] rounded-full"></div>
+					<div class="size-[13px] rounded-full bg-(--ticket-cheap)"></div>
 					<span>Самые выгодные</span>
 				</div>
 
 				<div class="flex items-center gap-[18px]">
-					<div class="bg-(--ticket-fastest) size-[13px] rounded-full"></div>
+					<div class="size-[13px] rounded-full bg-(--ticket-fastest)"></div>
 					<span>Самые быстрые</span>
 				</div>
 
 				<div class="flex items-center gap-[18px]">
-					<div class="bg-(--ticket-expensive) size-[13px] rounded-full"></div>
+					<div class="size-[13px] rounded-full bg-(--ticket-expensive)"></div>
 					<span>Пиковые цены</span>
 				</div>
 			</div>
 		</div>
 	</div>
 
-	<div class="tablet:block tablet:overflow-x-auto grid max-w-full grid-cols-1 overflow-x-auto">
+	<div class="grid max-w-full grid-cols-1 overflow-x-auto tablet:block tablet:overflow-x-auto">
 		<!-- Second Column: Calendar Grid -->
 		<div class="flex flex-col gap-[9px]">
 			<!-- Week Day Headers -->
@@ -168,7 +168,7 @@
 				{#each weekDays as day}
 					<div
 						class={cn(
-							'tablet:w-32 flex h-[54px] w-[75px] items-center justify-center rounded-2xl bg-[#F7F8FA]',
+							'flex h-[54px] w-[75px] items-center justify-center rounded-2xl bg-[#F7F8FA] tablet:w-32',
 							skeleton && 'animate-pulse bg-white'
 						)}
 					>
@@ -186,7 +186,7 @@
 
 						<div
 							class={cn(
-								'tablet:w-32 relative h-[68px] w-[75px] rounded-2xl bg-white/50 px-[15px] py-2.5 text-black',
+								'relative h-[68px] w-[75px] rounded-2xl bg-white/50 px-[15px] py-2.5 text-black tablet:w-32',
 								dayData?.category === 'cheap' && 'bg-(--ticket-cheap) text-white',
 								dayData?.category === 'fastest' && 'bg-(--ticket-fastest) text-white',
 								dayData?.category === 'expensive' && 'bg-(--ticket-expensive) text-white',
@@ -212,22 +212,22 @@
 	<!-- Color Legend Tablet and Mobile -->
 	<div
 		class={cn(
-			'desktop:hidden p-6.25 tablet:flex-row tablet:items-center tablet:justify-between flex w-full flex-col gap-[15px] rounded-2xl bg-white',
+			'flex w-full flex-col gap-[15px] rounded-2xl bg-white p-6.25 tablet:flex-row tablet:items-center tablet:justify-between desktop:hidden',
 			skeleton && 'animate-pulse bg-white *:invisible'
 		)}
 	>
 		<div class="flex items-center gap-[18px]">
-			<div class="bg-(--ticket-cheap) size-[13px] rounded-full"></div>
+			<div class="size-[13px] rounded-full bg-(--ticket-cheap)"></div>
 			<span>Самые выгодные</span>
 		</div>
 
 		<div class="flex items-center gap-[18px]">
-			<div class="bg-(--ticket-fastest) size-[13px] rounded-full"></div>
+			<div class="size-[13px] rounded-full bg-(--ticket-fastest)"></div>
 			<span>Самые быстрые</span>
 		</div>
 
 		<div class="flex items-center gap-[18px]">
-			<div class="bg-(--ticket-expensive) size-[13px] rounded-full"></div>
+			<div class="size-[13px] rounded-full bg-(--ticket-expensive)"></div>
 			<span>Пиковые цены</span>
 		</div>
 	</div>

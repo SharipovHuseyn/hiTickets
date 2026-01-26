@@ -111,8 +111,8 @@
 			initialMonth={data.calendarPrices?.month}
 			title={city ? `Цены на авиабилеты в ${city.name}` : 'Цены на авиабилеты'}
 		/>
-	
-<Sections.TicketsToDirection
+
+		<Sections.TicketsToDirection
 			sectionId="flight-tickets"
 			title={city ? `Билеты на самолет на ${city.name}` : 'Билеты на самолет'}
 			{city}
@@ -222,7 +222,7 @@
 						{#if directFlights.length > directFlightsVisibleCount}
 							<button
 								onclick={() => (directFlightsVisibleCount += 10)}
-								class="rounded-default hover:bg-selected-blue hover:text-accent-blue transition-default inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 border border-gray-200 bg-white font-medium"
+								class="transition-default inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-default border border-gray-200 bg-white font-medium hover:bg-selected-blue hover:text-accent-blue"
 							>
 								<span>Показать ещё</span><IconChevronDown />
 							</button>
@@ -236,11 +236,11 @@
 		{#if countryCities.length > 0}
 			<Section.Root>
 				<Section.TitleGroup title={`Города ${country?.name || ''}`} />
-				<div class="tablet:grid-cols-2 desktop:grid-cols-3 grid grid-cols-1 gap-4">
+				<div class="grid grid-cols-1 gap-4 tablet:grid-cols-2 desktop:grid-cols-3">
 					{#each countryCities as city}
 						<a
 							href={`/cities/${city.slug}`}
-							class="rounded-default hover:border-accent-blue transition-default border border-gray-200 bg-white p-5"
+							class="transition-default rounded-default border border-gray-200 bg-white p-5 hover:border-accent-blue"
 						>
 							<h4 class="mb-2 text-lg font-semibold">{city.name}</h4>
 							<p class="text-sm text-gray-500">IATA: {city.iataCode}</p>

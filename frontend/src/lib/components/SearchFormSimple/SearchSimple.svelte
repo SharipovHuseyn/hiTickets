@@ -17,15 +17,15 @@
 	} = $props();
 </script>
 
-<div class={cn('rounded-default flex h-[66px] w-full bg-input-bg', className)}>
-	<div class={cn('rounded-l-default relative h-full w-full overflow-hidden', className)}>
+<div class={cn('flex h-[66px] w-full rounded-default bg-input-bg', className)}>
+	<div class={cn('relative h-full w-full overflow-hidden rounded-l-default', className)}>
 		<input
 			type="text"
 			bind:value
 			{placeholder}
 			onchange={onChange}
 			onkeydown={onKeyDown}
-			class="focus:ring-accent-blue rounded-small bg-input-bg text-input-text placeholder:text-input-placeholder absolute inset-0 h-full w-full border-0 px-5 py-[21.5px] focus:outline-none"
+			class="rounded-small absolute inset-0 h-full w-full border-0 bg-input-bg px-5 py-[21.5px] text-input-text placeholder:text-input-placeholder focus:ring-accent-blue focus:outline-none"
 		/>
 	</div>
 	<SearchTicketsButton>Искать</SearchTicketsButton>

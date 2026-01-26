@@ -16,7 +16,7 @@
 		to?: LocationData | null;
 	}
 
-	let { 
+	let {
 		class: className = '',
 		from: fromProp = null,
 		to: toProp = null
@@ -56,7 +56,7 @@
 
 <div
 	class={cn(
-		'bg-white/17 rounded-default w-full border border-gray-400 p-5 backdrop-blur-[3px]',
+		'w-full rounded-default border border-gray-400 bg-white/17 p-5 backdrop-blur-[3px]',
 		className
 	)}
 >
@@ -80,7 +80,7 @@
 			<button
 				type="button"
 				onclick={swapCities}
-				class="col-1 row-1 bg-accent-blue hover:bg-hover-blue active:bg-active-blue ml-[201px] mt-[18px] flex size-[30px] items-center justify-center rounded-full transition-all"
+				class="col-1 row-1 mt-[18px] ml-[201px] flex size-[30px] items-center justify-center rounded-full bg-accent-blue transition-all hover:bg-hover-blue active:bg-active-blue"
 				aria-label="Поменять города местами"
 			>
 				<IconCompareArrows class="size-[22px] text-white" aria-hidden="true" />
@@ -112,7 +112,7 @@
 		<button
 			type="button"
 			onclick={handleSearch}
-			class="cursor-pointer rounded-sm bg-accent-blue hover:bg-hover-blue active:bg-active-blue border-accent-blue rounded-small flex items-center justify-center whitespace-nowrap border px-7 py-[21px] text-base font-medium text-white transition-all"
+			class="rounded-small flex cursor-pointer items-center justify-center rounded-sm border border-accent-blue bg-accent-blue px-7 py-[21px] text-base font-medium whitespace-nowrap text-white transition-all hover:bg-hover-blue active:bg-active-blue"
 		>
 			Найти билеты
 		</button>

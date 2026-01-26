@@ -20,7 +20,7 @@
 					{#if item.current || !item.href}
 						<span aria-current="page" class="text-gray-500">{item.label}</span>
 					{:else}
-						<a href={item.href} class="text-base-text-color font-normal">{item.label}</a>
+						<a href={item.href} class="font-normal text-base-text-color">{item.label}</a>
 					{/if}
 
 					{#if index < items.length - 1}

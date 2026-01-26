@@ -100,16 +100,16 @@
 	{#if loading}
 		<!-- Loading spinner -->
 		<div class="flex items-center justify-center py-10">
-			<div class="border-accent-blue h-12 w-12 animate-spin rounded-full border-b-2"></div>
+			<div class="h-12 w-12 animate-spin rounded-full border-b-2 border-accent-blue"></div>
 		</div>
 	{:else if error}
 		<!-- Inline error -->
-		<div class="rounded-default mb-5 border border-red-200 bg-red-50 px-6 py-4">
+		<div class="mb-5 rounded-default border border-red-200 bg-red-50 px-6 py-4">
 			<p class="text-center text-red-700">{error}</p>
 			<button
 				type="button"
 				onclick={() => setMode(currentMode)}
-				class="text-accent-blue mx-auto mt-3 block hover:underline"
+				class="mx-auto mt-3 block text-accent-blue hover:underline"
 			>
 				Попробовать снова
 			</button>
@@ -160,7 +160,7 @@
 				onclick={() => (visibleCount += 10)}
 				disabled={loading}
 				class={cn(
-					'rounded-default inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2',
+					'inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-default',
 					'transition-default border border-gray-200 font-medium',
 					'hover:bg-selected-blue hover:text-accent-blue',
 					loading ? 'cursor-not-allowed bg-gray-100 opacity-50' : 'bg-white'

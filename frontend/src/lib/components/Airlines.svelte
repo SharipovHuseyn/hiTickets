@@ -15,35 +15,32 @@
 		onShowAll?: () => void;
 	}
 
-	let {
-		airlines = airlinesData,
-		onShowAll = () => {}
-	}: Props = $props();
+	let { airlines = airlinesData, onShowAll = () => {} }: Props = $props();
 </script>
 
 <section
-	class="rounded-default tablet:p-7.5 desktop:p-8.75 desktop:min-h-[406px] w-full overflow-hidden bg-section-bg transition-default py-5"
+	class="transition-default w-full overflow-hidden rounded-default bg-section-bg py-5 tablet:p-7.5 desktop:min-h-[406px] desktop:p-8.75"
 >
 	<div
-		class="desktop:grid-cols-[auto_1fr] grid-row-[auto_1fr] desktop:gap-24 grid place-items-center gap-2.5"
+		class="grid-row-[auto_1fr] grid place-items-center gap-2.5 desktop:grid-cols-[auto_1fr] desktop:gap-24"
 	>
 		<!-- Header Section -->
-		<div class="desktop:max-w-96 tablet:px-0 px-5.25 w-full self-start text-left">
-			<h2 class="desktop:mb-5 tablet:mb-2.5 mb-3.25 text-[22px] font-medium leading-[1.2]">
+		<div class="w-full self-start px-5.25 text-left tablet:px-0 desktop:max-w-96">
+			<h2 class="mb-3.25 text-[22px] leading-[1.2] font-medium tablet:mb-2.5 desktop:mb-5">
 				Авиакомпании
 			</h2>
 			<p
-				class="tablet:text-base tablet:leading-[22px] tablet:mb-7.5 text-left text-sm font-normal leading-[1.4]"
+				class="text-left text-sm leading-[1.4] font-normal tablet:mb-7.5 tablet:text-base tablet:leading-[22px]"
 			>
 				Только авиакомпании, которые гарантируют безопасность и качественный сервис на борту
 			</p>
-			<div class="desktop:flex hidden">
+			<div class="hidden desktop:flex">
 				<BaseButton className="w-full" type="link" href="/airlines">Все авиакомпании</BaseButton>
 			</div>
 		</div>
 
 		<!-- Tablet & Desktop: Column 1 (items 0-3) -->
-		<div class="tablet:grid-cols-3 grid w-full grid-cols-1 gap-2">
+		<div class="grid w-full grid-cols-1 gap-2 tablet:grid-cols-3">
 			{#each airlines as airline}
 				<AirlineItem
 					href="/"
@@ -56,7 +53,7 @@
 		</div>
 
 		<!-- Show All Button -->
-		<div class="px-5.25 tablet:px-0 desktop:hidden flex w-full items-center justify-center">
+		<div class="flex w-full items-center justify-center px-5.25 tablet:px-0 desktop:hidden">
 			<BaseButton className="w-full" type="link" href="/airlines">Все авиакомпании</BaseButton>
 		</div>
 	</div>

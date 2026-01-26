@@ -38,19 +38,19 @@
 		{placeholder}
 		oninput={handleInput}
 		onkeydown={handleKeyDown}
-		class="focus:border-accent-blue h-full w-full rounded-sm border-2 border-transparent bg-white px-5 py-[21.5px] text-black placeholder:text-gray-500 focus:outline-none"
+		class="h-full w-full rounded-sm border-2 border-transparent bg-white px-5 py-[21.5px] text-black placeholder:text-gray-500 focus:border-accent-blue focus:outline-none"
 	/>
 	{#if code && !loading}
 		<span
-			class="text-13 pointer-events-none absolute right-5 top-1/2 -translate-y-1/2 font-semibold leading-none text-gray-500"
+			class="pointer-events-none absolute top-1/2 right-5 -translate-y-1/2 text-13 leading-none font-semibold text-gray-500"
 		>
 			{code}
 		</span>
 	{/if}
 	{#if loading}
-		<div class="pointer-events-none absolute right-5 top-1/2 flex -translate-y-1/2 items-center">
+		<div class="pointer-events-none absolute top-1/2 right-5 flex -translate-y-1/2 items-center">
 			<div
-				class="border-t-accent-blue h-4 w-4 animate-spin rounded-full border-2 border-gray-300"
+				class="h-4 w-4 animate-spin rounded-full border-2 border-gray-300 border-t-accent-blue"
 			></div>
 		</div>
 	{/if}

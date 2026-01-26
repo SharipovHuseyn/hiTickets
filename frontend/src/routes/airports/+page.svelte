@@ -46,21 +46,21 @@
 				onClick={() => ((searchValue = ''), (visibleCount = 12))}
 			></AlphabetFilter>
 			<MicroCardsGrid>
-			{#if filteredAirports}
-				{#each filteredAirports.slice(0, visibleCount) as airport (airport.id)}
-					<AirportCard
-						href={`/airports/${airport.slug}/flights`}
-						airportCity={airport.city}
-						airportName={airport.name}
-					/>
-				{/each}
-			{/if}
+				{#if filteredAirports}
+					{#each filteredAirports.slice(0, visibleCount) as airport (airport.id)}
+						<AirportCard
+							href={`/airports/${airport.slug}/flights`}
+							airportCity={airport.city}
+							airportName={airport.name}
+						/>
+					{/each}
+				{/if}
 			</MicroCardsGrid>
 			{#if filteredAirports && filteredAirports.length > visibleCount}
-			<GhostButton className="self-center" onClick={() => (visibleCount += 12)}
-				>Показать еще</GhostButton
-			>
-		{/if}
+				<GhostButton className="self-center" onClick={() => (visibleCount += 12)}
+					>Показать еще</GhostButton
+				>
+			{/if}
 		</Section.Root>
 		<Section.Root>
 			<PictureSeoBlock

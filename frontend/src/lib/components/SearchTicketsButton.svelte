@@ -17,8 +17,8 @@
 		target="_blank"
 		rel="noopener noreferrer"
 		class={cn(
-			'bg-accent-blue dark:bg-accent-blue text-white hover:bg-hover-strong-blue active:bg-active-blue h-[66px] desktop:h-[66px] tablet:h-[66px] w-[209px]',
-			'inline-flex items-center justify-center rounded-default font-medium transition-default',
+			'h-[66px] w-[209px] bg-accent-blue text-white hover:bg-hover-strong-blue active:bg-active-blue tablet:h-[66px] desktop:h-[66px] dark:bg-accent-blue',
+			'transition-default inline-flex items-center justify-center rounded-default font-medium',
 			className
 		)}
 	>

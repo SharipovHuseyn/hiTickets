@@ -30,55 +30,52 @@
 
 <svelte:boundary>
 	{#snippet onerror(error)}
-		<BoundaryError {error}/>
+		<BoundaryError {error} />
 	{/snippet}
 	<MainRoot>
-	<Section.TitleGroup title="Все страны мира" fontSize="large" />
-	<Section.Root className="flex flex-col gap-6.25">
-		<SearchSimple
-			placeholder={'Укажите страну'}
-			bind:value={searchValue}
-			onKeyDown={() => ((selectedChar = ''), (visibleCount = 12))}
-		></SearchSimple>
-		<AlphabetFilter
-			bind:selectedValue={selectedChar}
-			values={data.slugs.docs.map((doc) => doc.name)}
-			onClick={() => ((searchValue = ''), (visibleCount = 12))}
-		></AlphabetFilter>
-		<MicroCardsGrid>
-			{#if filteredCountries}
-				{#each filteredCountries.slice(0, visibleCount) as country (country.id)}
-					<CountryCard
-						href={`/countries/${country.slug}/flights`}
-						countryName={country.name}
-					/>
-				{/each}
+		<Section.TitleGroup title="Все страны мира" fontSize="large" />
+		<Section.Root className="flex flex-col gap-6.25">
+			<SearchSimple
+				placeholder={'Укажите страну'}
+				bind:value={searchValue}
+				onKeyDown={() => ((selectedChar = ''), (visibleCount = 12))}
+			></SearchSimple>
+			<AlphabetFilter
+				bind:selectedValue={selectedChar}
+				values={data.slugs.docs.map((doc) => doc.name)}
+				onClick={() => ((searchValue = ''), (visibleCount = 12))}
+			></AlphabetFilter>
+			<MicroCardsGrid>
+				{#if filteredCountries}
+					{#each filteredCountries.slice(0, visibleCount) as country (country.id)}
+						<CountryCard href={`/countries/${country.slug}/flights`} countryName={country.name} />
+					{/each}
+				{/if}
+			</MicroCardsGrid>
+			{#if filteredCountries && filteredCountries.length > visibleCount}
+				<GhostButton className="self-center" onClick={() => (visibleCount += 12)}
+					>Показать еще</GhostButton
+				>
 			{/if}
-		</MicroCardsGrid>
-		{#if filteredCountries && filteredCountries.length > visibleCount}
-			<GhostButton className="self-center" onClick={() => (visibleCount += 12)}
-				>Показать еще</GhostButton
-			>
-		{/if}
-	</Section.Root>
-	<Section.Root>
-		<PictureSeoBlock
-			title={seoDataAirports.title}
-			content={seoDataAirports.content}
-			imgUrl={seoDataAirports.imgUrl}
-			imgAlt={seoDataAirports.imgAlt}
-		></PictureSeoBlock>
-	</Section.Root>
-	<Section.Root>
-		<FlightsNavigationBlock navigationData={data.flightNavigation} />
-	</Section.Root>
-	<Section.Root className="mb-6.75">
-		<Breadcrumbs
-			items={[
-				{ label: 'Главная', href: '/flights', current: false },
-				{ label: 'Страны', href: '/', current: true }
-			]}
-		/>
-	</Section.Root>
+		</Section.Root>
+		<Section.Root>
+			<PictureSeoBlock
+				title={seoDataAirports.title}
+				content={seoDataAirports.content}
+				imgUrl={seoDataAirports.imgUrl}
+				imgAlt={seoDataAirports.imgAlt}
+			></PictureSeoBlock>
+		</Section.Root>
+		<Section.Root>
+			<FlightsNavigationBlock navigationData={data.flightNavigation} />
+		</Section.Root>
+		<Section.Root className="mb-6.75">
+			<Breadcrumbs
+				items={[
+					{ label: 'Главная', href: '/flights', current: false },
+					{ label: 'Страны', href: '/', current: true }
+				]}
+			/>
+		</Section.Root>
 	</MainRoot>
 </svelte:boundary>

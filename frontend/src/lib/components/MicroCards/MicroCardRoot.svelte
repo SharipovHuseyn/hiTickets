@@ -12,7 +12,7 @@
 
 <a
 	class={cn(
-		'rounded-default hover:border-blue-stroke active:border-active-light-blue dark:bg-section-bg dark:border-section-bg group flex flex-col border border-white bg-white',
+		'group flex flex-col rounded-default border border-white bg-white hover:border-blue-stroke active:border-active-light-blue dark:border-section-bg dark:bg-section-bg',
 		className
 	)}
 	{href}

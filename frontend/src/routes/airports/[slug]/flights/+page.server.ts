@@ -37,10 +37,12 @@ export const load: PageServerLoad = async ({ params, url, locals }) => {
 		}
 	}
 
-
 	// Формируем данные для SearchForm
 	const searchFormData = {
-		from: fromCityName && locals.userGeo ? { name: fromCityName, iataCode: locals.userGeo.iataCode } : null,
+		from:
+			fromCityName && locals.userGeo
+				? { name: fromCityName, iataCode: locals.userGeo.iataCode }
+				: null,
 		to: { name: airportData.name, iataCode: airportData.iataCode }
 	};
 
@@ -130,8 +132,14 @@ export const load: PageServerLoad = async ({ params, url, locals }) => {
 			slug,
 			airport: airportData,
 			flights: { success: false, error: { message: 'Не удалось загрузить рейсы' } },
-			directFlightsFrom: { success: false, error: { message: 'Не удалось загрузить прямые рейсы' } },
-			directFlightsTo: { success: false, error: { message: 'Не удалось загрузить входящие рейсы' } },
+			directFlightsFrom: {
+				success: false,
+				error: { message: 'Не удалось загрузить прямые рейсы' }
+			},
+			directFlightsTo: {
+				success: false,
+				error: { message: 'Не удалось загрузить входящие рейсы' }
+			},
 			filters: { mode, limit },
 			userGeo: locals.userGeo,
 			userPrefs: locals.userPrefs,

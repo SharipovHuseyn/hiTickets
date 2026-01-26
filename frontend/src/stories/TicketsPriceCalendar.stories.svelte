@@ -96,4 +96,3 @@
 		<TicketsPriceCalendar monthName="Октябрь 2025" prices={allCheap} />
 	</div>
 </Story>
-

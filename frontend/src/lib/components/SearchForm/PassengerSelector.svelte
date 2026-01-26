@@ -28,23 +28,23 @@
 <button
 	onclick={handleClick}
 	class={cn(
-		'focus:border-accent-blue flex h-[65px] w-full items-center justify-between rounded-sm border-2 border-transparent bg-white px-5 py-4 transition-all hover:bg-gray-100 focus:outline-none active:bg-gray-200',
+		'flex h-[65px] w-full items-center justify-between rounded-sm border-2 border-transparent bg-white px-5 py-4 transition-all hover:bg-gray-100 focus:border-accent-blue focus:outline-none active:bg-gray-200',
 		className
 	)}
 >
 	<div class="flex grow items-center justify-between gap-[7px]">
 		<div class="flex flex-col items-start gap-px">
-			<p class="whitespace-nowrap text-base font-normal leading-[22px] text-black">
+			<p class="text-base leading-[22px] font-normal whitespace-nowrap text-black">
 				{passengerText}
 			</p>
-			<p class="whitespace-nowrap text-sm font-normal leading-[22px] text-gray-400">
+			<p class="text-sm leading-[22px] font-normal whitespace-nowrap text-gray-400">
 				{cabinClass}
 			</p>
 		</div>
 		<div class="flex rotate-90 items-center justify-center">
 			<IconChevronRight
 				class={cn(
-					'text-accent-blue rotate-270 tablet:rotate-0 size-6 transition-transform',
+					'size-6 rotate-270 text-accent-blue transition-transform tablet:rotate-0',
 					visible && 'tablet:rotate-180'
 				)}
 				aria-hidden="true"

@@ -158,7 +158,11 @@ export const load: PageServerLoad = async ({ params, url, locals }) => {
 	// ============================================
 	// Загружаем данные календаря цен для SSR
 	// ============================================
-	let calendarPrices: { prices: import('$lib/types/tickets-calendar').DayPrice[]; stats: CalendarStats; month: string } | null = null;
+	let calendarPrices: {
+		prices: import('$lib/types/tickets-calendar').DayPrice[];
+		stats: CalendarStats;
+		month: string;
+	} | null = null;
 
 	// Загружаем только если есть геолокация пользователя (origin) и город страницы (destination)
 	if (locals.userGeo.iataCode && cityData.iataCode) {

@@ -14,18 +14,18 @@
 
 <a
 	class={cn(
-		'border-accent-blue dark:bg-section-bg rounded-default hover:bg-accent-blue hover:border-hover-blue active:border-active-blue active:bg-active-blue transition-default tablet:h-[150px] group relative flex h-[66px] items-end justify-between overflow-hidden border bg-white pb-3.5 pe-4 ps-6 no-underline focus-visible:outline-2 focus-visible:outline-offset-2',
+		'transition-default group relative flex h-[66px] items-end justify-between overflow-hidden rounded-default border border-accent-blue bg-white ps-6 pe-4 pb-3.5 no-underline hover:border-hover-blue hover:bg-accent-blue focus-visible:outline-2 focus-visible:outline-offset-2 active:border-active-blue active:bg-active-blue tablet:h-[150px] dark:bg-section-bg',
 		className
 	)}
 	{href}
 	{...restProps}
 >
 	<span
-		class="text-accent-blue text-center text-[20px] font-medium leading-[1.4] transition-colors duration-200 ease-in-out group-hover:text-white group-active:text-white"
+		class="text-center text-[20px] leading-[1.4] font-medium text-accent-blue transition-colors duration-200 ease-in-out group-hover:text-white group-active:text-white"
 	>
 		{text}
 	</span>
 	<IconArrowOutward
-		class="text-accent-blue h-[38px] w-[38px] transition-colors duration-200 ease-in-out group-hover:text-white group-active:text-white"
+		class="h-[38px] w-[38px] text-accent-blue transition-colors duration-200 ease-in-out group-hover:text-white group-active:text-white"
 	/>
 </a>

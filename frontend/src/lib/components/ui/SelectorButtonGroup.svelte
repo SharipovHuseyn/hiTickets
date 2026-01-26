@@ -14,8 +14,8 @@
 	};
 </script>
 
-<div class="mb-7.5 tablet:overflow-auto grid max-w-full place-items-center overflow-x-auto">
-	<div class="flex justify-center gap-2.5 mb-2" role="radiogroup" aria-label="Фильтр рейсов">
+<div class="mb-7.5 grid max-w-full place-items-center overflow-x-auto tablet:overflow-auto">
+	<div class="mb-2 flex justify-center gap-2.5" role="radiogroup" aria-label="Фильтр рейсов">
 		{#each buttons as button (button.value)}
 			<button
 				type="button"
@@ -23,8 +23,8 @@
 				aria-checked={activeMode === button.value}
 				onclick={() => handleSelect(button.value)}
 				class={cn(
-					'rounded-default transition-default px-4.5 h-10 border whitespace-nowrap',
-					'hover:text-accent-blue hover:bg-selected-blue hover:border-blue-stroke',
+					'transition-default h-10 rounded-default border px-4.5 whitespace-nowrap',
+					'hover:border-blue-stroke hover:bg-selected-blue hover:text-accent-blue',
 					activeMode === button.value
 						? 'border-blue-stroke bg-selected-blue text-accent-blue'
 						: 'border-white bg-white'

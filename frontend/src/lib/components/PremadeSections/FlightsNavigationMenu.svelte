@@ -76,20 +76,20 @@
 <Section.Root id="flights-navigation-menu">
 	<div
 		class={cn(
-			'tablet:p-7.5 desktop:px-10 desktop:py-8.75 rounded-default bg-section-bg px-4 py-5',
+			'rounded-default bg-section-bg px-4 py-5 tablet:p-7.5 desktop:px-10 desktop:py-8.75',
 			className
 		)}
 	>
 		<h2
 			id="title-flights-nav-block"
-			class="desktop:pb-6.25 desktop:mb-6.25 desktop:border-b desktop:border-b-gray-border"
+			class="desktop:mb-6.25 desktop:border-b desktop:border-b-gray-border desktop:pb-6.25"
 		>
 			Навигация по авиаперелетам
 		</h2>
 
 		{#if menuSections.length > 0}
 			<div
-				class="rounded-default desktop:flex-row desktop:gap-0 flex flex-col justify-between gap-2.5"
+				class="flex flex-col justify-between gap-2.5 rounded-default desktop:flex-row desktop:gap-0"
 			>
 				{#each menuSections as menu}
 					{@render menuListTransformer(menu.title, menu.items, menu.button)}
@@ -109,7 +109,7 @@
 	{@const isItemSelected = selectedMenuItem === title}
 	{#snippet link(href: string, label: string, title: string)}
 		<a
-			class="text-accent-blue hover:text-active-blue font-normal"
+			class="font-normal text-accent-blue hover:text-active-blue"
 			{href}
 			aria-label={label}
 			aria-current={href === page.url.pathname ? 'page' : undefined}>{title}</a
@@ -117,7 +117,7 @@
 	{/snippet}
 
 	<!-- desktop version -->
-	<div class="desktop:block hidden">
+	<div class="hidden desktop:block">
 		<h6 class="mb-5">{title}</h6>
 		<nav class="mb-5.5">
 			<ol class="space-y-4.5">
@@ -138,7 +138,7 @@
 	<!-- mobile version -->
 	<div
 		class={cn(
-			'transition-default bg-accordion-bg desktop:hidden rounded-default flex min-h-16 flex-col justify-center px-5 py-3',
+			'transition-default flex min-h-16 flex-col justify-center rounded-default bg-accordion-bg px-5 py-3 desktop:hidden',
 			''
 		)}
 	>
@@ -158,7 +158,7 @@
 		{#if selectedMenuItem === title}
 			<nav>
 				<ol
-					class="tablet:gap-16.25 tablet:flex-wrap tablet:flex-row flex flex-col"
+					class="flex flex-col tablet:flex-row tablet:flex-wrap tablet:gap-16.25"
 					transition:slide={{ delay: 250, duration: 300, easing: quintOut }}
 				>
 					{#each items as item}

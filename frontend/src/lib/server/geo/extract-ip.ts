@@ -4,12 +4,12 @@ import type { HeaderGeo } from './types';
 
 /**
  * Извлечь IP адрес клиента из HTTP заголовков
- * 
+ *
  * Поддерживает:
  * - Production: x-forwarded-for (Traefik reverse proxy)
  * - Cloudflare: cf-connecting-ip
  * - Local dev: x-real-ip или fallback на localhost
- * 
+ *
  * @param headers - HTTP заголовки запроса
  * @returns IP адрес клиента
  */
@@ -37,11 +37,11 @@ export function getClientIP(headers: Headers): string {
 
 /**
  * Извлечь геоданные из HTTP заголовков
- * 
+ *
  * Поддерживаемые заголовки:
  * - Cloudflare: cf-ipcountry, cf-ipcity, cf-region, cf-timezone
  * - Custom: x-geo-country, x-geo-city (если Traefik настроен с GeoIP)
- * 
+ *
  * @param headers - HTTP заголовки запроса
  * @returns Данные геолокации из заголовков
  */

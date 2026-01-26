@@ -2,6 +2,7 @@ import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { getFlightDirections } from '$lib/server/cms/flights';
 import type { FlightSearchMode } from '$lib';
+import { CACHE_TTL, buildCacheControl } from '$lib/api/cache-constants';
 
 /**
  * API endpoint для получения данных о рейсах
@@ -68,14 +69,21 @@ export const GET: RequestHandler = async ({ url, cookies }) => {
 		const flights = await getFlightDirections(requestParams);
 
 		// Возвращаем результат
-		return json({
-			success: true,
-			data: {
-				flights,
-				mode,
-				timestamp: Date.now()
+		return json(
+			{
+				success: true,
+				data: {
+					flights,
+					mode,
+					timestamp: Date.now()
+				}
+			},
+			{
+				headers: {
+					'Cache-Control': buildCacheControl(CACHE_TTL.DIRECTIONS)
+				}
 			}
-		});
+		);
 	} catch (error) {
 		console.error('[API] Error loading flight directions:', error);
 		return json(

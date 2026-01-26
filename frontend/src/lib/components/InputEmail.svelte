@@ -21,7 +21,7 @@
 		type="email"
 		bind:value
 		{placeholder}
-		class="focus:ring-accent-blue rounded-small absolute inset-0 h-full w-full border-0 px-5 py-[21.5px] text-base font-normal text-black placeholder:text-gray-500 focus:outline-none focus:ring-2"
+		class="rounded-small absolute inset-0 h-full w-full border-0 px-5 py-[21.5px] text-base font-normal text-black placeholder:text-gray-500 focus:ring-2 focus:ring-accent-blue focus:outline-none"
 	/>
 	<BaseButton
 		type="button"
@@ -30,7 +30,7 @@
 			className
 		)}
 	>
-		<span class="w-4.5 h-4.5">
+		<span class="h-4.5 w-4.5">
 			<IconArrowTopRight color="white" />
 		</span>
 	</BaseButton>

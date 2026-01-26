@@ -7,7 +7,7 @@
 
 <main
 	class={cn(
-		'tablet:px-5 tablet:space-y-13.75 desktop:px-0 desktop:pt-20 mx-auto flex flex-col space-y-20 px-4 pt-12',
+		'mx-auto flex flex-col space-y-20 px-4 pt-12 tablet:space-y-13.75 tablet:px-5 desktop:px-0 desktop:pt-20',
 		className
 	)}
 >

@@ -26,16 +26,16 @@ Test Files  1 passed (1)
 
 ### 1️⃣ cn() — Слияние классов Tailwind (8 тестов)
 
-| Тест | Описание | Результат |
-|------|----------|-----------|
-| Объединение простых классов | `cn('px-2', 'py-1')` → `'px-2 py-1'` | ✅ |
-| Приоритет при конфликте | `cn('p-4', 'p-2')` → `'p-2'` (twMerge) | ✅ |
-| Условные классы | `cn('text-base', { 'font-bold': true })` | ✅ |
-| Игнорирование undefined/null | `cn('p-4', undefined, null)` | ✅ |
-| Массивы классов | `cn(['px-2', 'py-1'], 'text-center')` | ✅ |
-| Пустые строки | `cn('', 'text-lg', '')` | ✅ |
-| Конфликты ширины | `cn('w-4', 'w-full')` → `'w-full'` | ✅ |
-| Конфликты цвета | `cn('text-white', 'text-gray-500')` | ✅ |
+| Тест                         | Описание                                 | Результат |
+| ---------------------------- | ---------------------------------------- | --------- |
+| Объединение простых классов  | `cn('px-2', 'py-1')` → `'px-2 py-1'`     | ✅        |
+| Приоритет при конфликте      | `cn('p-4', 'p-2')` → `'p-2'` (twMerge)   | ✅        |
+| Условные классы              | `cn('text-base', { 'font-bold': true })` | ✅        |
+| Игнорирование undefined/null | `cn('p-4', undefined, null)`             | ✅        |
+| Массивы классов              | `cn(['px-2', 'py-1'], 'text-center')`    | ✅        |
+| Пустые строки                | `cn('', 'text-lg', '')`                  | ✅        |
+| Конфликты ширины             | `cn('w-4', 'w-full')` → `'w-full'`       | ✅        |
+| Конфликты цвета              | `cn('text-white', 'text-gray-500')`      | ✅        |
 
 **Вывод:** Функция `cn()` корректно работает с twMerge для приоритизации Tailwind классов
 
@@ -43,19 +43,20 @@ Test Files  1 passed (1)
 
 ### 2️⃣ currencyData — Массив валют (9 тестов)
 
-| Тест | Описание | Результат |
-|------|----------|-----------|
-| Непустой массив | `Array.isArray(currencyData) && length > 0` | ✅ |
-| Обязательные поля | Каждый объект имеет name, code, Icon, symbol | ✅ |
-| Коды валют (2-3 символа) | Все коды RUB, AMD, AZN и т.д. | ✅ |
-| Непустые имена | Все значения name — строки > 0 символов | ✅ |
-| Непустые символы | Все значения symbol — строки > 0 символов | ✅ |
-| Icon — компонент | Все Icon — функции (Svelte компоненты) | ✅ |
-| RUB как первый элемент | `currencyData[0].code === 'RUB'` | ✅ |
-| Все необходимые валюты | RUB, AMD, AZN, KGS, KZT, BYN, UAH, UZS, TRY | ✅ |
-| Нет дубликатов кодов | Set(коды).size === коды.length | ✅ |
+| Тест                     | Описание                                     | Результат |
+| ------------------------ | -------------------------------------------- | --------- |
+| Непустой массив          | `Array.isArray(currencyData) && length > 0`  | ✅        |
+| Обязательные поля        | Каждый объект имеет name, code, Icon, symbol | ✅        |
+| Коды валют (2-3 символа) | Все коды RUB, AMD, AZN и т.д.                | ✅        |
+| Непустые имена           | Все значения name — строки > 0 символов      | ✅        |
+| Непустые символы         | Все значения symbol — строки > 0 символов    | ✅        |
+| Icon — компонент         | Все Icon — функции (Svelte компоненты)       | ✅        |
+| RUB как первый элемент   | `currencyData[0].code === 'RUB'`             | ✅        |
+| Все необходимые валюты   | RUB, AMD, AZN, KGS, KZT, BYN, UAH, UZS, TRY  | ✅        |
+| Нет дубликатов кодов     | Set(коды).size === коды.length               | ✅        |
 
 **Валюты в массиве:**
+
 ```
 1. RUB — Российский рубль (₽)
 2. AMD — Армянский драм (֏)
@@ -72,51 +73,53 @@ Test Files  1 passed (1)
 
 ### 3️⃣ localStorageKeys — Ключи хранилища (6 тестов)
 
-| Тест | Описание | Результат |
-|------|----------|-----------|
-| Объект | `typeof localStorageKeys === 'object'` | ✅ |
-| Наличие ключа | `localStorageKeys.hasOwnProperty('currency')` | ✅ |
-| Строка | `typeof localStorageKeys.currency === 'string'` | ✅ |
-| Префикс @hitickets | Содержит `@hitickets` | ✅ |
-| Формат ключа | Значение = `'@hitickets/active-currency'` | ✅ |
-| Валидность для объекта | Может использоваться как ключ в объектах | ✅ |
+| Тест                   | Описание                                        | Результат |
+| ---------------------- | ----------------------------------------------- | --------- |
+| Объект                 | `typeof localStorageKeys === 'object'`          | ✅        |
+| Наличие ключа          | `localStorageKeys.hasOwnProperty('currency')`   | ✅        |
+| Строка                 | `typeof localStorageKeys.currency === 'string'` | ✅        |
+| Префикс @hitickets     | Содержит `@hitickets`                           | ✅        |
+| Формат ключа           | Значение = `'@hitickets/active-currency'`       | ✅        |
+| Валидность для объекта | Может использоваться как ключ в объектах        | ✅        |
 
 **Используемый ключ:**
+
 ```typescript
-localStorageKeys.currency = '@hitickets/active-currency'
+localStorageKeys.currency = '@hitickets/active-currency';
 ```
 
 ---
 
 ### 4️⃣ initialCurrency — Начальная валюта (6 тестов)
 
-| Тест | Описание | Результат |
-|------|----------|-----------|
-| Объект Currency | `typeof initialCurrency === 'object'` | ✅ |
-| Обязательные поля | name, code, Icon | ✅ |
-| RUB по умолчанию | `code === 'RUB'`, `name === 'Российский рубль'` | ✅ |
-| Совпадение с currencyData[0] | Идентично первому элементу массива | ✅ |
-| Та же компонента Icon | `Icon === currencyData[0].Icon` | ✅ |
-| Использование | Используется как дефолтное значение | ✅ |
+| Тест                         | Описание                                        | Результат |
+| ---------------------------- | ----------------------------------------------- | --------- |
+| Объект Currency              | `typeof initialCurrency === 'object'`           | ✅        |
+| Обязательные поля            | name, code, Icon                                | ✅        |
+| RUB по умолчанию             | `code === 'RUB'`, `name === 'Российский рубль'` | ✅        |
+| Совпадение с currencyData[0] | Идентично первому элементу массива              | ✅        |
+| Та же компонента Icon        | `Icon === currencyData[0].Icon`                 | ✅        |
+| Использование                | Используется как дефолтное значение             | ✅        |
 
 **Дефолтная валюта:**
+
 ```typescript
-initialCurrency = { 
-  name: 'Российский рубль', 
-  code: 'RUB', 
-  Icon: IconRUB 
-}
+initialCurrency = {
+	name: 'Российский рубль',
+	code: 'RUB',
+	Icon: IconRUB
+};
 ```
 
 ---
 
 ### 5️⃣ Интеграционные тесты (3 теста)
 
-| Тест | Описание | Результат |
-|------|----------|-----------|
-| Поиск по коду | Найти валюту KZT в currencyData | ✅ |
-| Имитация localStorage | Сохранить код в объект и найти валюту | ✅ |
-| Использование cn() | Формировать классы для компонентов | ✅ |
+| Тест                  | Описание                              | Результат |
+| --------------------- | ------------------------------------- | --------- |
+| Поиск по коду         | Найти валюту KZT в currencyData       | ✅        |
+| Имитация localStorage | Сохранить код в объект и найти валюту | ✅        |
+| Использование cn()    | Формировать классы для компонентов    | ✅        |
 
 ---
 
@@ -153,13 +156,13 @@ pnpm vitest run src/lib/utils.spec.ts --coverage
 
 ## 📖 Команды для различных сценариев
 
-| Команда | Описание |
-|---------|----------|
-| `pnpm vitest run src/lib/utils.spec.ts` | Одинарный запуск всех тестов |
+| Команда                                   | Описание                                |
+| ----------------------------------------- | --------------------------------------- |
+| `pnpm vitest run src/lib/utils.spec.ts`   | Одинарный запуск всех тестов            |
 | `pnpm vitest watch src/lib/utils.spec.ts` | Watch режим (перезапуск при изменениях) |
-| `pnpm vitest run --reporter=verbose` | Подробный вывод всех тестов |
-| `pnpm vitest run --reporter=json` | JSON вывод для CI/CD |
-| `pnpm test:unit` | Запустить все unit-тесты проекта |
+| `pnpm vitest run --reporter=verbose`      | Подробный вывод всех тестов             |
+| `pnpm vitest run --reporter=json`         | JSON вывод для CI/CD                    |
+| `pnpm test:unit`                          | Запустить все unit-тесты проекта        |
 
 ---
 
@@ -188,7 +191,7 @@ pnpm vitest run src/lib/utils.spec.ts --coverage
 ```
 Функции:        100% (4/4)
 ├── cn()        ✅
-├── currencyData ✅  
+├── currencyData ✅
 ├── localStorageKeys ✅
 └── initialCurrency ✅
 
@@ -240,6 +243,7 @@ pnpm vitest run src/**/*.svelte.spec.ts --browser
 ### Проблема: "Cannot find module 'clsx'"
 
 **Решение:** Установите зависимости
+
 ```bash
 pnpm install
 ```
@@ -247,6 +251,7 @@ pnpm install
 ### Проблема: "ENOENT: no such file" при запуске
 
 **Решение:** Убедитесь что находитесь в папке `frontend/`
+
 ```bash
 cd frontend
 pnpm vitest run src/lib/utils.spec.ts

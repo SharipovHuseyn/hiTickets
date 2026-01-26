@@ -19,10 +19,7 @@ export interface CalendarStats {
  * @param stats - статистика цен (для расчета категорий)
  * @returns массив DayPrice для отображения в календаре
  */
-export function transformCalendarPrices(
-	data: CalendarPrice[],
-	stats: CalendarStats
-): DayPrice[] {
+export function transformCalendarPrices(data: CalendarPrice[], stats: CalendarStats): DayPrice[] {
 	if (!data || data.length === 0) {
 		return [];
 	}
@@ -31,18 +28,20 @@ export function transformCalendarPrices(
 
 	// Найти самый быстрый перелет (минимальная длительность)
 	const itemsWithDuration = data.filter((item) => item.duration !== undefined && item.duration > 0);
-	const fastestItem = itemsWithDuration.length > 0
-		? itemsWithDuration.reduce((fastest, current) =>
-				current.duration! < fastest.duration! ? current : fastest
-			)
-		: null;
+	const fastestItem =
+		itemsWithDuration.length > 0
+			? itemsWithDuration.reduce((fastest, current) =>
+					current.duration! < fastest.duration! ? current : fastest
+				)
+			: null;
 
 	// Если нет разброса цен, все "normal" (кроме fastest)
 	if (!minPrice || !maxPrice || minPrice === maxPrice) {
 		return data.map((item) => ({
 			day: new Date(item.date).getDate(),
 			price: item.price,
-			category: (fastestItem && item.date === fastestItem.date) ? 'fastest' : 'normal' as PriceCategory
+			category:
+				fastestItem && item.date === fastestItem.date ? 'fastest' : ('normal' as PriceCategory)
 		}));
 	}
 

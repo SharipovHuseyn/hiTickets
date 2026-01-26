@@ -1,20 +1,20 @@
 /**
  * Универсальный менеджер кеширования для client-side данных
- * 
+ *
  * Использование:
  * ```ts
  * const flightsCache = createCache<FlightData>();
- * 
+ *
  * // Получить с автоматической загрузкой
  * const data = await flightsCache.get('key', async () => {
  *   return await fetchData();
  * });
- * 
+ *
  * // Проверить наличие
  * if (flightsCache.has('key')) {
  *   const cached = flightsCache.get('key');
  * }
- * 
+ *
  * // Очистить
  * flightsCache.clear();
  * flightsCache.delete('key');
@@ -36,13 +36,16 @@ export interface CacheOptions {
 }
 
 /**
- * Создает экземпляр кеша с типизацией
+ * Создает экземпляр кеша с типизацией и request coalescing
  */
 export function createCache<T>(options: CacheOptions = {}) {
 	const { ttl = 5 * 60 * 1000, maxSize = 100 } = options;
-	
+
 	// Используем SvelteMap для автоматической реактивности
 	const cache = new SvelteMap<string, CacheEntry<T>>();
+
+	// Map для отслеживания pending requests (coalescing)
+	const pending = new Map<string, Promise<T>>();
 	/**
 	 * Проверяет валидность записи по TTL
 	 */
@@ -67,9 +70,7 @@ export function createCache<T>(options: CacheOptions = {}) {
 	function enforceMaxSize() {
 		if (cache.size > maxSize) {
 			// Удаляем самые старые записи
-			const entries = Array.from(cache.entries()).sort(
-				(a, b) => a[1].timestamp - b[1].timestamp
-			);
+			const entries = Array.from(cache.entries()).sort((a, b) => a[1].timestamp - b[1].timestamp);
 			const toDelete = entries.slice(0, cache.size - maxSize);
 			toDelete.forEach(([key]) => cache.delete(key));
 		}
@@ -77,29 +78,45 @@ export function createCache<T>(options: CacheOptions = {}) {
 
 	return {
 		/**
-		 * Получает данные из кеша или загружает через fetcher
+		 * Получает данные из кеша или загружает через fetcher с request coalescing
 		 * @param key Ключ кеша
 		 * @param fetcher Функция загрузки данных (вызывается только при отсутствии/устаревании кеша)
 		 */
 		async get(key: string, fetcher?: () => Promise<T>): Promise<T | undefined> {
 			cleanup();
-			
+
 			const entry = cache.get(key);
-			
+
 			// Если есть валидный кеш - возвращаем
 			if (entry && isValid(entry)) {
 				return entry.data;
 			}
-			
+
 			// Если нет fetcher и нет кеша - undefined
 			if (!fetcher) {
 				return undefined;
 			}
-			
-			// Загружаем и кешируем
-			const data = await fetcher();
-			this.set(key, data);
-			return data;
+
+			// Request coalescing: проверяем, есть ли уже pending запрос
+			const inflightRequest = pending.get(key);
+			if (inflightRequest) {
+				// Ждём существующий Promise вместо создания нового запроса
+				return inflightRequest;
+			}
+
+			// Создаём новый запрос и сохраняем в pending
+			const promise = fetcher()
+				.then((data) => {
+					this.set(key, data);
+					return data;
+				})
+				.finally(() => {
+					// Удаляем из pending после завершения (успех или ошибка)
+					pending.delete(key);
+				});
+
+			pending.set(key, promise);
+			return promise;
 		},
 
 		/**

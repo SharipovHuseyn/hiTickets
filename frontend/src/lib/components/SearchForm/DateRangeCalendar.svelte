@@ -38,7 +38,7 @@
 {#if browser}
 	<div
 		class={cn(
-			'py-3.75 mt-1 w-[564px] rounded-sm bg-white px-5 shadow-[0px_8px_24px_0px_rgba(149,157,165,0.2)]',
+			'mt-1 w-[564px] rounded-sm bg-white px-5 py-3.75 shadow-[0px_8px_24px_0px_rgba(149,157,165,0.2)]',
 			className
 		)}
 	>
@@ -54,7 +54,7 @@
 			{#snippet children({ months, weekdays })}
 				<!-- Header с кнопками режима и "Без обратного билета" -->
 				<div class="mb-5 flex items-center justify-between">
-					<div class="p-1.25 flex items-center gap-1 rounded-sm bg-gray-100">
+					<div class="flex items-center gap-1 rounded-sm bg-gray-100 p-1.25">
 						<button
 							type="button"
 							onclick={() => (dateMode = 'exact')}
@@ -86,7 +86,7 @@
 					<button
 						type="button"
 						onclick={handleNoReturn}
-						class="text-accent-blue hover:text-hover-blue text-sm font-normal transition-colors"
+						class="text-sm font-normal text-accent-blue transition-colors hover:text-hover-blue"
 					>
 						Без обратного билета
 					</button>
@@ -95,7 +95,7 @@
 				<!-- Навигация по месяцам -->
 				<RangeCalendar.Header class="mb-4 flex items-center justify-between">
 					<RangeCalendar.PrevButton
-						class="hover:bg-gray-bg/80 bg-gray-bg flex size-8 items-center justify-center rounded-sm text-gray-500 transition-all"
+						class="flex size-8 items-center justify-center rounded-sm bg-gray-bg text-gray-500 transition-all hover:bg-gray-bg/80"
 					>
 						<svg
 							width="6"
@@ -117,7 +117,7 @@
 					<RangeCalendar.Heading class="text-base font-medium text-black" />
 
 					<RangeCalendar.NextButton
-						class="hover:bg-gray-bg/80 bg-gray-bg flex size-8 items-center justify-center rounded-sm text-gray-500 transition-all"
+						class="flex size-8 items-center justify-center rounded-sm bg-gray-bg text-gray-500 transition-all hover:bg-gray-bg/80"
 					>
 						<svg
 							width="6"
@@ -173,7 +173,7 @@
 														'data-highlighted:bg-[#E8F4FF]',
 														'data-selection-start:bg-accent-blue data-selection-start:font-semibold data-selection-start:text-white',
 														'data-selection-end:bg-accent-blue data-selection-end:font-semibold data-selection-end:text-white',
-														'data-today:ring-accent-blue data-today:ring-1 data-today:ring-inset'
+														'data-today:ring-1 data-today:ring-accent-blue data-today:ring-inset'
 													)}
 												>
 													{date.day}

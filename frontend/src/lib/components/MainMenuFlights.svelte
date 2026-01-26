@@ -40,15 +40,15 @@
 
 <div
 	class={cn(
-		'z-100 bg-menu-root-bg fixed inset-0 max-h-screen overflow-y-auto border-t border-t-gray-200 px-4 pb-4 pt-[86px]',
-		'desktop:absolute desktop:top-24 tablet:pt-[95px] desktop:py-3.75 desktop:inset-auto desktop:right-0 desktop:left-0'
+		'fixed inset-0 z-100 max-h-screen overflow-y-auto border-t border-t-gray-200 bg-menu-root-bg px-4 pt-[86px] pb-4',
+		'tablet:pt-[95px] desktop:absolute desktop:inset-auto desktop:top-24 desktop:right-0 desktop:left-0 desktop:py-3.75'
 	)}
 	in:slide={{ duration: 300, easing: quintOut, axis: 'y' }}
 >
 	<Section.Root>
-		<div class="gap-3.75 desktop:grid-cols-[3fr_1fr] grid grid-cols-1">
+		<div class="grid grid-cols-1 gap-3.75 desktop:grid-cols-[3fr_1fr]">
 			<div
-				class="bg-menu-section-bg rounded-default p-6.25 desktop:grid-cols-4 tablet:gap-8 gap-3.75 grid grid-cols-1"
+				class="grid grid-cols-1 gap-3.75 rounded-default bg-menu-section-bg p-6.25 tablet:gap-8 desktop:grid-cols-4"
 			>
 				{#each mainMenuData as data}
 					{#if data.title === 'Полезное' || data.title === 'Авиабилеты'}
@@ -56,7 +56,7 @@
 					{/if}
 				{/each}
 				<div
-					class="tablet:flex-row desktop:flex-col tablet:gap-5 gap-3.75 flex flex-col justify-between"
+					class="flex flex-col justify-between gap-3.75 tablet:flex-row tablet:gap-5 desktop:flex-col"
 				>
 					{#each mainMenuData as data}
 						{#if data.title === 'Отели' || data.title === 'Автобусы'}
@@ -66,7 +66,7 @@
 					{/each}
 				</div>
 				<div
-					class="tablet:flex-row desktop:flex-col tablet:gap-5 gap-3.75 flex flex-col justify-between"
+					class="flex flex-col justify-between gap-3.75 tablet:flex-row tablet:gap-5 desktop:flex-col"
 				>
 					{#each mainMenuData as data}
 						{#if data.title === 'Ж/Д билеты' || data.title === 'Как добраться?'}
@@ -76,8 +76,8 @@
 					{/each}
 				</div>
 			</div>
-			<div class="gap-3.75 grid h-full grid-rows-2">
-				<div class="bg-menu-section-bg rounded-default flex flex-col justify-between p-5">
+			<div class="grid h-full grid-rows-2 gap-3.75">
+				<div class="flex flex-col justify-between rounded-default bg-menu-section-bg p-5">
 					<span class="text-lg font-medium">Будьте в курсе всех новостей!</span>
 					<InputEmail bind:value={emailValue} />
 					<div class="flex gap-5">
@@ -102,10 +102,10 @@
 					href="https://telegram.org"
 					target="_blank"
 					rel="noopener noreferrer"
-					class="bg-accent-blue rounded-default flex cursor-pointer flex-col items-start justify-between p-5"
+					class="flex cursor-pointer flex-col items-start justify-between rounded-default bg-accent-blue p-5"
 				>
 					<IconTelegramHuge />
-					<div class="gap-2.75 flex flex-col text-left text-white">
+					<div class="flex flex-col gap-2.75 text-left text-white">
 						<span class="text-22 font-medium">Нужна помощь?</span>
 						<span class="text-13">Просто напишите нам в телеграмм</span>
 					</div>
@@ -119,28 +119,28 @@
 	<div class={cn('flex flex-col gap-5', className)}>
 		{@render imgCard(menu.title, menu.image.url, menu.image.alt)}
 		{#if opened[menu.title] && !tablet.current}
-			<ul class="gap-4.5 tablet:grid-cols-3 tablet:gap-5.25 desktop:grid-cols-1 grid grid-cols-1">
+			<ul class="grid grid-cols-1 gap-4.5 tablet:grid-cols-3 tablet:gap-5.25 desktop:grid-cols-1">
 				{#each menu.items as item}
 					<li
-						class="tablet:h-[59px] desktop:h-fit tablet:items-center tablet:justify-start desktop:border-none flex h-14 items-center border-b border-b-gray-200"
+						class="flex h-14 items-center border-b border-b-gray-200 tablet:h-[59px] tablet:items-center tablet:justify-start desktop:h-fit desktop:border-none"
 					>
 						<a
 							href={item.url}
-							class="text-menu-text-variable font-normal"
+							class="font-normal text-menu-text-variable"
 							onclick={() => (modalWindowsState.mainMenu.show = false)}>{item.name}</a
 						>
 					</li>
 				{/each}
 			</ul>
 		{:else if tablet.current}
-			<ul class="gap-4.5 tablet:grid-cols-3 tablet:gap-5.25 desktop:grid-cols-1 grid grid-cols-1">
+			<ul class="grid grid-cols-1 gap-4.5 tablet:grid-cols-3 tablet:gap-5.25 desktop:grid-cols-1">
 				{#each menu.items as item}
 					<li
-						class="tablet:h-[59px] desktop:h-fit tablet:items-center tablet:justify-start desktop:border-none flex h-14 items-center border-b border-b-gray-200"
+						class="flex h-14 items-center border-b border-b-gray-200 tablet:h-[59px] tablet:items-center tablet:justify-start desktop:h-fit desktop:border-none"
 					>
 						<a
 							href={item.url}
-							class="text-menu-text-variable font-normal"
+							class="font-normal text-menu-text-variable"
 							onclick={() => (modalWindowsState.mainMenu.show = false)}>{item.name}</a
 						>
 					</li>
@@ -152,14 +152,14 @@
 
 {#snippet imgCard(title: string, imgUrl: string, imgAlt: string)}
 	<button
-		class="rounded-default h-15 tablet:h-[76px] tablet:px-0 tablet:justify-center relative flex items-center justify-between overflow-hidden px-7"
+		class="relative flex h-15 items-center justify-between overflow-hidden rounded-default px-7 tablet:h-[76px] tablet:justify-center tablet:px-0"
 		aria-label={title}
 		onclick={() => toggle(title)}
 	>
 		<span class="z-10 text-base font-medium text-white">{title}</span>
 		<IconChevronDown
 			class={cn(
-				'tablet:hidden z-10 text-white transition-transform',
+				'z-10 text-white transition-transform tablet:hidden',
 				opened[title] && 'rotate-180'
 			)}
 		/>

@@ -26,7 +26,7 @@
 	{@const { type, children, className, ...buttonProps } = props as ButtonProps}
 	<button
 		class={cn(
-			'border-accent-blue rounded-default text-accent-blue hover:bg-hover-blue active:bg-active-blue active:border-active-blue h-13 tablet:h-14 desktop:h-10 flex items-center justify-center border px-[18px] text-sm font-normal transition-all hover:text-white active:text-white',
+			'flex h-13 items-center justify-center rounded-default border border-accent-blue px-[18px] text-sm font-normal text-accent-blue transition-all hover:bg-hover-blue hover:text-white active:border-active-blue active:bg-active-blue active:text-white tablet:h-14 desktop:h-10',
 			className
 		)}
 		{...buttonProps}
@@ -38,7 +38,7 @@
 	<a
 		{...linkProps}
 		class={cn(
-			'border-accent-blue rounded-default text-accent-blue hover:bg-hover-blue active:bg-active-blue active:border-active-blue flex h-10 items-center justify-center border px-[18px] text-sm font-normal transition-all hover:text-white active:text-white',
+			'flex h-10 items-center justify-center rounded-default border border-accent-blue px-[18px] text-sm font-normal text-accent-blue transition-all hover:bg-hover-blue hover:text-white active:border-active-blue active:bg-active-blue active:text-white',
 			className
 		)}
 	>

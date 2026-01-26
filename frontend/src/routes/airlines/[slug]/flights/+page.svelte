@@ -28,13 +28,13 @@
 		<Section.Root class="mb-7.5">
 			<Section.NavGroup menuItems={anchorsButtons.airlines} />
 			<Section.TitleGroup title={`Билеты на самолеты ${data.airline?.name}`} />
-			<p class="p3 max-w-2/3 mt-5 mx-auto text-center">
+			<p class="p3 mx-auto mt-5 max-w-2/3 text-center">
 				Выбирайте авиабилеты {data.airline?.name} онлайн — прямые рейсы и маршруты с пересадками доступны
 				ниже. Сравните цены, время в пути и выберите оптимальный вариант перелёта без комиссии. При необходимости
 				вы можете оформить покупку билетов на официальном сайте {data.airline?.name} на русском языке
 				или связаться с поддержкой по контактам ниже.
 			</p>
-			<div class="flex justify-center gap-2.5 mt-5">
+			<div class="mt-5 flex justify-center gap-2.5">
 				{#each [{ label: 'Прямой рейс', id: 'direct-flight' }, { label: 'С пересадкой', id: 'with-stop' }] as item}
 					<BaseButton
 						type="button"
@@ -48,41 +48,41 @@
 		<Section.Root>
 			<div>
 				<ul class="mb-3">
-				<li>
-					<div class="p-7.5 rounded-default flex bg-white">
-						<div class="w-1/7 flex flex-col">
-							<span>ЛОГО</span>
-							<div class="text-sm">
-								<span class="font-medium">EasyJet</span>
-								<span class="text-gray-500">U2</span>
+					<li>
+						<div class="flex rounded-default bg-white p-7.5">
+							<div class="flex w-1/7 flex-col">
+								<span>ЛОГО</span>
+								<div class="text-sm">
+									<span class="font-medium">EasyJet</span>
+									<span class="text-gray-500">U2</span>
+								</div>
+							</div>
+							<div class="me-10 flex grow flex-col">
+								<div class="flex justify-between border-b border-b-gray-82/20 text-29 font-medium">
+									<span>19:15</span>
+									<span>8:30</span>
+								</div>
+								<div class="flex justify-between text-gray-500">
+									<span>19 мая, ср</span>
+									<span>20 мая, чт</span>
+								</div>
+								<div class="flex justify-between text-gray-500">
+									<span>Москва, Шереметьево</span>
+									<span>Пхукет, Пхукет</span>
+								</div>
+							</div>
+							<div class="flex w-2/7 flex-col items-end border-l border-l-gray-82/20">
+								<div><span class="text-28 font-medium">от 21 135 ₽</span></div>
+								<div class="flex items-end gap-2">
+									<InfoButton />
+									<SearchTicketsButton className="h-[37px] tablet:h-12.5 desktop:h-12.5"
+										>Найти билеты</SearchTicketsButton
+									>
+								</div>
 							</div>
 						</div>
-						<div class="me-10 flex grow flex-col">
-							<div class="text-29 border-b-gray-82/20 flex justify-between border-b font-medium">
-								<span>19:15</span>
-								<span>8:30</span>
-							</div>
-							<div class="flex justify-between text-gray-500">
-								<span>19 мая, ср</span>
-								<span>20 мая, чт</span>
-							</div>
-							<div class="flex justify-between text-gray-500">
-								<span>Москва, Шереметьево</span>
-								<span>Пхукет, Пхукет</span>
-							</div>
-						</div>
-						<div class="border-l-gray-82/20 w-2/7 flex flex-col items-end border-l">
-							<div><span class="text-28 font-medium">от 21 135 ₽</span></div>
-							<div class="flex items-end gap-2">
-								<InfoButton />
-								<SearchTicketsButton className="h-[37px] tablet:h-12.5 desktop:h-12.5"
-									>Найти билеты</SearchTicketsButton
-								>
-							</div>
-						</div>
-					</div>
-				</li>
-			</ul>
+					</li>
+				</ul>
 			</div>
 		</Section.Root>
 		<Section.Root>

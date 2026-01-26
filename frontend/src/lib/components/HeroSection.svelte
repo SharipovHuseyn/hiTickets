@@ -38,13 +38,13 @@
 
 <section
 	class={cn(
-		'desktop:max-w-[1200px] rounded-b-default relative mx-auto flex w-full px-4',
+		'relative mx-auto flex w-full rounded-b-default px-4 desktop:max-w-[1200px]',
 		className
 	)}
 >
 	<div class="my-10 flex h-full flex-col justify-between">
 		<div class="mb-7.5 text-white">
-			<h1 class="tablet:text-[50px] mb-[15px] text-[26px] font-semibold">
+			<h1 class="mb-[15px] text-[26px] font-semibold tablet:text-[50px]">
 				Популярные направления для авиаперелётов
 			</h1>
 			<p>
@@ -55,11 +55,11 @@
 		<SearchFormDesktop />
 
 		<!-- benefits -->
-		<div class="overflow-x-auto max-w-screen -mx-4 px-4">
-			<div class="tablet:gap-12.5 mt-12 flex gap-7 text-white">
+		<div class="-mx-4 max-w-screen overflow-x-auto px-4">
+			<div class="mt-12 flex gap-7 text-white tablet:gap-12.5">
 				<div class="flex gap-4">
 					<IconShield />
-					<div class="w-50 flex flex-col">
+					<div class="flex w-50 flex-col">
 						<h6 class="text-base">Безопасная оплата</h6>
 						<p class="text-[10px]">
 							Оплатите билет любой картой (VISA, MasterCard, МИР, UnionPay и др.)
@@ -68,14 +68,14 @@
 				</div>
 				<div class="flex gap-4">
 					<IconWallet />
-					<div class="w-50 flex flex-col">
+					<div class="flex w-50 flex-col">
 						<h6 class="text-base">Найдётся все!</h6>
 						<p class="text-[10px]">Один поиск — 2000+ предложений от всех авиакомпаний</p>
 					</div>
 				</div>
 				<div class="flex gap-4">
 					<IconQuestionBubbles />
-					<div class="w-50 flex flex-col">
+					<div class="flex w-50 flex-col">
 						<h6 class="text-base">Гарантия лучшей цены</h6>
 						<p class="text-[10px]">Мы предлагаем авиабилеты от 764 агенств</p>
 					</div>

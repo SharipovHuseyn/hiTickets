@@ -2,7 +2,7 @@
 
 /**
  * Получить значение cookie по имени (client-side)
- * 
+ *
  * @param name - Имя cookie
  * @returns Значение cookie или null
  */
@@ -24,7 +24,7 @@ export function getCookie(name: string): string | null {
 
 /**
  * Получить IATA код пользователя из cookie
- * 
+ *
  * @returns IATA код или null
  */
 export function getUserGeoFromCookie(): string | null {
@@ -33,7 +33,7 @@ export function getUserGeoFromCookie(): string | null {
 
 /**
  * Получить полную информацию о геолокации из cookie
- * 
+ *
  * @returns Объект с геоданными или null
  */
 export function getUserGeoFullFromCookie(): {

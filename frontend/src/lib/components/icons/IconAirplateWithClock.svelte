@@ -1,10 +1,10 @@
 <script lang="ts">
-	let {width = 45, height = 45, ...restProps} = $props();
+	let { width = 45, height = 45, ...restProps } = $props();
 </script>
 
 <svg
-	width="{width}"
-	height="{height}"
+	{width}
+	{height}
 	viewBox="0 0 45 45"
 	fill="none"
 	xmlns="http://www.w3.org/2000/svg"

@@ -25,11 +25,7 @@ describe('lib/helpers.ts', () => {
 
 	const emptyData: typeof testData = [];
 
-	const dataWithoutName = [
-		{ code: 'MOW' },
-		{ code: 'GZT' },
-		{ code: 'IST' }
-	] as any;
+	const dataWithoutName = [{ code: 'MOW' }, { code: 'GZT' }, { code: 'IST' }] as any;
 
 	// ============================================
 	// ТЕСТЫ filterAndSearch()
@@ -225,9 +221,7 @@ describe('lib/helpers.ts', () => {
 			expect(filtered.length).toBe(4);
 
 			// Потом добавляем поиск
-			const final = filtered.filter((item) =>
-				item.name.toLowerCase().includes('ингапур')
-			);
+			const final = filtered.filter((item) => item.name.toLowerCase().includes('ингапур'));
 			expect(final.length).toBe(1);
 		});
 

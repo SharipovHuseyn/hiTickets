@@ -108,16 +108,16 @@
 				{#if cityInboundData.directRoutes.length === 0}
 					<p class="mb-3 text-center text-gray-500">Данные о прямых рейсах загружаются...</p>
 				{:else}
-					<div class="desktop:grid-cols-5 tablet:grid-cols-2 mb-5 grid w-full grid-cols-1 gap-4">
+					<div class="mb-5 grid w-full grid-cols-1 gap-4 tablet:grid-cols-2 desktop:grid-cols-5">
 						<!-- limit visible quantity to 15 (5x3 grid) -->
 						{#each cityInboundData.directRoutes.slice(0, visibleCountCities) as route (route.airportCode)}
 							<div
-								class="rounded-default hover:border-accent-blue transition-default px-7.5 desktop:px-[23px] desktop:py-[17px] flex flex-col items-start justify-between gap-0.5 border border-gray-200 py-5"
+								class="transition-default flex flex-col items-start justify-between gap-0.5 rounded-default border border-gray-200 px-7.5 py-5 hover:border-accent-blue desktop:px-[23px] desktop:py-[17px]"
 							>
-								<p class="text-lg tablet:text-xl desktop:text-lg font-medium">
+								<p class="text-lg font-medium tablet:text-xl desktop:text-lg">
 									{route.cityName || route.airportCode}
 								</p>
-								<p class="text-accent-blue text-lg desktop:text-base">
+								<p class="text-lg text-accent-blue desktop:text-base">
 									от {route.minPrice.toLocaleString('ru-RU')} ₽
 								</p>
 							</div>

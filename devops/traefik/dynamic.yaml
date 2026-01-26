@@ -1,0 +1,13 @@
+# Traefik dynamic configuration
+# This file defines middlewares that can be applied to services
+
+http:
+  middlewares:
+    # Cache headers middleware for API responses
+    # Applied to frontend and backend services that serve cached data
+    cache-headers:
+      headers:
+        customResponseHeaders:
+          # Allow CDN/proxy caching based on Cache-Control from upstream
+          # This middleware doesn't override existing headers, it ensures they're preserved
+          X-Cache-Status: "HIT-FROM-TRAEFIK"

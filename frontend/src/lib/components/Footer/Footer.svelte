@@ -63,14 +63,14 @@
 </script>
 
 <footer
-	class="bg-footer-bg dark:
-	tablet:px-4.75 tablet:pt-4.75
-	desktop:px-0 desktop:pt-12.25 desktop:pb-10.25
-	flex flex-col gap-2.5 px-4 pb-0 pt-4"
+	class="dark: flex
+	flex-col gap-2.5
+	bg-footer-bg px-4 pt-4
+	pb-0 tablet:px-4.75 tablet:pt-4.75 desktop:px-0 desktop:pt-12.25 desktop:pb-10.25"
 >
 	<Section.Root>
 		<div
-			class="desktop:p-7.5 desktop:bg-footer-section-bg rounded-default desktop:flex-row desktop:gap-0 flex flex-col justify-between gap-2.5"
+			class="flex flex-col justify-between gap-2.5 rounded-default desktop:flex-row desktop:gap-0 desktop:bg-footer-section-bg desktop:p-7.5"
 		>
 			{#each fullMenu as menu}
 				{@render menuListTransformer(menu.title, menu.items)}
@@ -80,16 +80,14 @@
 
 	<!-- SUBSCRIBE TO NEWS -->
 	<Section.Root className="flex flex-col-reverse gap-2.5 desktop:flex-row-reverse desktop:gap-2">
-		<div class="bg-footer-section-bg rounded-default tablet:p-7.5 desktop:basis-2/5 p-5">
-			<h2 class="tablet:mb-[17px] desktop:mb-3 mb-3.5 text-white">
-				Будьте в курсе всех новостей!
-			</h2>
+		<div class="rounded-default bg-footer-section-bg p-5 tablet:p-7.5 desktop:basis-2/5">
+			<h2 class="mb-3.5 text-white tablet:mb-[17px] desktop:mb-3">Будьте в курсе всех новостей!</h2>
 			<div
-				class="tablet:flex-row gap-18 desktop:flex-col flex flex-col items-center justify-between"
+				class="flex flex-col items-center justify-between gap-18 tablet:flex-row desktop:flex-col"
 			>
 				<form action="" method="post" class="relative w-full">
 					<input
-						class="rounded-default w-fulls h-[59px] w-full py-[7px] pe-20 ps-[27px] text-black"
+						class="w-fulls h-[59px] w-full rounded-default py-[7px] ps-[27px] pe-20 text-black"
 						type="email"
 						name="email"
 						id="email"
@@ -97,12 +95,12 @@
 					/>
 					<button
 						type="submit"
-						class="bg-accent-blue absolute right-[7px] top-1/2 flex h-[45px] w-[61px] -translate-y-1/2 items-center justify-center rounded-sm"
+						class="absolute top-1/2 right-[7px] flex h-[45px] w-[61px] -translate-y-1/2 items-center justify-center rounded-sm bg-accent-blue"
 						><IconArrowTopRight color="white" /></button
 					>
 				</form>
 				<!-- icons -->
-				<div class="tablet:self-center desktop:self-start flex basis-auto gap-5 self-start">
+				<div class="flex basis-auto gap-5 self-start tablet:self-center desktop:self-start">
 					<IconTelegramBig />
 					<IconVK />
 					<IconDzen />
@@ -110,9 +108,9 @@
 			</div>
 		</div>
 		<!-- IMPORTANT -->
-		<div class="bg-footer-section-bg tablet:p-7.5 desktop:basis-3/5 rounded-[13px] p-5">
+		<div class="rounded-[13px] bg-footer-section-bg p-5 tablet:p-7.5 desktop:basis-3/5">
 			<h2 class="mb-4 inline-flex items-center gap-[11px] text-white"><IconInfoBubble /> Важно</h2>
-			<p class="desktop:text-sm text-[13px] leading-5 text-white">
+			<p class="text-[13px] leading-5 text-white desktop:text-sm">
 				Сервис не осуществляет продажу билетов и не является перевозчиком или туроператором. Вся
 				информация на сайте предоставляется исключительно в ознакомительных целях и не является
 				публичной офертой. <br /><br />Мы сотрудничаем с официальными партнёрами и агрегаторами,
@@ -124,10 +122,10 @@
 	<!-- LOGO -->
 	<Section.Root>
 		<div
-			class="bg-footer-section-bg tablet:px-8.75 tablet:py-6 tablet:flex tablet:items-center tablet:justify-between rounded-[13px] p-5"
+			class="rounded-[13px] bg-footer-section-bg p-5 tablet:flex tablet:items-center tablet:justify-between tablet:px-8.75 tablet:py-6"
 		>
-			<h2 class="tablet:mb-0 mb-5 text-white">LOGO</h2>
-			<div class="tablet:flex-row tablet:gap-8 flex flex-col gap-4">
+			<h2 class="mb-5 text-white tablet:mb-0">LOGO</h2>
+			<div class="flex flex-col gap-4 tablet:flex-row tablet:gap-8">
 				<a
 					href="/"
 					class="flex items-center gap-3 text-lg font-normal text-white"
@@ -144,14 +142,14 @@
 	<!-- copyright -->
 	<Section.Root className="flex flex-col tablet:block">
 		<div class="mb-7.5 tablet:mb-8.75 desktop:mb-0">
-			<p class="tablet:text-[15px] desktop:text-sm text-xs dark:text-white">
+			<p class="text-xs tablet:text-[15px] desktop:text-sm dark:text-white">
 				© 2019-2025 Gettrip. При цитировании материалов gettrip.com ссылка на сайт обязательна.
 				Используя данный веб-сайт, Вы соглашаетесь с тем, что мы сохраняем и используем cookies на
 				Вашем устройстве. Политика cookies.
 			</p>
 		</div>
 		<!-- rules -->
-		<div class="desktop:flex-row flex flex-col">
+		<div class="flex flex-col desktop:flex-row">
 			{@render linksToDocs('Политика конфиденциальности', '/')}
 			{@render linksToDocs('Правила использования', '/')}
 		</div>
@@ -162,12 +160,12 @@
 	<a
 		{href}
 		aria-label={title}
-		class="desktop:border-none -mx-4 inline-flex cursor-pointer items-center justify-center gap-2.5 border-y border-y-white/30 p-[19px] text-white"
+		class="-mx-4 inline-flex cursor-pointer items-center justify-center gap-2.5 border-y border-y-white/30 p-[19px] text-white desktop:border-none"
 	>
 		{title}
 		<IconArrowTopRight
 			color="var(--color-white)"
-			class="desktop:h-[15px] desktop:w-[15px] h-[27px] w-[27px]"
+			class="h-[27px] w-[27px] desktop:h-[15px] desktop:w-[15px]"
 		/>
 	</a>
 {/snippet}
@@ -184,7 +182,7 @@
 	{/snippet}
 
 	<!-- desktop version -->
-	<div class="desktop:block hidden">
+	<div class="hidden desktop:block">
 		<h6 class="mb-5 dark:text-white">{title}</h6>
 		<nav>
 			<ol class={`space-y-4.5 ${items.length > 5 ? 'grid grid-cols-2' : ''}`}>
@@ -200,7 +198,7 @@
 	<!-- mobile version -->
 	<div
 		class={cn(
-			'transition-default bg-footer-section-bg desktop:hidden rounded-default flex min-h-16 flex-col justify-center px-5 py-3',
+			'transition-default flex min-h-16 flex-col justify-center rounded-default bg-footer-section-bg px-5 py-3 desktop:hidden',
 			isItemSelected && 'bg-footer-accordion-active-bg'
 		)}
 	>
@@ -220,7 +218,7 @@
 		{#if selectedMenuItem === title}
 			<nav>
 				<ol
-					class="tablet:gap-16.25 tablet:flex-wrap tablet:flex-row flex flex-col"
+					class="flex flex-col tablet:flex-row tablet:flex-wrap tablet:gap-16.25"
 					transition:slide={{ delay: 250, duration: 300, easing: quintOut }}
 				>
 					{#each items as item}

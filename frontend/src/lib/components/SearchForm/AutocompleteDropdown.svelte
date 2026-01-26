@@ -13,13 +13,7 @@
 		class?: string;
 	}
 
-	let {
-		results,
-		query,
-		selectedIndex,
-		onselect,
-		class: className = ''
-	}: Props = $props();
+	let { results, query, selectedIndex, onselect, class: className = '' }: Props = $props();
 
 	// Группируем результаты с учетом вложенных аэропортов
 	const groupedResults = $derived.by(() => {
@@ -58,7 +52,7 @@
 
 <div
 	class={cn(
-		'absolute left-0 right-0 top-full z-[9999] mt-1 lg:w-[380px] overflow-hidden rounded-sm bg-white shadow-[0px_8px_24px_0px_rgba(149,157,165,0.2)]',
+		'absolute top-full right-0 left-0 z-[9999] mt-1 overflow-hidden rounded-sm bg-white shadow-[0px_8px_24px_0px_rgba(149,157,165,0.2)] lg:w-[380px]',
 		className
 	)}
 >
@@ -67,7 +61,7 @@
 		<div class="flex h-[88px] items-center gap-[13px] px-5 py-[17px]">
 			<IconMagnifier class="size-6 shrink-0" />
 			<div class="flex flex-col gap-[3px]">
-				<p class="text-lg font-medium leading-normal text-black">Мы ничего не нашли</p>
+				<p class="text-lg leading-normal font-medium text-black">Мы ничего не нашли</p>
 				<p class="p4 text-gray-400">Проверьте корректность введённого текста</p>
 			</div>
 		</div>

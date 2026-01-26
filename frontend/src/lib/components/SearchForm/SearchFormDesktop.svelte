@@ -222,14 +222,14 @@
 <div class={cn('relative w-full', className)}>
 	<!-- Main Search Form -->
 	<div
-		class="bg-white/17 rounded-default tablet:p-5 w-full border border-gray-400 p-2.5 backdrop-blur-[3px]"
+		class="w-full rounded-default border border-gray-400 bg-white/17 p-2.5 backdrop-blur-[3px] tablet:p-5"
 	>
-		<div class="desktop:flex-row flex w-full flex-col items-center gap-2">
+		<div class="flex w-full flex-col items-center gap-2 desktop:flex-row">
 			<!-- From/To Section -->
-			<div class="tablet:flex-row tablet:gap-2 relative flex w-full flex-col items-center gap-0">
+			<div class="relative flex w-full flex-col items-center gap-0 tablet:flex-row tablet:gap-2">
 				<!-- Departure From Input Wrapper -->
 				<div
-					class="tablet:border-none relative w-full border-b border-b-gray-200"
+					class="relative w-full border-b border-b-gray-200 tablet:border-none"
 					use:clickOutside={() => {
 						if (activeField === 'from') {
 							activeField = null;
@@ -287,14 +287,14 @@
 				<button
 					type="button"
 					onclick={swapCities}
-					class="tablet:left-1/2 tablet:-translate-x-1/2 absolute right-2 top-1/2 flex size-[30px] -translate-y-1/2 items-center justify-center rounded-full transition-all hover:opacity-90 active:opacity-80"
+					class="absolute top-1/2 right-2 flex size-[30px] -translate-y-1/2 items-center justify-center rounded-full transition-all hover:opacity-90 active:opacity-80 tablet:left-1/2 tablet:-translate-x-1/2"
 					aria-label="Поменять пункты прибытия и отправления местами"
 				>
 					<SwithCircleHorizontalArrows aria-hidden="true" />
 				</button>
 			</div>
 
-			<div class="tablet:flex-row flex w-full flex-col gap-2">
+			<div class="flex w-full flex-col gap-2 tablet:flex-row">
 				<!-- Dates Section with Calendar Wrapper -->
 				<div
 					class="relative w-full min-w-0 tablet:flex-1"
@@ -333,49 +333,51 @@
 							onValueChange={handleCalendarChange}
 							onNoReturnClick={handleNoReturn}
 							class={cn(
-								'z-9999 absolute top-full',
+								'absolute top-full z-9999',
 								calendarInitiator === 'return' ? '-right-17 translate-x-1/2' : 'left-0'
 							)}
 						/>
 					{/if}
 				</div>
 
-				<div class="flex flex-col tablet:flex-row gap-2 tablet:flex-1">
-				<!-- Passengers Section -->
-				<div
-					class="relative w-full"
-					use:clickOutside={() => {
-						if (showPassengerSelector) {
-							showPassengerSelector = false;
-						}
-					}}
-				>
-					<PassengerSelector
-						passengers={searchFormState.passengers}
-						cabinClass={searchFormState.cabinClass === 'economy' ? 'Эконом класс' : 'Бизнес класс'}
-						onOpen={handleOpenPassengerSelector}
-						visible={showPassengerSelector}
-					/>
-
-					<!-- Passenger Selector Dropdown -->
-					{#if showPassengerSelector}
-						<PassengerSelectorDropdown
-							bind:adults={searchFormState.adults}
-							bind:children={searchFormState.children}
-							bind:infants={searchFormState.infants}
-							bind:cabinClass={searchFormState.cabinClass}
-							class="z-9999 absolute left-0 top-full mt-1"
+				<div class="flex flex-col gap-2 tablet:flex-1 tablet:flex-row">
+					<!-- Passengers Section -->
+					<div
+						class="relative w-full"
+						use:clickOutside={() => {
+							if (showPassengerSelector) {
+								showPassengerSelector = false;
+							}
+						}}
+					>
+						<PassengerSelector
+							passengers={searchFormState.passengers}
+							cabinClass={searchFormState.cabinClass === 'economy'
+								? 'Эконом класс'
+								: 'Бизнес класс'}
+							onOpen={handleOpenPassengerSelector}
+							visible={showPassengerSelector}
 						/>
-					{/if}
-				</div>
 
-				<!-- Search Button -->
-				<button
-					onclick={handleSearch}
-					class="bg-accent-blue hover:bg-hover-blue active:bg-active-blue border-accent-blue tablet:w-fit flex w-full cursor-pointer items-center justify-center whitespace-nowrap rounded-sm border px-5 py-[21px] text-base font-medium leading-[1.4] text-white transition-all"
-				>
-					Найти билеты
-				</button>
+						<!-- Passenger Selector Dropdown -->
+						{#if showPassengerSelector}
+							<PassengerSelectorDropdown
+								bind:adults={searchFormState.adults}
+								bind:children={searchFormState.children}
+								bind:infants={searchFormState.infants}
+								bind:cabinClass={searchFormState.cabinClass}
+								class="absolute top-full left-0 z-9999 mt-1"
+							/>
+						{/if}
+					</div>
+
+					<!-- Search Button -->
+					<button
+						onclick={handleSearch}
+						class="flex w-full cursor-pointer items-center justify-center rounded-sm border border-accent-blue bg-accent-blue px-5 py-[21px] text-base leading-[1.4] font-medium whitespace-nowrap text-white transition-all hover:bg-hover-blue active:bg-active-blue tablet:w-fit"
+					>
+						Найти билеты
+					</button>
 				</div>
 			</div>
 		</div>
@@ -383,14 +385,14 @@
 
 	<div class="mt-5 flex w-full items-center justify-between">
 		<!-- Popular Routes -->
-		<div class="tablet:flex hidden items-center gap-[11px]">
-			<p class="text-base font-medium leading-[1.2] text-white">Часто ищут</p>
+		<div class="hidden items-center gap-[11px] tablet:flex">
+			<p class="text-base leading-[1.2] font-medium text-white">Часто ищут</p>
 			<div class="flex items-center gap-2">
 				{#each popularRoutes as route}
 					<button
 						type="button"
 						onclick={() => handlePopularRouteClick(route.label)}
-						class="rounded-full border border-white/20 px-2.5 py-1 text-sm font-normal leading-[22px] text-white transition-all hover:border-white/40 hover:bg-white/10"
+						class="rounded-full border border-white/20 px-2.5 py-1 text-sm leading-[22px] font-normal text-white transition-all hover:border-white/40 hover:bg-white/10"
 					>
 						{route.label}
 					</button>

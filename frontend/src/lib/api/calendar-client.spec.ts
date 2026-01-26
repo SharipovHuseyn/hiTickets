@@ -252,7 +252,13 @@ describe('calendar-client', () => {
 				json: async () => ({
 					success: true,
 					data: [],
-					stats: { minPrice: null, maxPrice: null, avgPrice: null, daysWithPrices: 0, groupBy: 'departure_at' }
+					stats: {
+						minPrice: null,
+						maxPrice: null,
+						avgPrice: null,
+						daysWithPrices: 0,
+						groupBy: 'departure_at'
+					}
 				})
 			});
 
@@ -273,7 +279,13 @@ describe('calendar-client', () => {
 				json: async () => ({
 					success: true,
 					data: [],
-					stats: { minPrice: null, maxPrice: null, avgPrice: null, daysWithPrices: 0, groupBy: 'departure_at' }
+					stats: {
+						minPrice: null,
+						maxPrice: null,
+						avgPrice: null,
+						daysWithPrices: 0,
+						groupBy: 'departure_at'
+					}
 				})
 			});
 
@@ -298,7 +310,13 @@ describe('calendar-client', () => {
 				json: async () => ({
 					success: true,
 					data: [],
-					stats: { minPrice: null, maxPrice: null, avgPrice: null, daysWithPrices: 0, groupBy: 'departure_at' }
+					stats: {
+						minPrice: null,
+						maxPrice: null,
+						avgPrice: null,
+						daysWithPrices: 0,
+						groupBy: 'departure_at'
+					}
 				})
 			});
 

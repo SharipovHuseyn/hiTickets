@@ -22,12 +22,12 @@
 <button
 	type="button"
 	class={cn(
-		'menu-btn rounded-default flex h-full w-[46px] cursor-pointer items-center justify-center gap-2.5 ',
-		'tablet:py-2 tablet:px-4 tablet:w-[115px]',
+		'menu-btn flex h-full w-[46px] cursor-pointer items-center justify-center gap-2.5 rounded-default ',
+		'tablet:w-[115px] tablet:px-4 tablet:py-2',
 		'border border-white/20 transition-all duration-200 ease-in-out',
 		'hover:border-white/30 hover:bg-white/10 active:bg-white/15',
 		modalWindowsState.mainMenu.show &&
-			'border-accent-blue hover:border-accent-blue active:border-accent-blue text-accent-blue',
+			'border-accent-blue text-accent-blue hover:border-accent-blue active:border-accent-blue',
 		className
 	)}
 	{onclick}
@@ -36,7 +36,7 @@
 	{#if showLabel}
 		<span
 			class={cn(
-				'tablet:block hidden text-base font-normal leading-[1.4] text-white',
+				'hidden text-base leading-[1.4] font-normal text-white tablet:block',
 				modalWindowsState.mainMenu.show && 'text-accent-blue'
 			)}>Меню</span
 		>

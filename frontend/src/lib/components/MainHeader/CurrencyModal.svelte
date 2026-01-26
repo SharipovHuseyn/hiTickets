@@ -39,7 +39,7 @@
 
 <!-- DESKTOP POPUP LIST -->
 <div
-	class="tablet:block tablet:right-0 tablet:top-12.5 tablet:w-86 bg-gray-bg z-120 absolute hidden w-full overflow-hidden rounded-sm text-sm"
+	class="absolute z-120 hidden w-full overflow-hidden rounded-sm bg-gray-bg text-sm tablet:top-12.5 tablet:right-0 tablet:block tablet:w-86"
 	transition:fade={{ delay: 50, duration: 300 }}
 >
 	{@render modalContent()}
@@ -49,7 +49,7 @@
 <div
 	role="dialog"
 	id="currency-modal-backdrop"
-	class="tablet:hidden fixed inset-0 z-20 h-screen w-screen bg-black/60"
+	class="fixed inset-0 z-20 h-screen w-screen bg-black/60 tablet:hidden"
 	tabindex="0"
 	onclick={(e) => {
 		e.stopPropagation();
@@ -59,12 +59,12 @@
 >
 	<div
 		bind:this={currencyModal}
-		class="absolute bottom-0 left-0 right-0 z-30 w-full max-w-full"
+		class="absolute right-0 bottom-0 left-0 z-30 w-full max-w-full"
 		transition:fade={{ delay: 50, duration: 300 }}
 	>
 		<!-- window tools -->
-		<div class="bottom-0 left-0 right-0 w-full max-w-full rounded-t-sm bg-white">
-			<div class="h-6.25 flex items-center justify-center">
+		<div class="right-0 bottom-0 left-0 w-full max-w-full rounded-t-sm bg-white">
+			<div class="flex h-6.25 items-center justify-center">
 				<IconWIndowDragLine aria-hidden="true" />
 			</div>
 			<button
@@ -72,7 +72,7 @@
 				aria-label="Закрыть модальное окно"
 				onclick={() => (modalWindowsState.currency.show = false)}
 			>
-				<IconModalCloseX class="absolute right-2 top-2" />
+				<IconModalCloseX class="absolute top-2 right-2" />
 			</button>
 			<!-- window content -->
 			<div class="w-full">
@@ -83,7 +83,7 @@
 </div>
 
 {#snippet modalContent()}
-	<div class="py-3.25 flex items-center px-4">
+	<div class="flex items-center px-4 py-3.25">
 		<label for="currency-selector" class="text-base-text-color">Валюта</label>
 	</div>
 	<ul id="currency-selector-list" role="listbox" aria-labelledby="currency-selector">
@@ -93,12 +93,12 @@
 					type="button"
 					aria-label={item.name}
 					onclick={() => handleSelectCurrency(item)}
-					class="ps-3.25 pe-3.75 py-3.25 hover:bg-hover-lang-selector-bg flex h-full w-full items-center justify-between {activeCurrency
+					class="flex h-full w-full items-center justify-between py-3.25 ps-3.25 pe-3.75 hover:bg-hover-lang-selector-bg {activeCurrency
 						.value?.code === item.code
 						? 'bg-active-lang-selector-bg'
 						: ''}"
 				>
-					<div class="gap-3.25 flex items-center">
+					<div class="flex items-center gap-3.25">
 						<item.Icon aria-hidden="true" />
 						<span
 							class="text-nowrap {activeCurrency.value?.code === item.code
@@ -106,7 +106,7 @@
 								: 'text-base-text-color'}">{item.name}</span
 						>
 					</div>
-					<div class="gap-3.25 flex items-center">
+					<div class="flex items-center gap-3.25">
 						<span
 							class="font-medium {activeCurrency.value?.code === item.code
 								? 'text-accent-blue'
@@ -123,7 +123,7 @@
 {/snippet}
 
 {#snippet languageList()}
-	<div class="py-3.25 flex items-center px-4">
+	<div class="flex items-center px-4 py-3.25">
 		<label for="locale-selector" class="text-base-text-color">Язык</label>
 	</div>
 	<ul id="locale-selector-list" role="listbox" aria-labelledby="locale-selector">
@@ -133,7 +133,7 @@
 					type="button"
 					aria-label={item.name}
 					onclick={() => handleSelectLocale(item)}
-					class="ps-3.25 pe-3.75 py-3.25 hover:bg-hover-lang-selector-bg flex h-full w-full items-center justify-between {activeLocale
+					class="flex h-full w-full items-center justify-between py-3.25 ps-3.25 pe-3.75 hover:bg-hover-lang-selector-bg {activeLocale
 						.value?.code === item.code
 						? 'bg-active-lang-selector-bg'
 						: ''}"

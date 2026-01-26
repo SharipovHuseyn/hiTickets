@@ -19,5 +19,3 @@ export interface DayPrice {
  * Filter type for ticket search
  */
 export type FilterType = 'one-way' | 'round-trip' | 'direct-only';
-
-

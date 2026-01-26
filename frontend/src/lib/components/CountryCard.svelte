@@ -19,12 +19,12 @@
 	{title}
 	aria-label={title ? title : name}
 	class={cn(
-		'desktop:max-w-[288px] rounded-default group relative flex h-[150px] w-full flex-col items-start justify-end overflow-hidden bg-white bg-cover bg-center px-[14px] py-[10px] text-white',
+		'group relative flex h-[150px] w-full flex-col items-start justify-end overflow-hidden rounded-default bg-white bg-cover bg-center px-[14px] py-[10px] text-white desktop:max-w-[288px]',
 		className
 	)}
 >
 	<h4 class="z-1">{name}</h4>
-	<p class="z-1 p2-semibold">от {price ? price : '0'} ₽</p>
+	<p class="p2-semibold z-1">от {price ? price : '0'} ₽</p>
 	<img
 		src={imgSrc}
 		alt={imgAlt}

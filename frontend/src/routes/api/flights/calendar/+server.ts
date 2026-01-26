@@ -1,6 +1,7 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { getCalendarPrices } from '$lib/server/cms/flights';
+import { CACHE_TTL, buildCacheControl } from '$lib/api/cache-constants';
 
 /**
  * BFF API endpoint для получения календаря цен
@@ -26,9 +27,7 @@ export const GET: RequestHandler = async ({ url, cookies }) => {
 		const month = url.searchParams.get('month'); // YYYY-MM
 		const direct = url.searchParams.get('direct') === 'true';
 		const currency = url.searchParams.get('currency') || cookies.get('currency') || 'RUB';
-		const locale = (url.searchParams.get('locale') || cookies.get('locale') || 'ru') as
-			| 'ru'
-			| 'en';
+		const locale = (url.searchParams.get('locale') || cookies.get('locale') || 'ru') as 'ru' | 'en';
 
 		// Параметры для round-trip
 		const minTripDuration = url.searchParams.get('min_trip_duration');
@@ -71,7 +70,7 @@ export const GET: RequestHandler = async ({ url, cookies }) => {
 			},
 			{
 				headers: {
-					'Cache-Control': 'public, max-age=3600, stale-while-revalidate=7200'
+					'Cache-Control': buildCacheControl(CACHE_TTL.CALENDAR)
 				}
 			}
 		);

@@ -48,7 +48,7 @@ function getCacheKey(params: FlightDirectionsParams): string {
 
 /**
  * Получает данные о рейсах (с кешированием)
- * 
+ *
  * @param params Параметры запроса
  * @param forceRefresh Принудительная загрузка без кеша
  * @returns Данные рейсов
@@ -84,23 +84,23 @@ export async function fetchFlightDirections(
 
 	try {
 		const response = await fetch(url);
-		
+
 		if (!response.ok) {
 			const errorData = await response.json();
 			throw new Error(errorData.error?.message || `HTTP ${response.status}`);
 		}
 
 		const result = await response.json();
-		
+
 		if (!result.success) {
 			throw new Error(result.error?.message || 'Failed to load flights');
 		}
 
 		const data = result.data as FlightDirectionsResponse;
-		
+
 		// Сохраняем в кеш
 		flightsCache.set(cacheKey, data);
-		
+
 		return data;
 	} catch (error) {
 		console.error('[CLIENT] Error fetching flight directions:', error);
@@ -114,8 +114,8 @@ export async function fetchFlightDirections(
 export function clearFlightsCache(origin?: string): void {
 	if (origin) {
 		// Удаляем все записи для конкретного аэропорта
-		const keys = flightsCache.keys().filter(key => key.startsWith(`${origin}:`));
-		keys.forEach(key => flightsCache.delete(key));
+		const keys = flightsCache.keys().filter((key) => key.startsWith(`${origin}:`));
+		keys.forEach((key) => flightsCache.delete(key));
 	} else {
 		// Полная очистка
 		flightsCache.clear();

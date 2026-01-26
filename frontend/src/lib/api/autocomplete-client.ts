@@ -1,6 +1,8 @@
 // frontend/src/lib/api/autocomplete-client.ts
 // Travelpayouts Autocomplete API client
 
+import { createCache } from '$lib/utils/cache.svelte';
+
 export interface AutocompleteResult {
 	code: string;
 	name: string;
@@ -30,27 +32,32 @@ export interface AutocompleteParams {
 
 const API_BASE_URL = 'https://autocomplete.travelpayouts.com/places2';
 
+// Кеш с TTL 5 минут, максимум 100 записей
+const autocompleteCache = createCache<AutocompleteResult[]>({
+	ttl: 5 * 60 * 1000,
+	maxSize: 100
+});
+
+// Debounce для уменьшения частоты запросов
+let debounceTimer: ReturnType<typeof setTimeout> | null = null;
+const DEBOUNCE_DELAY = 300; // ms
+
 /**
- * Запрос к Travelpayouts Autocomplete API
+ * Внутренняя функция запроса к Travelpayouts Autocomplete API
  * @param params - параметры запроса
  * @returns массив результатов автокомплита
  */
-export async function fetchAutocomplete(
+async function fetchAutocompleteInternal(
 	params: AutocompleteParams
 ): Promise<AutocompleteResult[]> {
 	const { term, locale = 'ru', types = ['city', 'airport'] } = params;
-
-	// Минимальная длина запроса
-	if (term.length < 2) {
-		return [];
-	}
 
 	try {
 		// Формируем URL с параметрами
 		const url = new URL(API_BASE_URL);
 		url.searchParams.set('term', term);
 		url.searchParams.set('locale', locale);
-		
+
 		// Добавляем types[] как отдельные параметры
 		types.forEach((type) => {
 			url.searchParams.append('types[]', type);
@@ -73,6 +80,48 @@ export async function fetchAutocomplete(
 		console.error('[AUTOCOMPLETE] Fetch error:', error);
 		throw error;
 	}
+}
+
+/**
+ * Запрос к Travelpayouts Autocomplete API с кешем и debounce
+ * @param params - параметры запроса
+ * @returns массив результатов автокомплита
+ */
+export async function fetchAutocomplete(params: AutocompleteParams): Promise<AutocompleteResult[]> {
+	const { term, locale = 'ru', types = ['city', 'airport'] } = params;
+
+	// Минимальная длина запроса
+	if (term.length < 2) {
+		return [];
+	}
+
+	// Генерируем ключ кеша
+	const cacheKey = `${term}:${locale}:${types.join(',')}`;
+
+	// Получаем из кеша с автоматической загрузкой
+	return (await autocompleteCache.get(cacheKey, () => fetchAutocompleteInternal(params))) || [];
+}
+
+/**
+ * Запрос с debounce для уменьшения нагрузки при быстром наборе
+ * @param params - параметры запроса
+ * @returns Promise с результатами автокомплита
+ */
+export function fetchAutocompleteDebounced(
+	params: AutocompleteParams
+): Promise<AutocompleteResult[]> {
+	return new Promise((resolve) => {
+		// Отменяем предыдущий таймер
+		if (debounceTimer) {
+			clearTimeout(debounceTimer);
+		}
+
+		// Создаём новый таймер
+		debounceTimer = setTimeout(async () => {
+			const results = await fetchAutocomplete(params);
+			resolve(results);
+		}, DEBOUNCE_DELAY);
+	});
 }
 
 /**
@@ -156,4 +205,3 @@ export async function groupCitiesWithAirports(
 
 	return enrichedCities;
 }
-

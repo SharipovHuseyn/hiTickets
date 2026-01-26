@@ -12,13 +12,13 @@
 
 <div
 	class={cn(
-		'rounded-default desktop:h-[200px] tablet:flex-col gap-6.5 desktop:p-4 tablet:items-start group flex flex-row items-center justify-start border border-gray-100 px-7 py-5',
+		'group flex flex-row items-center justify-start gap-6.5 rounded-default border border-gray-100 px-7 py-5 tablet:flex-col tablet:items-start desktop:h-[200px] desktop:p-4',
 		className
 	)}
 >
 	<span class="tablet:mb-8" aria-hidden="true"><Icon /></span>
 	<div class="flex flex-col">
-		<h6 class="group-hover:text-accent-blue text-31 mb-1 font-semibold">{title}</h6>
+		<h6 class="mb-1 text-31 font-semibold group-hover:text-accent-blue">{title}</h6>
 		<small>{subtitle}</small>
 	</div>
 </div>

@@ -32,14 +32,11 @@ export const load: PageServerLoad = async ({ parent, cookies, fetch: serverFetch
 			queryParams.append('origin', userGeo.iataCode);
 		}
 
-		const response = await serverFetch(
-			`/api/flights/country-cards?${queryParams}`,
-			{
-				headers: {
-					'Accept': 'application/json'
-				}
+		const response = await serverFetch(`/api/flights/country-cards?${queryParams}`, {
+			headers: {
+				Accept: 'application/json'
 			}
-		);
+		});
 
 		if (response.ok) {
 			const data = await response.json();

@@ -26,7 +26,7 @@
 		{/if}
 		{#if showFallback || !imgUrl}
 			<div
-				class="bg-active-blue absolute inset-0 flex h-full w-full items-center justify-center rounded-full object-cover font-normal text-white"
+				class="absolute inset-0 flex h-full w-full items-center justify-center rounded-full bg-active-blue object-cover font-normal text-white"
 			>
 				{code}
 			</div>
@@ -34,12 +34,12 @@
 	</div>
 	<div class="relative flex min-h-px min-w-px flex-1 flex-col items-start">
 		<p
-			class="p4 text-base-text group-hover:text-hover-blue group-active:text-active-blue overflow-hidden overflow-ellipsis text-left text-sm font-medium leading-[22px]"
+			class="p4 text-base-text overflow-hidden text-left text-sm leading-[22px] font-medium overflow-ellipsis group-hover:text-hover-blue group-active:text-active-blue"
 		>
 			{name}
 		</p>
 		<span
-			class="overflow-hidden overflow-ellipsis text-left text-sm font-normal leading-[22px] text-gray-500"
+			class="overflow-hidden text-left text-sm leading-[22px] font-normal overflow-ellipsis text-gray-500"
 		>
 			{code}
 		</span>

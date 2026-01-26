@@ -10,7 +10,7 @@
 
 <button
 	type="button"
-	class="h-[37px] w-[37px] tablet:w-12.5 tablet:h-12.5 bg-gray-bg flex aspect-square items-center justify-center rounded-md"
+	class="flex aspect-square h-[37px] w-[37px] items-center justify-center rounded-md bg-gray-bg tablet:h-12.5 tablet:w-12.5"
 >
 	<IconInfoCircle />
 	{@render children?.()}

@@ -40,9 +40,7 @@ async function getCityBySlug(slug: string, locale?: LocaleOption): Promise<City 
  * @param cityCode - IATA код города (например: MOW, NYC)
  * @returns массив аэропортов с кодом и названием
  */
-async function getCityAirports(
-	cityCode: string
-): Promise<Array<{ code: string; name: string }>> {
+async function getCityAirports(cityCode: string): Promise<Array<{ code: string; name: string }>> {
 	const PAYLOAD_API_URL = process.env.PAYLOAD_API_URL || 'http://localhost:3000/api';
 	const url = `${PAYLOAD_API_URL}/cities/${cityCode.toUpperCase()}/airports`;
 

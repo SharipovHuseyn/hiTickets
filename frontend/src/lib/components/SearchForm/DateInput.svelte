@@ -44,7 +44,7 @@
 		readonly
 		{name}
 		onclick={handleInputClick}
-		class="focus:border-accent-blue rounded-inherit h-full w-full cursor-pointer border-2 border-transparent bg-transparent px-5 py-[23px] focus:outline-none"
+		class="rounded-inherit h-full w-full cursor-pointer border-2 border-transparent bg-transparent px-5 py-[23px] focus:border-accent-blue focus:outline-none"
 		class:text-black={value}
 		class:text-gray-500={!value}
 	/>
@@ -53,7 +53,7 @@
 		<button
 			type="button"
 			onclick={clearDate}
-			class="absolute right-5 top-1/2 flex size-[17px] -translate-y-1/2 items-center justify-center text-gray-500 transition-colors hover:text-black"
+			class="absolute top-1/2 right-5 flex size-[17px] -translate-y-1/2 items-center justify-center text-gray-500 transition-colors hover:text-black"
 			aria-label="Очистить дату"
 		>
 			<IconClose class="size-full" aria-hidden="true" />
@@ -62,7 +62,7 @@
 		<button
 			type="button"
 			onclick={handleCalendarClick}
-			class="hover:text-accent-blue absolute right-5 top-1/2 flex size-[19px] -translate-y-1/2 items-center justify-center text-gray-500 transition-colors"
+			class="absolute top-1/2 right-5 flex size-[19px] -translate-y-1/2 items-center justify-center text-gray-500 transition-colors hover:text-accent-blue"
 			aria-label="Выбрать дату"
 		>
 			<IconCalendar class="size-full" aria-hidden="true" />

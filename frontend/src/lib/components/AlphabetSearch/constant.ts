@@ -7,5 +7,5 @@ export const russianAlphabet = Array.from({ length: 32 }, (_, i) => String.fromC
 // ['а', 'б', 'в', ..., 'я']
 
 // Если нужны верхний регистр, добавьте:
-export const englishAlphabetUpper = englishAlphabet.map(letter => letter.toUpperCase());
-export const russianAlphabetUpper = russianAlphabet.map(letter => letter.toUpperCase());
+export const englishAlphabetUpper = englishAlphabet.map((letter) => letter.toUpperCase());
+export const russianAlphabetUpper = russianAlphabet.map((letter) => letter.toUpperCase());

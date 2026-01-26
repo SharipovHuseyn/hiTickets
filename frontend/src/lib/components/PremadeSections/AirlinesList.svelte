@@ -24,7 +24,7 @@
 	{#if airlines.length === 0}
 		<p class="mb-3 text-center text-gray-500">Данные загружаются...</p>
 	{:else}
-		<div class="mb-7.5 grid desktop:grid-cols-5 tablet:grid-cols-3 grid-cols-1 tablet:gap-2 w-full">
+		<div class="mb-7.5 grid w-full grid-cols-1 tablet:grid-cols-3 tablet:gap-2 desktop:grid-cols-5">
 			{#each airlines.slice(0, visibleCount) as airline (airline.code)}
 				<AirlineItem
 					href={`/airlines/${airline.code}/flights`}
@@ -41,4 +41,3 @@
 		{/if}
 	{/if}
 </Section.Root>
-

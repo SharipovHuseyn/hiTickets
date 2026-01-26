@@ -81,8 +81,8 @@
 )}
 	<div class="flex items-center justify-between border-b border-gray-100 px-5 py-[17px]">
 		<div class="flex flex-col">
-			<p class="text-lg font-normal leading-[21px] text-black">{title}</p>
-			<p class="text-accent-blue text-sm font-normal leading-[22px]">{subtitle}</p>
+			<p class="text-lg leading-[21px] font-normal text-black">{title}</p>
+			<p class="text-sm leading-[22px] font-normal text-accent-blue">{subtitle}</p>
 		</div>
 		<div class="flex items-center gap-0">
 			<button
@@ -95,12 +95,12 @@
 				<span class="h-[1.5px] w-[11.5px] bg-[#212121]"></span>
 			</button>
 			<div class="flex h-5 w-[30px] items-center justify-center px-2">
-				<span class="text-center text-sm font-normal leading-[140%] text-black">{value}</span>
+				<span class="text-center text-sm leading-[140%] font-normal text-black">{value}</span>
 			</div>
 			<button
 				type="button"
 				onclick={onIncrement}
-				class="bg-accent-blue flex size-[30px] items-center justify-center rounded-full transition-opacity hover:opacity-90"
+				class="flex size-[30px] items-center justify-center rounded-full bg-accent-blue transition-opacity hover:opacity-90"
 				aria-label="Увеличить количество пассажиров"
 			>
 				<svg
@@ -137,13 +137,13 @@
 					></div>
 					{#if cabinClass === 'economy'}
 						<div
-							class="bg-accent-blue absolute left-1/2 top-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full"
+							class="absolute top-1/2 left-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent-blue"
 						></div>
 					{/if}
 				</div>
 				<span
 					class={cn(
-						'text-base font-normal leading-[140%]',
+						'text-base leading-[140%] font-normal',
 						cabinClass === 'economy' ? 'text-accent-blue' : 'text-black'
 					)}
 				>
@@ -166,13 +166,13 @@
 					></div>
 					{#if cabinClass === 'business'}
 						<div
-							class="bg-accent-blue absolute left-1/2 top-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full"
+							class="absolute top-1/2 left-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent-blue"
 						></div>
 					{/if}
 				</div>
 				<span
 					class={cn(
-						'text-base font-normal leading-[140%]',
+						'text-base leading-[140%] font-normal',
 						cabinClass === 'business' ? 'text-accent-blue' : 'text-black'
 					)}
 				>

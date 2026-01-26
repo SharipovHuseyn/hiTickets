@@ -11,7 +11,7 @@
 	let selectedName = $derived<string | undefined>(selectedValue);
 </script>
 
-<div class="gap-1.75 custom-scrollbar pb-2.75 flex max-w-full flex-col overflow-x-auto">
+<div class="custom-scrollbar flex max-w-full flex-col gap-1.75 overflow-x-auto pb-2.75">
 	<AlphabetLine>
 		{#each russianAlphabetUpper as char}
 			<AlphaLink

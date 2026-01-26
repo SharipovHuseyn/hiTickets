@@ -23,7 +23,7 @@
 <button
 	type="button"
 	class={cn(
-		'rounded-default gap-1.75 flex h-full w-[77px] items-center justify-center px-3.5',
+		'flex h-full w-[77px] items-center justify-center gap-1.75 rounded-default px-3.5',
 		'cursor-pointer border border-white/20 bg-transparent transition-all duration-200 ease-in-out ',
 		'hover:border-white/30 hover:bg-white/10 active:bg-white/15',
 		modalWindowsState.currency.show && 'border-white/30 bg-white/15',
@@ -38,11 +38,11 @@
 	aria-controls="currency-selector-list"
 >
 	{#if Icon}
-		<span class="text-sm font-normal leading-[1.4] text-white"><Icon /></span>
+		<span class="text-sm leading-[1.4] font-normal text-white"><Icon /></span>
 	{/if}
 	<span
 		class={cn(
-			'text-sm font-normal leading-[1.4] text-white',
+			'text-sm leading-[1.4] font-normal text-white',
 			modalWindowsState.mainMenu.show && 'text-menu-text-variable'
 		)}>{currency}</span
 	>

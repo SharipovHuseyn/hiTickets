@@ -77,9 +77,9 @@
 
 <ModeWatcher />
 
-<div class="desktop:h-[660px] relative">
+<div class="relative desktop:h-[660px]">
 	<!-- bg picture -->
-	<div class="rounded-b-default overflow-hidden">
+	<div class="overflow-hidden rounded-b-default">
 		<picture class="absolute inset-0 z-0 h-full w-full">
 			<img
 				srcset=""

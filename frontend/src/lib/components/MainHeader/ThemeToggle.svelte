@@ -16,7 +16,7 @@
 <button
 	type="button"
 	class={cn(
-		'rounded-default flex h-full w-10 cursor-pointer items-center justify-center border border-white/20 bg-transparent ',
+		'flex h-full w-10 cursor-pointer items-center justify-center rounded-default border border-white/20 bg-transparent ',
 		'tablet:w-[50px] desktop:w-10',
 		'transition-all duration-200 ease-in-out hover:border-white/30 hover:bg-white/10 active:bg-white/15',
 		mode.current === 'dark' && 'bg-black/20',

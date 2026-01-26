@@ -21,7 +21,10 @@ async function getCountries(locale?: LocaleOption): Promise<PaginatedDocs<Countr
 	});
 }
 
-async function getCountryBySlug(slug: string, locale?: LocaleOption): Promise<PaginatedDocs<Country>> {
+async function getCountryBySlug(
+	slug: string,
+	locale?: LocaleOption
+): Promise<PaginatedDocs<Country>> {
 	return findInCollection('countries', {
 		locale,
 		where: {

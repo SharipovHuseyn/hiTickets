@@ -6,10 +6,10 @@ import { getUserGeolocation } from '$lib/server/geo';
 
 /**
  * GET /api/geo
- * 
+ *
  * Определение геолокации пользователя по IP адресу.
  * Устанавливает cookie 'userGeo' для последующих запросов.
- * 
+ *
  * Response:
  * {
  *   "success": true,

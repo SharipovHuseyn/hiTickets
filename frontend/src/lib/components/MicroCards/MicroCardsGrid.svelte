@@ -5,7 +5,7 @@
 	let { children, className }: { children: Snippet; className?: string } = $props();
 </script>
 
-<div class={cn("tablet:grid-cols-2 desktop:grid-cols-4 grid w-full grid-cols-1 gap-4", className)}>
+<div class={cn('grid w-full grid-cols-1 gap-4 tablet:grid-cols-2 desktop:grid-cols-4', className)}>
 	{@render children()}
 </div>
 

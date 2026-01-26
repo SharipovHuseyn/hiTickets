@@ -30,11 +30,11 @@
 
 <svelte:boundary>
 	{#snippet onerror(error)}
-		<BoundaryError error="Ошибка загрузки данных"/>
+		<BoundaryError error="Ошибка загрузки данных" />
 	{/snippet}
 	<MainRoot>
 		<div class="flex flex-col gap-3.5">
-			<Section.TitleGroup title="Все авиакомпании мира" fontSize="large"/>
+			<Section.TitleGroup title="Все авиакомпании мира" fontSize="large" />
 			<p class="p3 text-center">
 				Выберите страну через поиск или с помощью сортировки, чтобы увидеть цены на авиабилеты в
 				популярные города

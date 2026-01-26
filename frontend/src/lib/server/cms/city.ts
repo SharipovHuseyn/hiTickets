@@ -28,10 +28,7 @@ async function getCitiesSlugs(locale?: LocaleOption): Promise<PaginatedDocs<City
 /**
  * Получить город по slug с depth=1 (связанные данные)
  */
-async function getCityBySlug(
-	slug: string,
-	locale?: LocaleOption
-): Promise<PaginatedDocs<City>> {
+async function getCityBySlug(slug: string, locale?: LocaleOption): Promise<PaginatedDocs<City>> {
 	return findInCollection('cities', {
 		locale,
 		depth: 1,

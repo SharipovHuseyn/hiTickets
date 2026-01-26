@@ -16,11 +16,11 @@ cd frontend && pnpm vitest run src/lib/utils.spec.ts
 
 ## Файлы
 
-| Файл | Назначение |
-|------|-----------|
-| `src/lib/utils.spec.ts` | 32 теста |
-| `TESTING_UTILS_GUIDE.md` | Полная инструкция |
-| `TESTING_SUMMARY_UTILS.md` | Отчёт и результаты |
+| Файл                          | Назначение         |
+| ----------------------------- | ------------------ |
+| `src/lib/utils.spec.ts`       | 32 теста           |
+| `TESTING_UTILS_GUIDE.md`      | Полная инструкция  |
+| `TESTING_SUMMARY_UTILS.md`    | Отчёт и результаты |
 | `CHECKLIST_UTILS_COVERAGE.md` | Чеклист выполнения |
 
 ## Что протестировано
@@ -29,7 +29,7 @@ cd frontend && pnpm vitest run src/lib/utils.spec.ts
 ✅ **currencyData** (9 тестов)  
 ✅ **localStorageKeys** (6 тестов)  
 ✅ **initialCurrency** (6 тестов)  
-✅ **Интеграция** (3 теста)  
+✅ **Интеграция** (3 теста)
 
 ## Watch режим
 

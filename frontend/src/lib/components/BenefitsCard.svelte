@@ -16,18 +16,18 @@
 
 <div
 	class={cn(
-		'tablet:px-[30px] tablet:py-[25px] tablet:h-[198px] desktop:h-[220px] rounded-default bg-section-bg transition-default group group relative h-[179px] overflow-hidden px-[20px] py-[15px]',
+		'transition-default group group relative h-[179px] overflow-hidden rounded-default bg-section-bg px-[20px] py-[15px] tablet:h-[198px] tablet:px-[30px] tablet:py-[25px] desktop:h-[220px]',
 		className
 	)}
 >
-	<h5 class="group-hover:text-accent-blue mb-3.5 transition-colors">{title}</h5>
+	<h5 class="mb-3.5 transition-colors group-hover:text-accent-blue">{title}</h5>
 	<p class="p3 mb-[19px] text-gray-600 dark:text-white">{description}</p>
 	{#if link.url}
 		<a href={link.url} class="mt-5 flex items-center gap-2.5">{link.title}<IconArrowTopRight /></a>
 	{/if}
 	{#if SvgIcon}
 		<SvgIcon
-			class="transition-default absolute bottom-0 right-0 group-hover:bottom-1 group-hover:right-1 group-hover:scale-110"
+			class="transition-default absolute right-0 bottom-0 group-hover:right-1 group-hover:bottom-1 group-hover:scale-110"
 		/>
 	{/if}
 </div>

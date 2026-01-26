@@ -20,4 +20,3 @@ export type {
 	PriceRangeParams,
 	SpecialOffersParams
 } from '$lib/server/cms/flights-types';
-

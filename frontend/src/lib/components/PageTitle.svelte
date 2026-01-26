@@ -14,14 +14,14 @@
 {#if title && subTitle}
 	<div
 		class={cn(
-			'desktop:gap-5 tablet:gap-3.5 tablet:max-w-8/10 mx-auto grid grid-cols-1 gap-5',
+			'mx-auto grid grid-cols-1 gap-5 tablet:max-w-8/10 tablet:gap-3.5 desktop:gap-5',
 			classDiv
 		)}
 	>
 		{@render titleSnip(title)}
 		<p
 			class={cn(
-				'tablet:text-base/[140%] desktop:text-sm/[140%] text-center text-sm/[140%]',
+				'text-center text-sm/[140%] tablet:text-base/[140%] desktop:text-sm/[140%]',
 				classSubTitle
 			)}
 		>
@@ -33,7 +33,7 @@
 {/if}
 
 {#snippet titleSnip(text: string)}
-	<h2 class={cn('desktop:text-29 tablet:text-23 text-22 text-center font-medium', classTitle)}>
+	<h2 class={cn('text-center text-22 font-medium tablet:text-23 desktop:text-29', classTitle)}>
 		{text}
 	</h2>
 {/snippet}

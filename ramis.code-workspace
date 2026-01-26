@@ -4,5 +4,12 @@
 			"path": "."
 		}
 	],
-	"settings": {}
+	"settings": {
+		"chat.tools.terminal.autoApprove": {
+			"/^cd /home/asafeeson/development/ramis/frontend && pnpm check$/": {
+				"approve": true,
+				"matchCommandLine": true
+			}
+		}
+	}
 }

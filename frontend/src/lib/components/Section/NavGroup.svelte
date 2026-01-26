@@ -4,7 +4,7 @@
 	let { menuItems }: { menuItems: { name: string; url: string }[] } = $props();
 </script>
 
-<div class="gap-2.75 tablet:overflow-auto mb-10 grid place-items-center overflow-x-auto">
+<div class="mb-10 grid place-items-center gap-2.75 overflow-x-auto tablet:overflow-auto">
 	<nav aria-label="Навигация по разделам страницы">
 		<ul role="list" class="flex flex-nowrap gap-3">
 			{#each menuItems as item, index}

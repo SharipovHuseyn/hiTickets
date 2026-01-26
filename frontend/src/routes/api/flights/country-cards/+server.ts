@@ -1,5 +1,6 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
+import { CACHE_TTL, buildCacheControl } from '$lib/api/cache-constants';
 
 /**
  * API endpoint для получения данных карточек стран
@@ -22,7 +23,7 @@ export const GET: RequestHandler = async ({ url, cookies, fetch: serverFetch }) 
 		const queryParams = new URLSearchParams({
 			locale,
 			currency,
-			limit: limit.toString(),
+			limit: limit.toString()
 		});
 
 		if (origin) {
@@ -52,11 +53,18 @@ export const GET: RequestHandler = async ({ url, cookies, fetch: serverFetch }) 
 		const cmsData = await response.json();
 
 		// Возвращаем результат
-		return json({
-			success: cmsData.success,
-			data: cmsData.data,
-			meta: cmsData.meta
-		});
+		return json(
+			{
+				success: cmsData.success,
+				data: cmsData.data,
+				meta: cmsData.meta
+			},
+			{
+				headers: {
+					'Cache-Control': buildCacheControl(CACHE_TTL.COUNTRY_CARDS)
+				}
+			}
+		);
 	} catch (error) {
 		console.error('[country-cards] Error:', error);
 		return json(

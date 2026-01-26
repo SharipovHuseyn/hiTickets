@@ -78,10 +78,10 @@
 							className="py-5 px-6.25 flex flex-col items-start justify-center"
 							href={`/cities/${route.origin.iataCode.toLowerCase()}-${route.destination.iataCode.toLowerCase()}/flights`}
 						>
-							<span class="tablet:text-22 text-left text-lg font-medium text-black">
+							<span class="text-left text-lg font-medium text-black tablet:text-22">
 								{route.destination.name} - {route.origin.name}
 							</span>
-							<span class="text-accent-blue tablet:text-lg text-base">
+							<span class="text-base text-accent-blue tablet:text-lg">
 								{formatPrice(route.price, route.currency)}
 							</span>
 						</MicroCardRoot>
