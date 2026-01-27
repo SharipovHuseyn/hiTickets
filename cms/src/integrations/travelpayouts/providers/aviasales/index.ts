@@ -444,7 +444,6 @@ export class AviasalesProvider extends BaseProvider {
    * Популярные направления из города (v1/city-directions)
    * Endpoint: /v1/city-directions
    * Возвращает объект с ключами по destination IATA кодам
-   * @deprecated но используется для популярных направлений из города
    */
   async getCityDirections(
     params: Omit<CityDirectionsParams, 'token'>,

@@ -576,7 +576,7 @@ export interface CalendarPricesParams {
 }
 
 /**
- * @deprecated Используйте PricesForDatesParams с sorting=route&unique=true
+ * Используйте PricesForDatesParams с sorting=route&unique=true
  */
 export interface CityDirectionsParams {
   origin: string;
