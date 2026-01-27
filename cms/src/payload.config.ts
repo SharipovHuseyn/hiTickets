@@ -44,6 +44,10 @@ import { RailwaysStationsPage } from './collections/RailwaysStationsPage/config'
 import { RailwaysStationDetailsPage } from './collections/RailwaysStationDetailsPage/config'
 import { RailwaysTrainsPage } from './collections/RailwaysTrainsPage/config'
 import { RailwaysTrainDetailsPage } from './collections/RailwaysTrainDetailsPage/config'
+import { AirlinesFlightsPage } from './collections/AirlinesFlightsPage/config'
+import { AirportsFlightsPage } from './collections/AirportsFlightsPage/config'
+import { CitiesFlightsPage } from './collections/CitiesFlightsPage/config'
+import { CountriesFlightsPage } from './collections/CountriesFlightsPage/config'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -81,6 +85,10 @@ export default buildConfig({
     AirportsPage,
     CitiesPage,
     CountriesPage,
+    AirlinesFlightsPage,
+    AirportsFlightsPage,
+    CitiesFlightsPage,
+    CountriesFlightsPage,
     FlightsPage,
     FlightsRoutesPage,
     FlightsSearchPage,
@@ -120,6 +128,10 @@ export default buildConfig({
         'airports-page',
         'cities-page',
         'countries-page',
+        'airlines-flights-page',
+        'airports-flights-page',
+        'cities-flights-page',
+        'countries-flights-page',
         'flights-page',
         'flights-routes-page',
         'flights-search-page',

@@ -113,6 +113,10 @@ export interface Config {
     'airports-page': AirportsPage;
     'cities-page': CitiesPage;
     'countries-page': CountriesPage;
+    'airlines-flights-page': AirlinesFlightsPage;
+    'airports-flights-page': AirportsFlightsPage;
+    'cities-flights-page': CitiesFlightsPage;
+    'countries-flights-page': CountriesFlightsPage;
     'flights-page': FlightsPage;
     'flights-routes-page': FlightsRoutesPage;
     'flights-search-page': FlightsSearchPage;
@@ -140,6 +144,10 @@ export interface Config {
     'airports-page': AirportsPageSelect<false> | AirportsPageSelect<true>;
     'cities-page': CitiesPageSelect<false> | CitiesPageSelect<true>;
     'countries-page': CountriesPageSelect<false> | CountriesPageSelect<true>;
+    'airlines-flights-page': AirlinesFlightsPageSelect<false> | AirlinesFlightsPageSelect<true>;
+    'airports-flights-page': AirportsFlightsPageSelect<false> | AirportsFlightsPageSelect<true>;
+    'cities-flights-page': CitiesFlightsPageSelect<false> | CitiesFlightsPageSelect<true>;
+    'countries-flights-page': CountriesFlightsPageSelect<false> | CountriesFlightsPageSelect<true>;
     'flights-page': FlightsPageSelect<false> | FlightsPageSelect<true>;
     'flights-routes-page': FlightsRoutesPageSelect<false> | FlightsRoutesPageSelect<true>;
     'flights-search-page': FlightsSearchPageSelect<false> | FlightsSearchPageSelect<true>;
@@ -1268,21 +1276,7 @@ export interface PageGlobal {
   };
   footer?: {
     important?: {
-      description?: {
-        root: {
-          type: string;
-          children: {
-            type: any;
-            version: number;
-            [k: string]: unknown;
-          }[];
-          direction: ('ltr' | 'rtl') | null;
-          format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-          indent: number;
-          version: number;
-        };
-        [k: string]: unknown;
-      } | null;
+      description?: string | null;
     };
     copyright?: {
       description?: string | null;
@@ -1823,6 +1817,290 @@ export interface CitiesPage {
  * via the `definition` "countries-page".
  */
 export interface CountriesPage {
+  id: string;
+  hero: {
+    title: string;
+    subtitle?: string | null;
+    backgroundImage?: {
+      src?: (string | null) | Media;
+      alt?: string | null;
+    };
+  };
+  seoBlock?: {
+    title?: string | null;
+    text?: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    } | null;
+    Image?: {
+      src?: (string | null) | Media;
+      alt?: string | null;
+    };
+  };
+  meta?: {
+    title?: string | null;
+    description?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (string | null) | Media;
+    /**
+     * Каноническая ссылка на страницу
+     */
+    canonical?: string | null;
+    /**
+     * Директивы для поисковых роботов
+     */
+    robots?: ('index, follow' | 'noindex, follow' | 'index, nofollow' | 'noindex, nofollow') | null;
+    /**
+     * Автор контента
+     */
+    author?: string | null;
+    /**
+     * Издатель контента
+     */
+    publisher?: string | null;
+    twitterFields?: {
+      /**
+       * Тип Twitter-карточки
+       */
+      twitterCard?: ('summary_large_image' | 'summary' | 'app' | 'player') | null;
+    };
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Страница рейсов конкретной авиакомпании
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "airlines-flights-page".
+ */
+export interface AirlinesFlightsPage {
+  id: string;
+  hero: {
+    title: string;
+    subtitle?: string | null;
+    backgroundImage?: {
+      src?: (string | null) | Media;
+      alt?: string | null;
+    };
+  };
+  seoBlock?: {
+    title?: string | null;
+    text?: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    } | null;
+    Image?: {
+      src?: (string | null) | Media;
+      alt?: string | null;
+    };
+  };
+  meta?: {
+    title?: string | null;
+    description?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (string | null) | Media;
+    /**
+     * Каноническая ссылка на страницу
+     */
+    canonical?: string | null;
+    /**
+     * Директивы для поисковых роботов
+     */
+    robots?: ('index, follow' | 'noindex, follow' | 'index, nofollow' | 'noindex, nofollow') | null;
+    /**
+     * Автор контента
+     */
+    author?: string | null;
+    /**
+     * Издатель контента
+     */
+    publisher?: string | null;
+    twitterFields?: {
+      /**
+       * Тип Twitter-карточки
+       */
+      twitterCard?: ('summary_large_image' | 'summary' | 'app' | 'player') | null;
+    };
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Страница рейсов конкретного аэропорта
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "airports-flights-page".
+ */
+export interface AirportsFlightsPage {
+  id: string;
+  hero: {
+    title: string;
+    subtitle?: string | null;
+    backgroundImage?: {
+      src?: (string | null) | Media;
+      alt?: string | null;
+    };
+  };
+  seoBlock?: {
+    title?: string | null;
+    text?: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    } | null;
+    Image?: {
+      src?: (string | null) | Media;
+      alt?: string | null;
+    };
+  };
+  meta?: {
+    title?: string | null;
+    description?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (string | null) | Media;
+    /**
+     * Каноническая ссылка на страницу
+     */
+    canonical?: string | null;
+    /**
+     * Директивы для поисковых роботов
+     */
+    robots?: ('index, follow' | 'noindex, follow' | 'index, nofollow' | 'noindex, nofollow') | null;
+    /**
+     * Автор контента
+     */
+    author?: string | null;
+    /**
+     * Издатель контента
+     */
+    publisher?: string | null;
+    twitterFields?: {
+      /**
+       * Тип Twitter-карточки
+       */
+      twitterCard?: ('summary_large_image' | 'summary' | 'app' | 'player') | null;
+    };
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Страница рейсов конкретного города
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "cities-flights-page".
+ */
+export interface CitiesFlightsPage {
+  id: string;
+  hero: {
+    title: string;
+    subtitle?: string | null;
+    backgroundImage?: {
+      src?: (string | null) | Media;
+      alt?: string | null;
+    };
+  };
+  seoBlock?: {
+    title?: string | null;
+    text?: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    } | null;
+    Image?: {
+      src?: (string | null) | Media;
+      alt?: string | null;
+    };
+  };
+  meta?: {
+    title?: string | null;
+    description?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (string | null) | Media;
+    /**
+     * Каноническая ссылка на страницу
+     */
+    canonical?: string | null;
+    /**
+     * Директивы для поисковых роботов
+     */
+    robots?: ('index, follow' | 'noindex, follow' | 'index, nofollow' | 'noindex, nofollow') | null;
+    /**
+     * Автор контента
+     */
+    author?: string | null;
+    /**
+     * Издатель контента
+     */
+    publisher?: string | null;
+    twitterFields?: {
+      /**
+       * Тип Twitter-карточки
+       */
+      twitterCard?: ('summary_large_image' | 'summary' | 'app' | 'player') | null;
+    };
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Страница рейсов в конкретную страну
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "countries-flights-page".
+ */
+export interface CountriesFlightsPage {
   id: string;
   hero: {
     title: string;
@@ -3369,6 +3647,202 @@ export interface CitiesPageSelect<T extends boolean = true> {
  * via the `definition` "countries-page_select".
  */
 export interface CountriesPageSelect<T extends boolean = true> {
+  hero?:
+    | T
+    | {
+        title?: T;
+        subtitle?: T;
+        backgroundImage?:
+          | T
+          | {
+              src?: T;
+              alt?: T;
+            };
+      };
+  seoBlock?:
+    | T
+    | {
+        title?: T;
+        text?: T;
+        Image?:
+          | T
+          | {
+              src?: T;
+              alt?: T;
+            };
+      };
+  meta?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+        canonical?: T;
+        robots?: T;
+        author?: T;
+        publisher?: T;
+        twitterFields?:
+          | T
+          | {
+              twitterCard?: T;
+            };
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "airlines-flights-page_select".
+ */
+export interface AirlinesFlightsPageSelect<T extends boolean = true> {
+  hero?:
+    | T
+    | {
+        title?: T;
+        subtitle?: T;
+        backgroundImage?:
+          | T
+          | {
+              src?: T;
+              alt?: T;
+            };
+      };
+  seoBlock?:
+    | T
+    | {
+        title?: T;
+        text?: T;
+        Image?:
+          | T
+          | {
+              src?: T;
+              alt?: T;
+            };
+      };
+  meta?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+        canonical?: T;
+        robots?: T;
+        author?: T;
+        publisher?: T;
+        twitterFields?:
+          | T
+          | {
+              twitterCard?: T;
+            };
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "airports-flights-page_select".
+ */
+export interface AirportsFlightsPageSelect<T extends boolean = true> {
+  hero?:
+    | T
+    | {
+        title?: T;
+        subtitle?: T;
+        backgroundImage?:
+          | T
+          | {
+              src?: T;
+              alt?: T;
+            };
+      };
+  seoBlock?:
+    | T
+    | {
+        title?: T;
+        text?: T;
+        Image?:
+          | T
+          | {
+              src?: T;
+              alt?: T;
+            };
+      };
+  meta?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+        canonical?: T;
+        robots?: T;
+        author?: T;
+        publisher?: T;
+        twitterFields?:
+          | T
+          | {
+              twitterCard?: T;
+            };
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "cities-flights-page_select".
+ */
+export interface CitiesFlightsPageSelect<T extends boolean = true> {
+  hero?:
+    | T
+    | {
+        title?: T;
+        subtitle?: T;
+        backgroundImage?:
+          | T
+          | {
+              src?: T;
+              alt?: T;
+            };
+      };
+  seoBlock?:
+    | T
+    | {
+        title?: T;
+        text?: T;
+        Image?:
+          | T
+          | {
+              src?: T;
+              alt?: T;
+            };
+      };
+  meta?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+        canonical?: T;
+        robots?: T;
+        author?: T;
+        publisher?: T;
+        twitterFields?:
+          | T
+          | {
+              twitterCard?: T;
+            };
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "countries-flights-page_select".
+ */
+export interface CountriesFlightsPageSelect<T extends boolean = true> {
   hero?:
     | T
     | {
