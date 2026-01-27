@@ -4,6 +4,7 @@ export const PrivacyPolicy: GlobalConfig = {
 	slug: 'privacy-policy',
 	admin: {
 		description: 'Политика конфиденциальности',
+		group: 'Страницы',
 	},
 	access: {
 		read: () => true,

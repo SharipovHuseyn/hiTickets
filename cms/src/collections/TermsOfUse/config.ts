@@ -4,6 +4,7 @@ export const TermsOfUse: GlobalConfig = {
 	slug: 'terms-of-use',
 	admin: {
 		description: 'Правила пользования',
+		group: 'Страницы',
 	},
 	access: {
 		read: () => true,

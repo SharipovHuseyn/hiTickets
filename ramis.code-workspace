@@ -9,6 +9,14 @@
 			"/^cd /home/asafeeson/development/ramis/frontend && pnpm check$/": {
 				"approve": true,
 				"matchCommandLine": true
+			},
+			"/^cd /home/asafeeson/development/ramis/cms && pnpm generate:types$/": {
+				"approve": true,
+				"matchCommandLine": true
+			},
+			"/^cd /home/asafeeson/development/ramis/frontend && pnpm sync-cms-types$/": {
+				"approve": true,
+				"matchCommandLine": true
 			}
 		}
 	}
