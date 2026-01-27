@@ -113,7 +113,7 @@ export const PageGlobals: GlobalConfig = {
                   fields: [
                     {
                       name: 'description',
-                      type: 'richText',
+                      type: 'text',
                       required: false,
                       localized: true,
                     },
