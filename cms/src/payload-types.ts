@@ -1919,6 +1919,46 @@ export interface AirlinesFlightsPage {
       alt?: string | null;
     };
   };
+  airlineLuggageRules?: {
+    content?: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    } | null;
+  };
+  airlineDetails?: {
+    content?: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    } | null;
+  };
+  airlineContact?: {
+    website?: string | null;
+    phone?: string | null;
+    address?: string | null;
+    fleet?: string | null;
+  };
   meta?: {
     title?: string | null;
     description?: string | null;
@@ -3719,6 +3759,24 @@ export interface AirlinesFlightsPageSelect<T extends boolean = true> {
               src?: T;
               alt?: T;
             };
+      };
+  airlineLuggageRules?:
+    | T
+    | {
+        content?: T;
+      };
+  airlineDetails?:
+    | T
+    | {
+        content?: T;
+      };
+  airlineContact?:
+    | T
+    | {
+        website?: T;
+        phone?: T;
+        address?: T;
+        fleet?: T;
       };
   meta?:
     | T
