@@ -43,9 +43,13 @@
 - Каждая страница имеет свою собственную глобальную коллекцию, которая содержит данные, специфичные для этой страницы.
 - Список глобальных коллекций страниц:
   - airlines
+  - airlines details flights
   - airports
+  - airports details flights
   - cities
+  - cities details flights
   - countries
+  - countries details flights
   - flights
   - flights routes
   - flights search

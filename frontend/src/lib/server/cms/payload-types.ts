@@ -742,6 +742,63 @@ export interface Airline {
    * Является ли авиакомпания лоукостером
    */
   isLowcost?: boolean | null;
+  /**
+   * Статистические данные об авиакомпании
+   */
+  facts?: {
+    /**
+     * Количество городов, в которые летает авиакомпания
+     */
+    citiesCount?: number | null;
+    /**
+     * Количество стран, в которые летает авиакомпания
+     */
+    countriesCount?: number | null;
+    /**
+     * Количество аэропортов, с которыми работает авиакомпания
+     */
+    airportsCount?: number | null;
+  };
+  airlineLuggageRules?: {
+    content?: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    } | null;
+  };
+  airlineDetails?: {
+    content?: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    } | null;
+  };
+  airlineContact?: {
+    website?: string | null;
+    phone?: string | null;
+    address?: string | null;
+    fleet?: string | null;
+  };
   meta?: {
     title?: string | null;
     description?: string | null;
@@ -1179,6 +1236,31 @@ export interface AirlinesSelect<T extends boolean = true> {
   iataCode?: T;
   icaoCode?: T;
   isLowcost?: T;
+  facts?:
+    | T
+    | {
+        citiesCount?: T;
+        countriesCount?: T;
+        airportsCount?: T;
+      };
+  airlineLuggageRules?:
+    | T
+    | {
+        content?: T;
+      };
+  airlineDetails?:
+    | T
+    | {
+        content?: T;
+      };
+  airlineContact?:
+    | T
+    | {
+        website?: T;
+        phone?: T;
+        address?: T;
+        fleet?: T;
+      };
   meta?:
     | T
     | {

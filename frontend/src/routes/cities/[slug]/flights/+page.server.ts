@@ -2,6 +2,7 @@ import { getCityBySlug, getAirportsByCity, getCityByIataCode } from '$lib/server
 import { analyzeFlightData } from '$lib/server/cms/flight-analysis';
 import { getFlightDirections, getCalendarPrices } from '$lib/server/cms/flights';
 import { transformCalendarPrices, type CalendarStats } from '$lib/api/calendar-transform';
+import cms from '$lib/server/cms/payload';
 import type { PageServerLoad } from './$types';
 import type { FlightSearchMode } from '$lib/types';
 
@@ -197,6 +198,51 @@ export const load: PageServerLoad = async ({ params, url, locals }) => {
 		}
 	}
 
+	// ============================================
+	// Загружаем глобальные данные CitiesFlightsPage
+	// ============================================
+	let citiesFlightsPageData = null;
+	try {
+		citiesFlightsPageData = await cms.findGlobal({
+			slug: 'cities-flights-page',
+			locale: locale as 'ru' | 'en'
+		});
+	} catch (error) {
+		console.error('[CITY_FLIGHTS] Error loading global page data:', error);
+	}
+
+	// ============================================
+	// Загружаем билеты из гео пользователя В этот город
+	// ============================================
+	let userToCityFlights = null;
+	if (locals.userGeo.iataCode && cityData.iataCode) {
+		try {
+			const departDate = new Date();
+			departDate.setDate(departDate.getDate() + 7); // +7 days
+			const departDateStr = departDate.toISOString().split('T')[0];
+
+			const userToCityResult = await getFlightDirections({
+				origin: locals.userGeo.iataCode,
+				destination: cityData.iataCode,
+				mode: 'from',
+				departDate: departDateStr,
+				direct: false,
+				currency,
+				locale: locale as 'ru' | 'en',
+				limit: 20
+			});
+
+			if (userToCityResult.success && userToCityResult.data) {
+				userToCityFlights = userToCityResult.data;
+				console.log(
+					`[CITY_FLIGHTS] Loaded ${userToCityFlights.length} flights from ${locals.userGeo.iataCode} to ${cityData.iataCode}`
+				);
+			}
+		} catch (error) {
+			console.error('[CITY_FLIGHTS] Error loading user→city flights:', error);
+		}
+	}
+
 	return {
 		slug,
 		city: cityData,
@@ -205,6 +251,8 @@ export const load: PageServerLoad = async ({ params, url, locals }) => {
 		directFlights,
 		cityInboundData,
 		calendarPrices,
+		citiesFlightsPageData,
+		userToCityFlights,
 		filters: { mode, limit },
 		userGeo: locals.userGeo,
 		userPrefs: locals.userPrefs,
