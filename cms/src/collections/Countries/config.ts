@@ -113,16 +113,12 @@ export const Countries: CollectionConfig = {
       fields: [
         {
           name: 'capital',
-          type: 'array',
-          label: 'Столица (столицы)',
-          localized: true,
-          fields: [
-            {
-              name: 'city',
-              type: 'text',
-              required: true,
-            },
-          ],
+          type: 'relationship',
+          relationTo: 'cities',
+          label: 'Столица',
+          admin: {
+            description: 'Главный город страны. Связь с коллекцией Cities.',
+          },
         },
         {
           name: 'region',

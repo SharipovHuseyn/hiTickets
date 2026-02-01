@@ -544,12 +544,10 @@ export interface Country {
     } | null;
   };
   geography?: {
-    capital?:
-      | {
-          city: string;
-          id?: string | null;
-        }[]
-      | null;
+    /**
+     * Главный город страны. Связь с коллекцией Cities.
+     */
+    capital?: (string | null) | City;
     /**
      * Например: Europe, Asia, Americas
      */
@@ -1138,12 +1136,7 @@ export interface CountriesSelect<T extends boolean = true> {
   geography?:
     | T
     | {
-        capital?:
-          | T
-          | {
-              city?: T;
-              id?: T;
-            };
+        capital?: T;
         region?: T;
         subregion?: T;
         area?: T;
