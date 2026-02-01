@@ -1,13 +1,12 @@
 import type { PageServerLoad } from './$types';
 import { getCountryBySlug } from '$lib/server/cms/countries';
 import { getCitiesByCountry, getCityByIataCode } from '$lib/server/cms/city';
-import { getFlightDirections } from '$lib/server/cms/flights';
+import { analyzeFlightData } from '$lib/server/cms/flight-analysis';
+import { getFlightDirections, getCalendarPrices } from '$lib/server/cms/flights';
+import { transformCalendarPrices } from '$lib/api/calendar-transform';
+import cms from '$lib/server/cms/payload';
 import { error } from '@sveltejs/kit';
 import type { FlightSearchMode } from '$lib/types';
-import { cms } from '$lib/server/cms/client';
-import { getCalendarPrices } from '$lib/server/cms/flights';
-import { transformCalendarPrices } from '$lib/utils/calendar-utils';
-import { analyzeFlightData } from '$lib/utils/flight-analysis';
 
 export const load: PageServerLoad = async ({ params, url, locals }) => {
 	const { slug } = params;
@@ -146,11 +145,18 @@ export const load: PageServerLoad = async ({ params, url, locals }) => {
 				origin: locals.userGeo.iataCode,
 				destination: capitalCity.iataCode,
 				currency,
-				locale
+				locale: validLocale
 			});
 
-			if (calendarResponse.success) {
-				calendar = transformCalendarPrices(calendarResponse.data);
+			if (calendarResponse.success && calendarResponse.data) {
+				const stats = {
+					minPrice: calendarResponse.stats?.minPrice ?? null,
+					maxPrice: calendarResponse.stats?.maxPrice ?? null,
+					avgPrice: calendarResponse.stats?.avgPrice ?? null,
+					daysWithPrices: calendarResponse.data.length,
+					groupBy: 'departure_at' as const
+				};
+				calendar = transformCalendarPrices(calendarResponse.data, stats);
 			}
 		} catch (error) {
 			console.error('[FLIGHTS] Error loading calendar prices:', error);
