@@ -4,6 +4,10 @@ import { getCitiesByCountry, getCityByIataCode } from '$lib/server/cms/city';
 import { getFlightDirections } from '$lib/server/cms/flights';
 import { error } from '@sveltejs/kit';
 import type { FlightSearchMode } from '$lib/types';
+import { cms } from '$lib/server/cms/client';
+import { getCalendarPrices } from '$lib/server/cms/flights';
+import { transformCalendarPrices } from '$lib/utils/calendar-utils';
+import { analyzeFlightData } from '$lib/utils/flight-analysis';
 
 export const load: PageServerLoad = async ({ params, url, locals }) => {
 	const { slug } = params;
@@ -25,8 +29,19 @@ export const load: PageServerLoad = async ({ params, url, locals }) => {
 	const citiesResponse = await getCitiesByCountry(countryData.isoCode);
 	const countryCities = citiesResponse?.docs || [];
 
-	// Находим главный город страны (первый в списке считаем главным)
-	const mainCity = countryCities[0];
+	// Получаем столицу страны из relationship (geography.capital теперь City object)
+	let capitalCity = null;
+	if (typeof countryData.geography?.capital === 'object' && countryData.geography.capital !== null) {
+		capitalCity = countryData.geography.capital;
+	}
+
+	// Если столицы нет в relationship, используем первый город из списка
+	if (!capitalCity && countryCities.length > 0) {
+		capitalCity = countryCities[0];
+	}
+
+	// Главный город для SearchForm (используем столицу если есть, иначе первый город)
+	const mainCity = capitalCity || countryCities[0];
 
 	// Параметры из URL
 	const mode = (url.searchParams.get('mode') as FlightSearchMode) || 'upcoming';
@@ -34,6 +49,7 @@ export const load: PageServerLoad = async ({ params, url, locals }) => {
 
 	// Получаем геолокацию пользователя из locals (установлено в hooks)
 	const { currency, locale } = locals.userPrefs;
+	const validLocale = locale === 'ru' || locale === 'en' ? locale : 'ru'; // Type-safe locale
 	console.log('[FLIGHTS] User geolocation from locals:', locals.userGeo.iataCode);
 
 	// Получаем название города пользователя из CMS, если не указано
@@ -65,7 +81,7 @@ export const load: PageServerLoad = async ({ params, url, locals }) => {
 		departDate: today,
 		mode: 'from' as const,
 		currency,
-		locale,
+		validLocale,
 		limit
 	};
 
@@ -109,7 +125,7 @@ export const load: PageServerLoad = async ({ params, url, locals }) => {
 			mode: 'from' as const,
 			direct: true,
 			currency,
-			locale,
+			validLocale,
 			limit: 10
 		};
 		directFlights = await getFlightDirections(directParams);
@@ -118,28 +134,103 @@ export const load: PageServerLoad = async ({ params, url, locals }) => {
 		directFlights = { success: false, error: { message: 'Не удалось загрузить прямые рейсы' } };
 	}
 
+	// ============================================================
+	// Phase 2: Дополнительные данные для страницы страны
+	// ============================================================
+
+	// 1. Календарь цен: userGeo → capital
+	let calendar = null;
+	if (capitalCity && locals.userGeo.iataCode) {
+		try {
+			const calendarResponse = await getCalendarPrices({
+				origin: locals.userGeo.iataCode,
+				destination: capitalCity.iataCode,
+				currency,
+				locale
+			});
+
+			if (calendarResponse.success) {
+				calendar = transformCalendarPrices(calendarResponse.data);
+			}
+		} catch (error) {
+			console.error('[FLIGHTS] Error loading calendar prices:', error);
+		}
+	}
+
+	// 2. Билеты userGeo → capital (ближайшие 7 дней)
+	let userToCapitalFlights = null;
+	if (capitalCity && locals.userGeo.iataCode) {
+		try {
+			const nextWeek = new Date();
+			nextWeek.setDate(nextWeek.getDate() + 7);
+			const departDate = nextWeek.toISOString().split('T')[0];
+
+			const flightsResponse = await getFlightDirections({
+				origin: locals.userGeo.iataCode,
+				destination: capitalCity.iataCode,
+				departDate,
+				mode: 'to',
+				currency,
+				validLocale,
+				limit: 10
+			});
+
+			if (flightsResponse.success) {
+				userToCapitalFlights = flightsResponse.data;
+			}
+		} catch (error) {
+			console.error('[FLIGHTS] Error loading user-to-capital flights:', error);
+		}
+	}
+
+	// 3. Агрегированные данные: все направления → capital (inbound)
+	let inboundAnalysis = null;
+	if (capitalCity) {
+		try {
+			const inboundResponse = await getFlightDirections({
+				destination: capitalCity.iataCode,
+				mode: 'to',
+				currency,
+				validLocale,
+				limit: 100 // Больше данных для агрегации
+			});
+
+			if (inboundResponse.success && inboundResponse.data) {
+				inboundAnalysis = analyzeFlightData(inboundResponse.data);
+			}
+		} catch (error) {
+			console.error('[FLIGHTS] Error loading inbound analysis:', error);
+		}
+	}
+
+	// 4. Глобальные данные страницы из CMS
+	let countriesFlightsPageData = null;
+	try {
+		const globalResponse = await cms.findGlobal({
+			slug: 'countries-flights-page'
+		});
+
+		if (globalResponse) {
+			countriesFlightsPageData = globalResponse;
+		}
+	} catch (error) {
+		console.error('[FLIGHTS] Error loading countries flights page data:', error);
+	}
+
 	return {
 		slug,
 		country: countryData,
 		countryCities,
+		capitalCity,
 		flights,
 		directFlights,
+		calendar,
+		userToCapitalFlights,
+		inboundAnalysis,
+		countriesFlightsPageData,
 		filters: { mode, limit },
 		userGeo: locals.userGeo,
 		userPrefs: locals.userPrefs,
 		searchFormData
 	};
 };
-
-
-
-
-// TODO: Добавить загрузку реальных данных для страницы страны. Если данные уже есть в load функции выше, просто передать их дальше:
-// - календарь цен из гео города пользователя в столицу этой страны (формат данных как в transformCalendarPrices)
-// - билеты на рейсы из гео города пользователя в столицу этой страны (от гео пользователя в качестве destination по всем направлениям за ближайшие 7 дней)
-// - прямые рейсы в столицу этой страны (по всем направлениям) (формат массив [{origin: {iataCode: string, name: string}, destination: {iataCode: string, name: string}, price: number }])
-// - факты о стране (агрегированные данные от всех направлений в этот город - количество прямых рейсов, количество авиакомпаний, количество аэропортов ) (формат данных как в analyzeFlightData)
-// - прямые рейсы в столицу этой страны (destination) из всех направлений (формат данных как в analyzeFlightData.directRoutes)
-// - авиакомпании, летающие в страну в столицу (формат данных как в analyzeFlightData.airlines)
-// - аэропорты страны с минимальными ценами (формат данных как в analyzeFlightData.airportPrices)
-// - все cms данные из коллекции CountriesPage (формат данных как в cms)
