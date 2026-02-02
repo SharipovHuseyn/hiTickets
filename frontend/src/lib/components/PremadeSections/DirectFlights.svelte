@@ -1,21 +1,23 @@
 <script lang="ts">
-	import type { Snippet } from 'svelte';
 	import * as Section from '$lib/components/Section';
 	import TicketPreviewItem from '$lib/components/TicketPreviewItem.svelte';
+	import type { NormalizedDirection } from '$lib/server/cms/flights-types';
 	import { getAirlineLogoUrl } from '$lib/utils/airline-logo';
 	import { IconChevronDown } from '../icons';
 
 	interface Props {
 		title: string;
 		subtitle?: string;
-		tickets: any[];
+		tickets: NormalizedDirection[];
+		sectionId?: string;
 	}
-	let { title, subtitle, tickets }: Props = $props();
+	let { title, subtitle, tickets, sectionId }: Props = $props();
 
 	let visibleCount = $state<number>(10);
 </script>
 
 <Section.Root
+	id={sectionId}
 	className="bg-white rounded-default px-4 py-5 tablet:p-7.5 desktop:px-11.25 desktop:py-10 flex flex-col items-center"
 >
 	<Section.TitleGroup {title} {subtitle} className="mb-7.5" />
