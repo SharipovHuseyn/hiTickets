@@ -7,6 +7,7 @@ import { transformCalendarPrices } from '$lib/api/calendar-transform';
 import cms from '$lib/server/cms/payload';
 import { error } from '@sveltejs/kit';
 import type { FlightSearchMode } from '$lib/types';
+import { findGlobal } from '$lib/server/cms/api';
 
 export const load: PageServerLoad = async ({ params, url, locals }) => {
 	const { slug } = params;
@@ -223,6 +224,18 @@ export const load: PageServerLoad = async ({ params, url, locals }) => {
 		console.error('[FLIGHTS] Error loading countries flights page data:', error);
 	}
 
+	// Загрузить данные страницы countries-flights-page
+	let pageData = null;
+	try {
+		const validLocale = (locals.userPrefs?.locale || 'ru') as 'ru' | 'en';
+		pageData = await findGlobal('countries-flights-page', {
+			locale: validLocale
+		});
+		console.log('[countries/[slug]/flights] Countries flights page data loaded');
+	} catch (error) {
+		console.error('[countries/[slug]/flights] Error loading page data:', error);
+	}
+
 	return {
 		slug,
 		country: countryData,
@@ -234,6 +247,7 @@ export const load: PageServerLoad = async ({ params, url, locals }) => {
 		userToCapitalFlights,
 		inboundAnalysis,
 		countriesFlightsPageData,
+		pageData,
 		filters: { mode, limit },
 		userGeo: locals.userGeo,
 		userPrefs: locals.userPrefs,

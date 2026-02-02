@@ -1,5 +1,6 @@
 import { getUserGeolocation } from '$lib/server/geo';
 import { getFlightNavigationData } from '$lib/server/cms/flights';
+import { findGlobal } from '$lib/server/cms/api';
 import type { LayoutServerLoad } from './$types';
 
 /**
@@ -76,12 +77,24 @@ export const load: LayoutServerLoad = async ({ request, cookies }) => {
 		console.error('[+layout.server] Error loading flight navigation:', error);
 	}
 
+	// Загрузить page-globals для логотипа, соц.сетей, SEO-суффиксов, footer
+	let pageGlobals = null;
+	try {
+		pageGlobals = await findGlobal('page-globals', {
+			locale: 'ru' // Локаль будет позже доступна через locals
+		});
+		console.log('[+layout.server] Page globals loaded');
+	} catch (error) {
+		console.error('[+layout.server] Error loading page globals:', error);
+	}
+
 	return {
 		userGeo: {
 			iataCode: userGeo.iataCode,
 			city: userGeo.city,
 			country: userGeo.country
 		},
-		flightNavigation
+		flightNavigation,
+		pageGlobals
 	};
 };

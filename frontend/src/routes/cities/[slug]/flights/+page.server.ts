@@ -5,6 +5,7 @@ import { transformCalendarPrices, type CalendarStats } from '$lib/api/calendar-t
 import cms from '$lib/server/cms/payload';
 import type { PageServerLoad } from './$types';
 import type { FlightSearchMode } from '$lib/types';
+import { findGlobal } from '$lib/server/cms/api';
 
 // ============================================
 // Загрузчик страницы
@@ -243,6 +244,18 @@ export const load: PageServerLoad = async ({ params, url, locals }) => {
 		}
 	}
 
+	// Загрузить данные страницы cities-flights-page
+	let pageData = null;
+	try {
+		const validLocale = (locals.userPrefs?.locale || 'ru') as 'ru' | 'en';
+		pageData = await findGlobal('cities-flights-page', {
+			locale: validLocale
+		});
+		console.log('[cities/[slug]/flights] Cities flights page data loaded');
+	} catch (error) {
+		console.error('[cities/[slug]/flights] Error loading page data:', error);
+	}
+
 	return {
 		slug,
 		city: cityData,
@@ -253,6 +266,7 @@ export const load: PageServerLoad = async ({ params, url, locals }) => {
 		calendarPrices,
 		citiesFlightsPageData,
 		userToCityFlights,
+		pageData,
 		filters: { mode, limit },
 		userGeo: locals.userGeo,
 		userPrefs: locals.userPrefs,

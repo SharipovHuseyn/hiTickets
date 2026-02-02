@@ -1,5 +1,6 @@
 import { getAirlineBySlug } from '$lib/server/cms/airlines';
 import type { LocaleOption } from '$lib/server/cms/api';
+import { findGlobal } from '$lib/server/cms/api';
 import { getFlightDirections } from '$lib/server/cms/flights';
 import type { NormalizedDirection } from '$lib/server/cms/flights-types';
 import cms from '$lib/server/cms/payload';
@@ -243,7 +244,19 @@ export const load: PageServerLoad = async (event) => {
 	// 6. Format popular destinations
 	const popularDestinations = formatPopularDestinations(allAirlineFlights);
 
-	// 7. Return all data
+	// 7. Загрузить данные страницы airlines-flights-page
+	let pageData = null;
+	try {
+		const validLocale = (locals.userPrefs?.locale || 'ru') as 'ru' | 'en';
+		pageData = await findGlobal('airlines-flights-page', {
+			locale: validLocale
+		});
+		console.log('[airlines/[slug]/flights] Airlines flights page data loaded');
+	} catch (error) {
+		console.error('[airlines/[slug]/flights] Error loading page data:', error);
+	}
+
+	// 8. Return all data
 	return {
 		airline: airlineData,
 		flights: {
@@ -255,6 +268,7 @@ export const load: PageServerLoad = async (event) => {
 		countries: destinations.countries,
 		airports: destinations.airports,
 		airlinesPageData,
+		pageData,
 		userGeo,
 		userPrefs: locals.userPrefs
 	};

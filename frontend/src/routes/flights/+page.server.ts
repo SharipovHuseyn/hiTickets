@@ -1,4 +1,5 @@
 import type { PageServerLoad } from './$types';
+import { findGlobal } from '$lib/server/cms/api';
 
 export interface CountryCard {
 	name: string;
@@ -53,7 +54,18 @@ export const load: PageServerLoad = async ({ parent, cookies, fetch: serverFetch
 		console.error('[flights +page.server] Error fetching country cards:', error);
 	}
 
+	// Загрузить данные страницы flights-page для hero и SEO блока
+	let pageData = null;
+	try {
+		const locale = cookies.get('locale') || 'ru';
+		pageData = await findGlobal('flights-page', { locale });
+		console.log('[flights +page.server] Flights page data loaded');
+	} catch (error) {
+		console.error('[flights +page.server] Error loading page data:', error);
+	}
+
 	return {
-		countryCards
+		countryCards,
+		pageData
 	};
 };

@@ -1,6 +1,7 @@
 import { getAirportBySlug } from '$lib/server/cms/airport';
 import { getCityByIataCode } from '$lib/server/cms/city';
 import { getFlightDirections } from '$lib/server/cms/flights';
+import { findGlobal } from '$lib/server/cms/api';
 import type { FlightSearchMode } from '$lib/types';
 import type { PageServerLoad } from './$types';
 
@@ -146,7 +147,35 @@ export const load: PageServerLoad = async ({ params, url, locals }) => {
 			searchFormData: {
 				from: null,
 				to: { name: airportData.name, iataCode: airportData.iataCode }
-			}
+			},
+			pageData: null,
+			airlines: undefined
 		};
 	}
+
+	// Загрузить данные страницы airports-flights-page
+	let pageData = null;
+	try {
+		const validLocale = (locals.userPrefs?.locale || 'ru') as 'ru' | 'en';
+		pageData = await findGlobal('airports-flights-page', {
+			locale: validLocale
+		});
+		console.log('[airports/[slug]/flights] Airports flights page data loaded');
+	} catch (error) {
+		console.error('[airports/[slug]/flights] Error loading page data:', error);
+	}
+
+	return {
+		slug,
+		airport: airportData,
+		flights,
+		directFlightsFrom,
+		directFlightsTo,
+		filters: { mode, limit },
+		userGeo: locals.userGeo,
+		userPrefs: locals.userPrefs,
+		searchFormData,
+		pageData,
+		airlines: undefined
+	};
 };

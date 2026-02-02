@@ -1,6 +1,7 @@
 import { error } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
 import { fetchPopularRoutes } from '$lib/api/popular-routes-client';
+import { findGlobal } from '$lib/server/cms/api';
 
 /**
  * Загрузка популярных маршрутов для страницы /flights/routes
@@ -31,6 +32,16 @@ export const load: PageServerLoad = async (event) => {
 	try {
 		const result = await fetchPopularRoutes({ origin, currency, locale }, fetch);
 
+		// Загрузить данные страницы flights-routes-page
+		let pageData = null;
+		try {
+			const validLocale = locale as 'ru' | 'en';
+			pageData = await findGlobal('flights-routes-page', { locale: validLocale });
+			console.log('[flights/routes] Flights routes page data loaded');
+		} catch (error) {
+			console.error('[flights/routes] Error loading page data:', error);
+		}
+
 		return {
 			popularRoutes: result.data || [],
 			meta: {
@@ -40,7 +51,8 @@ export const load: PageServerLoad = async (event) => {
 				locale,
 				count: result.data?.length || 0,
 				fromCache: result.meta?.fromCache ?? false
-			}
+			},
+			pageData
 		};
 	} catch (err) {
 		// Пробрасываем SvelteKit ошибки
