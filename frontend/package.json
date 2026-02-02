@@ -70,6 +70,7 @@
 		"@internationalized/date": "^3.10.1",
 		"@payloadcms/sdk": "^3.69.0",
 		"bits-ui": "^2.15.4",
+		"lexical-html-converter": "^1.1.2",
 		"mode-watcher": "^1.1.0"
 	}
 }

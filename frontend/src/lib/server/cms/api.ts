@@ -4,8 +4,15 @@ import type { Config } from './payload-types';
 
 type FindOptions = Omit<Parameters<typeof cms.find>[0], 'collection'>;
 type Collections = Config['collections'];
+type Globals = Config['globals'];
 type TypedLocale = Config['locale'];
 type LocaleOption = 'all' | TypedLocale | undefined;
+
+type FindGlobalOptions = {
+	locale?: LocaleOption;
+	fallbackLocale?: TypedLocale;
+	draft?: boolean;
+};
 
 async function findInCollection<K extends keyof Collections>(
 	collection: K,
@@ -31,4 +38,28 @@ async function findInCollection<K extends keyof Collections>(
 	}
 }
 
-export { findInCollection, type LocaleOption };
+async function findGlobal<K extends keyof Globals>(
+	slug: K,
+	options: FindGlobalOptions = {}
+): Promise<Globals[K]> {
+	const { locale = 'ru', fallbackLocale = 'ru', draft = false } = options;
+
+	try {
+		const resp = await cms.findGlobal({
+			slug,
+			locale,
+			fallbackLocale,
+			draft
+		});
+		return resp as Globals[K];
+	} catch (error) {
+		console.error(`Ошибка при запросе глобала ${slug} (локаль: ${locale}):`, error);
+		throw new Error(
+			`Ошибка при запросе глобала ${slug}: ${
+				error instanceof Error ? error.message : String(error)
+			}`
+		);
+	}
+}
+
+export { findInCollection, findGlobal, type LocaleOption };
