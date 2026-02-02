@@ -20,7 +20,8 @@ export interface CalendarStats {
  * @returns массив DayPrice для отображения в календаре
  */
 export function transformCalendarPrices(data: CalendarPrice[], stats: CalendarStats): DayPrice[] {
-	if (!data || data.length === 0) {
+	// Защита от не-массивов
+	if (!Array.isArray(data) || data.length === 0) {
 		return [];
 	}
 

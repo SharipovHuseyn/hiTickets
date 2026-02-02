@@ -36,4 +36,21 @@ async function getAirportBySlug(
 	});
 }
 
-export { getAirportsSlugs, getAirports, getAirportBySlug };
+async function getAirportsByCountry(
+	countryIsoCode: string,
+	locale?: LocaleOption
+): Promise<PaginatedDocs<Airport>> {
+	return findInCollection('airports', {
+		locale,
+		depth: 1,
+		where: {
+			'country.isoCode': {
+				equals: countryIsoCode
+			}
+		},
+		limit: 100,
+		pagination: false
+	});
+}
+
+export { getAirportsSlugs, getAirports, getAirportBySlug, getAirportsByCountry };

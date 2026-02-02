@@ -13,10 +13,14 @@
 	import * as Section from '$lib/components/Section';
 	import TicketPreviewItem from '$lib/components/TicketPreviewItem.svelte';
 	import Breadcrumbs from '$lib/components/ui/Breadcrumbs.svelte';
+	import { SeoHead } from '$lib/components/seo';
+	import { buildPlaceSchema, buildBreadcrumbSchema } from '$lib/utils/schema-builders';
+	import { page } from '$app/stores';
 	import { anchorsButtons } from '$lib/placeholder.data';
 	import { cn } from '$lib/utils';
 	import { getAirlineLogoUrl } from '$lib/utils/airline-logo';
 	import type { PageProps } from './$types';
+	import PictureSeoBlock from '$lib/components/PictureSeoBlock.svelte';
 
 	const { data }: PageProps = $props();
 
@@ -24,23 +28,30 @@
 	const slug = $derived(data.slug);
 	const country = $derived(data.country);
 	const countryCities = $derived(data.countryCities || []);
+	const capitalCity = $derived(data.capitalCity);
 
 	// Мутабельные данные рейсов (для client-side обновлений)
 	let flights = $state<NormalizedDirection[]>(
-		(data.flights as any)?.success && (data.flights as any).data ? (data.flights as any).data : []
-	);
-
-	// Реактивные данные прямых рейсов (не обновляются при переключении mode)
-	const directFlights = $derived<NormalizedDirection[]>(
-		(data.directFlights as any)?.success && (data.directFlights as any).data
-			? (data.directFlights as any).data
+		(data.directFlightsFrom as any)?.success && (data.directFlightsFrom as any).data
+			? (data.directFlightsFrom as any).data
 			: []
 	);
 
-	// Текущий режим фильтрации
-	let currentMode = $state<'upcoming' | 'cheapest' | 'direct'>(
-		(data.filters?.mode as 'upcoming' | 'cheapest' | 'direct') || 'upcoming'
+	// Реактивные данные прямых рейсов (не обновляются при переключении mode)
+	const directFlightsFrom = $derived<NormalizedDirection[]>(
+		(data.directFlightsFrom as any)?.success && (data.directFlightsFrom as any).data
+			? (data.directFlightsFrom as any).data
+			: []
 	);
+
+	const directFlightsTo = $derived<NormalizedDirection[]>(
+		(data.directFlightsTo as any)?.success && (data.directFlightsTo as any).data
+			? (data.directFlightsTo as any).data
+			: []
+	);
+
+	// Текущий режим фильтрации (удален в новой реализации)
+	let currentMode = $state<'upcoming' | 'cheapest' | 'direct'>('upcoming');
 
 	// Pagination
 	let visibleCount = $state<number>(10);
@@ -49,6 +60,26 @@
 	// Loading и error состояния
 	let loading = $state(false);
 	let error = $state<string | null>(null);
+
+	// SEO schemas
+	const breadcrumbSchema = $derived(
+		country
+			? buildBreadcrumbSchema(
+					[
+						{ name: 'Главная', path: '/' },
+						{ name: 'Авиабилеты', path: '/flights' },
+						{ name: 'Страны', path: '/countries' },
+						{ name: country.name }
+					],
+					$page.url.origin,
+					data.userPrefs?.locale || 'ru'
+				)
+			: null
+	);
+
+	const countrySchema = $derived(
+		country ? buildPlaceSchema(country, 'Country', data.userPrefs?.locale || 'ru') : null
+	);
 
 	// Функция для переключения режимов (client-side)
 	async function setMode(mode: 'upcoming' | 'cheapest' | 'direct') {
@@ -93,6 +124,21 @@
 	}
 </script>
 
+{#if country}
+	<SeoHead
+		meta={{
+			title: `Авиабилеты в ${country.name}`,
+			description: `Авиабилеты в ${country.name}. Календарь цен, прямые рейсы, список авиакомпаний и аэропортов`
+		}}
+		pageGlobals={data.pageData || undefined}
+		locale={data.userPrefs?.locale || 'ru'}
+		schemas={[
+			...(breadcrumbSchema ? [{ schema: breadcrumbSchema }] : []),
+			...(countrySchema ? [{ schema: countrySchema }] : [])
+		]}
+	/>
+{/if}
+
 <svelte:boundary onerror={(error) => console.error(error)}>
 	<MainRoot>
 		<Section.Root className="grid grid-cols-1">
@@ -104,27 +150,32 @@
 		<Sections.TicketsCalendar
 			sectionId="price-calendar"
 			origin={data.userGeo?.iataCode}
-			destination={city?.iataCode}
+			destination={capitalCity?.iataCode}
 			currency={data.userPrefs?.currency}
-			locale={data.userPrefs?.locale}
-			initialPrices={data.calendarPrices?.prices}
-			initialMonth={data.calendarPrices?.month}
-			title={city ? `Цены на авиабилеты в ${city.name}` : 'Цены на авиабилеты'}
+			locale={data.userPrefs?.locale as 'ru' | 'en'}
+			initialPrices={data.calendar || []}
+			title={capitalCity
+				? `Цены на авиабилеты в ${capitalCity.name} (${country?.name})`
+				: `Цены на авиабилеты в ${country?.name || ''}`}
 		/>
 
 		<Sections.TicketsToDirection
 			sectionId="flight-tickets"
-			title={city ? `Билеты на самолет на ${city.name}` : 'Билеты на самолет'}
-			{city}
+			title={capitalCity
+				? `Билеты на самолет в ${capitalCity.name} (${country?.name})`
+				: `Билеты на самолет в ${country?.name || ''}`}
+			city={capitalCity}
 			userGeo={data.userGeo}
 			userPrefs={data.userPrefs}
-			filters={data.filters}
-			flightsData={data.flights}
+			filters={{ mode: currentMode }}
+			flightsData={data.directFlightsFrom?.success
+				? { success: true, data: data.directFlightsFrom.data || [] }
+				: undefined}
 		/>
 		<Sections.FlightsSchedule
 			sectionId="flight-schedule"
-			title={`Расписание самолётов в ${city.name} на сегодня и завтра`}
-			subtitle={`Здесь представлено актуальное расписание рейсов в ${city.name} на сегодня и завтра. Вы также можете выбрать любую другую дату, чтобы заранее спланировать поездку. В расписании указано точное время вылета и прибытия, а также авиакомпании, выполняющие рейсы в ${city.name} в ближайшие дни. Все данные обновляются автоматически и отражают текущее состояние рейсов, включая изменения, задержки и отмены.`}
+			title={`Расписание самолётов в ${capitalCity?.name || country?.name || ''} на сегодня и завтра`}
+			subtitle={`Здесь представлено актуальное расписание рейсов в ${capitalCity?.name || country?.name || ''}. Вы также можете выбрать любую другую дату, чтобы заранее спланировать поездку. В расписании указано точное время вылета и прибытия, а также авиакомпании, выполняющие рейсы в ${capitalCity?.name || country?.name || ''} в ближайшие дни. Все данные обновляются автоматически и отражают текущее состояние рейсов, включая изменения, задержки и отмены.`}
 		/>
 		{#if country && countryCities.length > 0}
 			<CondensedSectionGrid>
@@ -134,125 +185,50 @@
 					items={[
 						{
 							Icon: Icons.IconAirplane45,
-							title: `${countryInboundData.directRoutes.length}`,
+							title: `${data.countryFlightFacts?.directFlightsToCount || 0}`,
 							subtitle: `Кол-во прямых рейсов в ${country.name}`
 						},
 						{
 							Icon: Icons.IconRouteAndPoints,
-							title: `${countryInboundData.airlines.length}`,
+							title: `${data.flightAnalysis?.airlines.length || 0}`,
 							subtitle: `Кол-во авиакомпаний летающих в ${country.name}`
 						},
 						{
 							Icon: Icons.IconClocks45,
-							title: `${countryAirports.length ?? '-'}`,
-							subtitle: `Количество аэропортов ${country.name}`
+							title: `${countryCities.length ?? '-'}`,
+							subtitle: `Количество городов ${country.name}`
 						}
 					]}
 				/>
 
-				<Section.Root
-					className="bg-white rounded-default px-11.25 py-10 flex flex-col items-center"
-				>
-					<Section.TitleGroup
-						title={`36 авиакомпаний, летающие из ${country.name} (${country.isoCode})`}
-						subtitle={`Долететь из ${country.name} можно на рейсах более 36 авиакомпаний. Среди ведущих перевозчиков с прямым сообщением выделяются: Аэрофлот, Победа, Turkish Airlines и другие. Самый короткий перелёт по маршруту Череповец – Москва выполняет авиакомпания Аэрофлот, рейс D2 151. Самолёт Bombardier CRJ200 преодолевает расстояние между аэропортами примерно за 00:50 мин.`}
-					/>
-					<div class="mb-7.5 grid grid-cols-5 gap-4">
-						<AirlineItem href="/airlines/SU" name="Аэрофлот" code="SU"></AirlineItem>
-						<AirlineItem href="/airlines/SU" name="Аэрофлот" code="SU"></AirlineItem>
-						<AirlineItem href="/airlines/SU" name="Аэрофлот" code="SU"></AirlineItem>
-						<AirlineItem href="/airlines/SU" name="Аэрофлот" code="SU"></AirlineItem>
-						<AirlineItem href="/airlines/SU" name="Аэрофлот" code="SU"></AirlineItem>
-						<AirlineItem href="/airlines/SU" name="Аэрофлот" code="SU"></AirlineItem>
-						<AirlineItem href="/airlines/SU" name="Аэрофлот" code="SU"></AirlineItem>
-						<AirlineItem href="/airlines/SU" name="Аэрофлот" code="SU"></AirlineItem>
-						<AirlineItem href="/airlines/SU" name="Аэрофлот" code="SU"></AirlineItem>
-						<AirlineItem href="/airlines/SU" name="Аэрофлот" code="SU"></AirlineItem>
-					</div>
-					<GhostButton className="self-center" onClick={() => (visibleCount += 5)}>
-						Все авиакомпании
-					</GhostButton>
-				</Section.Root>
-				<Section.Root
-					className="bg-white rounded-default px-11.25 py-10 flex flex-col items-center"
-				>
-					<Section.TitleGroup
-						title={`Прямые рейсы из ${country.name} (${directFlights.length} рейсов)`}
-					/>
-					{#if directFlights.length === 0}
-						<p class="mb-3 text-center text-gray-500">Прямые рейсы не найдены</p>
-					{:else}
-						<div class="mb-7.5 grid w-full grid-cols-1 gap-4">
-							{#each directFlights.slice(0, directFlightsVisibleCount) as flight (flight.id)}
-								<TicketPreviewItem
-									variant="bordered"
-									imgUrl={flight.airline ? getAirlineLogoUrl(flight.airline.code) : ''}
-									airline={flight.airline?.name || 'Неизвестная авиакомпания'}
-									iataCode={flight.airline?.code || '-'}
-									start={{
-										city: flight.origin.name || flight.origin.code,
-										airport: flight.origin.code,
-										time: new Date(flight.departDate).toLocaleTimeString('ru-RU', {
-											hour: '2-digit',
-											minute: '2-digit'
-										}),
-										date: flight.departDate
-									}}
-									end={{
-										city: flight.destination.name || flight.destination.code,
-										airport: flight.destination.code,
-										time: flight.arrivalDate
-											? new Date(flight.arrivalDate).toLocaleTimeString('ru-RU', {
-													hour: '2-digit',
-													minute: '2-digit'
-												})
-											: '—',
-										date: flight.arrivalDate || flight.departDate
-									}}
-									price={flight.price}
-									transfers={flight.transfers}
-									duration={flight.duration}
-									isCheapest={flight.badges?.includes('cheapest') ?? false}
-									isFastest={flight.badges?.includes('fastest') ?? false}
-									isLongLayover={flight.badges?.includes('long_layover') ?? false}
-									bookingUrl={flight.bookingUrl}
-								/>
-							{/each}
-						</div>
-						{#if directFlights.length > directFlightsVisibleCount}
-							<button
-								onclick={() => (directFlightsVisibleCount += 10)}
-								class="transition-default inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-default border border-gray-200 bg-white font-medium hover:bg-selected-blue hover:text-accent-blue"
-							>
-								<span>Показать ещё</span><IconChevronDown />
-							</button>
-						{/if}
-					{/if}
-				</Section.Root>
-			</CondensedSectionGrid>
-		{/if}
+				<!-- Список авиакомпаний -->
+				<Sections.AirlinesList sectionId="airlines" title="" airlines={[]} />
 
-		<!-- Список городов страны -->
-		{#if countryCities.length > 0}
-			<Section.Root>
-				<Section.TitleGroup title={`Города ${country?.name || ''}`} />
-				<div class="grid grid-cols-1 gap-4 tablet:grid-cols-2 desktop:grid-cols-3">
-					{#each countryCities as city}
-						<a
-							href={`/cities/${city.slug}`}
-							class="transition-default rounded-default border border-gray-200 bg-white p-5 hover:border-accent-blue"
-						>
-							<h4 class="mb-2 text-lg font-semibold">{city.name}</h4>
-							<p class="text-sm text-gray-500">IATA: {city.iataCode}</p>
-						</a>
-					{/each}
-				</div>
-			</Section.Root>
+				<!-- Список аэропортов страны -->
+				<Sections.AirportsList
+					sectionId="airports"
+					title={`Аэропорты ${country.name}`}
+					airports={data.countryAirports || []}
+				/>
+
+				<!-- Список прямых рейсов -->
+				<Sections.DirectFlights tickets={[]} title={''} subtitle={''} />
+			</CondensedSectionGrid>
 		{/if}
 
 		<!-- SEO блок для страны -->
 		<Section.Root>
-			<FlightsNavigationBlock navigationData={data.flightNavigation} />
+			<PictureSeoBlock
+				layout="image-top"
+				title={data.country.about?.title || ''}
+				content={data.countryDescriptionHtml || ''}
+				imgUrl={'https://www.sourcesplash.com/i/random?q=country'}
+				imgAlt={`Авиабилеты в ${country?.name || ''}`}
+			></PictureSeoBlock>
+		</Section.Root>
+
+		<Section.Root>
+			<FlightsNavigationBlock navigationData={$page.data.flightNavigation} />
 		</Section.Root>
 		<Section.Root className="mb-6.75">
 			<Breadcrumbs

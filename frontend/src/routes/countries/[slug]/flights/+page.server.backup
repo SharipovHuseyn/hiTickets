@@ -1,0 +1,243 @@
+import type { PageServerLoad } from './$types';
+import { getCountryBySlug } from '$lib/server/cms/countries';
+import { getCitiesByCountry, getCityByIataCode } from '$lib/server/cms/city';
+import { analyzeFlightData } from '$lib/server/cms/flight-analysis';
+import { getFlightDirections, getCalendarPrices } from '$lib/server/cms/flights';
+import { transformCalendarPrices } from '$lib/api/calendar-transform';
+import { error } from '@sveltejs/kit';
+import { findGlobal } from '$lib/server/cms/api';
+import type { NormalizedDirection } from '$lib/server/cms/flights-types';
+
+// ============================================
+// Loader: Country Flights Page
+// ============================================
+
+export const load: PageServerLoad = async ({ params, url, locals }) => {
+	const { slug } = params;
+
+	// ============================================
+	// 1. Загрузить базовые данные страны и столицы
+	// ============================================
+
+	const countryResponse = await getCountryBySlug(slug);
+	const countryData = countryResponse?.docs?.[0];
+
+	if (!countryData) {
+		throw error(404, `Страна "${slug}" не найдена`);
+	}
+
+	if (!countryData.isoCode) {
+		throw error(500, 'ISO код страны отсутствует');
+	}
+
+	// Получаем города страны
+	const citiesResponse = await getCitiesByCountry(countryData.isoCode);
+	const countryCities = citiesResponse?.docs || [];
+
+	// Получаем столицу из relationship или используем первый город
+	let capitalCity = null;
+	if (typeof countryData.geography?.capital === 'object' && countryData.geography.capital !== null) {
+		capitalCity = countryData.geography.capital;
+	}
+
+	if (!capitalCity && countryCities.length > 0) {
+		capitalCity = countryCities[0];
+	}
+
+	if (!capitalCity?.iataCode) {
+		throw error(500, 'Не удалось определить столицу страны с IATA кодом');
+	}
+
+	const capitalIata = capitalCity.iataCode;
+
+	// ============================================
+	// 2. Подготовить параметры запроса
+	// ============================================
+
+	const { currency, locale } = locals.userPrefs;
+	const validLocale = locale === 'ru' || locale === 'en' ? locale : 'ru';
+	const today = new Date().toISOString().split('T')[0];
+
+	// Получаем название города пользователя из CMS
+	let fromCityName = locals.userGeo.city;
+	if (!fromCityName && locals.userGeo.iataCode) {
+		const cityResponse = await getCityByIataCode(locals.userGeo.iataCode);
+		const city = cityResponse?.docs?.[0];
+		if (city) {
+			fromCityName = city.name;
+		}
+	}
+
+	// Формируем данные для SearchForm
+	const searchFormData = {
+		from:
+			fromCityName && locals.userGeo.iataCode
+				? { name: fromCityName, iataCode: locals.userGeo.iataCode }
+				: null,
+		to: { name: capitalCity.name, iataCode: capitalIata }
+	};
+
+	// ============================================
+	// 3. Параллельная загрузка рейсов и данных
+	// ============================================
+
+	const [
+		popularFlightsResult,
+		directFlightsFromResult,
+		directFlightsToResult,
+		calendarResult,
+		userToCapitalResult,
+		pageData
+	] = await Promise.all([
+		// Popular flights FROM capital (200, non-direct)
+		getFlightDirections({
+			origin: capitalIata,
+			limit: 200,
+			direct: false,
+			currency,
+			locale: validLocale,
+			departDate: today
+		}).catch(() => ({ success: false as const, data: undefined })),
+
+		// Direct flights FROM capital (40)
+		getFlightDirections({
+			origin: capitalIata,
+			limit: 40,
+			direct: true,
+			currency,
+			locale: validLocale,
+			departDate: today
+		}).catch(() => ({ success: false as const, data: undefined })),
+
+		// Direct flights TO capital (40)
+		getFlightDirections({
+			destination: capitalIata,
+			limit: 200,
+			direct: true,
+			currency,
+			locale: validLocale,
+			departDate: today
+		}).catch(() => ({ success: false as const, data: undefined })),
+
+		// Calendar prices: userGeo → capital
+		locals.userGeo.iataCode
+			? getCalendarPrices({
+					origin: locals.userGeo.iataCode,
+					destination: capitalIata,
+					currency,
+					locale: validLocale
+				}).catch(() => ({ success: false as const, data: undefined }))
+			: Promise.resolve({ success: false as const, data: undefined }),
+
+		// User to capital flights (next 7 days)
+		locals.userGeo.iataCode
+			? getFlightDirections({
+					origin: locals.userGeo.iataCode,
+					destination: capitalIata,
+					departDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+					currency,
+					locale: validLocale,
+					limit: 10
+				}).catch(() => ({ success: false as const, data: undefined }))
+			: Promise.resolve({ success: false as const, data: undefined }),
+
+		// Page global data
+		findGlobal('countries-flights-page', {
+			locale: validLocale
+		}).catch(() => null)
+	]);
+
+	// ============================================
+	// 4. Анализ данных рейсов
+	// ============================================
+
+	const popularFlights = popularFlightsResult.success ? popularFlightsResult.data || [] : [];
+	const directFlightsFrom = directFlightsFromResult.success
+		? directFlightsFromResult.data || []
+		: [];
+	const directFlightsTo = directFlightsToResult.success ? directFlightsToResult.data || [] : [];
+
+	// Анализируем популярные рейсы (200) для извлечения статистики
+	const countryAnalysis = analyzeFlightData(popularFlights as NormalizedDirection[], 5);
+
+	// Анализируем входящие рейсы для списка авиакомпаний и городов
+	const inboundAnalysis = analyzeFlightData(directFlightsTo as NormalizedDirection[], 5);
+
+	// ============================================
+	// 5. Построить факты о стране
+	// ============================================
+
+	// Уникальные страны назначения из популярных рейсов
+	const uniqueCountries = new Set<string>();
+	popularFlights.forEach((flight: NormalizedDirection) => {
+		if (flight.destination?.code) {
+			// Извлекаем код страны из IATA кода города (требуется дополнительная логика или enrichment)
+			// Для упрощения используем destination.code как прокси
+			uniqueCountries.add(flight.destination.code);
+		}
+	});
+
+	// Уникальные города из входящих рейсов
+	const inboundCities = new Set<string>();
+	directFlightsTo.forEach((flight: NormalizedDirection) => {
+		if (flight.origin?.code) {
+			inboundCities.add(flight.origin.code);
+		}
+	});
+
+	const countryFlightFacts = {
+		uniqueDestinationsCount: uniqueCountries.size,
+		airlinesCount: countryAnalysis.airlines.length,
+		directFlightsFromCount: directFlightsFrom.length,
+		directFlightsToCount: directFlightsTo.length,
+		inboundCitiesCount: inboundCities.size
+	};
+
+	// ============================================
+	// 6. Трансформировать календарь цен
+	// ============================================
+
+	let calendar = null;
+	if (calendarResult.success && calendarResult.data && Array.isArray(calendarResult.data) && calendarResult.data.length > 0) {
+		const stats = {
+			minPrice: 'stats' in calendarResult && calendarResult.stats?.minPrice ? calendarResult.stats.minPrice : null,
+			maxPrice: 'stats' in calendarResult && calendarResult.stats?.maxPrice ? calendarResult.stats.maxPrice : null,
+			avgPrice: 'stats' in calendarResult && calendarResult.stats?.avgPrice ? calendarResult.stats.avgPrice : null,
+			daysWithPrices: calendarResult.data.length,
+			groupBy: 'departure_at' as const
+		};
+		calendar = transformCalendarPrices(calendarResult.data, stats);
+	}
+
+	// ============================================
+	// 7. Вернуть все данные
+	// ============================================
+
+	console.log('[COUNTRY_FLIGHTS] Loaded data:', {
+		country: countryData.name,
+		capital: capitalCity.name,
+		popularFlights: popularFlights.length,
+		directFrom: directFlightsFrom.length,
+		directTo: directFlightsTo.length,
+		facts: countryFlightFacts
+	});
+
+	return {
+		slug,
+		country: countryData,
+		countryCities,
+		capitalCity,
+		popularFlights: popularFlightsResult,
+		directFlightsFrom: directFlightsFromResult,
+		directFlightsTo: directFlightsToResult,
+		countryAnalysis,
+		inboundAnalysis,
+		countryFlightFacts,
+		calendar,
+		userToCapitalFlights: userToCapitalResult.success && userToCapitalResult.data ? userToCapitalResult.data : null,
+		pageData,
+		userGeo: locals.userGeo,
+		userPrefs: locals.userPrefs,
+		searchFormData
+	};
+};

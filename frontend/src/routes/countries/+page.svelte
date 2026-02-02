@@ -10,8 +10,11 @@
 	import SearchSimple from '$lib/components/SearchFormSimple/SearchSimple.svelte';
 	import * as Section from '$lib/components/Section';
 	import BoundaryError from '$lib/components/BoundaryError.svelte';
+	import { SeoHead } from '$lib/components/seo';
+	import { buildBreadcrumbSchema, buildItemListSchema } from '$lib/utils/schema-builders';
 	import { filterAndSearch } from '$lib/helpers';
 	import { seoDataAirports } from '$lib/placeholder.data';
+	import { page } from '$app/stores';
 	import type { Country } from '$lib/server/cms/payload-types';
 	import type { PageData } from './$types';
 
@@ -21,12 +24,54 @@
 	let searchValue = $state<string>('');
 	let visibleCount = $state<number>(12);
 
+	// SEO schemas
+	const breadcrumbSchema = $derived(
+		buildBreadcrumbSchema(
+			[
+				{ name: 'Главная', path: '/' },
+				{ name: 'Авиабилеты', path: '/flights' },
+				{ name: 'Страны' }
+			],
+			$page.url.origin,
+			data.userPrefs?.locale || 'ru'
+		)
+	);
+
+	const itemListSchema = $derived(
+		buildItemListSchema(
+			data.slugs.docs.map((country) => ({
+				name: country.name,
+				slug: country.slug
+			})),
+			'Страны мира',
+			'/countries',
+			$page.url.origin,
+			data.userPrefs?.locale || 'ru'
+		)
+	);
+
 	let filteredCountries = $derived.by<Country[] | undefined>(() => {
 		const countries = data.slugs.docs as Country[];
 		if (!countries) return;
 		return filterAndSearch<Country>(countries, selectedChar, searchValue);
 	});
 </script>
+
+<SeoHead
+	meta={{
+		title: data.pageData?.meta?.title || 'Все страны мира',
+		description:
+			data.pageData?.meta?.description ||
+			'Выберите страну через поиск или с помощью сортировки, чтобы увидеть цены на авиабилеты в популярные города',
+		robots: data.pageData?.meta?.robots
+	}}
+	pageGlobals={data.pageGlobals}
+	locale={data.userPrefs?.locale || 'ru'}
+	schemas={[
+		{ schema: breadcrumbSchema },
+		{ schema: itemListSchema }
+	]}
+/>
 
 <svelte:boundary>
 	{#snippet onerror(error)}

@@ -17,7 +17,8 @@
 		"test:e2e": "playwright test",
 		"storybook": "storybook dev -p 6006",
 		"build-storybook": "storybook build",
-		"sync-cms-types": "cp ../cms/src/payload-types.ts src/lib/server/cms/payload-types.ts"
+		"sync-cms-types": "cp ../cms/src/payload-types.ts src/lib/server/cms/payload-types.ts",
+		"validate:seo": "tsx scripts/validate-seo.ts"
 	},
 	"devDependencies": {
 		"@chromatic-com/storybook": "^4.1.1",

@@ -100,7 +100,6 @@ export interface FlightSearchParams {
 export interface DirectionsParams {
 	origin?: string;
 	destination?: string;
-	mode?: 'from' | 'to';
 	locale?: 'ru' | 'en';
 	currency?: string;
 	limit?: number;

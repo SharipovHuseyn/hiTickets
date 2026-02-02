@@ -4,6 +4,9 @@
 	import IconBigSuitesTablet from '$lib/components/icons/BigSuites/tablet.svelte';
 	import IconArrowBottom from '$lib/components/icons/IconArrowBottom.svelte';
 	import IconTelegram from '$lib/components/icons/IconTelegram.svelte';
+	import { SeoHead } from '$lib/components/seo';
+	import { buildBreadcrumbSchema } from '$lib/utils/schema-builders';
+	import { page } from '$app/stores';
 	import { quintOut } from 'svelte/easing';
 	import { slide } from 'svelte/transition';
 
@@ -31,7 +34,32 @@
 	let visibleQuestion = $state<string | number | null>(null);
 	let popularRoutesFilter = $state<string | null>(null);
 	let blogArticlesFilter = $state<string | null>(null);
+
+	// SEO schemas
+	const breadcrumbSchema = $derived(
+		buildBreadcrumbSchema(
+			[
+				{ name: 'Главная', path: '/' },
+				{ name: 'Авиабилеты' }
+			],
+			$page.url.origin,
+			data.userPrefs?.locale || 'ru'
+		)
+	);
 </script>
+
+<SeoHead
+	meta={{
+		title: data.pageData?.meta?.title || 'Авиабилеты в любую точку мира',
+		description:
+			data.pageData?.meta?.description ||
+			'Умный сервис для покупки авиабилетов — быстро и без переплат. Авиабилеты в любую точку мира',
+		robots: data.pageData?.meta?.robots
+	}}
+	pageGlobals={data.pageGlobals}
+	locale={data.userPrefs?.locale || 'ru'}
+	schemas={[{ schema: breadcrumbSchema }]}
+/>
 
 <svelte:boundary>
 	{#snippet onerror(error)}

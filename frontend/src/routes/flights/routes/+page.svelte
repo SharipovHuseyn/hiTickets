@@ -4,6 +4,9 @@
 	import FlightsNavigationBlock from '$lib/components/FlightsNavigationBlock.svelte';
 	import MainRoot from '$lib/components/MainRoot.svelte';
 	import * as Section from '$lib/components/Section';
+	import { SeoHead } from '$lib/components/seo';
+	import { buildBreadcrumbSchema, buildItemListSchema } from '$lib/utils/schema-builders';
+	import { page } from '$app/stores';
 	import type { PageData } from './$types';
 	import MicroCardRoot from '$lib/components/MicroCards/MicroCardRoot.svelte';
 	import MicroCardsGrid from '$lib/components/MicroCards/MicroCardsGrid.svelte';
@@ -46,7 +49,46 @@
 			maximumFractionDigits: 0
 		}).format(price);
 	}
+
+	// SEO schemas
+	const breadcrumbSchema = $derived(
+		buildBreadcrumbSchema(
+			[
+				{ name: 'Главная', path: '/' },
+				{ name: 'Авиабилеты', path: '/flights' },
+				{ name: 'Маршруты' }
+			],
+			$page.url.origin,
+			data.userPrefs?.locale || 'ru'
+		)
+	);
+
+	const itemListSchema = $derived(
+		buildItemListSchema(
+			data.popularRoutes.map((route) => ({
+				name: `${route.destination.name} - ${route.origin.name}`,
+				slug: `${route.origin.iataCode.toLowerCase()}-${route.destination.iataCode.toLowerCase()}`
+			})),
+			'Популярные маршруты',
+			'/cities',
+			$page.url.origin,
+			data.userPrefs?.locale || 'ru'
+		)
+	);
 </script>
+
+<SeoHead
+	meta={{
+		title: 'Маршруты полетов — популярные направления',
+		description: 'Выберите направление полета через поиск или с помощью сортировки, чтобы увидеть цены на авиабилеты'
+	}}
+	pageGlobals={data.pageGlobals}
+	locale={data.userPrefs?.locale || 'ru'}
+	schemas={[
+		{ schema: breadcrumbSchema },
+		{ schema: itemListSchema }
+	]}
+/>
 
 <svelte:boundary>
 	{#snippet onerror(error)}

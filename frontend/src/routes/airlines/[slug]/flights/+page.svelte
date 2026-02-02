@@ -8,6 +8,9 @@
 	import MainRoot from '$lib/components/MainRoot.svelte';
 	import SearchTicketsButton from '$lib/components/SearchTicketsButton.svelte';
 	import * as Section from '$lib/components/Section';
+	import { SeoHead } from '$lib/components/seo';
+	import { buildAirlineSchema, buildBreadcrumbSchema } from '$lib/utils/schema-builders';
+	import { page } from '$app/stores';
 	import { anchorsButtons, seoDataFlights } from '$lib/placeholder.data';
 	import type { PageData } from './$types';
 
@@ -18,7 +21,42 @@
 	let { data }: Props = $props();
 
 	let selectedButtonState = $state<string>('direct-flight');
+
+	// SEO schemas
+	const breadcrumbSchema = $derived(
+		data.airline
+			? buildBreadcrumbSchema(
+					[
+						{ name: 'Главная', path: '/' },
+						{ name: 'Авиабилеты', path: '/flights' },
+						{ name: 'Авиакомпании', path: '/airlines' },
+						{ name: data.airline.name }
+					],
+					$page.url.origin,
+					data.userPrefs?.locale || 'ru'
+				)
+			: null
+	);
+
+	const airlineSchema = $derived(
+		data.airline ? buildAirlineSchema(data.airline, data.userPrefs?.locale || 'ru') : null
+	);
 </script>
+
+{#if data.airline}
+	<SeoHead
+		meta={{
+			title: `Билеты на самолеты ${data.airline.name}`,
+			description: `Выбирайте авиабилеты ${data.airline.name} онлайн — прямые рейсы и маршруты с пересадками`
+		}}
+		pageGlobals={data.pageGlobals}
+		locale={data.userPrefs?.locale || 'ru'}
+		schemas={[
+			...(breadcrumbSchema ? [{ schema: breadcrumbSchema }] : []),
+			...(airlineSchema ? [{ schema: airlineSchema }] : [])
+		]}
+	/>
+{/if}
 
 <svelte:boundary>
 	{#snippet onerror(error)}

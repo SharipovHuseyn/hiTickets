@@ -1,11 +1,17 @@
 import { getAirportBySlug } from '$lib/server/cms/airport';
 import { getCityByIataCode } from '$lib/server/cms/city';
-import { getFlightDirections } from '$lib/server/cms/flights';
+import { getFlightDirections, getCalendarPrices } from '$lib/server/cms/flights';
+import { analyzeFlightData } from '$lib/server/cms/flight-analysis';
+import { transformCalendarPrices } from '$lib/api/calendar-transform';
 import { findGlobal } from '$lib/server/cms/api';
-import type { FlightSearchMode } from '$lib/types';
 import type { PageServerLoad } from './$types';
+import type { NormalizedDirection } from '$lib/server/cms/flights-types';
 
-export const load: PageServerLoad = async ({ params, url, locals }) => {
+// ============================================
+// Loader: Airport Flights Page
+// ============================================
+
+export const load: PageServerLoad = async ({ params, locals }) => {
 	const slug = params.slug;
 	const airport = await getAirportBySlug(slug);
 
@@ -13,24 +19,25 @@ export const load: PageServerLoad = async ({ params, url, locals }) => {
 		return {
 			slug,
 			airport: null,
-			flights: { success: false, data: [] },
+			popularFlights: { success: false, data: [] },
 			searchFormData: { from: null, to: null }
 		};
 	}
 
 	const airportData = airport.docs[0];
+	const airportIata = airportData.iataCode;
 
-	// Определяем режим фильтрации
-	const mode = (url.searchParams.get('mode') as FlightSearchMode) || 'upcoming';
-	const limit = parseInt(url.searchParams.get('limit') || '10');
+	// ============================================
+	// 1. Подготовить параметры запроса
+	// ============================================
 
-	// Получаем геолокацию пользователя из locals (установлено в hooks)
 	const { currency, locale } = locals.userPrefs;
-	console.log('[FLIGHTS] User geolocation from locals:', locals.userGeo);
+	const validLocale = locale === 'ru' || locale === 'en' ? locale : 'ru';
+	const today = new Date().toISOString().split('T')[0];
 
-	// Получаем название города пользователя из CMS, если не указано
+	// Получаем название города пользователя из CMS
 	let fromCityName = locals.userGeo.city;
-	if (!fromCityName && locals.userGeo) {
+	if (!fromCityName && locals.userGeo.iataCode) {
 		const cityResponse = await getCityByIataCode(locals.userGeo.iataCode);
 		const fromCity = cityResponse?.docs?.[0];
 		if (fromCity) {
@@ -41,141 +48,169 @@ export const load: PageServerLoad = async ({ params, url, locals }) => {
 	// Формируем данные для SearchForm
 	const searchFormData = {
 		from:
-			fromCityName && locals.userGeo
+			fromCityName && locals.userGeo.iataCode
 				? { name: fromCityName, iataCode: locals.userGeo.iataCode }
 				: null,
-		to: { name: airportData.name, iataCode: airportData.iataCode }
+		to: { name: airportData.name, iataCode: airportIata }
 	};
 
-	// Дата вылета: сегодня
-	const today = new Date().toISOString().split('T')[0]; // YYYY-MM-DD
+	// ============================================
+	// 2. Параллельная загрузка всех данных
+	// ============================================
 
-	// Базовые параметры для всех режимов
-	const baseParams = {
-		origin: airportData.iataCode,
-		destination: locals.userGeo ? locals.userGeo.iataCode : undefined,
-		departDate: today,
-		mode: 'from' as const,
-		currency,
-		locale,
-		limit
-	};
+	const [
+		popularFlightsResult,
+		directFlightsFromResult,
+		directFlightsToResult,
+		calendarResult,
+		userToAirportResult,
+		pageData
+	] = await Promise.all([
+		// Popular flights FROM airport (200, non-direct)
+		getFlightDirections({
+			origin: airportIata,
+			limit: 200,
+			direct: false,
+			currency,
+			locale: validLocale,
+			departDate: today
+		}).catch(() => ({ success: false as const, data: undefined })),
 
-	// Параметры в зависимости от режима
-	let requestParams = { ...baseParams };
-
-	switch (mode) {
-		case 'upcoming':
-			// Ближайшие даты: без дополнительных параметров
-			break;
-
-		case 'cheapest':
-			// Самые дешевые: сортировка по цене
-			requestParams.sorting = 'price';
-			break;
-
-		case 'direct':
-			// Прямые рейсы: фильтр direct=true
-			requestParams.direct = true;
-			break;
-	}
-
-	console.log('[FLIGHTS] Request params:', requestParams);
-
-	// Загружаем популярные направления из аэропорта
-	try {
-		const flights = await getFlightDirections(requestParams);
-
-		// Параллельно загружаем прямые рейсы для отдельного раздела
-		const directFlightsParams = {
-			origin: airportData.iataCode,
-			mode: 'from' as const,
-			departDate: today,
+		// Direct flights FROM airport (40)
+		getFlightDirections({
+			origin: airportIata,
+			limit: 40,
 			direct: true,
 			currency,
-			locale,
-			limit: 30 // Больше лимит для раздела "Прямые рейсы"
-		};
+			locale: validLocale,
+			departDate: today
+		}).catch(() => ({ success: false as const, data: undefined })),
 
-		console.log('[FLIGHTS] Direct flights params:', directFlightsParams);
-		const directFlightsFrom = await getFlightDirections(directFlightsParams);
-		console.log('[FLIGHTS] Loaded direct flights FROM airport:', directFlightsFrom.data[0]);
-
-		// Загружаем рейсы "в аэропорт" на ближайшие даты
-		// НЕ передаём origin — чтобы получить рейсы из ЛЮБОГО города в указанный аэропорт
-		const incomingDirectFlightsParams = {
-			destination: airportData.iataCode,
-			mode: 'to' as const,
-			departDate: today,
+		// Direct flights TO airport (200 for full analysis)
+		getFlightDirections({
+			destination: airportIata,
+			limit: 200,
 			direct: true,
 			currency,
-			locale,
-			limit: 30 // Больше лимит для раздела "Прямые рейсы"
-		};
+			locale: validLocale,
+			departDate: today
+		}).catch(() => ({ success: false as const, data: undefined })),
 
-		console.log('[FLIGHTS] Incoming direct flights params:', incomingDirectFlightsParams);
-		const directFlightsTo = await getFlightDirections(incomingDirectFlightsParams);
-		console.log('[FLIGHTS] Loaded direct flights TO airport:', directFlightsTo.data?.[0]);
-		return {
-			slug,
-			airport: airportData,
-			flights,
-			directFlightsFrom,
-			directFlightsTo,
-			filters: { mode, limit },
-			userGeo: locals.userGeo,
-			userPrefs: locals.userPrefs,
-			searchFormData
-		};
-	} catch (error) {
-		console.error('[FLIGHTS] Error loading flights:', error);
-		return {
-			slug,
-			airport: airportData,
-			flights: { success: false, error: { message: 'Не удалось загрузить рейсы' } },
-			directFlightsFrom: {
-				success: false,
-				error: { message: 'Не удалось загрузить прямые рейсы' }
-			},
-			directFlightsTo: {
-				success: false,
-				error: { message: 'Не удалось загрузить входящие рейсы' }
-			},
-			filters: { mode, limit },
-			userGeo: locals.userGeo,
-			userPrefs: locals.userPrefs,
-			searchFormData: {
-				from: null,
-				to: { name: airportData.name, iataCode: airportData.iataCode }
-			},
-			pageData: null,
-			airlines: undefined
-		};
-	}
+		// Calendar prices: userGeo → airport
+		locals.userGeo.iataCode
+			? getCalendarPrices({
+					origin: locals.userGeo.iataCode,
+					destination: airportIata,
+					currency,
+					locale: validLocale
+				}).catch(() => ({ success: false as const, data: undefined }))
+			: Promise.resolve({ success: false as const, data: undefined }),
 
-	// Загрузить данные страницы airports-flights-page
-	let pageData = null;
-	try {
-		const validLocale = (locals.userPrefs?.locale || 'ru') as 'ru' | 'en';
-		pageData = await findGlobal('airports-flights-page', {
+		// User to airport flights (next 7 days)
+		locals.userGeo.iataCode
+			? getFlightDirections({
+					origin: locals.userGeo.iataCode,
+					destination: airportIata,
+					departDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+					currency,
+					locale: validLocale,
+					limit: 20
+				}).catch(() => ({ success: false as const, data: undefined }))
+			: Promise.resolve({ success: false as const, data: undefined }),
+
+		// Page global data
+		findGlobal('airports-flights-page', {
 			locale: validLocale
-		});
-		console.log('[airports/[slug]/flights] Airports flights page data loaded');
-	} catch (error) {
-		console.error('[airports/[slug]/flights] Error loading page data:', error);
+		}).catch(() => null)
+	]);
+
+	// ============================================
+	// 3. Анализ данных рейсов
+	// ============================================
+
+	const popularFlights = popularFlightsResult.success ? popularFlightsResult.data || [] : [];
+	const directFlightsFrom = directFlightsFromResult.success
+		? directFlightsFromResult.data || []
+		: [];
+	const directFlightsTo = directFlightsToResult.success ? directFlightsToResult.data || [] : [];
+
+	// Анализируем популярные рейсы ИЗ аэропорта для статистики
+	const outboundAnalysis = analyzeFlightData(popularFlights as NormalizedDirection[], 5);
+
+	// Анализируем входящие рейсы В аэропорт для списка авиакомпаний и городов
+	const inboundAnalysis = analyzeFlightData(directFlightsTo as NormalizedDirection[], 5);
+
+	// ============================================
+	// 4. Построить факты об аэропорте
+	// ============================================
+
+	// Уникальные страны назначения из популярных рейсов
+	const uniqueCountries = new Set<string>();
+	popularFlights.forEach((flight: NormalizedDirection) => {
+		if (flight.destination?.code) {
+			uniqueCountries.add(flight.destination.code);
+		}
+	});
+
+	// Уникальные города из входящих рейсов
+	const inboundCities = new Set<string>();
+	directFlightsTo.forEach((flight: NormalizedDirection) => {
+		if (flight.origin?.code) {
+			inboundCities.add(flight.origin.code);
+		}
+	});
+
+	const airportFlightFacts = {
+		uniqueDestinationsCount: uniqueCountries.size,
+		airlinesCount: inboundAnalysis.airlines.length,
+		directFlightsFromCount: directFlightsFrom.length,
+		directFlightsToCount: directFlightsTo.length,
+		inboundCitiesCount: inboundCities.size
+	};
+
+	// ============================================
+	// 5. Трансформировать календарь цен
+	// ============================================
+
+	let calendar = null;
+	if (calendarResult.success && calendarResult.data && Array.isArray(calendarResult.data) && calendarResult.data.length > 0) {
+		const stats = {
+			minPrice: 'stats' in calendarResult && calendarResult.stats?.minPrice ? calendarResult.stats.minPrice : null,
+			maxPrice: 'stats' in calendarResult && calendarResult.stats?.maxPrice ? calendarResult.stats.maxPrice : null,
+			avgPrice: 'stats' in calendarResult && calendarResult.stats?.avgPrice ? calendarResult.stats.avgPrice : null,
+			daysWithPrices: calendarResult.data.length,
+			groupBy: 'departure_at' as const
+		};
+		calendar = transformCalendarPrices(calendarResult.data, stats);
 	}
+
+	// ============================================
+	// 6. Вернуть все данные
+	// ============================================
+
+	console.log('[AIRPORT_FLIGHTS] Loaded data:', {
+		airport: airportData.name,
+		iata: airportIata,
+		popularFlights: popularFlights.length,
+		directFrom: directFlightsFrom.length,
+		directTo: directFlightsTo.length,
+		facts: airportFlightFacts
+	});
 
 	return {
 		slug,
 		airport: airportData,
-		flights,
-		directFlightsFrom,
-		directFlightsTo,
-		filters: { mode, limit },
+		popularFlights: popularFlightsResult,
+		directFlightsFrom: directFlightsFromResult,
+		directFlightsTo: directFlightsToResult,
+		outboundAnalysis,
+		inboundAnalysis,
+		airportFlightFacts,
+		calendar,
+		userToAirportFlights: userToAirportResult.success && userToAirportResult.data ? userToAirportResult.data : null,
+		pageData,
 		userGeo: locals.userGeo,
 		userPrefs: locals.userPrefs,
-		searchFormData,
-		pageData,
-		airlines: undefined
+		searchFormData
 	};
 };

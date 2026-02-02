@@ -136,12 +136,24 @@ export async function fetchCalendarPrices(
 
 		const apiData = result as { success: true; data: CalendarPrice[]; stats: CalendarStats };
 
+		// Проверяем что data - массив
+		const calendarData = Array.isArray(apiData.data) ? apiData.data : [];
+
+		// Создаем stats если отсутствует в ответе API
+		const stats: CalendarStats = apiData.stats || {
+			minPrice: null,
+			maxPrice: null,
+			avgPrice: null,
+			daysWithPrices: calendarData.length,
+			groupBy: 'departure_at'
+		};
+
 		// Трансформируем данные для компонента
-		const prices = transformCalendarPrices(apiData.data, apiData.stats);
+		const prices = transformCalendarPrices(calendarData, stats);
 
 		const transformedData: TransformedCalendarResponse = {
 			prices,
-			stats: apiData.stats,
+			stats,
 			month
 		};
 

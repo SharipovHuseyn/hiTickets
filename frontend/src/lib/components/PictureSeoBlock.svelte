@@ -58,9 +58,9 @@
 			{#if layout === 'image-left'}
 				<h3 class="mb-5 tablet:text-22" id="title-block-seo">{title}</h3>
 			{/if}
-			<p class={cn('transition-default text-shuttle-gray ', !isTextExpanded && 'line-clamp-3')}>
-				{content}
-			</p>
+			<div class={cn('transition-default text-shuttle-gray ', !isTextExpanded && 'line-clamp-3')}>
+				{@html content}
+			</div>
 			{#if layout === 'image-left'}
 				<button
 					type="button"

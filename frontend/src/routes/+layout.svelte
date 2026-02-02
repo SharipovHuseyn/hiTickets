@@ -3,6 +3,8 @@
 	import Footer from '$lib/components/Footer/Footer.svelte';
 	import Header from '$lib/components/Header.svelte';
 	import HeroSection from '$lib/components/HeroSection.svelte';
+	import { JsonLd } from '$lib/components/seo';
+	import { buildOrganizationSchema } from '$lib/utils/schema-builders';
 	import { activeCurrency, activeLocale } from '$lib/share.svelte';
 	import {
 		currencyData,
@@ -17,6 +19,11 @@
 	import '../app.css';
 
 	let { children, data }: { children: any; data: LayoutData } = $props();
+
+	// Organization Schema для footer
+	const organizationSchema = $derived(
+		buildOrganizationSchema(data.pageGlobals, data.userPrefs?.locale || 'ru')
+	);
 
 	// on first load check if there any local vars set up
 	// if now ls values set new ones
@@ -103,3 +110,6 @@
 </div>
 {@render children?.()}
 <Footer></Footer>
+
+<!-- Organization schema in body (Google recommendation) -->
+<JsonLd schema={organizationSchema} placement="body" />

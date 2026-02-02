@@ -10,6 +10,9 @@
 	import * as Sections from '$lib/components/PremadeSections';
 	import * as Section from '$lib/components/Section';
 	import TicketPreviewItem from '$lib/components/TicketPreviewItem.svelte';
+	import { SeoHead } from '$lib/components/seo';
+	import { buildAirportSchema, buildBreadcrumbSchema } from '$lib/utils/schema-builders';
+	import { page } from '$app/stores';
 	import { anchorsButtons, seoDataAirportSherem } from '$lib/placeholder.data';
 	import { cn } from '$lib/utils';
 	import { getAirlineLogoUrl } from '$lib/utils/airline-logo';
@@ -24,27 +27,47 @@
 
 	// Мутабельные данные рейсов (для client-side обновлений)
 	let flights = $state<NormalizedDirection[]>(
-		data.flights?.success && data.flights.data ? data.flights.data : []
+		(data.popularFlights as any)?.success && (data.popularFlights as any).data ? (data.popularFlights as any).data : []
 	);
 
 	// Прямые рейсы ИЗ аэропорта (не обновляются при переключении mode)
 	const directFlightsFrom = $derived<NormalizedDirection[]>(
-		data.directFlightsFrom?.success && data.directFlightsFrom.data
-			? data.directFlightsFrom.data
+		(data.directFlightsFrom as any)?.success && (data.directFlightsFrom as any).data
+			? (data.directFlightsFrom as any).data
 			: []
 	);
 
 	// Прямые рейсы В аэропорт
 	const directFlightsTo = $derived<NormalizedDirection[]>(
-		data.directFlightsTo?.success && data.directFlightsTo.data ? data.directFlightsTo.data : []
+		(data.directFlightsTo as any)?.success && (data.directFlightsTo as any).data ? (data.directFlightsTo as any).data : []
 	);
 
 	// Текущий режим фильтрации
-	let currentMode = $state<'upcoming' | 'cheapest' | 'direct'>(data.filters?.mode || 'upcoming');
+	let currentMode = $state<'upcoming' | 'cheapest' | 'direct'>('upcoming');
 
 	// Loading и error состояния
 	let loading = $state(false);
 	let error = $state<string | null>(null);
+
+	// SEO schemas
+	const breadcrumbSchema = $derived(
+		airport
+			? buildBreadcrumbSchema(
+					[
+						{ name: 'Главная', path: '/' },
+						{ name: 'Авиабилеты', path: '/flights' },
+						{ name: 'Аэропорты', path: '/airports' },
+						{ name: airport.name }
+					],
+					$page.url.origin,
+					data.userPrefs?.locale || 'ru'
+				)
+			: null
+	);
+
+	const airportSchema = $derived(
+		airport ? buildAirportSchema(airport, data.userPrefs?.locale || 'ru') : null
+	);
 
 	// Функция для переключения режимов (client-side)
 	async function setMode(mode: 'upcoming' | 'cheapest' | 'direct') {
@@ -88,6 +111,21 @@
 		}
 	}
 </script>
+
+{#if airport}
+	<SeoHead
+		meta={{
+			title: `Аэропорт ${airport.name} (${airport.iataCode || ''})`,
+			description: `Онлайн табло аэропорта ${airport.name}. Авиабилеты из аэропорта по лучшим ценам. Прямые рейсы и список авиакомпаний`
+		}}
+		pageGlobals={data.pageData || undefined}
+		locale={data.userPrefs?.locale || 'ru'}
+		schemas={[
+			...(breadcrumbSchema ? [{ schema: breadcrumbSchema }] : []),
+			...(airportSchema ? [{ schema: airportSchema }] : [])
+		]}
+	/>
+{/if}
 
 <svelte:boundary onerror={(error) => console.error(error)}>
 	<MainRoot>
@@ -246,12 +284,12 @@
 					items={[
 						{
 							Icon: Icons.IconAirplane45,
-							title: `${airport?.country?.name ?? '-'}`,
+							title: `${typeof airport?.country === 'object' ? airport?.country?.name : '-'}`,
 							subtitle: 'Страна аэропорта'
 						},
 						{
 							Icon: Icons.IconRouteAndPoints,
-							title: `${airport?.city?.name ?? '-'}`,
+							title: `${typeof airport?.city === 'object' ? airport?.city?.name : '-'}`,
 							subtitle: 'Город аэропорта'
 						},
 						{
@@ -261,35 +299,35 @@
 						},
 						{
 							Icon: Icons.IconAirplateWithClock,
-							title: `${airport.statistics?.countriesCount ?? '-'}`,
-							subtitle: `стран летают в ${airport?.iataCode ?? '-'}`
+							title: `${data.airportFlightFacts?.uniqueDestinationsCount ?? '-'}`,
+							subtitle: `направлений из ${airport?.iataCode ?? '-'}`
 						},
 						{
 							Icon: Icons.IconArrowDownWithPercent,
-							title: `${airport.statistics?.airlinesCount ?? '-'}`,
-							subtitle: `Авиакомпании летящие в ${airport?.iataCode ?? '-'}`
+							title: `${data.airportFlightFacts?.airlinesCount ?? '-'}`,
+							subtitle: `Авиакомпаний летящих в ${airport?.iataCode ?? '-'}`
 						},
 						{
 							Icon: Icons.IconCurrencySymbolCircle,
-							title: `${airport.statistics?.directFlightsFrom ?? '-'}`,
+							title: `${data.airportFlightFacts?.directFlightsFromCount ?? '-'}`,
 							subtitle: `Прямые рейсы из ${airport?.name ?? '-'}`
 						},
 						{
 							Icon: Icons.IconSunFilled45,
-							title: `${airport.statistics?.directFlightsTo ?? '-'}`,
+							title: `${data.airportFlightFacts?.directFlightsToCount ?? '-'}`,
 							subtitle: `Прямые рейсы в ${airport?.name ?? '-'}`
 						},
 						{
 							Icon: Icons.IconMoonFilled45,
-							title: `${airport.statistics?.citiesCount ?? '-'}`,
+							title: `${data.airportFlightFacts?.inboundCitiesCount ?? '-'}`,
 							subtitle: `городов летают в ${airport?.iataCode ?? '-'}`
 						}
 					]}
 				/>
 				<Sections.AirlinesList
 					title={`Авиакомпании, летающие в аэропорт ${airport.name} (${airport.iataCode})`}
-					subtitle={`Долететь до ${airport.name} можно на рейсах более 36 авиакомпаний. Среди ведущих перевозчиков с прямым сообщением выделяются: Аэрофлот, Победа, Turkish Airlines и другие. Самый короткий перелёт по маршруту Череповец – Москва выполняет авиакомпания Аэрофлот, рейс D2 151. Самолёт Bombardier CRJ200 преодолевает расстояние между аэропортами примерно за 00:50 мин.`}
-					airlines={data?.airlines?.items}
+					subtitle={`Долететь до ${airport.name} можно на рейсах ${data.airportFlightFacts?.airlinesCount || ''} авиакомпаний.`}
+					airlines={data.inboundAnalysis?.airlines ?? []}
 				/>
 				<!-- Прямые рейсы ИЗ аэропорта -->
 				<Sections.DirectFlights

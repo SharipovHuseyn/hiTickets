@@ -10,8 +10,11 @@
 	import PictureSeoBlock from '$lib/components/PictureSeoBlock.svelte';
 	import SearchSimple from '$lib/components/SearchFormSimple/SearchSimple.svelte';
 	import * as Section from '$lib/components/Section';
+	import { SeoHead } from '$lib/components/seo';
+	import { buildBreadcrumbSchema, buildItemListSchema } from '$lib/utils/schema-builders';
 	import { filterAndSearch } from '$lib/helpers';
 	import { seoDataAirports } from '$lib/placeholder.data';
+	import { page } from '$app/stores';
 	import type { City, Country } from '$lib/server/cms/payload-types';
 	import type { PageData } from './$types';
 
@@ -21,12 +24,54 @@
 	let selectedChar = $state<string>('А');
 	let visibleCount = $state<number>(12);
 
+	// SEO schemas
+	const breadcrumbSchema = $derived(
+		buildBreadcrumbSchema(
+			[
+				{ name: 'Главная', path: '/' },
+				{ name: 'Авиабилеты', path: '/flights' },
+				{ name: 'Города' }
+			],
+			$page.url.origin,
+			data.userPrefs?.locale || 'ru'
+		)
+	);
+
+	const itemListSchema = $derived(
+		buildItemListSchema(
+			data.slugs.docs.map((city) => ({
+				name: city.name,
+				slug: city.slug
+			})),
+			'Города мира',
+			'/cities',
+			$page.url.origin,
+			data.userPrefs?.locale || 'ru'
+		)
+	);
+
 	let filteredCities = $derived.by<City[] | undefined>(() => {
 		const cities = data.slugs.docs as City[];
 		if (!cities) return;
 		return filterAndSearch<City>(cities, selectedChar, searchValue);
 	});
 </script>
+
+<SeoHead
+	meta={{
+		title: data.pageData?.meta?.title || 'Все города мира',
+		description:
+			data.pageData?.meta?.description ||
+			'Выберите город через поиск или с помощью сортировки, чтобы увидеть цены на авиабилеты',
+		robots: data.pageData?.meta?.robots
+	}}
+	pageGlobals={data.pageGlobals}
+	locale={data.userPrefs?.locale || 'ru'}
+	schemas={[
+		{ schema: breadcrumbSchema },
+		{ schema: itemListSchema }
+	]}
+/>
 
 <svelte:boundary>
 	{#snippet onerror(error)}

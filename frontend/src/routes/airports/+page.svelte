@@ -10,8 +10,11 @@
 	import PictureSeoBlock from '$lib/components/PictureSeoBlock.svelte';
 	import SearchSimple from '$lib/components/SearchFormSimple/SearchSimple.svelte';
 	import * as Section from '$lib/components/Section';
+	import { SeoHead } from '$lib/components/seo';
+	import { buildBreadcrumbSchema, buildItemListSchema } from '$lib/utils/schema-builders';
 	import { filterAndSearch } from '$lib/helpers';
 	import { seoDataAirports } from '$lib/placeholder.data';
+	import { page } from '$app/stores';
 	import type { Airport } from '$lib/server/cms/payload-types';
 	import type { PageData } from './$types';
 
@@ -21,12 +24,54 @@
 	let selectedChar = $state<string>('А');
 	let visibleCount = $state<number>(12);
 
+	// SEO schemas
+	const breadcrumbSchema = $derived(
+		buildBreadcrumbSchema(
+			[
+				{ name: 'Главная', path: '/' },
+				{ name: 'Авиабилеты', path: '/flights' },
+				{ name: 'Аэропорты' }
+			],
+			$page.url.origin,
+			data.userPrefs?.locale || 'ru'
+		)
+	);
+
+	const itemListSchema = $derived(
+		buildItemListSchema(
+			data.slugs.docs.map((airport) => ({
+				name: airport.name,
+				slug: airport.slug
+			})),
+			'Аэропорты мира',
+			'/airports',
+			$page.url.origin,
+			data.userPrefs?.locale || 'ru'
+		)
+	);
+
 	let filteredAirports = $derived.by<Airport[] | undefined>(() => {
 		const airports = data.slugs.docs as Airport[];
 		if (!airports) return;
 		return filterAndSearch<Airport>(airports, selectedChar, searchValue);
 	});
 </script>
+
+<SeoHead
+	meta={{
+		title: data.pageData?.meta?.title || 'Все аэропорты мира',
+		description:
+			data.pageData?.meta?.description ||
+			'Выберите аэропорт через поиск или с помощью сортировки, чтобы посмотреть онлайн табло и цены на авиабилеты',
+		robots: data.pageData?.meta?.robots
+	}}
+	pageGlobals={data.pageGlobals}
+	locale={data.userPrefs?.locale || 'ru'}
+	schemas={[
+		{ schema: breadcrumbSchema },
+		{ schema: itemListSchema }
+	]}
+/>
 
 <svelte:boundary>
 	{#snippet onerror(error)}

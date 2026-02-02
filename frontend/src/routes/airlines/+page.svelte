@@ -10,8 +10,11 @@
 	import MicroCardsGrid from '$lib/components/MicroCards/MicroCardsGrid.svelte';
 	import SearchSimple from '$lib/components/SearchFormSimple/SearchSimple.svelte';
 	import * as Section from '$lib/components/Section';
+	import { SeoHead } from '$lib/components/seo';
+	import { buildBreadcrumbSchema, buildItemListSchema } from '$lib/utils/schema-builders';
 	import { filterAndSearch } from '$lib/helpers';
 	import { seoDataFlights } from '$lib/placeholder.data';
+	import { page } from '$app/stores';
 	import type { Airline } from '$lib/server/cms/payload-types';
 	import type { ActionData, PageData } from './$types';
 
@@ -21,12 +24,54 @@
 	let selectedChar = $state<string>('А');
 	let visibleCount = $state<number>(12);
 
+	// SEO schemas
+	const breadcrumbSchema = $derived(
+		buildBreadcrumbSchema(
+			[
+				{ name: 'Главная', path: '/' },
+				{ name: 'Авиабилеты', path: '/flights' },
+				{ name: 'Авиакомпании' }
+			],
+			$page.url.origin,
+			data.userPrefs?.locale || 'ru'
+		)
+	);
+
+	const itemListSchema = $derived(
+		buildItemListSchema(
+			data.slugs.docs.map((airline) => ({
+				name: airline.name,
+				slug: airline.slug
+			})),
+			'Авиакомпании мира',
+			'/airlines',
+			$page.url.origin,
+			data.userPrefs?.locale || 'ru'
+		)
+	);
+
 	let filteredAirlines = $derived.by<Airline[] | undefined>(() => {
 		const airlines = data.slugs.docs as Airline[];
 		if (!airlines) return;
 		return filterAndSearch<Airline>(airlines, selectedChar, searchValue);
 	});
 </script>
+
+<SeoHead
+	meta={{
+		title: data.pageData?.meta?.title || 'Все авиакомпании мира',
+		description:
+			data.pageData?.meta?.description ||
+			'Выберите авиакомпанию через поиск или с помощью сортировки, чтобы увидеть цены на авиабилеты в популярные города',
+		robots: data.pageData?.meta?.robots
+	}}
+	pageGlobals={data.pageGlobals}
+	locale={data.userPrefs?.locale || 'ru'}
+	schemas={[
+		{ schema: breadcrumbSchema },
+		{ schema: itemListSchema }
+	]}
+/>
 
 <svelte:boundary>
 	{#snippet onerror(error)}

@@ -7,6 +7,9 @@
 	import PictureSeoBlock from '$lib/components/PictureSeoBlock.svelte';
 	import * as Sections from '$lib/components/PremadeSections';
 	import * as Section from '$lib/components/Section';
+	import { SeoHead } from '$lib/components/seo';
+	import { buildPlaceSchema, buildBreadcrumbSchema } from '$lib/utils/schema-builders';
+	import { page } from '$app/stores';
 	import { anchorsButtons } from '$lib/placeholder.data';
 	import type { PageProps } from './$types';
 
@@ -43,7 +46,42 @@
 		{ label: 'Города', href: '/cities', current: false },
 		{ label: data.city?.name || data.slug, href: `/cities/${data.slug}/flights`, current: true }
 	];
+
+	// SEO schemas
+	const breadcrumbSchema = $derived(
+		city
+			? buildBreadcrumbSchema(
+					[
+						{ name: 'Главная', path: '/' },
+						{ name: 'Авиабилеты', path: '/flights' },
+						{ name: 'Города', path: '/cities' },
+						{ name: city.name }
+					],
+					$page.url.origin,
+					data.userPrefs?.locale || 'ru'
+				)
+			: null
+	);
+
+	const citySchema = $derived(
+		city ? buildPlaceSchema(city, 'City', data.userPrefs?.locale || 'ru') : null
+	);
 </script>
+
+{#if city}
+	<SeoHead
+		meta={{
+			title: `Авиабилеты в ${city.name}`,
+			description: `Авиабилеты в ${city.name}. Календарь цен, прямые рейсы, список авиакомпаний и аэропортов`
+		}}
+		pageGlobals={data.pageGlobals}
+		locale={data.userPrefs?.locale || 'ru'}
+		schemas={[
+			...(breadcrumbSchema ? [{ schema: breadcrumbSchema }] : []),
+			...(citySchema ? [{ schema: citySchema }] : [])
+		]}
+	/>
+{/if}
 
 <svelte:boundary onerror={(error) => console.error(error)}>
 	<MainRoot>

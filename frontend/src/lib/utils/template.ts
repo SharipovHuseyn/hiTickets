@@ -16,7 +16,7 @@
  */
 
 type Primitive = string | number | boolean | null | undefined;
-type RecordValue = Primitive | Record<string, unknown> | unknown[];
+export type RecordValue = Primitive | Record<string, unknown> | unknown[];
 
 /**
  * Get nested value from object by dot notation path
