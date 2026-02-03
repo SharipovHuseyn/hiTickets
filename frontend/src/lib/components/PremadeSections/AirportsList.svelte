@@ -1,7 +1,6 @@
 <script lang="ts">
-	import type { Snippet } from 'svelte';
-	import * as Section from '$lib/components/Section';
 	import MicroCardRoot from '$lib/components/MicroCards/MicroCardRoot.svelte';
+	import * as Section from '$lib/components/Section';
 	import type { Airport } from '$lib/server/cms/payload-types';
 
 	interface Props {
@@ -22,7 +21,7 @@
 	<div class="grid grid-cols-1 gap-2 tablet:grid-cols-2 desktop:grid-cols-5">
 		{#each airports as airport}
 			<MicroCardRoot
-				href={`/airports/${airport.slug}/flights`}
+				href={`/airports/${airport.slug.toLowerCase()}/flights`}
 				className="py-4.25 px-5.75 text-left space-y-2 border border-[#898F9A]/20 rounded-default text-black dark:text-white"
 			>
 				<h5 class="font-medium group-hover:text-accent-blue">{airport.name}</h5>

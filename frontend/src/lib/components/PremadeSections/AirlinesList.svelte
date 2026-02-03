@@ -27,7 +27,7 @@
 		<div class="mb-7.5 grid w-full grid-cols-1 tablet:grid-cols-3 tablet:gap-2 desktop:grid-cols-5">
 			{#each airlines.slice(0, visibleCount) as airline (airline.code)}
 				<AirlineItem
-					href={`/airlines/${airline.code}/flights`}
+					href={`/airlines/${airline.code.toLowerCase	()}/flights`}
 					name={airline.name || airline.code}
 					code={airline.code}
 					className="border-none"
