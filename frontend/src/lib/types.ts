@@ -16,6 +16,7 @@ export interface DirectRoute {
 	airportCode: string;
 	airportName: string | null;
 	cityName: string | null;
+	cityCode: string | null;
 	minPrice: number;
 }
 
@@ -53,3 +54,14 @@ export interface ShortestRoute {
 }
 
 export type FlightSearchMode = 'upcoming' | 'cheapest' | 'direct';
+
+export interface UserGeo {
+	iataCode: string;
+	city: string | null;
+	country: string | null;
+}
+
+export interface UserPrefs {
+	currency: string;
+	locale: string;
+}

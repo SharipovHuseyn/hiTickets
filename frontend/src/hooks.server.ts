@@ -1,5 +1,6 @@
 import { getUserGeolocation } from '$lib/server/geo';
 import type { Handle } from '@sveltejs/kit';
+import type { UserGeo } from './lib/types';
 
 /**
  * SvelteKit server hooks - выполняются для каждого запроса
@@ -35,7 +36,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 
 	// Попытка прочитать geo информацию из cookie
 	const userGeoRaw = event.cookies.get('userGeo');
-	let userGeo = null;
+	let userGeo: UserGeo | null = null;
 
 	if (userGeoRaw) {
 		try {
