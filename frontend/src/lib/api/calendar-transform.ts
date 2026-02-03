@@ -1,25 +1,14 @@
 import type { CalendarPrice } from '$lib/server/cms/flights-types';
-import type { DayPrice, PriceCategory } from '$lib/types/tickets-calendar';
+import type { DayPrice, PriceCategory, CalendarStats } from '$lib/types/tickets-calendar';
 
 /**
- * Статистика цен календаря
- */
-export interface CalendarStats {
-	minPrice: number | null;
-	maxPrice: number | null;
-	avgPrice: number | null;
-	daysWithPrices: number;
-	groupBy: string;
-}
-
-/**
- * Трансформирует массив цен из API в формат для компонента TicketsPriceCalendar
+ * Добавляет категории к массиву цен из API для визуальной индикации
  *
  * @param data - массив CalendarPrice из CMS API
  * @param stats - статистика цен (для расчета категорий)
- * @returns массив DayPrice для отображения в календаре
+ * @returns массив DayPrice с добавленными категориями
  */
-export function transformCalendarPrices(data: CalendarPrice[], stats: CalendarStats): DayPrice[] {
+export function enrichWithCategories(data: CalendarPrice[], stats: CalendarStats): DayPrice[] {
 	// Защита от не-массивов
 	if (!Array.isArray(data) || data.length === 0) {
 		return [];
@@ -39,8 +28,7 @@ export function transformCalendarPrices(data: CalendarPrice[], stats: CalendarSt
 	// Если нет разброса цен, все "normal" (кроме fastest)
 	if (!minPrice || !maxPrice || minPrice === maxPrice) {
 		return data.map((item) => ({
-			day: new Date(item.date).getDate(),
-			price: item.price,
+			...item,
 			category:
 				fastestItem && item.date === fastestItem.date ? 'fastest' : ('normal' as PriceCategory)
 		}));
@@ -66,8 +54,7 @@ export function transformCalendarPrices(data: CalendarPrice[], stats: CalendarSt
 		}
 
 		return {
-			day: new Date(item.date).getDate(),
-			price: item.price,
+			...item,
 			category
 		};
 	});
@@ -76,11 +63,11 @@ export function transformCalendarPrices(data: CalendarPrice[], stats: CalendarSt
 /**
  * Группирует цены по дням месяца (для календаря с несколькими предложениями в день)
  *
- * @param data - массив CalendarPrice
+ * @param data - массив DayPrice
  * @returns Map с ключом = день месяца, значением = массив цен
  */
-export function groupPricesByDay(data: CalendarPrice[]): Map<number, CalendarPrice[]> {
-	const grouped = new Map<number, CalendarPrice[]>();
+export function groupPricesByDay(data: DayPrice[]): Map<number, DayPrice[]> {
+	const grouped = new Map<number, DayPrice[]>();
 
 	for (const item of data) {
 		const day = new Date(item.date).getDate();
@@ -95,21 +82,20 @@ export function groupPricesByDay(data: CalendarPrice[]): Map<number, CalendarPri
 /**
  * Находит минимальную цену для каждого дня
  *
- * @param data - массив CalendarPrice
- * @param stats - статистика для расчета категорий
+ * @param data - массив DayPrice с категориями
  * @returns массив DayPrice с минимальной ценой для каждого дня
  */
-export function getMinPricePerDay(data: CalendarPrice[], stats: CalendarStats): DayPrice[] {
+export function getMinPricePerDay(data: DayPrice[]): DayPrice[] {
 	const grouped = groupPricesByDay(data);
-	const dailyPrices: CalendarPrice[] = [];
+	const dailyPrices: DayPrice[] = [];
 
 	// Для каждого дня берем минимальную цену
-	grouped.forEach((prices, day) => {
+	grouped.forEach((prices) => {
 		const minPriceItem = prices.reduce((min, current) =>
 			current.price < min.price ? current : min
 		);
 		dailyPrices.push(minPriceItem);
 	});
 
-	return transformCalendarPrices(dailyPrices, stats);
+	return dailyPrices;
 }

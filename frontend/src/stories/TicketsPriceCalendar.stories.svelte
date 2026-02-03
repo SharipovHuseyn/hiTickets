@@ -2,35 +2,35 @@
 	import TicketsPriceCalendar from '../lib/components/TicketsPriceCalendar.svelte';
 	import type { DayPrice } from '$lib/types/tickets-calendar';
 
-	// Sample data based on the image
+	// Sample data - используем полный формат CalendarPrice + category
 	const samplePrices: DayPrice[] = [
-		{ day: 5, price: 23557, category: 'normal' },
-		{ day: 6, price: 23557, category: 'normal' },
-		{ day: 7, price: 23557, category: 'normal' },
-		{ day: 8, price: 23557, category: 'normal' },
-		{ day: 9, price: 23557, category: 'fastest' },
-		{ day: 10, price: 23557, category: 'fastest' },
-		{ day: 11, price: 23557, category: 'normal' },
-		{ day: 12, price: 23557, category: 'normal' },
-		{ day: 13, price: 23557, category: 'normal' },
-		{ day: 14, price: 23557, category: 'normal' },
-		{ day: 15, price: 23557, category: 'normal' },
-		{ day: 16, price: 23557, category: 'normal' },
-		{ day: 17, price: 23557, category: 'normal' },
-		{ day: 18, price: 23557, category: 'normal' },
-		{ day: 19, price: 23557, category: 'normal' },
-		{ day: 20, price: 23557, category: 'cheap' },
-		{ day: 21, price: 23557, category: 'cheap' },
-		{ day: 22, price: 23557, category: 'normal' },
-		{ day: 23, price: 23557, category: 'normal' },
-		{ day: 24, price: 23557, category: 'normal' },
-		{ day: 25, price: 232557, category: 'expensive' },
-		{ day: 26, price: 23557, category: 'normal' },
-		{ day: 27, price: 23557, category: 'normal' },
-		{ day: 28, price: 23557, category: 'cheap' },
-		{ day: 29, price: 23557, category: 'cheap' },
-		{ day: 30, price: 23557, category: 'cheap' },
-		{ day: 31, price: 23557, category: 'normal' }
+		{ date: '2025-08-05', price: 23557, currency: 'RUB', origin: 'MOW', destination: 'LED', transfers: 0, tripClass: 0, returnDate: null, actual: true, fetchedAt: '2025-08-01T00:00:00Z', category: 'normal' },
+		{ date: '2025-08-06', price: 23557, currency: 'RUB', origin: 'MOW', destination: 'LED', transfers: 0, tripClass: 0, returnDate: null, actual: true, fetchedAt: '2025-08-01T00:00:00Z', category: 'normal' },
+		{ date: '2025-08-07', price: 23557, currency: 'RUB', origin: 'MOW', destination: 'LED', transfers: 0, tripClass: 0, returnDate: null, actual: true, fetchedAt: '2025-08-01T00:00:00Z', category: 'normal' },
+		{ date: '2025-08-08', price: 23557, currency: 'RUB', origin: 'MOW', destination: 'LED', transfers: 0, tripClass: 0, returnDate: null, actual: true, fetchedAt: '2025-08-01T00:00:00Z', category: 'normal' },
+		{ date: '2025-08-09', price: 23557, currency: 'RUB', origin: 'MOW', destination: 'LED', transfers: 0, tripClass: 0, returnDate: null, actual: true, fetchedAt: '2025-08-01T00:00:00Z', duration: 120, category: 'fastest' },
+		{ date: '2025-08-10', price: 23557, currency: 'RUB', origin: 'MOW', destination: 'LED', transfers: 0, tripClass: 0, returnDate: null, actual: true, fetchedAt: '2025-08-01T00:00:00Z', duration: 120, category: 'fastest' },
+		{ date: '2025-08-11', price: 23557, currency: 'RUB', origin: 'MOW', destination: 'LED', transfers: 0, tripClass: 0, returnDate: null, actual: true, fetchedAt: '2025-08-01T00:00:00Z', category: 'normal' },
+		{ date: '2025-08-12', price: 23557, currency: 'RUB', origin: 'MOW', destination: 'LED', transfers: 0, tripClass: 0, returnDate: null, actual: true, fetchedAt: '2025-08-01T00:00:00Z', category: 'normal' },
+		{ date: '2025-08-13', price: 23557, currency: 'RUB', origin: 'MOW', destination: 'LED', transfers: 0, tripClass: 0, returnDate: null, actual: true, fetchedAt: '2025-08-01T00:00:00Z', category: 'normal' },
+		{ date: '2025-08-14', price: 23557, currency: 'RUB', origin: 'MOW', destination: 'LED', transfers: 0, tripClass: 0, returnDate: null, actual: true, fetchedAt: '2025-08-01T00:00:00Z', category: 'normal' },
+		{ date: '2025-08-15', price: 23557, currency: 'RUB', origin: 'MOW', destination: 'LED', transfers: 0, tripClass: 0, returnDate: null, actual: true, fetchedAt: '2025-08-01T00:00:00Z', category: 'normal' },
+		{ date: '2025-08-16', price: 23557, currency: 'RUB', origin: 'MOW', destination: 'LED', transfers: 0, tripClass: 0, returnDate: null, actual: true, fetchedAt: '2025-08-01T00:00:00Z', category: 'normal' },
+		{ date: '2025-08-17', price: 23557, currency: 'RUB', origin: 'MOW', destination: 'LED', transfers: 0, tripClass: 0, returnDate: null, actual: true, fetchedAt: '2025-08-01T00:00:00Z', category: 'normal' },
+		{ date: '2025-08-18', price: 23557, currency: 'RUB', origin: 'MOW', destination: 'LED', transfers: 0, tripClass: 0, returnDate: null, actual: true, fetchedAt: '2025-08-01T00:00:00Z', category: 'normal' },
+		{ date: '2025-08-19', price: 23557, currency: 'RUB', origin: 'MOW', destination: 'LED', transfers: 0, tripClass: 0, returnDate: null, actual: true, fetchedAt: '2025-08-01T00:00:00Z', category: 'normal' },
+		{ date: '2025-08-20', price: 23557, currency: 'RUB', origin: 'MOW', destination: 'LED', transfers: 0, tripClass: 0, returnDate: null, actual: true, fetchedAt: '2025-08-01T00:00:00Z', category: 'cheap' },
+		{ date: '2025-08-21', price: 23557, currency: 'RUB', origin: 'MOW', destination: 'LED', transfers: 0, tripClass: 0, returnDate: null, actual: true, fetchedAt: '2025-08-01T00:00:00Z', category: 'cheap' },
+		{ date: '2025-08-22', price: 23557, currency: 'RUB', origin: 'MOW', destination: 'LED', transfers: 0, tripClass: 0, returnDate: null, actual: true, fetchedAt: '2025-08-01T00:00:00Z', category: 'normal' },
+		{ date: '2025-08-23', price: 23557, currency: 'RUB', origin: 'MOW', destination: 'LED', transfers: 0, tripClass: 0, returnDate: null, actual: true, fetchedAt: '2025-08-01T00:00:00Z', category: 'normal' },
+		{ date: '2025-08-24', price: 23557, currency: 'RUB', origin: 'MOW', destination: 'LED', transfers: 0, tripClass: 0, returnDate: null, actual: true, fetchedAt: '2025-08-01T00:00:00Z', category: 'normal' },
+		{ date: '2025-08-25', price: 232557, currency: 'RUB', origin: 'MOW', destination: 'LED', transfers: 0, tripClass: 0, returnDate: null, actual: true, fetchedAt: '2025-08-01T00:00:00Z', category: 'expensive' },
+		{ date: '2025-08-26', price: 23557, currency: 'RUB', origin: 'MOW', destination: 'LED', transfers: 0, tripClass: 0, returnDate: null, actual: true, fetchedAt: '2025-08-01T00:00:00Z', category: 'normal' },
+		{ date: '2025-08-27', price: 23557, currency: 'RUB', origin: 'MOW', destination: 'LED', transfers: 0, tripClass: 0, returnDate: null, actual: true, fetchedAt: '2025-08-01T00:00:00Z', category: 'normal' },
+		{ date: '2025-08-28', price: 23557, currency: 'RUB', origin: 'MOW', destination: 'LED', transfers: 0, tripClass: 0, returnDate: null, actual: true, fetchedAt: '2025-08-01T00:00:00Z', category: 'cheap' },
+		{ date: '2025-08-29', price: 23557, currency: 'RUB', origin: 'MOW', destination: 'LED', transfers: 0, tripClass: 0, returnDate: null, actual: true, fetchedAt: '2025-08-01T00:00:00Z', category: 'cheap' },
+		{ date: '2025-08-30', price: 23557, currency: 'RUB', origin: 'MOW', destination: 'LED', transfers: 0, tripClass: 0, returnDate: null, actual: true, fetchedAt: '2025-08-01T00:00:00Z', category: 'cheap' },
+		{ date: '2025-08-31', price: 23557, currency: 'RUB', origin: 'MOW', destination: 'LED', transfers: 0, tripClass: 0, returnDate: null, actual: true, fetchedAt: '2025-08-01T00:00:00Z', category: 'normal' }
 	];
 
 	export const meta = {
@@ -86,9 +86,17 @@
 </Story>
 
 <Story name="All Cheap Prices">
-	{@const allCheap = Array.from({ length: 30 }, (_, i) => ({
-		day: i + 1,
+	{@const allCheap: DayPrice[] = Array.from({ length: 30 }, (_, i) => ({
+		date: `2025-10-${String(i + 1).padStart(2, '0')}`,
 		price: 20000 + Math.random() * 5000,
+		currency: 'RUB',
+		origin: 'MOW',
+		destination: 'LED',
+		transfers: 0,
+		tripClass: 0 as const,
+		returnDate: null,
+		actual: true,
+		fetchedAt: '2025-10-01T00:00:00Z',
 		category: 'cheap' as const
 	}))}
 

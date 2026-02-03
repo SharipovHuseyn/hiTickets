@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import type { NormalizedDirection } from '$lib/api/flights';
 	import CondensedSectionGrid from '$lib/components/CondensedSectionGrid.svelte';
 	import * as Icons from '$lib/components/icons';
 	import MainRoot from '$lib/components/MainRoot.svelte';
@@ -55,6 +54,8 @@
 	const citySchema = $derived(
 		city ? buildPlaceSchema(city, 'City', data.userPrefs?.locale || 'ru') : null
 	);
+
+	$inspect('[PROPS] Initial calendar data from SSR:', data.calendarPrices);
 </script>
 
 {#if city}
@@ -83,8 +84,8 @@
 			destination={city?.iataCode}
 			currency={data.userPrefs?.currency}
 			locale={data.userPrefs?.locale}
-			initialPrices={data.calendarPrices?.prices}
-			initialMonth={data.calendarPrices?.month}
+			calendarPrices={data.calendarPrices}
+			flightsData={data.calendarPrices}
 			title={city ? `Цены на авиабилеты в ${city?.name}` : 'Цены на авиабилеты'}
 		/>
 		<Sections.TicketsToDirection

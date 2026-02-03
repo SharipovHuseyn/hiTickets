@@ -4,7 +4,7 @@ import { getCitiesByCountry, getCityByIataCode } from '$lib/server/cms/city';
 import { getAirportsByCountry } from '$lib/server/cms/airport';
 import { analyzeFlightData } from '$lib/server/cms/flight-analysis';
 import { getFlightDirections, getCalendarPrices } from '$lib/server/cms/flights';
-import { transformCalendarPrices } from '$lib/api/calendar-transform';
+import { enrichWithCategories } from '$lib/api/calendar-transform';
 import { error } from '@sveltejs/kit';
 import { findGlobal } from '$lib/server/cms/api';
 import type { NormalizedDirection } from '$lib/server/cms/flights-types';
@@ -219,7 +219,7 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 				daysWithPrices: calendarData.length,
 				groupBy: 'departure_at' as const
 			};
-			const prices = transformCalendarPrices(calendarData, stats);
+			const prices = enrichWithCategories(calendarData, stats);
 			
 			console.log('[COUNTRY_FLIGHTS] Calendar transform result:', {
 				pricesType: typeof prices,

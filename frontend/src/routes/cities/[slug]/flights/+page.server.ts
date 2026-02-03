@@ -1,7 +1,8 @@
 import { getCityBySlug, getAirportsByCity, getCityByIataCode } from '$lib/server/cms/city';
 import { analyzeFlightData } from '$lib/server/cms/flight-analysis';
 import { getFlightDirections, getCalendarPrices } from '$lib/server/cms/flights';
-import { transformCalendarPrices, type CalendarStats } from '$lib/api/calendar-transform';
+import { enrichWithCategories } from '$lib/api/calendar-transform';
+import type { CalendarStats } from '$lib/types/tickets-calendar';
 import cms from '$lib/server/cms/payload';
 import type { PageServerLoad } from './$types';
 import type { FlightSearchMode } from '$lib/types';
@@ -165,16 +166,12 @@ export const load: PageServerLoad = async ({ params, url, locals }) => {
 	// ============================================
 	// Загружаем данные календаря цен для SSR
 	// ============================================
-	let calendarPrices: {
-		prices: import('$lib/types/tickets-calendar').DayPrice[];
-		stats: CalendarStats;
-		month: string;
-	} | null = null;
 
+	let calendarResult = null;
 	// Загружаем только если есть геолокация пользователя (origin) и город страницы (destination)
 	if (locals.userGeo.iataCode && cityData.iataCode) {
 		try {
-			const calendarResult = await getCalendarPrices({
+			calendarResult = await getCalendarPrices({
 				origin: locals.userGeo.iataCode,
 				destination: cityData.iataCode,
 				departure_at: currentMonth,
@@ -182,23 +179,7 @@ export const load: PageServerLoad = async ({ params, url, locals }) => {
 				currency,
 				locale: locale as 'ru' | 'en'
 			});
-
-			if (calendarResult.success && calendarResult.data) {
-				const stats: CalendarStats = {
-					minPrice: calendarResult.stats?.minPrice ?? null,
-					maxPrice: calendarResult.stats?.maxPrice ?? null,
-					avgPrice: calendarResult.stats?.avgPrice ?? null,
-					daysWithPrices: calendarResult.data.length,
-					groupBy: 'departure_at'
-				};
-				const prices = transformCalendarPrices(calendarResult.data, stats);
-				calendarPrices = {
-					prices,
-					stats,
-					month: currentMonth
-				};
-				console.log('[FLIGHTS] Calendar prices loaded:', prices.length, 'days');
-			}
+		
 		} catch (error) {
 			console.error('[FLIGHTS] Error loading calendar prices:', error);
 		}
@@ -263,7 +244,7 @@ export const load: PageServerLoad = async ({ params, url, locals }) => {
 		flights,
 		directFlights,
 		cityInboundData,
-		calendarPrices,
+		calendarPrices: calendarResult,
 		citiesFlightsPageData,
 		userToCityFlights,
 		pageData,

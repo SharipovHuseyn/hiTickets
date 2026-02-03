@@ -1,7 +1,6 @@
 import { createCache } from '$lib/utils/cache.svelte';
-import type { CalendarPrice } from '$lib/server/cms/flights-types';
-import type { DayPrice, FilterType } from '$lib/types/tickets-calendar';
-import { transformCalendarPrices, type CalendarStats } from './calendar-transform';
+import type { ApiResponse, CalendarPrice } from '$lib/server/cms/flights-types';
+import type { FilterType } from '$lib/types/tickets-calendar';
 
 /**
  * Параметры запроса календаря цен
@@ -18,24 +17,18 @@ export interface CalendarFetchParams {
 }
 
 /**
- * Ответ API календаря
+ * Ответ API календаря (формат совпадает с getCalendarPrices)
  */
-export interface CalendarResponse {
-	data: CalendarPrice[];
-	stats: CalendarStats;
-}
-
-/**
- * Трансформированный ответ для компонента
- */
-export interface TransformedCalendarResponse {
-	prices: DayPrice[];
-	stats: CalendarStats;
-	month: string;
+export interface CalendarResponse extends ApiResponse<CalendarPrice[]> {
+	stats?: {
+		minPrice: number | null;
+		maxPrice: number | null;
+		avgPrice: number | null;
+	};
 }
 
 // Кеш для данных календаря (TTL: 60 минут - данные обновляются редко)
-const calendarCache = createCache<TransformedCalendarResponse>({
+const calendarCache = createCache<CalendarResponse>({
 	ttl: 60 * 60 * 1000,
 	maxSize: 100
 });
@@ -78,16 +71,16 @@ function getCurrentMonth(): string {
 }
 
 /**
- * Загружает данные календаря цен (с кешированием и трансформацией)
+ * Загружает данные календаря цен (с кешированием)
  *
  * @param params Параметры запроса
  * @param forceRefresh Принудительная загрузка без кеша
- * @returns Трансформированные данные для компонента TicketsPriceCalendar
+ * @returns Данные в формате getCalendarPrices
  */
 export async function fetchCalendarPrices(
 	params: CalendarFetchParams,
 	forceRefresh = false
-): Promise<TransformedCalendarResponse> {
+): Promise<CalendarResponse> {
 	const month = params.month || getCurrentMonth();
 	const cacheKey = getCacheKey({ ...params, month });
 
@@ -95,9 +88,19 @@ export async function fetchCalendarPrices(
 	if (!forceRefresh) {
 		const cached = calendarCache.getSync(cacheKey);
 		if (cached) {
-			console.log('[CLIENT] Using cached calendar data:', cacheKey);
+			console.log('[CLIENT] ✅ CACHE HIT:', cacheKey);
+			console.log('[CLIENT] 📦 Cached data:', {
+				success: cached.success,
+				dataLength: cached.data?.length ?? 0,
+				stats: cached.stats,
+				meta: cached.meta
+			});
 			return cached;
+		} else {
+			console.log('[CLIENT] ❌ CACHE MISS:', cacheKey);
 		}
+	} else {
+		console.log('[CLIENT] 🔄 FORCE REFRESH (bypassing cache):', cacheKey);
 	}
 
 	// Формируем параметры запроса
@@ -118,49 +121,52 @@ export async function fetchCalendarPrices(
 	});
 
 	const url = `/api/flights/calendar?${searchParams.toString()}`;
-	console.log('[CLIENT] Fetching calendar prices:', url);
+	console.log('[CLIENT] 🌐 Fetching from API:', url);
 
 	try {
 		const response = await fetch(url);
 
 		if (!response.ok) {
 			const errorData = await response.json();
+			console.error('[CLIENT] ❌ API error:', response.status, errorData);
 			throw new Error(errorData.error?.message || `HTTP ${response.status}`);
 		}
 
 		const result = await response.json();
+		console.log('[CLIENT] 📥 Raw API response:', {
+			success: result.success,
+			dataType: Array.isArray(result.data) ? 'array' : typeof result.data,
+			dataLength: result.data?.length ?? 0,
+			stats: result.stats,
+			meta: result.meta
+		});
 
 		if (!result.success) {
 			throw new Error(result.error?.message || 'Failed to load calendar');
 		}
 
-		const apiData = result as { success: true; data: CalendarPrice[]; stats: CalendarStats };
+		const apiData = result as CalendarResponse;
 
-		// Проверяем что data - массив
-		const calendarData = Array.isArray(apiData.data) ? apiData.data : [];
-
-		// Создаем stats если отсутствует в ответе API
-		const stats: CalendarStats = apiData.stats || {
-			minPrice: null,
-			maxPrice: null,
-			avgPrice: null,
-			daysWithPrices: calendarData.length,
-			groupBy: 'departure_at'
+		// Нормализуем результат: гарантируем что data - это массив
+		const normalizedResponse: CalendarResponse = {
+			success: apiData.success,
+			data: Array.isArray(apiData.data) ? apiData.data : [],
+			stats: apiData.stats,
+			meta: apiData.meta
 		};
 
-		// Трансформируем данные для компонента
-		const prices = transformCalendarPrices(calendarData, stats);
-
-		const transformedData: TransformedCalendarResponse = {
-			prices,
-			stats,
-			month
-		};
+		console.log('[CLIENT] 🔧 Normalized response:', {
+			success: normalizedResponse.success,
+			dataLength: normalizedResponse.data?.length ?? 0,
+			stats: normalizedResponse.stats,
+			meta: normalizedResponse.meta
+		});
 
 		// Сохраняем в кеш
-		calendarCache.set(cacheKey, transformedData);
+		calendarCache.set(cacheKey, normalizedResponse);
+		console.log('[CLIENT] 💾 Saved to cache:', cacheKey);
 
-		return transformedData;
+		return normalizedResponse;
 	} catch (error) {
 		console.error('[CLIENT] Error fetching calendar:', error);
 		throw error;

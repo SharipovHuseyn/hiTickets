@@ -147,7 +147,7 @@
 			destination={capitalCity?.iataCode}
 			currency={data.userPrefs?.currency}
 			locale={data.userPrefs?.locale as 'ru' | 'en'}
-			initialPrices={data.calendar?.prices || []}
+			calendarPrices={data.calendar}
 			title={capitalCity
 				? `Цены на авиабилеты в ${capitalCity.name} (${country?.name})`
 				: `Цены на авиабилеты в ${country?.name || ''}`}

@@ -2,8 +2,14 @@
 	import { browser } from '$app/environment';
 	import { fetchCalendarPrices } from '$lib/api/calendar-client';
 	import * as Section from '$lib/components/Section';
-	import type { DayPrice, FilterType } from '$lib/types/tickets-calendar';
+	import type { DayPrice, FilterType, CalendarStats } from '$lib/types/tickets-calendar';
 	import TicketsPriceCalendar from '../TicketsPriceCalendar.svelte';
+
+	interface CalendarPrices {
+		data: DayPrice[];
+		meta: any;
+		stats: CalendarStats;
+	}
 
 	interface Props {
 		title: string;
@@ -13,10 +19,9 @@
 		destination?: string;
 		currency?: string;
 		locale?: 'ru' | 'en';
-		/** Initial prices for SSR (loaded in +page.server.ts) */
-		initialPrices?: DayPrice[];
-		/** Initial month in YYYY-MM format */
-		initialMonth?: string;
+		/** Calendar data from SSR (loaded in +page.server.ts) */
+		calendarPrices?: CalendarPrices | undefined;
+		flightsData?: CalendarPrices;
 	}
 
 	let {
@@ -27,24 +32,24 @@
 		destination,
 		currency,
 		locale,
-		initialPrices = [],
-		initialMonth
+		calendarPrices,
+		flightsData
 	}: Props = $props();
 
 	// Состояние компонента - используем начальные данные для SSR
-	let prices = $state<DayPrice[]>(initialPrices);
+	let prices = $state<CalendarPrices | undefined>(flightsData);
 	let loading = $state<boolean>(false);
 	let error = $state<string | null>(null);
 	let filterType = $state<FilterType>('one-way');
-
+	$inspect('[PROPS] Prices state initialized with:', prices);
 	// Флаг для отслеживания первого рендера
 	let isInitialRender = $state(true);
 
 	// Текущий месяц для отображения
 	function getInitialDate(): Date {
-		if (initialMonth) {
-			const [year, month] = initialMonth.split('-').map(Number);
-			return new Date(year, month - 1, 1);
+		if (prices?.data?.[0]?.date) {
+			const [year, month] = prices.data[0].date.split('-');
+			return new Date(+year, +month - 1, 1);
 		}
 		return new Date();
 	}
@@ -63,7 +68,12 @@
 		if (!browser || !origin || !destination) return;
 
 		// Пропускаем первый запрос если есть SSR данные
-		if (isInitialRender && initialPrices.length > 0 && !forceRefresh) {
+		if (
+			isInitialRender &&
+			calendarPrices?.data &&
+			calendarPrices.data.length > 0 &&
+			!forceRefresh
+		) {
 			isInitialRender = false;
 			return;
 		}
@@ -71,9 +81,9 @@
 
 		loading = true;
 		error = null;
-
+		let apiResponse;
 		try {
-			const result = await fetchCalendarPrices({
+			apiResponse = await fetchCalendarPrices({
 				origin,
 				destination,
 				month: currentMonth,
@@ -82,29 +92,23 @@
 				locale
 			});
 
-			prices = result.prices;
+			console.debug('[LOAD NEXT MONTH] Results data:', apiResponse);
 		} catch (err) {
 			console.error('[TicketsCalendar] Error loading data:', err);
 			error = err instanceof Error ? err.message : 'Ошибка загрузки данных';
-			prices = [];
+			apiResponse = undefined;
 		} finally {
 			loading = false;
 		}
+		return apiResponse;
 	}
-
-	// Загрузка при монтировании и изменении зависимостей
-	$effect(() => {
-		if (origin && destination) {
-			void loadCalendarData();
-		}
-	});
 
 	// Переход к следующему месяцу
 	async function onNextMonth() {
 		const nextDate = new Date(currentDate);
 		nextDate.setMonth(nextDate.getMonth() + 1);
 		currentDate = nextDate;
-		await loadCalendarData(true);
+		prices = await loadCalendarData(true);
 	}
 
 	// Переход к предыдущему месяцу
@@ -112,7 +116,7 @@
 		const prevDate = new Date(currentDate);
 		prevDate.setMonth(prevDate.getMonth() - 1);
 		currentDate = prevDate;
-		await loadCalendarData(true);
+		prices = await loadCalendarData(true);
 	}
 </script>
 
@@ -126,7 +130,7 @@
 	{:else}
 		<TicketsPriceCalendar
 			monthName={currentMonthName}
-			{prices}
+			flightsData={prices?.data}
 			{onNextMonth}
 			{onPrevMonth}
 			bind:filterType

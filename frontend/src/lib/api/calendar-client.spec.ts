@@ -6,7 +6,7 @@ import {
 	type CalendarFetchParams
 } from './calendar-client';
 import type { CalendarPrice } from '$lib/server/cms/flights-types';
-import type { CalendarStats } from './calendar-transform';
+import type { CalendarResponse } from './calendar-client';
 
 // Mock fetch
 const mockFetch = vi.fn();
@@ -24,7 +24,7 @@ describe('calendar-client', () => {
 	});
 
 	describe('fetchCalendarPrices', () => {
-		const mockApiResponse = {
+		const mockApiResponse: CalendarResponse = {
 			success: true,
 			data: [
 				{
@@ -55,10 +55,8 @@ describe('calendar-client', () => {
 			stats: {
 				minPrice: 1000,
 				maxPrice: 5000,
-				avgPrice: 3000,
-				daysWithPrices: 2,
-				groupBy: 'departure_at'
-			} as CalendarStats
+				avgPrice: 3000
+			}
 		};
 
 		it('should fetch calendar data successfully', async () => {
@@ -76,10 +74,10 @@ describe('calendar-client', () => {
 
 			const result = await fetchCalendarPrices(params);
 
-			expect(result.prices).toHaveLength(2);
-			expect(result.stats.minPrice).toBe(1000);
-			expect(result.stats.maxPrice).toBe(5000);
-			expect(result.month).toBe('2026-02');
+			expect(result.success).toBe(true);
+			expect(result.data).toHaveLength(2);
+			expect(result.stats?.minPrice).toBe(1000);
+			expect(result.stats?.maxPrice).toBe(5000);
 		});
 
 		it('should build correct URL with all parameters', async () => {
@@ -138,11 +136,12 @@ describe('calendar-client', () => {
 				destination: 'LED'
 			};
 
-			const result = await fetchCalendarPrices(params);
+			await fetchCalendarPrices(params);
 
 			const now = new Date();
 			const expectedMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-			expect(result.month).toBe(expectedMonth);
+			const callUrl = mockFetch.mock.calls[0][0] as string;
+			expect(callUrl).toContain(`month=${expectedMonth}`);
 		});
 
 		it('should cache results and return from cache on second call', async () => {
@@ -222,7 +221,7 @@ describe('calendar-client', () => {
 			await expect(fetchCalendarPrices(params)).rejects.toThrow('API error');
 		});
 
-		it('should transform API data to component format', async () => {
+		it('should keep API data format unchanged', async () => {
 			mockFetch.mockResolvedValueOnce({
 				ok: true,
 				json: async () => mockApiResponse
@@ -236,12 +235,12 @@ describe('calendar-client', () => {
 
 			const result = await fetchCalendarPrices(params);
 
-			// Check transformation
-			expect(result.prices[0]).toHaveProperty('day');
-			expect(result.prices[0]).toHaveProperty('price');
-			expect(result.prices[0]).toHaveProperty('category');
-			expect(result.prices[0].day).toBe(1);
-			expect(result.prices[1].day).toBe(15);
+			// Check raw API data
+			expect(result.data?.[0]).toHaveProperty('date');
+			expect(result.data?.[0]).toHaveProperty('price');
+			expect(result.data?.[0]).not.toHaveProperty('category');
+			expect(result.data?.[0].date).toBe('2026-02-01');
+			expect(result.data?.[1].date).toBe('2026-02-15');
 		});
 	});
 
@@ -255,9 +254,7 @@ describe('calendar-client', () => {
 					stats: {
 						minPrice: null,
 						maxPrice: null,
-						avgPrice: null,
-						daysWithPrices: 0,
-						groupBy: 'departure_at'
+						avgPrice: null
 					}
 				})
 			});
@@ -282,9 +279,7 @@ describe('calendar-client', () => {
 					stats: {
 						minPrice: null,
 						maxPrice: null,
-						avgPrice: null,
-						daysWithPrices: 0,
-						groupBy: 'departure_at'
+						avgPrice: null
 					}
 				})
 			});
@@ -313,9 +308,7 @@ describe('calendar-client', () => {
 					stats: {
 						minPrice: null,
 						maxPrice: null,
-						avgPrice: null,
-						daysWithPrices: 0,
-						groupBy: 'departure_at'
+						avgPrice: null
 					}
 				})
 			});

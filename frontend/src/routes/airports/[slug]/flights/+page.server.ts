@@ -2,7 +2,7 @@ import { getAirportBySlug } from '$lib/server/cms/airport';
 import { getCityByIataCode } from '$lib/server/cms/city';
 import { getFlightDirections, getCalendarPrices } from '$lib/server/cms/flights';
 import { analyzeFlightData } from '$lib/server/cms/flight-analysis';
-import { transformCalendarPrices } from '$lib/api/calendar-transform';
+import { enrichWithCategories } from '$lib/api/calendar-transform';
 import { findGlobal } from '$lib/server/cms/api';
 import type { PageServerLoad } from './$types';
 import type { NormalizedDirection } from '$lib/server/cms/flights-types';
@@ -181,7 +181,7 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 			daysWithPrices: calendarResult.data.length,
 			groupBy: 'departure_at' as const
 		};
-		calendar = transformCalendarPrices(calendarResult.data, stats);
+		calendar = enrichWithCategories(calendarResult.data, stats);
 	}
 
 	// ============================================

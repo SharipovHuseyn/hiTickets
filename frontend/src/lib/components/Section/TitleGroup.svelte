@@ -7,6 +7,7 @@
 		className?: string;
 		fontSize?: 'default' | 'large';
 	}
+
 	let { title, subtitle, className, fontSize = 'default' }: Props = $props();
 </script>
 

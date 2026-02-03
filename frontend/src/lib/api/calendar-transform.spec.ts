@@ -1,12 +1,12 @@
 import { describe, it, expect } from 'vitest';
-import { transformCalendarPrices, groupPricesByDay, getMinPricePerDay } from './calendar-transform';
+import { enrichWithCategories, groupPricesByDay, getMinPricePerDay } from './calendar-transform';
 import type { CalendarPrice } from '$lib/server/cms/flights-types';
-import type { CalendarStats } from './calendar-transform';
+import type { CalendarStats } from '$lib/types/tickets-calendar';
 
 describe('calendar-transform', () => {
-	describe('transformCalendarPrices', () => {
+	describe('enrichWithCategories', () => {
 		it('should return empty array for empty input', () => {
-			const result = transformCalendarPrices([], {
+			const result = enrichWithCategories([], {
 				minPrice: null,
 				maxPrice: null,
 				avgPrice: null,
@@ -41,11 +41,11 @@ describe('calendar-transform', () => {
 				groupBy: 'departure_at'
 			};
 
-			const result = transformCalendarPrices(prices, stats);
+			const result = enrichWithCategories(prices, stats);
 
 			expect(result).toHaveLength(1);
-			expect(result[0]).toEqual({
-				day: 1,
+			expect(result[0]).toMatchObject({
+				date: '2026-02-01',
 				price: 5000,
 				category: 'normal'
 			});
@@ -75,7 +75,7 @@ describe('calendar-transform', () => {
 				groupBy: 'departure_at'
 			};
 
-			const result = transformCalendarPrices(prices, stats);
+			const result = enrichWithCategories(prices, stats);
 
 			expect(result[0].category).toBe('cheap');
 		});
@@ -104,7 +104,7 @@ describe('calendar-transform', () => {
 				groupBy: 'departure_at'
 			};
 
-			const result = transformCalendarPrices(prices, stats);
+			const result = enrichWithCategories(prices, stats);
 
 			expect(result[0].category).toBe('expensive');
 		});
@@ -133,7 +133,7 @@ describe('calendar-transform', () => {
 				groupBy: 'departure_at'
 			};
 
-			const result = transformCalendarPrices(prices, stats);
+			const result = enrichWithCategories(prices, stats);
 
 			expect(result[0].category).toBe('normal');
 		});
@@ -162,9 +162,9 @@ describe('calendar-transform', () => {
 				groupBy: 'departure_at'
 			};
 
-			const result = transformCalendarPrices(prices, stats);
+			const result = enrichWithCategories(prices, stats);
 
-			expect(result[0].day).toBe(28);
+			expect(new Date(result[0].date).getDate()).toBe(28);
 		});
 
 		it('should handle multiple prices correctly', () => {
@@ -215,7 +215,7 @@ describe('calendar-transform', () => {
 				groupBy: 'departure_at'
 			};
 
-			const result = transformCalendarPrices(prices, stats);
+			const result = enrichWithCategories(prices, stats);
 
 			expect(result).toHaveLength(3);
 			expect(result[0].category).toBe('cheap');
@@ -387,7 +387,7 @@ describe('calendar-transform', () => {
 			const result = getMinPricePerDay(prices, stats);
 
 			expect(result).toHaveLength(1);
-			expect(result[0].day).toBe(15);
+			expect(new Date(result[0].date).getDate()).toBe(15);
 			expect(result[0].price).toBe(5000);
 		});
 
@@ -454,8 +454,8 @@ describe('calendar-transform', () => {
 			const result = getMinPricePerDay(prices, stats);
 
 			expect(result).toHaveLength(2);
-			expect(result.find((p) => p.day === 1)?.price).toBe(1000);
-			expect(result.find((p) => p.day === 15)?.price).toBe(5000);
+			expect(result.find((p) => new Date(p.date).getDate() === 1)?.price).toBe(1000);
+			expect(result.find((p) => new Date(p.date).getDate() === 15)?.price).toBe(5000);
 		});
 	});
 
@@ -511,11 +511,11 @@ describe('calendar-transform', () => {
 				groupBy: 'departure_at'
 			};
 
-			const result = transformCalendarPrices(prices, stats);
+			const result = enrichWithCategories(prices, stats);
 
 			expect(result).toHaveLength(3);
-			expect(result.find((p) => p.day === 2)?.category).toBe('fastest');
-			expect(result.find((p) => p.day === 2)?.price).toBe(3000);
+			expect(result.find((p) => new Date(p.date).getDate() === 2)?.category).toBe('fastest');
+			expect(result.find((p) => new Date(p.date).getDate() === 2)?.price).toBe(3000);
 		});
 
 		it('should prioritize fastest over cheap category', () => {
@@ -569,15 +569,15 @@ describe('calendar-transform', () => {
 				groupBy: 'departure_at'
 			};
 
-			const result = transformCalendarPrices(prices, stats);
+			const result = enrichWithCategories(prices, stats);
 
 			expect(result).toHaveLength(3);
 			// Day 2 должен быть fastest, а не cheap
-			expect(result.find((p) => p.day === 2)?.category).toBe('fastest');
+			expect(result.find((p) => new Date(p.date).getDate() === 2)?.category).toBe('fastest');
 			// Day 1 должен быть cheap
-			expect(result.find((p) => p.day === 1)?.category).toBe('cheap');
+			expect(result.find((p) => new Date(p.date).getDate() === 1)?.category).toBe('cheap');
 			// Day 3 должен быть expensive
-			expect(result.find((p) => p.day === 3)?.category).toBe('expensive');
+			expect(result.find((p) => new Date(p.date).getDate() === 3)?.category).toBe('expensive');
 		});
 
 		it('should handle missing duration gracefully', () => {
@@ -618,13 +618,13 @@ describe('calendar-transform', () => {
 				groupBy: 'departure_at'
 			};
 
-			const result = transformCalendarPrices(prices, stats);
+			const result = enrichWithCategories(prices, stats);
 
 			expect(result).toHaveLength(2);
 			// Day 2 has only flight with duration - should be fastest
-			expect(result.find((p) => p.day === 2)?.category).toBe('fastest');
+			expect(result.find((p) => new Date(p.date).getDate() === 2)?.category).toBe('fastest');
 			// Day 1 should be cheap (no duration, low price)
-			expect(result.find((p) => p.day === 1)?.category).toBe('cheap');
+			expect(result.find((p) => new Date(p.date).getDate() === 1)?.category).toBe('cheap');
 		});
 	});
 });

@@ -1,15 +1,23 @@
 <script lang="ts">
-	import IconChevronRight from '$lib/assets/figma/icons/IconChevronRight.svelte';
-	import { Label, RadioGroup } from 'bits-ui';
-	import type { DayPrice, FilterType, PriceCategory } from '$lib/types/tickets-calendar';
 	import IconCalendar from '$lib/assets/figma/icons/IconCalendar.svelte';
+	import IconChevronRight from '$lib/assets/figma/icons/IconChevronRight.svelte';
+	import * as Calendar from '$lib/components/Calendar';
+	import type {
+		CalendarPrices,
+		DayPrice,
+		FilterType
+	} from '$lib/types/tickets-calendar';
 	import { cn } from '$lib/utils';
+	import { getCalendarDays } from '$lib/utils/calendar';
+	import { Label, RadioGroup } from 'bits-ui';
+
+	type FlightTag = 'cheapest' | 'fastest' | 'expensive';
 
 	interface Props {
 		/** Month name to display (e.g., "Август 2025") */
 		monthName: string;
 		/** Array of price data for each day */
-		prices?: DayPrice[];
+		flightsData?: CalendarPrices;
 		/** Callback when next month button is clicked */
 		onNextMonth?: () => void;
 		/** Callback when previous month button is clicked */
@@ -21,35 +29,46 @@
 
 	let {
 		monthName = '',
-		prices = [],
+		flightsData = {},
 		onNextMonth = () => {},
 		onPrevMonth = () => {},
 		filterType = $bindable<FilterType>('one-way'),
 		skeleton = false
 	}: Props = $props();
-	const weekDays = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
 
-	// Generate calendar grid (5 weeks x 7 days = 35 cells)
-	const calendarGrid = $derived(() => {
-		const grid: (DayPrice | null)[] = [];
-		const priceMap = new Map(prices.map((p) => [p.day, p]));
+	const ticketDate = $derived(
+		flightsData.data.length > 0 ? flightsData.data[0].date : new Date().toISOString()
+	);
+	const days = $derived(getCalendarDays(ticketDate));
 
-		for (let i = 0; i < 35; i++) {
-			const day = i + 1;
-			grid.push(priceMap.get(day) || null);
-		}
-
-		return grid;
+	const minDuration = $derived(Math.min(...flightsData?.data?.map((f) => f.duration).filter((d): d is number => d !== undefined) ?? [Infinity]));
+	
+	const flightsByDate = $derived.by(() => {
+		const map = new Map<string, DayPrice & { tag: FlightTag | undefined }>();
+		flightsData.data.forEach((f) => {
+			let tag: FlightTag | undefined;
+			if (f.price === flightsData.stats.minPrice) {
+				tag = 'cheapest';
+			} else if (f.duration === minDuration) {
+				tag = 'fastest';
+			} else if (f.price === flightsData.stats.maxPrice) {
+				tag = 'expensive';
+			} else {
+				tag = undefined;
+			}
+			map.set(f.date, { ...f, tag });
+		});
+		return map;
 	});
 </script>
 
-<div class="flex flex-col items-center justify-center gap-[9px] desktop:flex-row">
-	<!-- First Column: Filters -->
-	<div class="flex w-full flex-col gap-[9px] desktop:w-[241px]">
+<div class="grid-rows-auto grid gap-[9px] desktop:grid-cols-[241px_1fr] desktop:grid-rows-1">
+	<!-- First Column: Month Controls and Filters -->
+	<div class="grid grid-rows-[54px_1fr] gap-[9px] desktop:h-full">
 		<!-- Month Header -->
 		<div
 			class={cn(
-				'flex h-[54px] items-center justify-between rounded-2xl bg-white px-4',
+				'flex items-center justify-between rounded-2xl bg-white px-2',
 				skeleton && 'animate-pulse bg-white *:invisible'
 			)}
 		>
@@ -76,7 +95,7 @@
 		<!-- Filters Body -->
 		<div
 			class={cn(
-				'flex flex-col rounded-2xl bg-white p-6.25 tablet:flex-row tablet:items-center desktop:h-[376px] desktop:flex-col desktop:items-start desktop:justify-between desktop:px-[25px]',
+				'grid grid-cols-1 place-content-between rounded-2xl bg-white p-6.25 desktop:px-[25px]',
 				skeleton && 'animate-pulse bg-white *:invisible'
 			)}
 		>
@@ -160,53 +179,31 @@
 		</div>
 	</div>
 
-	<div class="grid max-w-full grid-cols-1 overflow-x-auto tablet:block tablet:overflow-x-auto">
-		<!-- Second Column: Calendar Grid -->
-		<div class="flex flex-col gap-[9px]">
+	<!-- Second Column: Calendar Grid -->
+	<div
+		class="grid w-full grid-cols-1 place-items-center overflow-x-auto tablet:block tablet:overflow-x-auto"
+	>
+		<div class="grid grid-cols-1 gap-[9px]">
 			<!-- Week Day Headers -->
-			<div class="flex gap-[9px]">
-				{#each weekDays as day}
-					<div
-						class={cn(
-							'flex h-[54px] w-[75px] items-center justify-center rounded-2xl bg-[#F7F8FA] tablet:w-32',
-							skeleton && 'animate-pulse bg-white'
-						)}
-					>
-						<span class="text-lg font-medium text-gray-500">{day}</span>
-					</div>
+			<Calendar.WeekDays {skeleton} locale={'ru'} />
+
+			<!-- Calendar Cells -->
+			<div
+				class={cn(
+					'grid grid-cols-7 gap-[9px]',
+					skeleton && '[&>div]:animate-pulse [&>div]:bg-white'
+				)}
+			>
+				{#each days as day}
+					{@const flight = flightsByDate.get(day.dateString)}
+					<Calendar.DayCell
+						dayNumber={day.dayOfMonth}
+						price={flight?.price}
+						tag={flight?.tag}
+						{skeleton}
+					/>
 				{/each}
 			</div>
-
-			<!-- Calendar Rows -->
-			{#each { length: 5 } as _, weekIndex}
-				<div class={cn('flex gap-[9px]', skeleton && '[&>div]:animate-pulse [&>div]:bg-white')}>
-					{#each { length: 7 } as _, dayIndex}
-						{@const cellIndex = weekIndex * 7 + dayIndex}
-						{@const dayData = calendarGrid()[cellIndex]}
-
-						<div
-							class={cn(
-								'relative h-[68px] w-[75px] rounded-2xl bg-white/50 px-[15px] py-2.5 text-black tablet:w-32',
-								dayData?.category === 'cheap' && 'bg-(--ticket-cheap) text-white',
-								dayData?.category === 'fastest' && 'bg-(--ticket-fastest) text-white',
-								dayData?.category === 'expensive' && 'bg-(--ticket-expensive) text-white',
-								skeleton && '*:invisible'
-							)}
-						>
-							{#if dayData?.day}
-								<div class="text-base font-medium">
-									{dayData.day}
-								</div>
-								{#if dayData.price}
-									<div class="mt-1.5 text-[15px] font-medium" id="day-price">
-										от {dayData.price.toLocaleString('ru-RU')} ₽
-									</div>
-								{/if}
-							{/if}
-						</div>
-					{/each}
-				</div>
-			{/each}
 		</div>
 	</div>
 	<!-- Color Legend Tablet and Mobile -->
@@ -232,3 +229,25 @@
 		</div>
 	</div>
 </div>
+
+<!-- 
+
+			{#each { length: 5 } as _, weekIndex}
+				<div class={cn('flex gap-[9px]', skeleton && '[&>div]:animate-pulse [&>div]:bg-white')}>
+					{#each { length: 7 } as _, dayIndex}
+						{@const cellIndex = weekIndex * 7 + dayIndex}
+						{@const dayData = calendarGrid()[cellIndex]}
+						{@const day = dayData ? new Date(dayData.date).getDate() : null}
+
+						<Calendar.DayCell
+							dayNumber={day!}
+							price={dayData?.price || 0}
+							ticketCategory={dayData}
+							ticketCategory={dayD}
+							{skeleton}
+						/>
+					{/each}
+				</div>
+			{/each}
+
+-->
