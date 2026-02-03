@@ -164,6 +164,7 @@ export function analyzeFlightData(
 				airportCode: originCode,
 				airportName: flight.origin.name,
 				cityName: flight.origin.name,
+				cityCode: flight.origin.code,
 				minPrice: flight.price
 			});
 		}
