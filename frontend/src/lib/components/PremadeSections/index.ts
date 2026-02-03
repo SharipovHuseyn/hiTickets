@@ -8,6 +8,7 @@ import StatsGrid from './StatsGrid.svelte';
 import TicketsToDirection from './TicketsToDirection.svelte';
 import FlightsSchedule from './FlightsSchedule.svelte';
 import AirportsList from './AirportsList.svelte';
+import CitiesList from './CitiesList.svelte';
 
 export {
 	FlightSchedule,
@@ -19,5 +20,6 @@ export {
 	StatsGrid,
 	TicketsToDirection,
 	FlightsSchedule,
-	AirportsList
+	AirportsList,
+	CitiesList
 };
