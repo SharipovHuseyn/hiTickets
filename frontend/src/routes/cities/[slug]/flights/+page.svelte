@@ -18,16 +18,6 @@
 	const city = $derived(data.city);
 	const cityAirports = $derived(data.cityAirports || []);
 
-	// Реактивные данные прямых рейсов (не обновляются при переключении mode)
-	const directFlights = $derived<NormalizedDirection[]>(
-		(data.directFlights as any)?.success && (data.directFlights as any).data
-			? (data.directFlights as any).data
-			: []
-	);
-
-	// Pagination
-	let visibleCountCities = $state<number>(15);
-
 	let cityInboundData = $derived(
 		data.cityInboundData || {
 			directRoutes: [],
