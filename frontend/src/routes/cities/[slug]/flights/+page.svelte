@@ -1,16 +1,15 @@
 <script lang="ts">
+	import { page } from '$app/state';
 	import type { NormalizedDirection } from '$lib/api/flights';
 	import CondensedSectionGrid from '$lib/components/CondensedSectionGrid.svelte';
-	import GhostButton from '$lib/components/GhostButton.svelte';
 	import * as Icons from '$lib/components/icons';
 	import MainRoot from '$lib/components/MainRoot.svelte';
 	import PictureSeoBlock from '$lib/components/PictureSeoBlock.svelte';
 	import * as Sections from '$lib/components/PremadeSections';
 	import * as Section from '$lib/components/Section';
 	import { SeoHead } from '$lib/components/seo';
-	import { buildPlaceSchema, buildBreadcrumbSchema } from '$lib/utils/schema-builders';
-	import { page } from '$app/state';
 	import { anchorsButtons } from '$lib/placeholder.data';
+	import { buildBreadcrumbSchema, buildPlaceSchema } from '$lib/utils/schema-builders';
 	import type { PageProps } from './$types';
 
 	const { data }: PageProps = $props();
