@@ -28,11 +28,13 @@ export const GET: RequestHandler = async ({ url, cookies }) => {
 		const locale = url.searchParams.get('locale') || cookies.get('locale') || 'ru';
 
 		// Базовые параметры
+		// CMS endpoint логика:
+		// - origin only → направления ИЗ города (sorting=route, unique=true)
+		// - origin + destination → конкретный маршрут (sorting=price, unique=false)
 		const baseParams = {
 			origin,
 			destination,
 			departDate,
-			mode: 'from' as const,
 			limit,
 			currency,
 			locale

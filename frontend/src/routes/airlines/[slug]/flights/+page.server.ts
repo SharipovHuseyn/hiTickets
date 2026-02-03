@@ -213,9 +213,10 @@ export const load: PageServerLoad = async (event) => {
 	let allAirlineFlights: NormalizedDirection[] = [];
 
 	try {
+		// Запрашиваем направления ИЗ города пользователя
+		// CMS endpoint: origin only → направления ИЗ города
 		flights = await getFlightDirections({
 			origin: userGeo.iataCode,
-			mode: 'from',
 			direct: false, // Include all flights (direct and with transfers)
 			departDate: departDateStr,
 			currency,

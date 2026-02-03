@@ -66,6 +66,7 @@
 	const citySchema = $derived(
 		city ? buildPlaceSchema(city, 'City', data.userPrefs?.locale || 'ru') : null
 	);
+
 </script>
 
 {#if city}
@@ -134,6 +135,12 @@
 						subtitle: `Количество аэропортов ${city.name}`
 					}
 				]}
+			/>
+
+			<Sections.DirectFlights
+				sectionId="direct-flights"
+				tickets={cityInboundData.directRoutes}
+				title={`Прямые рейсы в ${city.name} летают <span class="text-accent-blue">из ${cityInboundData.directRoutes.length} городов</span>`}
 			/>
 
 			<!-- Direct flights to the city -->

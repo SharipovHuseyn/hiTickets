@@ -1,26 +1,20 @@
 <script lang="ts">
-	import * as Icons from '$lib/components/icons';
 	import { browser } from '$app/environment';
+	import { page } from '$app/stores';
 	import type { NormalizedDirection } from '$lib/api/flights';
 	import { fetchFlightDirections } from '$lib/api/flights-client';
-	import AirlineItem from '$lib/components/AirlineItem.svelte';
 	import CondensedSectionGrid from '$lib/components/CondensedSectionGrid.svelte';
 	import FlightsNavigationBlock from '$lib/components/FlightsNavigationBlock.svelte';
-	import GhostButton from '$lib/components/GhostButton.svelte';
-	import IconChevronDown from '$lib/components/icons/IconChevronDown.svelte';
+	import * as Icons from '$lib/components/icons';
 	import MainRoot from '$lib/components/MainRoot.svelte';
+	import PictureSeoBlock from '$lib/components/PictureSeoBlock.svelte';
 	import * as Sections from '$lib/components/PremadeSections';
 	import * as Section from '$lib/components/Section';
-	import TicketPreviewItem from '$lib/components/TicketPreviewItem.svelte';
-	import Breadcrumbs from '$lib/components/ui/Breadcrumbs.svelte';
 	import { SeoHead } from '$lib/components/seo';
-	import { buildPlaceSchema, buildBreadcrumbSchema } from '$lib/utils/schema-builders';
-	import { page } from '$app/stores';
+	import Breadcrumbs from '$lib/components/ui/Breadcrumbs.svelte';
 	import { anchorsButtons } from '$lib/placeholder.data';
-	import { cn } from '$lib/utils';
-	import { getAirlineLogoUrl } from '$lib/utils/airline-logo';
+	import { buildBreadcrumbSchema, buildPlaceSchema } from '$lib/utils/schema-builders';
 	import type { PageProps } from './$types';
-	import PictureSeoBlock from '$lib/components/PictureSeoBlock.svelte';
 
 	const { data }: PageProps = $props();
 
@@ -153,7 +147,7 @@
 			destination={capitalCity?.iataCode}
 			currency={data.userPrefs?.currency}
 			locale={data.userPrefs?.locale as 'ru' | 'en'}
-			initialPrices={data.calendar || []}
+			initialPrices={data.calendar?.prices || []}
 			title={capitalCity
 				? `Цены на авиабилеты в ${capitalCity.name} (${country?.name})`
 				: `Цены на авиабилеты в ${country?.name || ''}`}

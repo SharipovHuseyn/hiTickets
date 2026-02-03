@@ -63,11 +63,17 @@ export const load: PageServerLoad = async ({ params, url, locals }) => {
 	const currentMonth = new Date().toISOString().substring(0, 7); // YYYY-MM
 
 	// Базовые параметры для всех режимов
+	// CMS endpoint логика:
+	// - origin only → направления ИЗ города (sorting=route, unique=true)
+	// - destination only → направления В город
+	// - origin + destination → конкретный маршрут (sorting=price, unique=false)
+	const hasUserGeo = Boolean(locals.userGeo.iataCode);
 	const baseParams = {
+		// Если есть геолокация пользователя — ищем конкретный маршрут
+		// Иначе — популярные направления ИЗ города
 		origin: cityData.iataCode, // IATA код города (например, MOW)
-		destination: locals.userGeo.iataCode || undefined,
+		destination: hasUserGeo ? locals.userGeo.iataCode : undefined,
 		departDate: today,
-		mode: 'from' as const,
 		currency,
 		locale,
 		limit
@@ -106,14 +112,13 @@ export const load: PageServerLoad = async ({ params, url, locals }) => {
 
 	// Загружаем прямые рейсы (независимо от режима)
 	try {
-		const directParams: Record<string, unknown> = {
+		const directParams = {
 			origin: cityData.iataCode,
-			destination: locals.userGeo.iataCode || undefined,
+			destination: hasUserGeo ? locals.userGeo.iataCode : undefined,
 			departDate: today,
-			mode: 'from' as const,
 			direct: true,
 			currency,
-			locale,
+			locale: locale as 'ru' | 'en',
 			limit: 10
 		};
 		directFlights = await getFlightDirections(directParams);
@@ -128,12 +133,12 @@ export const load: PageServerLoad = async ({ params, url, locals }) => {
 	let cityInboundData = analyzeFlightData([]);
 
 	try {
+		// Направления В город: только destination, без origin
+		// При этом sorting='route' и unique=true (endpoint defaults)
 		const inboundFlights = await getFlightDirections({
-			mode: 'to',
-			destination: cityData.iataCode,
+			destination: cityData.iataCode, // только destination → направления В город
 			departDate: currentMonth, // Используем формат YYYY-MM для поиска в текущем месяце
 			direct: true,
-			sorting: 'price',
 			limit: 200,
 			currency,
 			locale: locale as 'ru' | 'en'
@@ -225,7 +230,6 @@ export const load: PageServerLoad = async ({ params, url, locals }) => {
 			const userToCityResult = await getFlightDirections({
 				origin: locals.userGeo.iataCode,
 				destination: cityData.iataCode,
-				mode: 'from',
 				departDate: departDateStr,
 				direct: false,
 				currency,
@@ -235,9 +239,6 @@ export const load: PageServerLoad = async ({ params, url, locals }) => {
 
 			if (userToCityResult.success && userToCityResult.data) {
 				userToCityFlights = userToCityResult.data;
-				console.log(
-					`[CITY_FLIGHTS] Loaded ${userToCityFlights.length} flights from ${locals.userGeo.iataCode} to ${cityData.iataCode}`
-				);
 			}
 		} catch (error) {
 			console.error('[CITY_FLIGHTS] Error loading user→city flights:', error);
@@ -251,7 +252,6 @@ export const load: PageServerLoad = async ({ params, url, locals }) => {
 		pageData = await findGlobal('cities-flights-page', {
 			locale: validLocale
 		});
-		console.log('[cities/[slug]/flights] Cities flights page data loaded');
 	} catch (error) {
 		console.error('[cities/[slug]/flights] Error loading page data:', error);
 	}

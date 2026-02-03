@@ -65,6 +65,7 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 	const { currency, locale } = locals.userPrefs;
 	const validLocale = locale === 'ru' || locale === 'en' ? locale : 'ru';
 	const today = new Date().toISOString().split('T')[0];
+	const currentMonth = new Date().toISOString().slice(0, 7); // YYYY-MM
 
 	// Получаем название города пользователя
 	let fromCityName = locals.userGeo.city;
@@ -118,6 +119,8 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 			? getCalendarPrices({
 					origin: locals.userGeo.iataCode,
 					destination: capitalIata,
+					departure_at: currentMonth,
+					group_by: 'departure_at',
 					currency,
 					locale: validLocale
 				}).catch(() => ({ success: false as const, data: undefined }))
@@ -129,6 +132,7 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 		// Глобальные данные страницы
 		findGlobal('countries-flights-page', { locale: validLocale }).catch(() => null)
 	]);
+
 
 	// ============================================
 	// 4. Извлечь данные из результатов
@@ -143,6 +147,19 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 		: [];
 
 	const countryAirports = airportsResult?.docs || [];
+
+	console.log('[COUNTRY_FLIGHTS] Data loaded:', {
+		country: country.name,
+		capital: capitalCity.name,
+		directFlightsFrom: directFlightsFrom.length,
+		directFlightsTo: directFlightsTo.length,
+		totalFlights: directFlightsFrom.length + directFlightsTo.length,
+		airports: countryAirports.length,
+		cities: countryCities.length,
+		calendarDays: calendarResult.success && Array.isArray(calendarResult.data) 
+			? calendarResult.data.length 
+			: 0
+	});
 
 	// ============================================
 	// 5. Общий анализ всех рейсов
@@ -187,20 +204,36 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 	// ============================================
 
 	let calendar = null;
-	if (
-		calendarResult.success &&
-		Array.isArray(calendarResult.data) &&
-		calendarResult.data.length > 0
-	) {
-		const calendarData = calendarResult.data;
-		const stats = {
-			minPrice: 'stats' in calendarResult ? calendarResult.stats?.minPrice ?? null : null,
-			maxPrice: 'stats' in calendarResult ? calendarResult.stats?.maxPrice ?? null : null,
-			avgPrice: 'stats' in calendarResult ? calendarResult.stats?.avgPrice ?? null : null,
-			daysWithPrices: calendarData.length,
-			groupBy: 'departure_at' as const
-		};
-		calendar = transformCalendarPrices(calendarData, stats);
+	if (calendarResult.success && calendarResult.data) {
+		// Извлекаем вложенное поле data.data (API возвращает { success, data, meta, stats })
+		const apiResponse = calendarResult.data as any;
+		const calendarData = apiResponse.data;
+
+		if (Array.isArray(calendarData) && calendarData.length > 0) {
+			// Используем stats из API response
+			const apiStats = apiResponse.stats || {};
+			const stats = {
+				minPrice: apiStats.minPrice ?? null,
+				maxPrice: apiStats.maxPrice ?? null,
+				avgPrice: apiStats.avgPrice ?? null,
+				daysWithPrices: calendarData.length,
+				groupBy: 'departure_at' as const
+			};
+			const prices = transformCalendarPrices(calendarData, stats);
+			
+			console.log('[COUNTRY_FLIGHTS] Calendar transform result:', {
+				pricesType: typeof prices,
+				isArray: Array.isArray(prices),
+				length: Array.isArray(prices) ? prices.length : 'N/A',
+				sample: Array.isArray(prices) ? prices[0] : prices
+			});
+			
+			calendar = {
+				prices,
+				stats,
+				month: currentMonth
+			};
+		}
 	}
 
 	// ============================================
@@ -214,6 +247,7 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 		countryCities,
 		capitalCity,
 		countryAirports,
+		calendarResult,
 		// Рейсы как Result для совместимости с компонентами
 		directFlightsFrom: directFlightsFromResult,
 		directFlightsTo: directFlightsToResult,
