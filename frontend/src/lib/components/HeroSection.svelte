@@ -5,6 +5,7 @@
 	import IconWallet from '$lib/assets/figma/icons/IconWallet.svelte';
 	import SearchFormDesktop from '$lib/components/SearchForm/SearchFormDesktop.svelte';
 	import { searchFormState } from '$lib/states/search-form.svelte';
+	import type { UserGeo } from '$lib/types';
 	import { cn } from '$lib/utils';
 
 	interface Props {
@@ -16,7 +17,7 @@
 	// Инициализируем searchFormState данными с сервера
 	$effect(() => {
 		const formData = page.data.searchFormData;
-		const userGeo = page.data.userGeo;
+		const userGeo = page.data.userGeo as UserGeo;
 
 		// Инициализировать from из searchFormData или userGeo
 		if (formData?.from) {

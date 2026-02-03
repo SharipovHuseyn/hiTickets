@@ -1,10 +1,12 @@
 <script lang="ts">
 	import { browser } from '$app/environment';
-	import * as Section from '$lib/components/Section';
-	import { fetchFlightDirections } from '$lib/api/flights-client';
+	import { replaceState } from '$app/navigation';
 	import type { NormalizedDirection } from '$lib/api/flights';
-	import { cn } from '$lib/utils';
+	import { fetchFlightDirections } from '$lib/api/flights-client';
+	import * as Section from '$lib/components/Section';
 	import TicketPreviewItem from '$lib/components/TicketPreviewItem.svelte';
+	import type { UserGeo, UserPrefs } from '$lib/types';
+	import { cn } from '$lib/utils';
 	import { getAirlineLogoUrl } from '$lib/utils/airline-logo';
 	import { IconChevronDown } from '../icons';
 	import SelectorButtonGroup from '../ui/SelectorButtonGroup.svelte';
@@ -14,19 +16,8 @@
 		title: string;
 		subtitle?: string;
 		city: any;
-		userGeo:
-			| {
-					iataCode: string;
-					city: string | null;
-					country: string | null;
-			  }
-			| undefined;
-		userPrefs:
-			| {
-					currency: string;
-					locale: string;
-			  }
-			| undefined;
+		userGeo: UserGeo | undefined;
+		userPrefs: UserPrefs | undefined;
 		filters: { mode: string } | undefined;
 		flightsData: { success: boolean; data: NormalizedDirection[] } | undefined;
 	}
@@ -73,7 +64,7 @@
 				// Обновляем URL без перезагрузки
 				const url = new URL(window.location.href);
 				url.searchParams.set('mode', mode);
-				window.history.replaceState({}, '', url.toString());
+				replaceState('', url.toString());
 			} else {
 				throw new Error(result.flights.error?.message || 'Не удалось загрузить рейсы');
 			}
