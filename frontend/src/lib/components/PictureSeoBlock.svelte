@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { cn } from '$lib/utils';
-	import type { Snippet } from 'svelte';
 	import IconArrowBottom from './icons/IconArrowBottom.svelte';
 
 	interface Props {
