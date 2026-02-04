@@ -150,8 +150,8 @@ export default buildConfig({
         'railways-train-details-page',
       ],
       uploadsCollection: 'media',
-      generateTitle: ({ doc }) => `hitickets.ru — ${doc.title}`,
-      generateDescription: ({ doc }) => doc.excerpt,
+      generateTitle: ({ doc }) => `hitickets.ru — ${doc.hero.title}`,
+      generateDescription: ({ doc }) => doc.hero.subtitle,
       tabbedUI: true,
       fields: ({ defaultFields }) => [
         ...defaultFields,
