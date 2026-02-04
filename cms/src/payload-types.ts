@@ -78,6 +78,7 @@ export interface Config {
     airports: Airport;
     airlines: Airline;
     'travelpayouts-cache': TravelpayoutsCache;
+    'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
     'payload-migrations': PayloadMigration;
@@ -95,6 +96,7 @@ export interface Config {
     airports: AirportsSelect<false> | AirportsSelect<true>;
     airlines: AirlinesSelect<false> | AirlinesSelect<true>;
     'travelpayouts-cache': TravelpayoutsCacheSelect<false> | TravelpayoutsCacheSelect<true>;
+    'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
     'payload-migrations': PayloadMigrationsSelect<false> | PayloadMigrationsSelect<true>;
@@ -102,6 +104,7 @@ export interface Config {
   db: {
     defaultIDType: string;
   };
+  fallbackLocale: ('false' | 'none' | 'null') | false | null | ('ru' | 'en') | ('ru' | 'en')[];
   globals: {
     'page-globals': PageGlobal;
     'air-tickets': AirTicket;
@@ -222,6 +225,7 @@ export interface User {
 export interface Media {
   id: string;
   alt: string;
+  prefix?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -524,7 +528,6 @@ export interface Country {
   };
   about?: {
     image?: (string | null) | Media;
-    imageAlt?: string | null;
     title?: string | null;
     /**
      * Основной текст о стране
@@ -575,17 +578,6 @@ export interface Country {
    * Аэропорты отслеживания для билетов в эту страну
    */
   airports?: (string | Airport)[] | null;
-  media?: {
-    image?: (string | null) | Media;
-    /**
-     * Ссылка на SVG флаг страны
-     */
-    flagSvg?: string | null;
-    /**
-     * Ссылка на PNG флаг страны
-     */
-    flagPng?: string | null;
-  };
   meta?: {
     title?: string | null;
     description?: string | null;
@@ -855,6 +847,23 @@ export interface TravelpayoutsCache {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-kv".
+ */
+export interface PayloadKv {
+  id: string;
+  key: string;
+  data:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-locked-documents".
  */
 export interface PayloadLockedDocument {
@@ -974,6 +983,7 @@ export interface UsersSelect<T extends boolean = true> {
  */
 export interface MediaSelect<T extends boolean = true> {
   alt?: T;
+  prefix?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -1133,7 +1143,6 @@ export interface CountriesSelect<T extends boolean = true> {
     | T
     | {
         image?: T;
-        imageAlt?: T;
         title?: T;
         description?: T;
       };
@@ -1148,13 +1157,6 @@ export interface CountriesSelect<T extends boolean = true> {
       };
   cities?: T;
   airports?: T;
-  media?:
-    | T
-    | {
-        image?: T;
-        flagSvg?: T;
-        flagPng?: T;
-      };
   meta?:
     | T
     | {
@@ -1288,6 +1290,14 @@ export interface TravelpayoutsCacheSelect<T extends boolean = true> {
   expiresAt?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-kv_select".
+ */
+export interface PayloadKvSelect<T extends boolean = true> {
+  key?: T;
+  data?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

@@ -91,15 +91,6 @@ export const Countries: CollectionConfig = {
           label: 'Изображение страны',
         },
         {
-          name: 'imageAlt',
-          type: 'text',
-          label: 'Alt текста изображения',
-          localized: true,
-          admin: {
-            placeholder: 'Изображения для seo блока',
-          },
-        },
-        {
           name: 'title',
           type: 'text',
           label: 'Заголовок',
