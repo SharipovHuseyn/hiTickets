@@ -523,6 +523,8 @@ export interface Country {
     airportsCount?: number | null;
   };
   about?: {
+    image?: (string | null) | Media;
+    imageAlt?: string | null;
     title?: string | null;
     /**
      * Основной текст о стране
@@ -570,7 +572,7 @@ export interface Country {
    */
   cities?: (string | City)[] | null;
   /**
-   * Все аэропорты, расположенные в этой стране
+   * Аэропорты отслеживания для билетов в эту страну
    */
   airports?: (string | Airport)[] | null;
   media?: {
@@ -1130,6 +1132,8 @@ export interface CountriesSelect<T extends boolean = true> {
   about?:
     | T
     | {
+        image?: T;
+        imageAlt?: T;
         title?: T;
         description?: T;
       };

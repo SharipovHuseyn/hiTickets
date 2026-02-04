@@ -82,8 +82,23 @@ export const Countries: CollectionConfig = {
     {
       name: 'about',
       type: 'group',
-      label: 'О стране',
+      label: 'SEO блок - Самое интересное о стране',
       fields: [
+        {
+          name: 'image',
+          type: 'upload',
+          relationTo: 'media',
+          label: 'Изображение страны',
+        },
+        {
+          name: 'imageAlt',
+          type: 'text',
+          label: 'Alt текста изображения',
+          localized: true,
+          admin: {
+            placeholder: 'Изображения для seo блока',
+          },
+        },
         {
           name: 'title',
           type: 'text',
@@ -172,42 +187,11 @@ export const Countries: CollectionConfig = {
       name: 'airports',
       type: 'relationship',
       relationTo: 'airports',
-      label: 'Аэропорты в стране',
+      label: 'Аэропорты отслеживания',
       admin: {
-        description: 'Все аэропорты, расположенные в этой стране',
+        description: 'Аэропорты отслеживания для билетов в эту страну',
       },
       hasMany: true,
-    },
-
-    // Медиа и флаги
-    {
-      name: 'media',
-      type: 'group',
-      label: 'Медиа',
-      fields: [
-        {
-          name: 'image',
-          type: 'upload',
-          relationTo: 'media',
-          label: 'Изображение страны',
-        },
-        {
-          name: 'flagSvg',
-          type: 'text',
-          label: 'URL флага (SVG)',
-          admin: {
-            description: 'Ссылка на SVG флаг страны',
-          },
-        },
-        {
-          name: 'flagPng',
-          type: 'text',
-          label: 'URL флага (PNG)',
-          admin: {
-            description: 'Ссылка на PNG флаг страны',
-          },
-        },
-      ],
     },
   ],
 }
