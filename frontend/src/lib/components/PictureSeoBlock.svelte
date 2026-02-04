@@ -5,9 +5,9 @@
 	interface Props {
 		className?: string;
 		title: string;
-		content: string;
+		content: string; // HTML string
 		imgUrl: string;
-		imgAlt: string;
+		imgAlt?: string | undefined;
 		layout?: 'image-left' | 'image-top';
 	}
 
@@ -16,7 +16,7 @@
 		title,
 		content,
 		imgAlt,
-		imgUrl = 'seo-placeholder.png',
+		imgUrl,
 		layout = 'image-left'
 	}: Props = $props();
 	let isTextExpanded = $state<boolean>(false);
