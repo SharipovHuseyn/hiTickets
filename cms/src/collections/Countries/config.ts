@@ -182,6 +182,14 @@ export const Countries: CollectionConfig = {
       admin: {
         description: 'Аэропорты отслеживания для билетов в эту страну',
       },
+      filterOptions: ({id}) => {
+        if (!id) return true;
+        return {
+          country: {
+            equals: id,
+          }
+        }
+      },
       hasMany: true,
     },
   ],
