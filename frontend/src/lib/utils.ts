@@ -48,3 +48,6 @@ export const localStorageKeys = {
 	currency: storagePrefix + '/active-currency',
 	locale: storagePrefix + '/active-locale'
 };
+
+
+export const MEDIA_STORAGE_URL = 'https://storage.botadmin.space/';
