@@ -11,7 +11,6 @@ export const load: PageServerLoad = async (event) => {
 	let pageData = null;
 	try {
 		pageData = await findGlobal('cities-page', { locale: userLocale });
-		console.log('[cities +page.server] Cities page data loaded');
 	} catch (error) {
 		console.error('[cities +page.server] Error loading page data:', error);
 	}
