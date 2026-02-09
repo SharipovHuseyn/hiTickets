@@ -49,6 +49,21 @@
 	let loading = $state(false);
 	let error = $state<string | null>(null);
 
+	// Синхронизация flights с data при навигации между аэропортами
+	$effect(() => {
+		if (airport?.iataCode) {
+			// Обновляем flights при изменении аэропорта
+			flights =
+				(data.popularFlights as any)?.success && (data.popularFlights as any).data
+					? (data.popularFlights as any).data
+					: [];
+			// Сбрасываем состояние при навигации
+			visibleCount = 10;
+			currentMode = 'upcoming';
+			error = null;
+		}
+	});
+
 	// SEO schemas
 	const breadcrumbSchema = $derived(
 		airport

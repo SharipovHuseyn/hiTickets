@@ -37,6 +37,17 @@
 	let flights = $state<NormalizedDirection[]>(
 		flightsData?.success && flightsData.data ? flightsData.data : []
 	);
+
+	// Синхронизация flights с flightsData при навигации между городами
+	$effect(() => {
+		if (city?.iataCode) {
+			// Обновляем flights при изменении города
+			flights = flightsData?.success && flightsData.data ? flightsData.data : [];
+			visibleCount = 10;
+			currentMode = (filters?.mode as 'upcoming' | 'cheapest' | 'direct') || 'upcoming';
+			error = null;
+		}
+	});
 	// Функция для переключения режимов (client-side)
 	async function setMode(mode: 'upcoming' | 'cheapest' | 'direct') {
 		if (!browser) return;

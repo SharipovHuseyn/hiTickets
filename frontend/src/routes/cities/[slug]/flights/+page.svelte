@@ -29,6 +29,9 @@
 
 	const popularAirlines = $derived(cityInboundData.topAirlines.map((a) => a.name).join(', ') || '');
 
+	// Предотвращение кеширования данных при навигации между городами
+	// Компонент TicketsToDirection обновится автоматически через props
+
 	const breadcrumbs = [
 		{ label: 'Главная', href: '/flights', current: false },
 		{ label: 'Города', href: '/cities', current: false },
