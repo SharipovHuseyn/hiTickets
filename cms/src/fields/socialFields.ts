@@ -2,7 +2,7 @@ import type { Field } from 'payload'
 
 /**
  * Social media and contact fields
- * Used in PageGlobals for footer/header
+ * Used in SiteGlobals for footer/header
  */
 export const socialFields: Field[] = [
   {

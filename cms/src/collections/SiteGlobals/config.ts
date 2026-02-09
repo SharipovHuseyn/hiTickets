@@ -1,8 +1,8 @@
 import type { GlobalConfig } from 'payload'
 import { imageFields, socialFields } from '../../fields'
 
-export const PageGlobals: GlobalConfig = {
-  slug: 'page-globals',
+export const SiteGlobals: GlobalConfig = {
+  slug: 'site-globals',
   admin: {
     description: 'Глобальные настройки сайта: логотип, социальные сети, SEO-суффиксы, footer',
   },

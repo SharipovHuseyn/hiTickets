@@ -25,7 +25,7 @@ import { PrivacyPolicy } from './collections/PrivacyPolicy/config'
 import { TermsOfUse } from './collections/TermsOfUse/config'
 import { FlightNavigation } from './collections/FlightNavigation/config'
 import { TravelpayoutsCache } from './collections/TravelpayoutsCache/config'
-import { PageGlobals } from './collections/PageGlobals/config'
+import { SiteGlobals } from './collections/SiteGlobals/config'
 import { AirlinesPage } from './collections/AirlinesPage/config'
 import { AirportsPage } from './collections/AirportsPage/config'
 import { CitiesPage } from './collections/CitiesPage/config'
@@ -76,7 +76,7 @@ export default buildConfig({
   },
   collections: [Users, Media, DirectionCategories, DirectionSlides, BlogCategories, BlogArticles, Cities, Countries, Airports, Airlines, TravelpayoutsCache],
   globals: [
-    PageGlobals,
+    SiteGlobals,
     AirTicketsPage,
     PrivacyPolicy,
     TermsOfUse,
