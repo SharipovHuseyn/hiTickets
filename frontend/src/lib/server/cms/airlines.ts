@@ -21,7 +21,7 @@ async function getAirlines(locale?: LocaleOption): Promise<PaginatedDocs<Airline
 	});
 }
 
-async function getAirlineBySlug(slug: string, locale?: LocaleOption): Promise<Airline | null> {
+async function getAirlineBySlug(slug: string, locale?: LocaleOption): Promise<PaginatedDocs<Airline>> {
 	return findInCollection('airlines', {
 		locale,
 		where: {
@@ -29,8 +29,7 @@ async function getAirlineBySlug(slug: string, locale?: LocaleOption): Promise<Ai
 				equals: slug
 			}
 		},
-		limit: 1,
-		pagination: false
+		limit: 1
 	});
 }
 

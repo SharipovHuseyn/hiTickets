@@ -203,37 +203,71 @@ export const load: PageServerLoad = async (event) => {
 		console.error('[AIRLINE_FLIGHTS] Error loading global page data:', error);
 	}
 
-	// 3. Calculate departure date (today + 7 days)
-	const departDate = new Date();
-	departDate.setDate(departDate.getDate() + 7);
-	const departDateStr = departDate.toISOString().split('T')[0]; // YYYY-MM-DD
+	// 3. Calculate next month for better data aggregation
+	const nextMonth = new Date();
+	nextMonth.setMonth(nextMonth.getMonth() + 1);
+	const monthStr = nextMonth.toISOString().slice(0, 7); // "2026-03"
 
-	// 4. Fetch flights from user's location with this airline
+	// 4. Fetch flights FROM and TO user's location with this airline
+	// Параллельно запрашиваем рейсы ИЗ и В геолокацию пользователя
 	let flights;
 	let allAirlineFlights: NormalizedDirection[] = [];
+	let directFlights: NormalizedDirection[] = [];
+	let transferFlights: NormalizedDirection[] = [];
 
 	try {
-		// Запрашиваем направления ИЗ города пользователя
-		// CMS endpoint: origin only → направления ИЗ города
-		flights = await getFlightDirections({
-			origin: userGeo.iataCode,
-			direct: false, // Include all flights (direct and with transfers)
-			departDate: departDateStr,
-			currency,
-			locale: locale as 'ru' | 'en',
-			limit: 200 // Get more results to filter by airline
-		});
+		const [flightsFrom, flightsTo] = await Promise.all([
+			// Рейсы ИЗ города пользователя
+			getFlightDirections({
+				origin: userGeo.iataCode,
+				direct: false, // All flights (direct and with transfers)
+				departDate: monthStr,
+				currency,
+				locale: locale as 'ru' | 'en',
+				limit: 100
+			}).catch(() => ({ success: false as const, data: undefined })),
 
-		if (flights.success && flights.data) {
-			// Filter flights for this specific airline
-			allAirlineFlights = flights.data.filter(
-				(flight) => flight.airline?.code === airlineData.iataCode
-			);
+			// Рейсы В город пользователя
+			getFlightDirections({
+				destination: userGeo.iataCode,
+				direct: false, // All flights
+				departDate: monthStr,
+				currency,
+				locale: locale as 'ru' | 'en',
+				limit: 100
+			}).catch(() => ({ success: false as const, data: undefined }))
+		]);
 
-			console.log(
-				`[AIRLINE_FLIGHTS] Loaded ${allAirlineFlights.length} flights for airline ${airlineData.iataCode} out of ${flights.data.length} total`
-			);
+		// Объединяем рейсы из обоих направлений
+		const combinedFlights: NormalizedDirection[] = [];
+		if (flightsFrom.success && flightsFrom.data) {
+			combinedFlights.push(...flightsFrom.data);
 		}
+		if (flightsTo.success && flightsTo.data) {
+			combinedFlights.push(...flightsTo.data);
+		}
+
+		// Фильтруем по авиакомпании
+		allAirlineFlights = combinedFlights.filter(
+			(flight) => flight.airline?.code === airlineData.iataCode
+		);
+
+		// Разделяем на прямые и с пересадками
+		directFlights = allAirlineFlights.filter((flight) => flight.transfers === 0);
+		transferFlights = allAirlineFlights.filter((flight) => flight.transfers > 0);
+
+		flights = {
+			success: true,
+			data: allAirlineFlights
+		};
+
+		console.log(`[AIRLINE_FLIGHTS] Loaded flights for ${airlineData.iataCode}:`, {
+			fromUser: flightsFrom.success ? flightsFrom.data?.length : 0,
+			toUser: flightsTo.success ? flightsTo.data?.length : 0,
+			totalAirline: allAirlineFlights.length,
+			direct: directFlights.length,
+			withTransfers: transferFlights.length
+		});
 	} catch (error) {
 		console.error('[AIRLINE_FLIGHTS] Error loading flights:', error);
 		flights = { success: false, error: { message: 'Не удалось загрузить рейсы' } };
@@ -262,12 +296,22 @@ export const load: PageServerLoad = async (event) => {
 		airline: airlineData,
 		flights: {
 			...flights,
-			data: allAirlineFlights // Return only filtered airline flights
+			data: allAirlineFlights // All airline flights (direct + transfers)
 		},
+		directFlights, // Рейсы без пересадок
+		transferFlights, // Рейсы с пересадками
 		popularDestinations,
 		cities: destinations.cities,
 		countries: destinations.countries,
 		airports: destinations.airports,
+		stats: {
+			citiesCount: destinations.cities.length,
+			countriesCount: destinations.countries.length,
+			airportsCount: destinations.airports.length,
+			directFlightsCount: directFlights.length,
+			transferFlightsCount: transferFlights.length,
+			totalFlightsCount: allAirlineFlights.length
+		},
 		airlinesPageData,
 		pageData,
 		userGeo,
