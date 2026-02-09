@@ -70,9 +70,12 @@ export const load: PageServerLoad = async ({ params, url, locals }) => {
 	// - origin only → направления ИЗ города (sorting=route, unique=true)
 	// - destination only → направления В город
 	// - origin + destination → конкретный маршрут (sorting=price, unique=false)
-	// На странице города показываем популярные направления ИЗ города (без destination)
+	const hasUserGeo = Boolean(locals.userGeo.iataCode);
 	const baseParams = {
-		origin: cityData.iataCode, // IATA код города (например, MOW)
+		// Если есть геолокация пользователя — ищем рейсы ИЗ геолокации В город страницы
+		// Иначе — популярные направления ИЗ города страницы
+		origin: hasUserGeo ? locals.userGeo.iataCode : cityData.iataCode,
+		destination: hasUserGeo ? cityData.iataCode : undefined,
 		departDate: monthStr, // Месячный диапазон для лучшей агрегации
 		currency,
 		locale,

@@ -53,12 +53,14 @@
 			nextMonth.setMonth(nextMonth.getMonth() + 1);
 			const monthStr = nextMonth.toISOString().slice(0, 7);
 
-			// Загружаем данные с кешированием (популярные направления ИЗ города)
+			// Загружаем данные с кешированием
+			// Если есть userGeo - рейсы userGeo → city
+			// Если нет - популярные направления ИЗ города
 			const result = await fetchFlightDirections({
-				origin: city.iataCode, // IATA города (MOW, SPB и т.д.)
+				origin: userGeo?.iataCode || city.iataCode,
+				destination: userGeo?.iataCode ? city.iataCode : undefined,
 				mode,
 				departDate: monthStr
-				// НЕ передаем destination - показываем популярные направления ИЗ города
 			});
 
 			// Обновляем данные
