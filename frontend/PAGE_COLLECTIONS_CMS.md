@@ -4,7 +4,7 @@
 
 Инструкция по добавлению полей в payload seo plugin: <https://payloadcms.com/docs/plugins/seo>
 
-## Глобальная коллекция PageGlobals
+## Глобальная коллекция SiteGlobals
 
 Содержит базовые seo поля и данные для footer и header
 
@@ -84,7 +84,7 @@
     - og:image                (подсказа для поля "рекомендуемый размер 1200x630px")
     - og:image:alt            (auto-generated from meta image alt)
     - og:url                  (auto-generated from meta image src)
-    - og:site_name            (auto-generated from PageGlobals global singletone)
+    - og:site_name            (auto-generated from SiteGlobals global singletone)
     - og:locale
     - og:locale:alternate
 
@@ -93,8 +93,8 @@
     - twitter:title         (auto-generated from title)
     - twitter:description   (auto-generated from description)
     - twitter:image         (auto-generated from meta image src)
-    - twitter:site          (auto-generated from PageGlobals global singletone)
-    - twitter:creator       (auto-generated from PageGlobals global singletone)
+    - twitter:site          (auto-generated from SiteGlobals global singletone)
+    - twitter:creator       (auto-generated from SiteGlobals global singletone)
 
 - **hero блок**
   - title

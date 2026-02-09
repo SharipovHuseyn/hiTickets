@@ -1,5 +1,5 @@
 import type { PageServerLoad } from './$types';
-import { findGlobal } from '$lib/server/cms/api';
+import { findGlobal, type LocaleOption } from '$lib/server/cms/api';
 
 export interface CountryCard {
 	name: string;
@@ -12,9 +12,9 @@ export interface CountryCard {
  * Server load for flights page
  * Fetches country cards data from CMS
  */
-export const load: PageServerLoad = async ({ parent, cookies, fetch: serverFetch }) => {
+export const load: PageServerLoad = async ({ parent, cookies, fetch: serverFetch, locals }) => {
 	const { userGeo } = await parent();
-
+	const userLocale = locals.userPrefs.locale as LocaleOption || 'ru';
 	let countryCards: CountryCard[] = [];
 
 	try {
@@ -57,15 +57,16 @@ export const load: PageServerLoad = async ({ parent, cookies, fetch: serverFetch
 	// Загрузить данные страницы flights-page для hero и SEO блока
 	let pageData = null;
 	try {
-		const locale = cookies.get('locale') || 'ru';
-		pageData = await findGlobal('flights-page', { locale });
+		pageData = await findGlobal('flights-page', { locale:userLocale });
 		console.log('[flights +page.server] Flights page data loaded');
+		console.log('[flights +page.server] Data: ', pageData);
 	} catch (error) {
 		console.error('[flights +page.server] Error loading page data:', error);
 	}
 
 	return {
 		countryCards,
+		userPrefs: locals.userPrefs,
 		pageData
 	};
 };

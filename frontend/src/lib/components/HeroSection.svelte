@@ -10,9 +10,11 @@
 
 	interface Props {
 		className?: string;
+		title?: string;
+		subtitle?: string;
 	}
 
-	let { className }: Props = $props();
+	let { className, title, subtitle }: Props = $props();
 
 	// Инициализируем searchFormState данными с сервера
 	$effect(() => {
@@ -46,11 +48,11 @@
 	<div class="my-10 flex h-full flex-col justify-between">
 		<div class="mb-7.5 text-white">
 			<h1 class="mb-[15px] text-[26px] font-semibold tablet:text-[50px]">
-				Популярные направления для авиаперелётов
+				{title || 'Популярные направления для авиаперелётов'}
 			</h1>
 			<p>
-				Выбирайте направление — мы покажем авиабилеты всех авиакомпаний. Найдите выгодный рейс за
-				пару секунд. Укажите дату вылета и смотрите, где дешевле!
+				{subtitle ||
+					'Выбирайте направление — мы покажем авиабилеты всех авиакомпаний. Найдите выгодный рейс за пару секунд. Укажите дату вылета и смотрите, где дешевле!'}
 			</p>
 		</div>
 		<SearchFormDesktop />

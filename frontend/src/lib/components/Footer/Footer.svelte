@@ -14,6 +14,8 @@
 
 	let selectedMenuItem = $state<string | null>(null);
 
+	let { data } = $props();
+
 	const flights = {
 		title: 'Авиабилеты',
 		items: [
@@ -112,11 +114,7 @@
 		<div class="rounded-[13px] bg-footer-section-bg p-5 tablet:p-7.5 desktop:basis-3/5">
 			<h2 class="mb-4 inline-flex items-center gap-[11px] text-white"><IconInfoBubble /> Важно</h2>
 			<p class="text-13 leading-5 text-white desktop:text-sm">
-				Сервис не осуществляет продажу билетов и не является перевозчиком или туроператором. Вся
-				информация на сайте предоставляется исключительно в ознакомительных целях и не является
-				публичной офертой. <br /><br />Мы сотрудничаем с официальными партнёрами и агрегаторами,
-				предоставляя удобный инструмент для поиска билетов, отелей и трансферов. Окончательное
-				оформление, покупка и оплата происходят на сайтах наших партнёров.
+				{data?.important?.description}
 			</p>
 		</div>
 	</Section.Root>
@@ -143,10 +141,8 @@
 	<!-- copyright -->
 	<Section.Root className="flex flex-col tablet:block">
 		<div class="mb-7.5 tablet:mb-8.75 desktop:mb-0">
-			<p class="text-xs tablet:text-[15px] desktop:text-sm text-white">
-				© 2019-2025 Hitickets. При цитировании материалов gettrip.com ссылка на сайт обязательна.
-				Используя данный веб-сайт, Вы соглашаетесь с тем, что мы сохраняем и используем cookies на
-				Вашем устройстве. Политика cookies.
+			<p class="text-xs text-white tablet:text-[15px] desktop:text-sm">
+				{data?.copyright?.description}
 			</p>
 		</div>
 		<!-- rules -->

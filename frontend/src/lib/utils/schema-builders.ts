@@ -4,7 +4,7 @@
  */
 
 import type {
-	PageGlobal,
+	SiteGlobal,
 	Airline,
 	Airport,
 	City,
@@ -27,15 +27,15 @@ import { mapLocaleToLanguage } from './seo';
  * Создаёт схему Organization для всего сайта (обычно размещается в footer)
  * https://schema.org/Organization
  *
- * @param pageGlobals - Глобальные настройки из CMS
+ * @param siteGlobals - Глобальные настройки из CMS
  * @param locale - Локаль пользователя
  * @returns Organization schema
  */
 export function buildOrganizationSchema(
-	pageGlobals: PageGlobal | null | undefined,
+	siteGlobals: SiteGlobal | null | undefined,
 	locale: string
 ): OrganizationSchema {
-	const siteName = pageGlobals?.ogGlobals?.ogSiteName || 'hitickets.ru';
+	const siteName = siteGlobals?.ogGlobals?.ogSiteName || 'hitickets.ru';
 	const siteUrl = 'https://hitickets.ru'; // TODO: получать из env или config
 
 	const schema: OrganizationSchema = {
@@ -47,16 +47,16 @@ export function buildOrganizationSchema(
 	};
 
 	// Logo
-	// TODO: Добавить logo поле в PageGlobal
-	// if (pageGlobals?.logo && typeof pageGlobals.logo === 'object') {
-	// 	schema.logo = pageGlobals.logo.url || undefined;
+	// TODO: Добавить logo поле в SiteGlobal
+	// if (siteGlobals?.logo && typeof siteGlobals.logo === 'object') {
+	// 	schema.logo = siteGlobals.logo.url || undefined;
 	// }
 
 	// Social media links
-	// TODO: Добавить socialLinks поле в PageGlobal
+	// TODO: Добавить socialLinks поле в SiteGlobal
 	// const socialLinks: string[] = [];
-	// if (pageGlobals?.socialLinks && Array.isArray(pageGlobals.socialLinks)) {
-	// 	pageGlobals.socialLinks.forEach((link: any) => {
+	// if (siteGlobals?.socialLinks && Array.isArray(siteGlobals.socialLinks)) {
+	// 	siteGlobals.socialLinks.forEach((link: any) => {
 	// 		if (typeof link === 'object' && link?.url) {
 	// 			socialLinks.push(link.url);
 	// 		}
@@ -67,7 +67,7 @@ export function buildOrganizationSchema(
 	// }
 
 	// Contact point (если есть email/phone в globals)
-	// TODO: добавить поля contact в PageGlobal если нужно
+	// TODO: добавить поля contact в SiteGlobal если нужно
 
 	return schema;
 }

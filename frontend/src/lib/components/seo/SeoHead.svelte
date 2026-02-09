@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { SeoMeta, PageGlobal, SchemaWithPlacement } from '$lib/types/seo';
+	import type { SeoMeta, SiteGlobal, SchemaWithPlacement } from '$lib/types/seo';
 	import { mergeSeoData, buildCanonicalUrl } from '$lib/utils/seo';
 	import { page } from '$app/stores';
 	import JsonLd from './JsonLd.svelte';
@@ -8,7 +8,7 @@
 		/** Мета-данные страницы */
 		meta: Partial<SeoMeta>;
 		/** Глобальные настройки SEO из CMS */
-		pageGlobals?: PageGlobal;
+		siteGlobals?: SiteGlobal | null;
 		/** Локаль пользователя */
 		locale: string;
 		/** Контекст для интерполяции шаблонов {{variable}} */
@@ -17,10 +17,10 @@
 		schemas?: SchemaWithPlacement[];
 	}
 
-	let { meta, pageGlobals, locale, context, schemas = [] }: Props = $props();
+	let { meta, siteGlobals, locale, context, schemas = [] }: Props = $props();
 
 	// Объединяем SEO данные
-	const mergedSeo = $derived(mergeSeoData(meta, pageGlobals, context));
+	const mergedSeo = $derived(mergeSeoData(meta, siteGlobals, context));
 
 	// Канонический URL
 	const canonicalUrl = $derived(
@@ -31,11 +31,11 @@
 	const ogLocale = $derived(locale === 'ru' ? 'ru_RU' : 'en_US');
 
 	// Site name для OG
-	const siteName = $derived(pageGlobals?.ogGlobals?.ogSiteName || 'hitickets.ru');
+	const siteName = $derived(siteGlobals?.ogGlobals?.ogSiteName || 'hitickets.ru');
 
 	// Twitter site и creator
-	const twitterSite = $derived(pageGlobals?.twitterGlobals?.twitterSite);
-	const twitterCreator = $derived(pageGlobals?.twitterGlobals?.twitterCreator);
+	const twitterSite = $derived(siteGlobals?.twitterGlobals?.twitterSite);
+	const twitterCreator = $derived(siteGlobals?.twitterGlobals?.twitterCreator);
 </script>
 
 <svelte:head>

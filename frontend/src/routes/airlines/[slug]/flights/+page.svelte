@@ -49,7 +49,7 @@
 			title: `Билеты на самолеты ${data.airline.name}`,
 			description: `Выбирайте авиабилеты ${data.airline.name} онлайн — прямые рейсы и маршруты с пересадками`
 		}}
-		pageGlobals={data.pageGlobals}
+		siteGlobals={data.siteGlobals}
 		locale={data.userPrefs?.locale || 'ru'}
 		schemas={[
 			...(breadcrumbSchema ? [{ schema: breadcrumbSchema }] : []),

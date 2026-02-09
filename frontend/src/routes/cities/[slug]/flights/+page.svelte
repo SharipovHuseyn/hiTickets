@@ -64,7 +64,7 @@
 			title: `Авиабилеты в ${city?.name}`,
 			description: `Авиабилеты в ${city?.name}. Календарь цен, прямые рейсы, список авиакомпаний и аэропортов`
 		}}
-		pageGlobals={data.pageGlobals}
+		siteGlobals={data.siteGlobals}
 		locale={data.userPrefs?.locale || 'ru'}
 		schemas={[
 			...(breadcrumbSchema ? [{ schema: breadcrumbSchema }] : []),

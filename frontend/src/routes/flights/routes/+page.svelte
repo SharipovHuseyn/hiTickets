@@ -82,7 +82,7 @@
 		title: 'Маршруты полетов — популярные направления',
 		description: 'Выберите направление полета через поиск или с помощью сортировки, чтобы увидеть цены на авиабилеты'
 	}}
-	pageGlobals={data.pageGlobals}
+	siteGlobals={data.siteGlobals}
 	locale={data.userPrefs?.locale || 'ru'}
 	schemas={[
 		{ schema: breadcrumbSchema },

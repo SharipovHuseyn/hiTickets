@@ -3,7 +3,7 @@
  * Утилиты для работы с SEO метатегами и JSON-LD
  */
 
-import type { PageGlobal } from '$lib/server/cms/payload-types';
+import type { SiteGlobal } from '$lib/server/cms/payload-types';
 import type { SeoMeta } from '$lib/types/seo';
 import { interpolate, type RecordValue } from './template';
 
@@ -14,17 +14,17 @@ import { interpolate, type RecordValue } from './template';
  * Применяет интерполяцию шаблонов для title и description.
  *
  * @param pageMeta - Мета-данные конкретной страницы из CMS
- * @param pageGlobals - Глобальные настройки SEO из CMS
+ * @param siteGlobals - Глобальные настройки SEO из CMS
  * @param context - Контекст для интерполяции (например, {airline: {name: "Aeroflot"}})
  * @returns Объединённые SEO данные
  */
 export function mergeSeoData(
 	pageMeta: Partial<SeoMeta> | null | undefined,
-	pageGlobals: PageGlobal | null | undefined,
+	siteGlobals: SiteGlobal | null | undefined,
 	context?: Record<string, unknown>
 ): SeoMeta {
-	const seoGlobals = pageGlobals?.seoGlobals;
-	const twitterGlobals = pageGlobals?.twitterGlobals;
+	const seoGlobals = siteGlobals?.seoGlobals;
+	const twitterGlobals = siteGlobals?.twitterGlobals;
 
 	// Title с суффиксом
 	let title = pageMeta?.title || '';
@@ -54,15 +54,15 @@ export function mergeSeoData(
 	// Twitter Card - используем значение из страницы или глобальный default
 	const twitterCard = pageMeta?.twitterCard || 'summary_large_image';
 
-	// Image - из страницы или из pageGlobals
+	// Image - из страницы или из siteGlobals
 	let image = pageMeta?.image;
-	// TODO: Добавить logo поле в PageGlobal в CMS
-	// if (!image && pageGlobals?.logo && typeof pageGlobals.logo === 'object') {
+	// TODO: Добавить logo поле в SiteGlobal в CMS
+	// if (!image && siteGlobals?.logo && typeof siteGlobals.logo === 'object') {
 	// 	image = {
-	// 		url: pageGlobals.logo.url || '',
-	// 		alt: pageGlobals.logo.alt || undefined,
-	// 		width: pageGlobals.logo.width || undefined,
-	// 		height: pageGlobals.logo.height || undefined
+	// 		url: siteGlobals.logo.url || '',
+	// 		alt: siteGlobals.logo.alt || undefined,
+	// 		width: siteGlobals.logo.width || undefined,
+	// 		height: siteGlobals.logo.height || undefined
 	// 	};
 	// }
 

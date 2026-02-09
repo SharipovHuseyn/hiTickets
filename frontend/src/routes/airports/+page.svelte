@@ -65,7 +65,7 @@
 			'Выберите аэропорт через поиск или с помощью сортировки, чтобы посмотреть онлайн табло и цены на авиабилеты',
 		robots: data.pageData?.meta?.robots
 	}}
-	pageGlobals={data.pageGlobals}
+	siteGlobals={data.siteGlobals}
 	locale={data.userPrefs?.locale || 'ru'}
 	schemas={[
 		{ schema: breadcrumbSchema },

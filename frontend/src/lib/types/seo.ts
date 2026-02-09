@@ -3,10 +3,10 @@
  * Типы для работы с SEO метатегами и JSON-LD разметкой
  */
 
-import type { PageGlobal } from '$lib/server/cms/payload-types';
+import type { SiteGlobal } from '$lib/server/cms/payload-types';
 
-// Re-export PageGlobal for convenience
-export type { PageGlobal };
+// Re-export SiteGlobal for convenience
+export type { SiteGlobal };
 
 /**
  * SEO Meta Information
@@ -205,7 +205,7 @@ export interface SeoHeadProps {
 	/** Мета-данные страницы */
 	meta: SeoMeta;
 	/** Глобальные настройки SEO из CMS */
-	pageGlobals?: PageGlobal;
+	siteGlobals?: SiteGlobal | null;
 	/** Локаль пользователя */
 	locale: string;
 	/** Контекст для интерполяции шаблонов ({{variable}}) */

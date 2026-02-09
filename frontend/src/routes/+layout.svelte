@@ -22,7 +22,7 @@
 
 	// Organization Schema для footer
 	const organizationSchema = $derived(
-		buildOrganizationSchema(data.pageGlobals, data.userPrefs?.locale || 'ru')
+		buildOrganizationSchema(data.siteGlobals, data.userPrefs?.locale || 'ru')
 	);
 
 	// on first load check if there any local vars set up
@@ -109,7 +109,7 @@
 	</div>
 </div>
 {@render children?.()}
-<Footer></Footer>
+<Footer data={data.siteGlobals?.footer}></Footer>
 
 <!-- Organization schema in body (Google recommendation) -->
 <JsonLd schema={organizationSchema} placement="body" />

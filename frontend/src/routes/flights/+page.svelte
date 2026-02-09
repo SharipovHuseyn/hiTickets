@@ -35,6 +35,8 @@
 	let popularRoutesFilter = $state<string | null>(null);
 	let blogArticlesFilter = $state<string | null>(null);
 
+	let pageData = $derived(data.pageData);
+
 	// SEO schemas
 	const breadcrumbSchema = $derived(
 		buildBreadcrumbSchema(
@@ -56,7 +58,7 @@
 			'Умный сервис для покупки авиабилетов — быстро и без переплат. Авиабилеты в любую точку мира',
 		robots: data.pageData?.meta?.robots
 	}}
-	pageGlobals={data.pageGlobals}
+	siteGlobals={data.siteGlobals}
 	locale={data.userPrefs?.locale || 'ru'}
 	schemas={[{ schema: breadcrumbSchema }]}
 />
@@ -153,7 +155,7 @@
 				class="relative flex flex-col rounded-b-default bg-accent-blue p-5 pb-6 text-white tablet:pb-7.5 desktop:justify-between desktop:px-11.25 desktop:py-10.5 desktop:pb-10.5"
 			>
 				<div class="w-full tablet:w-1/2 desktop:w-1/3">
-					<h2 class="mb-[7px] tablet:mb-4 tablet:text-[28px] desktop:text-[37px]">
+					<h2 class="mb-[7px] tablet:mb-4 tablet:text-28 desktop:text-37">
 						Остались вопросы?
 					</h2>
 					<p class="mb-5 tablet:mb-6.25">
@@ -182,7 +184,8 @@
 			</div>
 		</Section.Root>
 
-		<Section.Root aria-labelledby="title-blog" class="">
+		<!-- Блог "Журнал Путешествий" -->
+		<Section.Root aria-labelledby="title-blog">
 			<h2 class="mb-[15px]" id="title-blog">Журнал путешествий</h2>
 			<div class="mb-5 flex w-full gap-[11px] overflow-x-auto">
 				{#each blogCategories as popular}
@@ -194,6 +197,7 @@
 			</div>
 			<div class="bg-section-bg p-4">Слайдер с новостями блога</div>
 		</Section.Root>
+		
 		<!-- SEO ARTICLE -->
 		<Section.Root aria-labelledby="title-block-seo">
 			<InfoBlockSEO

@@ -118,7 +118,7 @@
 			title: `Аэропорт ${airport.name} (${airport.iataCode || ''})`,
 			description: `Онлайн табло аэропорта ${airport.name}. Авиабилеты из аэропорта по лучшим ценам. Прямые рейсы и список авиакомпаний`
 		}}
-		pageGlobals={data.pageData || undefined}
+		siteGlobals={data.siteGlobals}
 		locale={data.userPrefs?.locale || 'ru'}
 		schemas={[
 			...(breadcrumbSchema ? [{ schema: breadcrumbSchema }] : []),

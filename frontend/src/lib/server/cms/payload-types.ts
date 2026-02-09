@@ -106,7 +106,7 @@ export interface Config {
   };
   fallbackLocale: ('false' | 'none' | 'null') | false | null | ('ru' | 'en') | ('ru' | 'en')[];
   globals: {
-    'page-globals': PageGlobal;
+    'site-globals': SiteGlobal;
     'air-tickets': AirTicket;
     'privacy-policy': PrivacyPolicy;
     'terms-of-use': TermsOfUse;
@@ -137,7 +137,7 @@ export interface Config {
     'railways-train-details-page': RailwaysTrainDetailsPage;
   };
   globalsSelect: {
-    'page-globals': PageGlobalsSelect<false> | PageGlobalsSelect<true>;
+    'site-globals': SiteGlobalsSelect<false> | SiteGlobalsSelect<true>;
     'air-tickets': AirTicketsSelect<false> | AirTicketsSelect<true>;
     'privacy-policy': PrivacyPolicySelect<false> | PrivacyPolicySelect<true>;
     'terms-of-use': TermsOfUseSelect<false> | TermsOfUseSelect<true>;
@@ -1377,9 +1377,9 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
  * Глобальные настройки сайта: логотип, социальные сети, SEO-суффиксы, footer
  *
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "page-globals".
+ * via the `definition` "site-globals".
  */
-export interface PageGlobal {
+export interface SiteGlobal {
   id: string;
   logoImage?: {
     src?: (string | null) | Media;
@@ -3403,9 +3403,9 @@ export interface RailwaysTrainDetailsPage {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "page-globals_select".
+ * via the `definition` "site-globals_select".
  */
-export interface PageGlobalsSelect<T extends boolean = true> {
+export interface SiteGlobalsSelect<T extends boolean = true> {
   logoImage?:
     | T
     | {

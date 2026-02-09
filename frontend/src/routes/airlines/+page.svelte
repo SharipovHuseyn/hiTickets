@@ -78,7 +78,7 @@
 			'Выберите авиакомпанию через поиск или с помощью сортировки, чтобы увидеть цены на авиабилеты в популярные города',
 		robots: data.pageData?.meta?.robots
 	}}
-	pageGlobals={data.pageGlobals}
+	siteGlobals={data.siteGlobals}
 	locale={data.userPrefs?.locale || 'ru'}
 	schemas={[{ schema: breadcrumbSchema }, { schema: itemListSchema }]}
 />
