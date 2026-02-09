@@ -1,6 +1,7 @@
 <script lang="ts">
+	import { page } from '$app/stores';
 	import AlphabetFilter from '$lib/components/AlphabetSearch/AlphabetFilter.svelte';
-	import Breadcrumbs from '$lib/components/ui/Breadcrumbs.svelte';
+	import BoundaryError from '$lib/components/BoundaryError.svelte';
 	import FlightsNavigationBlock from '$lib/components/FlightsNavigationBlock.svelte';
 	import GhostButton from '$lib/components/GhostButton.svelte';
 	import MainRoot from '$lib/components/MainRoot.svelte';
@@ -9,13 +10,12 @@
 	import PictureSeoBlock from '$lib/components/PictureSeoBlock.svelte';
 	import SearchSimple from '$lib/components/SearchFormSimple/SearchSimple.svelte';
 	import * as Section from '$lib/components/Section';
-	import BoundaryError from '$lib/components/BoundaryError.svelte';
 	import { SeoHead } from '$lib/components/seo';
-	import { buildBreadcrumbSchema, buildItemListSchema } from '$lib/utils/schema-builders';
+	import Breadcrumbs from '$lib/components/ui/Breadcrumbs.svelte';
 	import { filterAndSearch } from '$lib/helpers';
-	import { seoDataAirports } from '$lib/placeholder.data';
-	import { page } from '$app/stores';
 	import type { Country } from '$lib/server/cms/payload-types';
+	import { MEDIA_STORAGE_URL } from '$lib/utils';
+	import { buildBreadcrumbSchema, buildItemListSchema } from '$lib/utils/schema-builders';
 	import type { PageData } from './$types';
 
 	const { data }: { data: PageData } = $props();
@@ -55,6 +55,18 @@
 		if (!countries) return;
 		return filterAndSearch<Country>(countries, selectedChar, searchValue);
 	});
+
+	const seoBlock = {
+		title: data.pageData?.seoBlock?.title ?? 'Ошибка при загрузке данных',
+		content: data.pageData?.seoBlock?.text ?? 'Ошибка при загрузке данных',
+		imgUrl: new URL(
+			data.pageData?.seoBlock?.Image?.src?.prefix +
+				'/' +
+				data.pageData?.seoBlock?.Image?.src?.filename,
+			MEDIA_STORAGE_URL
+		).toString(),
+		imgAlt: data.pageData?.seoBlock?.Image?.alt
+	};
 </script>
 
 <SeoHead
@@ -67,10 +79,7 @@
 	}}
 	pageGlobals={data.pageGlobals}
 	locale={data.userPrefs?.locale || 'ru'}
-	schemas={[
-		{ schema: breadcrumbSchema },
-		{ schema: itemListSchema }
-	]}
+	schemas={[{ schema: breadcrumbSchema }, { schema: itemListSchema }]}
 />
 
 <svelte:boundary>
@@ -105,10 +114,10 @@
 		</Section.Root>
 		<Section.Root>
 			<PictureSeoBlock
-				title={seoDataAirports.title}
-				content={seoDataAirports.content}
-				imgUrl={seoDataAirports.imgUrl}
-				imgAlt={seoDataAirports.imgAlt}
+				title={seoBlock.title}
+				content={seoBlock.content}
+				imgUrl={seoBlock.imgUrl}
+				imgAlt={seoBlock.imgAlt}
 			></PictureSeoBlock>
 		</Section.Root>
 		<Section.Root>

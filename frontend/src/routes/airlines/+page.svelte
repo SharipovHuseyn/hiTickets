@@ -17,6 +17,7 @@
 	import { page } from '$app/stores';
 	import type { Airline } from '$lib/server/cms/payload-types';
 	import type { ActionData, PageData } from './$types';
+	import { MEDIA_STORAGE_URL } from '$lib/utils';
 
 	const { data, form }: { data: PageData; form: ActionData } = $props();
 
@@ -55,6 +56,18 @@
 		if (!airlines) return;
 		return filterAndSearch<Airline>(airlines, selectedChar, searchValue);
 	});
+
+	const seoBlock = {
+		title: data.pageData?.seoBlock?.title ?? 'Ошибка при загрузке данных',
+		content: data.pageData?.seoBlock?.text ?? 'Ошибка при загрузке данных',
+		imgUrl: new URL(
+			data.pageData?.seoBlock?.Image?.src?.prefix +
+				'/' +
+				data.pageData?.seoBlock?.Image?.src?.filename,
+			MEDIA_STORAGE_URL
+		).toString(),
+		imgAlt: data.pageData?.seoBlock?.Image?.alt
+	};
 </script>
 
 <SeoHead
@@ -67,10 +80,7 @@
 	}}
 	pageGlobals={data.pageGlobals}
 	locale={data.userPrefs?.locale || 'ru'}
-	schemas={[
-		{ schema: breadcrumbSchema },
-		{ schema: itemListSchema }
-	]}
+	schemas={[{ schema: breadcrumbSchema }, { schema: itemListSchema }]}
 />
 
 <svelte:boundary>
@@ -115,9 +125,9 @@
 		</Section.Root>
 		<Section.Root>
 			<MainPageSeoBlock
-				title={seoDataFlights.title}
-				subTitle={seoDataFlights.subTitle}
-				content={seoDataFlights.content}
+				title={seoBlock.title}
+				subTitle={seoBlock.subTitle}
+				content={seoBlock.content}
 			></MainPageSeoBlock>
 		</Section.Root>
 		<Section.Root>

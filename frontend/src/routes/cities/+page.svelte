@@ -17,6 +17,7 @@
 	import { page } from '$app/stores';
 	import type { City, Country } from '$lib/server/cms/payload-types';
 	import type { PageData } from './$types';
+	import { MEDIA_STORAGE_URL } from '$lib/utils';
 
 	const { data }: { data: PageData } = $props();
 
@@ -55,6 +56,18 @@
 		if (!cities) return;
 		return filterAndSearch<City>(cities, selectedChar, searchValue);
 	});
+
+	const seoBlock = {
+		title: data.pageData?.seoBlock?.title ?? 'Ошибка при загрузке данных',
+		content: data.pageData?.seoBlock?.text ?? 'Ошибка при загрузке данных',
+		imgUrl: new URL(
+			data.pageData?.seoBlock?.Image?.src?.prefix +
+				'/' +
+				data.pageData?.seoBlock?.Image?.src?.filename,
+			MEDIA_STORAGE_URL
+		).toString(),
+		imgAlt: data.pageData?.seoBlock?.Image?.alt
+	};
 </script>
 
 <SeoHead
@@ -67,10 +80,7 @@
 	}}
 	pageGlobals={data.pageGlobals}
 	locale={data.userPrefs?.locale || 'ru'}
-	schemas={[
-		{ schema: breadcrumbSchema },
-		{ schema: itemListSchema }
-	]}
+	schemas={[{ schema: breadcrumbSchema }, { schema: itemListSchema }]}
 />
 
 <svelte:boundary>
@@ -110,10 +120,10 @@
 		</Section.Root>
 		<Section.Root>
 			<PictureSeoBlock
-				title={seoDataAirports.title}
-				content={seoDataAirports.content}
-				imgUrl={seoDataAirports.imgUrl}
-				imgAlt={seoDataAirports.imgAlt}
+				title={seoBlock.title}
+				content={seoBlock.content}
+				imgUrl={seoBlock.imgUrl}
+				imgAlt={seoBlock.imgAlt}
 			></PictureSeoBlock>
 		</Section.Root>
 		<Section.Root>
