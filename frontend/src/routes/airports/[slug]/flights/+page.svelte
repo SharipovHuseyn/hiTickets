@@ -80,6 +80,11 @@
 			loading = true;
 			error = null;
 
+			// Следующий месяц для агрегации
+			const nextMonth = new Date();
+			nextMonth.setMonth(nextMonth.getMonth() + 1);
+			const monthStr = nextMonth.toISOString().slice(0, 7);
+
 			// Загружаем данные с кешированием
 			const result = await fetchFlightDirections({
 				origin: airport.iataCode,
@@ -87,7 +92,8 @@
 				destination: data.userGeo?.iataCode || undefined,
 				currency: data.userPrefs?.currency,
 				locale: data.userPrefs?.locale,
-				limit: 10
+				limit: 10,
+				departDate: monthStr
 			});
 
 			// Обновляем данные

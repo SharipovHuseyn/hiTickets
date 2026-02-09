@@ -35,6 +35,11 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 	const validLocale = locale === 'ru' || locale === 'en' ? locale : 'ru';
 	const today = new Date().toISOString().split('T')[0];
 
+	// Следующий месяц для агрегации данных за период
+	const nextMonth = new Date();
+	nextMonth.setMonth(nextMonth.getMonth() + 1);
+	const monthStr = nextMonth.toISOString().slice(0, 7); // "2026-03"
+
 	// Получаем название города пользователя из CMS
 	let fromCityName = locals.userGeo.city;
 	if (!fromCityName && locals.userGeo.iataCode) {
@@ -73,27 +78,27 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 			direct: false,
 			currency,
 			locale: validLocale,
-			departDate: today
+			departDate: monthStr
 		}).catch(() => ({ success: false as const, data: undefined })),
 
-		// Direct flights FROM airport (40)
+		// Direct flights FROM airport (200, unique destinations)
 		getFlightDirections({
 			origin: airportIata,
-			limit: 40,
+			limit: 200,
 			direct: true,
 			currency,
 			locale: validLocale,
-			departDate: today
+			departDate: monthStr
 		}).catch(() => ({ success: false as const, data: undefined })),
 
-		// Direct flights TO airport (200 for full analysis)
+		// Direct flights TO airport (200 for full analysis, multiple airlines per route)
 		getFlightDirections({
 			destination: airportIata,
 			limit: 200,
 			direct: true,
 			currency,
 			locale: validLocale,
-			departDate: today
+			departDate: monthStr
 		}).catch(() => ({ success: false as const, data: undefined })),
 
 		// Calendar prices: userGeo → airport
@@ -106,15 +111,15 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 				}).catch(() => ({ success: false as const, data: undefined }))
 			: Promise.resolve({ success: false as const, data: undefined }),
 
-		// User to airport flights (next 7 days)
+		// User to airport flights (next month for better coverage)
 		locals.userGeo.iataCode
 			? getFlightDirections({
 					origin: locals.userGeo.iataCode,
 					destination: airportIata,
-					departDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+					departDate: monthStr,
 					currency,
 					locale: validLocale,
-					limit: 20
+					limit: 30
 				}).catch(() => ({ success: false as const, data: undefined }))
 			: Promise.resolve({ success: false as const, data: undefined }),
 
@@ -191,10 +196,16 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 	console.log('[AIRPORT_FLIGHTS] Loaded data:', {
 		airport: airportData.name,
 		iata: airportIata,
+		monthStr,
 		popularFlights: popularFlights.length,
 		directFrom: directFlightsFrom.length,
 		directTo: directFlightsTo.length,
-		facts: airportFlightFacts
+		facts: airportFlightFacts,
+		apiResults: {
+			popularFlightsSuccess: popularFlightsResult.success,
+			directFromSuccess: directFlightsFromResult.success,
+			directToSuccess: directFlightsToResult.success
+		}
 	});
 
 	return {
