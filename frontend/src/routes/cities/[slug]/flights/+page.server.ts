@@ -59,22 +59,21 @@ export const load: PageServerLoad = async ({ params, url, locals }) => {
 		to: { name: cityData.name, iataCode: cityData.iataCode }
 	};
 
-	// Дата вылета: сегодня + текущий месяц для поиска
+	// Дата вылета: следующий месяц для агрегации данных за период
 	const today = new Date().toISOString().split('T')[0]; // YYYY-MM-DD
-	const currentMonth = new Date().toISOString().substring(0, 7); // YYYY-MM
+	const nextMonth = new Date();
+	nextMonth.setMonth(nextMonth.getMonth() + 1);
+	const monthStr = nextMonth.toISOString().slice(0, 7); // "2026-03"
 
 	// Базовые параметры для всех режимов
 	// CMS endpoint логика:
 	// - origin only → направления ИЗ города (sorting=route, unique=true)
 	// - destination only → направления В город
 	// - origin + destination → конкретный маршрут (sorting=price, unique=false)
-	const hasUserGeo = Boolean(locals.userGeo.iataCode);
+	// На странице города показываем популярные направления ИЗ города (без destination)
 	const baseParams = {
-		// Если есть геолокация пользователя — ищем конкретный маршрут
-		// Иначе — популярные направления ИЗ города
 		origin: cityData.iataCode, // IATA код города (например, MOW)
-		destination: hasUserGeo ? locals.userGeo.iataCode : undefined,
-		departDate: today,
+		departDate: monthStr, // Месячный диапазон для лучшей агрегации
 		currency,
 		locale,
 		limit
@@ -99,28 +98,36 @@ export const load: PageServerLoad = async ({ params, url, locals }) => {
 			break;
 	}
 
-	console.log('[FLIGHTS] Request params:', requestParams);
+	console.log('[CITY_FLIGHTS] Request params:', {
+		...requestParams,
+		monthStr,
+		mode,
+		cityIata: cityData.iataCode
+	});
 
 	// Загружаем популярные направления из города
 	let flights, directFlights;
 
 	try {
 		flights = await getFlightDirections(requestParams);
+		console.log('[CITY_FLIGHTS] Flights loaded:', {
+			success: flights.success,
+			count: flights.success && flights.data ? flights.data.length : 0
+		});
 	} catch (error) {
-		console.error('[FLIGHTS] Error loading flights:', error);
+		console.error('[CITY_FLIGHTS] Error loading flights:', error);
 		flights = { success: false, error: { message: 'Не удалось загрузить рейсы' } };
 	}
 
-	// Загружаем прямые рейсы (независимо от режима)
+	// Загружаем прямые рейсы ИЗ города (независимо от режима)
 	try {
 		const directParams = {
 			origin: cityData.iataCode,
-			destination: hasUserGeo ? locals.userGeo.iataCode : undefined,
-			departDate: today,
+			departDate: monthStr,
 			direct: true,
 			currency,
 			locale: locale as 'ru' | 'en',
-			limit: 10
+			limit: 30
 		};
 		directFlights = await getFlightDirections(directParams);
 	} catch (error) {
@@ -135,12 +142,10 @@ export const load: PageServerLoad = async ({ params, url, locals }) => {
 
 	try {
 		// Направления В город: только destination, без origin
-		// При этом sorting='route' и unique=true (endpoint defaults)
-		const inboundFlights = await getFlightDirections({
-			destination: cityData.iataCode, // только destination → направления В город
-			departDate: currentMonth, // Используем формат YYYY-MM для поиска в текущем месяце
-			direct: true,
-			limit: 200,
+			// При этом sorting='route' и unique=false для получения всех авиакомпаний
+			const inboundFlights = await getFlightDirections({
+				destination: cityData.iataCode, // только destination → направления В город
+				departDate: monthStr, // Используем формат YYYY-MM для агрегации за месяц
 			currency,
 			locale: locale as 'ru' | 'en'
 		});
@@ -174,7 +179,7 @@ export const load: PageServerLoad = async ({ params, url, locals }) => {
 			calendarResult = await getCalendarPrices({
 				origin: locals.userGeo.iataCode,
 				destination: cityData.iataCode,
-				departure_at: currentMonth,
+				departure_at: monthStr,
 				group_by: 'departure_at',
 				currency,
 				locale: locale as 'ru' | 'en'
@@ -204,18 +209,14 @@ export const load: PageServerLoad = async ({ params, url, locals }) => {
 	let userToCityFlights = null;
 	if (locals.userGeo.iataCode && cityData.iataCode) {
 		try {
-			const departDate = new Date();
-			departDate.setDate(departDate.getDate() + 7); // +7 days
-			const departDateStr = departDate.toISOString().split('T')[0];
-
 			const userToCityResult = await getFlightDirections({
 				origin: locals.userGeo.iataCode,
 				destination: cityData.iataCode,
-				departDate: departDateStr,
+				departDate: monthStr,
 				direct: false,
 				currency,
 				locale: locale as 'ru' | 'en',
-				limit: 20
+				limit: 30
 			});
 
 			if (userToCityResult.success && userToCityResult.data) {

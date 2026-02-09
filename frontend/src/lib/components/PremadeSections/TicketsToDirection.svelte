@@ -48,11 +48,17 @@
 			loading = true;
 			error = null;
 
-			// Загружаем данные с кешированием
+			// Следующий месяц для агрегации
+			const nextMonth = new Date();
+			nextMonth.setMonth(nextMonth.getMonth() + 1);
+			const monthStr = nextMonth.toISOString().slice(0, 7);
+
+			// Загружаем данные с кешированием (популярные направления ИЗ города)
 			const result = await fetchFlightDirections({
 				origin: city.iataCode, // IATA города (MOW, SPB и т.д.)
 				mode,
-				destination: userGeo?.iataCode || undefined
+				departDate: monthStr
+				// НЕ передаем destination - показываем популярные направления ИЗ города
 			});
 
 			// Обновляем данные
