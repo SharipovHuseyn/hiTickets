@@ -26,13 +26,12 @@
 
 	let selectedMenuItem = $state<string | null>(null);
 
-	// Формируем разделы меню из navigationData
 	const menuSections = $derived<MenuSection[]>(
 		navigationData
 			? [
 					{
 						title: 'Страны',
-						items: navigationData.countries.map((item) => ({
+						items: navigationData.countries.slice(0, 7).map((item) => ({
 							url: `/countries/${item.iataCode.toLowerCase()}/flights`,
 							title: item.name
 						})),
@@ -40,7 +39,7 @@
 					},
 					{
 						title: 'Города',
-						items: navigationData.cities.map((item) => ({
+						items: navigationData.cities.slice(0, 7).map((item) => ({
 							url: `/cities/${item.iataCode.toLowerCase()}/flights`,
 							title: item.name
 						})),
@@ -48,7 +47,7 @@
 					},
 					{
 						title: 'Авиакомпании',
-						items: navigationData.airlines.map((item) => ({
+						items: navigationData.airlines.slice(0, 7).map((item) => ({
 							url: `/airlines/${item.iataCode.toLowerCase()}/flights`,
 							title: item.name
 						})),
@@ -56,7 +55,7 @@
 					},
 					{
 						title: 'Аэропорты',
-						items: navigationData.airports.map((item) => ({
+						items: navigationData.airports.slice(0, 7).map((item) => ({
 							url: `/airports/${item.iataCode.toLowerCase()}/flights`,
 							title: item.name
 						})),
@@ -64,7 +63,7 @@
 					},
 					{
 						title: 'Популярные маршруты',
-						items: navigationData.routes.map((route) => ({
+						items: navigationData.routes.slice(0, 7).map((route) => ({
 							url: `/flights/routes/${route.origin.iataCode.toLowerCase()}-${route.destination.iataCode.toLowerCase()}`,
 							title: `${route.destination.name} — ${route.origin.name}`
 						})),
@@ -130,7 +129,6 @@
 		<BaseButton type="link" href={button.url} className="flex gap-2 group"
 			><span>{button.label}</span><IconArrowTopRight
 				class="text-group-hover:text-white"
-				color={null}
 			/></BaseButton
 		>
 	</div>

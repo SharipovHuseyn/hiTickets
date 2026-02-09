@@ -111,7 +111,7 @@
 			>
 				{#each data.flightNavigation?.countries as item}
 					<CountryCard
-						href={`/countries/${item.iataCode}/flights`}
+						href={`/countries/${item.iataCode.toLowerCase()}/flights`}
 						name={item.name}
 						imgSrc={item.name ? `https://www.sourcesplash.com/i/random?q=${item.name}` : undefined}
 						price={item.minPrice ? item.minPrice.toLocaleString('ru-RU') : '0'}
