@@ -21,7 +21,6 @@ export const load: LayoutServerLoad = async ({ locals }) => {
 				currency: 'RUB',
 				limit: 7
 			});
-
 			if (navigationResponse.success && navigationResponse.data) {
 				flightNavigation = navigationResponse.data;
 				console.log('[+layout.server] Flight navigation data loaded:', {

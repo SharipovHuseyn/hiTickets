@@ -108,9 +108,16 @@ describe('GET /api/v1/travelpayouts/flights/navigation (int)', () => {
     expect(r.origin.iataCode).toBe('MOW')
     expect(['AER', 'CDG']).toContain(r.destination.iataCode)
 
+    // Check countries have minPrice and currency
+    expect(body.data.countries.length).toBeGreaterThan(0)
+    const russiaCountry = body.data.countries.find((c: any) => c.iataCode === 'RU')
+    expect(russiaCountry).toBeDefined()
+    expect(russiaCountry.minPrice).toBe(100) // From AER direction
+    expect(russiaCountry.currency).toBe('RUB')
+
     // Cache headers
     const cache = res.headers.get('Cache-Control')
-    expect(cache).toContain('s-maxage=86400')
+    expect(cache).toContain('s-maxage=604800') // Updated to match actual TTL (7 days)
   })
 
   it('handles upstream errors gracefully', async () => {

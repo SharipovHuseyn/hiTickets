@@ -61,6 +61,8 @@ export interface EnrichedCountry {
 export interface NavigationMenuItem {
   iataCode: string
   name: string
+  minPrice?: number
+  currency?: string
 }
 
 /**
@@ -406,6 +408,7 @@ export async function enrichDirections(
  * @param originIataCode - IATA код города отправления (для маршрутов)
  * @param locale - Локаль (ru, en)
  * @param limit - Максимальное количество элементов в каждой категории
+ * @param currency - Валюта (RUB, USD, EUR) для цен
  */
 export async function buildFlightNavigationData(
   payload: Payload,
@@ -413,6 +416,7 @@ export async function buildFlightNavigationData(
   originIataCode: string,
   locale: string = 'ru',
   limit: number = 7,
+  currency: string = 'RUB',
 ): Promise<FlightNavigationData> {
   console.log('[NAVIGATION] Building flight navigation data for', Object.keys(directions).length, 'directions');
 
@@ -435,7 +439,7 @@ export async function buildFlightNavigationData(
   console.log('[NAVIGATION] Loaded cities:', citiesData.docs.length);
 
   // Собираем уникальные страны из загруженных городов
-  const countriesMap = new Map<string, { name: string; iataCode: string }>();
+  const countriesMap = new Map<string, { name: string; iataCode: string; minPrice?: number }>();
   const citiesMap = new Map<string, { name: string; countryCode: string }>();
 
   citiesData.docs.forEach((city) => {
@@ -461,6 +465,23 @@ export async function buildFlightNavigationData(
   });
 
   console.log('[NAVIGATION] Unique countries from cities:', countriesMap.size);
+
+  // Агрегируем минимальные цены для стран из направлений
+  Object.entries(directions).forEach(([destinationCode, direction]) => {
+    const cityData = citiesMap.get(destinationCode);
+    if (cityData && cityData.countryCode && direction.price !== undefined) {
+      const countryData = countriesMap.get(cityData.countryCode);
+      if (countryData) {
+        // Обновляем минимальную цену если текущая цена меньше или цена еще не установлена
+        if (countryData.minPrice === undefined || direction.price < countryData.minPrice) {
+          countryData.minPrice = direction.price;
+          countriesMap.set(cityData.countryCode, countryData);
+        }
+      }
+    }
+  });
+
+  console.log('[NAVIGATION] Enriched countries with min prices');
 
   // Собираем уникальные авиакомпании и аэропорты из directions
   const uniqueAirlines = new Set<string>();
@@ -555,6 +576,8 @@ export async function buildFlightNavigationData(
     .map(([code, data]) => ({
       iataCode: code,
       name: data.name,
+      minPrice: data.minPrice,
+      currency: data.minPrice !== undefined ? currency : undefined,
     }));
 
   const cities: NavigationMenuItem[] = Array.from(citiesMap.entries())

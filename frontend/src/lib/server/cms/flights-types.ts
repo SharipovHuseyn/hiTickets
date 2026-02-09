@@ -145,6 +145,8 @@ export interface PriceRangeParams {
 export interface NavigationMenuItem {
 	iataCode: string;
 	name: string;
+	minPrice?: number;
+	currency?: string;
 }
 
 /**

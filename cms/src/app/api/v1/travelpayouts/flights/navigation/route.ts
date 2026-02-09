@@ -71,6 +71,7 @@ export async function GET(request: NextRequest) {
       origin,
       locale,
       limit,
+      currency,
     );
   } catch (error) {
     console.error('[navigation] Error building navigation data:', error);

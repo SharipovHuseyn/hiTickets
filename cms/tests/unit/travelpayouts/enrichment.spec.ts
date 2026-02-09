@@ -69,7 +69,7 @@ describe('buildFlightNavigationData (unit)', () => {
       CDG: { origin: 'MOW', destination: 'CDG', airline: 'AF', price: 200 },
     }
 
-    const result = await buildFlightNavigationData(payload, directions, 'MOW', 'ru', 7)
+    const result = await buildFlightNavigationData(payload, directions, 'MOW', 'ru', 7, 'RUB')
 
     expect(result.countries.length).toBeGreaterThan(0)
     expect(result.cities.map((c) => c.iataCode)).toEqual(expect.arrayContaining(['AER', 'CDG']))
@@ -81,5 +81,45 @@ describe('buildFlightNavigationData (unit)', () => {
     expect(route.origin.iataCode).toBe('MOW')
     expect(['AER', 'CDG']).toContain(route.destination.iataCode)
     expect(route.origin.name).toBe('Москва')
+  })
+
+  it('enriches countries with minimum prices and currency', async () => {
+    const payload = createPayloadMock()
+
+    const directions = {
+      AER: { origin: 'MOW', destination: 'AER', airline: 'WZ', price: 5000 },
+      CDG: { origin: 'MOW', destination: 'CDG', airline: 'AF', price: 15000 },
+      MOW: { origin: 'LED', destination: 'MOW', airline: 'SU', price: 3000 },
+    }
+
+    const result = await buildFlightNavigationData(payload, directions, 'LED', 'ru', 7, 'RUB')
+
+    // Check countries have minPrice and currency
+    const russiaCountry = result.countries.find((c) => c.iataCode === 'RU')
+    expect(russiaCountry).toBeDefined()
+    expect(russiaCountry?.minPrice).toBe(3000) // Minimum price for Russia (from MOW with price 3000)
+    expect(russiaCountry?.currency).toBe('RUB')
+
+    const franceCountry = result.countries.find((c) => c.iataCode === 'FR')
+    expect(franceCountry).toBeDefined()
+    expect(franceCountry?.minPrice).toBe(15000) // Only one price for France (CDG)
+    expect(franceCountry?.currency).toBe('RUB')
+  })
+
+  it('tracks minimum price across multiple cities in same country', async () => {
+    const payload = createPayloadMock()
+
+    const directions = {
+      AER: { origin: 'LED', destination: 'AER', airline: 'WZ', price: 8000 },
+      MOW: { origin: 'LED', destination: 'MOW', airline: 'SU', price: 3000 },
+    }
+
+    const result = await buildFlightNavigationData(payload, directions, 'LED', 'ru', 7, 'RUB')
+
+    const russiaCountry = result.countries.find((c) => c.iataCode === 'RU')
+    expect(russiaCountry).toBeDefined()
+    // Should have the minimum of 3000 (MOW) and 8000 (AER)
+    expect(russiaCountry?.minPrice).toBe(3000)
+    expect(russiaCountry?.currency).toBe('RUB')
   })
 })
