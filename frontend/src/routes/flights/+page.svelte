@@ -40,10 +40,7 @@
 	// SEO schemas
 	const breadcrumbSchema = $derived(
 		buildBreadcrumbSchema(
-			[
-				{ name: 'Главная', path: '/' },
-				{ name: 'Авиабилеты' }
-			],
+			[{ name: 'Главная', path: '/' }, { name: 'Авиабилеты' }],
 			$page.url.origin,
 			data.userPrefs?.locale || 'ru'
 		)
@@ -112,14 +109,6 @@
 			<div
 				class=" mb-2.5 grid grid-cols-1 gap-2.5 tablet:grid-cols-2 tablet:gap-4 desktop:grid-cols-4"
 			>
-				{#each data.countryCards as card}
-					<CountryCard
-						href={`/countries/${card.isoCode}/flights`}
-						name={card.name}
-						imgSrc={card.image ?? `https://www.sourcesplash.com/i/random?q=${card.name}`}
-						price={card.price ? card.price.toLocaleString('ru-RU') : '0'}
-					/>
-				{/each}
 				{#each data.flightNavigation?.countries as item}
 					<CountryCard
 						href={`/countries/${item.iataCode}/flights`}
@@ -135,9 +124,9 @@
 		<!-- Авиакомпании -->
 		<Section.Root aria-labelledby="title-airlines">
 			<Airlines
+				airlines={data.flightNavigation?.airlines}
 				onShowAll={() => {
-					console.log('Show all airlines clicked');
-					// Можно добавить навигацию к полному списку авиакомпаний
+					// Handle "Show All" click if needed
 				}}
 			/>
 		</Section.Root>
@@ -163,9 +152,7 @@
 				class="relative flex flex-col rounded-b-default bg-accent-blue p-5 pb-6 text-white tablet:pb-7.5 desktop:justify-between desktop:px-11.25 desktop:py-10.5 desktop:pb-10.5"
 			>
 				<div class="w-full tablet:w-1/2 desktop:w-1/3">
-					<h2 class="mb-[7px] tablet:mb-4 tablet:text-28 desktop:text-37">
-						Остались вопросы?
-					</h2>
+					<h2 class="mb-[7px] tablet:mb-4 tablet:text-28 desktop:text-37">Остались вопросы?</h2>
 					<p class="mb-5 tablet:mb-6.25">
 						Просто напишите нам в Telegram-чате. Постараемся помочь как можно быстрее!
 					</p>
@@ -205,7 +192,7 @@
 			</div>
 			<div class="bg-section-bg p-4">Слайдер с новостями блога</div>
 		</Section.Root>
-		
+
 		<!-- SEO ARTICLE -->
 		<Section.Root aria-labelledby="title-block-seo">
 			<InfoBlockSEO

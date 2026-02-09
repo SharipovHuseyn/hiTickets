@@ -588,7 +588,7 @@ export async function buildFlightNavigationData(
     }));
 
   const airlines: NavigationMenuItem[] = Array.from(airlinesMap.entries())
-    .slice(0, limit)
+    .slice(0, 12)
     .map(([code, name]) => ({
       iataCode: code,
       name,

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { NavigationMenuItem } from '$lib/api/flights';
 	import AirlineItem from '$lib/components/AirlineItem.svelte';
 	import BaseButton from './BaseButton.svelte';
 
@@ -10,7 +11,7 @@
 	}
 
 	interface Props {
-		airlines?: Airline[];
+		airlines?: NavigationMenuItem[];
 		onShowAll?: () => void;
 	}
 
@@ -44,8 +45,8 @@
 				<AirlineItem
 					href="/"
 					name={airline.name}
-					code={airline.code}
-					logo={airline.logo}
+					code={airline.iataCode}
+					logo={airline.iataCode}
 					className="w-full"
 				/>
 			{/each}

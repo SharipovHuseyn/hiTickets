@@ -7,14 +7,12 @@
 		name: string;
 		code: string;
 		href: string;
-		logo?: string;
-		showArrow?: boolean;
 		className?: string;
 	}
 
-	let { href, name, code, logo, showArrow = false, className }: Props = $props();
+	let { href, name, code, className }: Props = $props();
 	let showFallback = $state(false);
-	const imgUrl = logo ? logo : getAirlineLogoUrl(code);
+	const imgUrl = getAirlineLogoUrl(code);
 </script>
 
 <a
@@ -45,7 +43,7 @@
 	</div>
 	<div class="relative flex min-h-px min-w-px flex-1 flex-col">
 		<p
-			class="p4 overflow-hidden text-sm leading-[22px] font-medium overflow-ellipsis text-(--base-text-color) group-hover:text-hover-blue group-active:text-active-blue"
+			class="p4 overflow-hidden text-sm leading-[22px] font-medium overflow-ellipsis text-base-text-color group-hover:text-hover-blue group-active:text-active-blue"
 		>
 			{name}
 		</p>
