@@ -107,10 +107,11 @@
 				</div>
 			</div>
 		</div>
+
 		<!-- IMPORTANT -->
 		<div class="rounded-[13px] bg-footer-section-bg p-5 tablet:p-7.5 desktop:basis-3/5">
 			<h2 class="mb-4 inline-flex items-center gap-[11px] text-white"><IconInfoBubble /> Важно</h2>
-			<p class="text-[13px] leading-5 text-white desktop:text-sm">
+			<p class="text-13 leading-5 text-white desktop:text-sm">
 				Сервис не осуществляет продажу билетов и не является перевозчиком или туроператором. Вся
 				информация на сайте предоставляется исключительно в ознакомительных целях и не является
 				публичной офертой. <br /><br />Мы сотрудничаем с официальными партнёрами и агрегаторами,
@@ -183,9 +184,9 @@
 
 	<!-- desktop version -->
 	<div class="hidden desktop:block">
-		<h6 class="mb-5 dark:text-white">{title}</h6>
+		<h6 class="mb-5 text-white">{title}</h6>
 		<nav>
-			<ol class={`space-y-4.5 ${items.length > 5 ? 'grid grid-cols-2' : ''}`}>
+			<ol class={cn('space-y-4.5', items.length > 5 && 'grid grid-cols-2')}>
 				{#each items as item}
 					<li>
 						{@render link(item.url, item.title, item.title)}
