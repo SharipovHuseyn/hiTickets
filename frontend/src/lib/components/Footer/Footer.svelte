@@ -143,8 +143,8 @@
 	<!-- copyright -->
 	<Section.Root className="flex flex-col tablet:block">
 		<div class="mb-7.5 tablet:mb-8.75 desktop:mb-0">
-			<p class="text-xs tablet:text-[15px] desktop:text-sm dark:text-white">
-				© 2019-2025 Gettrip. При цитировании материалов gettrip.com ссылка на сайт обязательна.
+			<p class="text-xs tablet:text-[15px] desktop:text-sm text-white">
+				© 2019-2025 Hitickets. При цитировании материалов gettrip.com ссылка на сайт обязательна.
 				Используя данный веб-сайт, Вы соглашаетесь с тем, что мы сохраняем и используем cookies на
 				Вашем устройстве. Политика cookies.
 			</p>
