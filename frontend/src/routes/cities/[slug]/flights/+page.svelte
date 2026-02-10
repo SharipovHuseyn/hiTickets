@@ -112,7 +112,7 @@
 	});
 
 	// Calendar data
-	const calendarData = $derived(data.calendar || null);
+	const calendarData = $derived(data.calendar || { data: [], meta: {}, stats: { minPrice: 0, maxPrice: 0 } });
 
 	// Aggregated flights for schedule
 	const aggregatedFlights = $derived(data.aggregatedFlightsByDayOfWeek || []);
@@ -186,6 +186,7 @@
 				currency={data.meta?.currency}
 				locale={data.meta?.locale as 'ru' | 'en' | undefined}
 				title={cityName ? `Цены на авиабилеты в ${cityName}` : 'Цены на авиабилеты'}
+				flightsData={calendarData}
 			/>
 			<Sections.TicketsToDirection
 				sectionId="flight-tickets"
