@@ -131,7 +131,7 @@ export async function GET(request: NextRequest) {
       },
       limit: countryIsoCodes.length,
       locale,
-      depth: 1, // Загружаем изображения из media
+      depth: 1, // Загружаем изображения из about.image
     });
 
     console.log('[country-cards] Loaded countries:', countriesData.docs.length);
@@ -141,10 +141,10 @@ export async function GET(request: NextRequest) {
       .map((country) => ({
         name: country.name,
         isoCode: country.isoCode,
-        image: country.media?.image
-          ? typeof country.media.image === 'string'
-            ? country.media.image
-            : (country.media.image as { url?: string }).url || null
+        image: country.about?.image
+          ? typeof country.about.image === 'string'
+            ? country.about.image
+            : (country.about.image as { url?: string }).url || null
           : null,
         price: countryPrices.get(country.isoCode) ?? null,
       }))
