@@ -30,12 +30,13 @@ export const load: PageServerLoad = async ({ params, locals, fetch }) => {
 	const data = await response.json();
 
 	console.log('[CITY_FLIGHTS] Data loaded successfully:', {
-		city: data.city?.name,
-		hasOrigin: data.meta?.isExplicitOrigin,
-		factsCount: Object.keys(data.facts || {}).length,
-		flightsClassified: Object.keys(data.flights?.classified || {}).length,
-		calendarDays: data.calendar?.length || 0
+		city: data.data?.pageData?.name,
+		hasOrigin: data.data?.userGeo?.success,
+		factsCount: Object.keys(data.data?.facts || {}).length,
+		flightsClassified: data.data?.flights ? Object.keys(data.data.flights).length : 0,
+		calendarDays: data.data?.calendar?.length || 0
 	});
 
-	return data;
+	// API wraps response in {success: true, data: {...}}
+	return data.data;
 };
