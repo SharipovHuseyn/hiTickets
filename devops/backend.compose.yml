@@ -18,6 +18,11 @@ services:
       CACHE_DEFAULT_TTL: ${CACHE_DEFAULT_TTL}
       REDIS_URL: ${REDIS_URL}
       GEO_DETECTION_ENABLED: ${GEO_DETECTION_ENABLED}
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY}
+      S3_BUCKET: ${S3_BUCKET}
+      S3_REGION: ${S3_REGION}
+      S3_ENDPOINT: ${S3_ENDPOINT}
     restart: unless-stopped
     labels:
       - "traefik.enable=true"
