@@ -44,7 +44,8 @@ interface CityPageContext {
  * - currency: RUB, USD, EUR, AZN, KZT, UZS, GEL (default: RUB)
  */
 export async function GET(request: NextRequest, context: CityPageContext) {
-	const { code: cityCode } = await context.params;
+	const { code } = await context.params;
+	const cityCode = code.toUpperCase(); // IATA codes are stored in uppercase
 	const { searchParams } = new URL(request.url);
 
 	// Parse and validate parameters
