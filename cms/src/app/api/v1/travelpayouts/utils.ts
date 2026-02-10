@@ -134,4 +134,7 @@ export const HTTP_CACHE_TTL = {
 
   // v1 API - данные 7 дней
   CITY_DIRECTIONS_V1: 604800, // 7 дней
+
+  // City page endpoint
+  CITY_PAGE: 86400,           // 24 часа
 } as const;

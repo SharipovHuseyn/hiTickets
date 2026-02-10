@@ -201,11 +201,13 @@ async function getAirlineName(
 
 /**
  * Обогатить массив рейсов полными названиями из БД
+ * @param locale - Locale for city/airport/airline names (default: 'ru')
  */
 export async function enrichFlights(
   payload: Payload,
   flights: NormalizedFlight[],
-): Promise<EnrichedFlight[]> {  console.log('[ENRICHMENT] Starting enrichment for', flights.length, 'flights');
+  locale: string = 'ru',
+): Promise<EnrichedFlight[]> {  console.log('[ENRICHMENT] Starting enrichment for', flights.length, 'flights', 'locale:', locale);
     const cache: EnrichmentCache = {
     airports: new Map(),
     cities: new Map(),
@@ -232,7 +234,7 @@ export async function enrichFlights(
       collection: 'cities',
       where: { iataCode: { in: Array.from(cityCodes) } },
       limit: cityCodes.size,
-      locale: 'ru',
+      locale: locale as 'ru' | 'en',
     });
     console.log('[ENRICHMENT] Found cities:', citiesResult.docs.length);
     citiesResult.docs.forEach((city) => {
@@ -249,7 +251,7 @@ export async function enrichFlights(
       collection: 'airports',
       where: { iataCode: { in: Array.from(airportCodes) } },
       limit: airportCodes.size,
-      locale: 'ru',
+      locale: locale as 'ru' | 'en',
     })
     airportsResult.docs.forEach((airport) => {
       if (airport.iataCode) {
@@ -265,7 +267,7 @@ export async function enrichFlights(
       collection: 'airlines',
       where: { iataCode: { in: Array.from(airlineCodes) } },
       limit: airlineCodes.size,
-      locale: 'ru',
+      locale: locale as 'ru' | 'en',
     })
     airlinesResult.docs.forEach((airline) => {
       if (airline.iataCode) {

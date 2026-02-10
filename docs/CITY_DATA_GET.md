@@ -20,7 +20,7 @@
 - массив рейсов агрегированный по дням недели (пт,вт, ср, чт, пт, сб, вс) для отображения в виде списка уникальных рейсов с пометкой дня недели в которые он летает
   - массив формируется на базе рейсов для ближайших 7 дней, так как в этом случае будет достаточно рейсов для получения уникальных рейсов и дней недели, в которые они летают
 
-- факты (агрегированные данные) получить из массива рейсов начинай от текущего месяца без конечной даты отдельным запросом на 200 рейсов (unique=true, direct=true). после чего данные надо кешировать на длительный период времени (30 дней), чтобы не производить эти расчеты каждый раз.
+- факты (агрегированные данные) получить из массива рейсов начиная от текущего месяца без конечной даты отдельным запросом на 200 рейсов (unique=true, direct=true, destination=city). после чего данные надо кешировать на длительный период времени (30 дней), чтобы не производить эти расчеты каждый раз.
   - на запроа агрегируются следующие факты:
     - количество прямых рейсов в город
     - количество авиакомпаний, летающих в город
@@ -33,12 +33,12 @@
   - формат возвращаемых данных должен содержат назвние города, iata код города и минимальную стоимость билета в город, так как эти данные нужны для отображения информации о рейсе и города в карточке рейса на странице города
 
 - список авиакомпаний летающих из гео пользователя в город
-  - первично список формируется на базе массива рейсов для расчета фактов, так как в этом случае будет достаточно рейсов для получения полного списка авиакомпаний
-  - список кешируется на 14 дней
-  - по истечению 14 дней, данные удаляются из кеша и при следующем запросе на странице города, данные для списка авиакомпаний формируются на базе новых данных прямых рейсов и кешируются на следующие 14 дней. то есть по сути, список авикомпаний обновляется на основе новых данных для прямых рейсов В город, что позволяет поддерживать актуальность данных для авиакомпаний.
+  - первично список формируется на базе массива рейсов на ближайшие 7 дней
+  - список кешируется на тоже время, что и рейсы на ближайшие 7 дней
+  - важно учесть, что гео пользователя меняется и кешировать надо для каждого гео пользователя отдельно, то есть при запросе данных для города, если гео пользователя не совпадает с гео для которого они кешированы, то данные формируются на базе массива рейсов на ближайшие 7 дней для нового гео пользователя
 
 - массив аэропортов города с указанием названия аэропорта и стоимости билета в него
-  - массив рейсов для каждого аэропорта фильтруется из массива рейсов фактов при первом запросе, так как в этом случае будет достаточно рейсов для получения полного списка аэропортов и стоимости билетов в них
+  - массив рейсов для каждого аэропорта фильтруется из массива рейсов на при первом запросе, так как в этом случае будет достаточно рейсов для получения полного списка аэропортов и стоимости билетов в них
   - массив аэропортов и стоимости билетов к ним, кешируется на странице города на 14 дней, так как эти данные более динамичные, чем факты
   - по истечению 14 дней, данные удаляются из кеша и при следующем запросе на странице города, данные для массива аэропортов и стоимости билетов к ним формируются на базе новых данных для прямых рейсов и кешируются на следующие 14 дней. то есть по сути, данные для аэропортов и стоимости билетов к ним обновляются на основе новых данных для прямых рейсов В город.
   - если аэропорт есть, но рейсов нет, возвращется название аэропорта и null стоимость билета
@@ -55,6 +55,8 @@
 - список авиакомпаний для отображения на странице города
 - массив аэропортов города с указанием названия аэропорта и стоимости билета в него для отображения на странице города
 - сообщение об ошибке при отсутствии гео пользователя для сбора рейсов
+- все данные global коллекции CitiesFlightsPage "как есть" для отображения на странице города, так как эти данные не зависят от гео пользователя и не требуют дополнительной обработки
+- все данные страницы этого города из коллекции Cities из CMS (они также включают в себя статистические данные), поэтому можно получить их сразу и проверить стат данные на валидность даты expire
 
 ```json
 {
@@ -86,6 +88,295 @@
             price: null
         }
     ],
-    userGeo: {success: false, message: "не удалось определить ваше местопожение для сбора рейсов"}
+    pageData: {...}, //Cities collection item data
+    pageGlobalData: {...}, //CitiesFlightsPage collection global data
+    userGeo: {success: false, message: "не удалось определить ваше местопожение для сбора рейсов"},
 }
 ```
+
+## Архитектура кеширования (как требует проект)
+
+L1: Redis (hot cache) — 24ч/7д/14д/30д TTL, автоматическое истечение
+L2: MongoDB City.statistics (persistent fallback) — проверка lastUpdated
+HTTP Cache-Control — s-maxage + stale-while-revalidate для CDN
+
+## Язык и валюта
+
+- запросы могут быть для разных языков и валют (locale, currency)
+- важно учесть оба параметра при кешировании данных и явным образом указать валюту и язык в возвращаемых данных (можно как глобальный параметр ответа)
+- получится так, пользователь запосил город для ru:rub и мы вернем ему данные ru:rub, а если для aze:azn мы вернем ему соответственно на нужном языке и валюте
+- также для всех запросов к cms важно явным образом указывать на каком языке должны быть возвращены данные!
+
+---
+
+## Принятые архитектурные решения
+
+### Единый CMS Endpoint
+
+**Endpoint:** `GET /api/v1/cities/[code]/page`
+
+**Query параметры:**
+- `origin` — IATA код города пользователя (опционально)
+- `locale` — язык интерфейса (ru, en, az) — обязательно
+- `currency` — валюта для цен (RUB, USD, EUR, AZN) — обязательно
+
+**Пример запроса:**
+```
+GET /api/v1/cities/MOW/page?origin=LED&locale=ru&currency=RUB
+```
+
+### Структура кеширования (5 независимых слоев)
+
+#### 1. Static Data (pageData + pageGlobalData)
+
+**Redis Key:** `city-page-static:${cityCode}:${locale}`  
+**TTL:** 7 дней (604800s)  
+**Зависит от:** locale  
+**MongoDB L2:** Нет
+
+**Источник:**
+- Payload CMS: Cities collection + CitiesFlightsPage global
+- Запрос с явным `locale: locale`
+
+**Кеш-стратегия:**
+```
+Redis L1 (7д) → CMS при miss
+```
+
+---
+
+#### 2. Facts Data (агрегированные числа)
+
+**Redis Key:** `city-facts:${cityCode}`  
+**TTL:** 30 дней (2592000s)  
+**Зависит от:** НЕТ (универсальные числа)  
+**MongoDB L2:** ✅ City.statistics (factsLastUpdated)
+
+**Источник:**
+- Travelpayouts API: `getPricesForDates()`
+```javascript
+{
+  destination: cityCode,
+  unique: true,
+  direct: true,
+  limit: 200,
+  sorting: 'price',
+  market: 'ru',      // Дефолтный рынок для подсчета фактов
+  currency: 'RUB'    // Дефолтная валюта (не влияет на COUNT)
+}
+```
+
+**Данные:**
+- `directFlightsToCity` (number) — количество прямых рейсов
+- `citiesToCity` (number) — количество городов с прямыми рейсами
+- `airportsCount` (number) — количество аэропортов в городе
+
+**Кеш-стратегия:**
+```
+1. Redis L1 (30д) → HIT? return
+2. MongoDB L2: City.statistics.factsLastUpdated
+   - Fresh (< 30 дней)? → Restore to Redis → return
+   - Stale/empty? → API
+3. API → Aggregate COUNT → Update City.statistics + Redis → return
+```
+
+**Обоснование:** Факты — это числа (счетчики), не зависят от locale/currency. Одинаковы для всех рынков.
+
+---
+
+#### 3. Secondary Data (directFlightsToCity + airports с ценами)
+
+**Redis Key:** `city-secondary:${cityCode}:${locale}:${currency}`  
+**TTL:** 14 дней (1209600s)  
+**Зависит от:** locale + currency  
+**MongoDB L2:** Нет
+
+**Источник:**
+- Travelpayouts API: `getPricesForDates()` (тот же запрос что для facts)
+```javascript
+{
+  destination: cityCode,
+  unique: true,
+  direct: true,
+  limit: 200,
+  sorting: 'price',
+  market: locale,      // Из запроса (влияет на результаты)
+  currency: currency   // Из запроса (влияет на цены)
+}
+```
+- Enrichment через Payload (добавление названий на locale)
+
+**Данные:**
+- `directFlightsToCity[]` — города с прямыми рейсами (название, IATA, минимальная цена)
+- `airports[]` — аэропорты города (название, IATA, минимальная цена или null)
+
+**Кеш-стратегия:**
+```
+1. Redis L1 (14д) → HIT? return (названия уже в кеше)
+2. Redis MISS → API (market=locale, currency=currency)
+3. Enrichment (добавить названия на locale)
+4. Set Redis (с названиями) → return
+```
+
+**Оптимизация:** Если facts тоже MISS, используется **ОДИН API запрос** для обоих слоев.
+
+**Обоснование:** Названия городов/аэропортов зависят от locale, цены — от currency. Enrichment выполняется при агрегации, названия сохраняются в кеш.
+
+---
+
+#### 4. Flights Data (flights + airlines + aggregatedByWeekday)
+
+**Redis Key:** `city-flights:${cityCode}:${origin}:${locale}:${currency}`  
+**TTL:** 24 часа (86400s)  
+**Зависит от:** origin, locale, currency  
+**MongoDB L2:** Нет
+
+**Источник:**
+- Travelpayouts API: `getPricesForDates()`
+```javascript
+{
+  origin: userGeo,
+  destination: cityCode,
+  departure_at: today,
+  return_at: today + 7d,
+  one_way: false,
+  direct: false,        // Включаем прямые и с пересадками
+  limit: 200,
+  sorting: 'price',
+  unique: false,
+  market: locale,       // Из запроса
+  currency: currency    // Из запроса
+}
+```
+
+**Данные:**
+- `flights.nearestDates[]` — рейсы на сегодня/завтра
+- `flights.cheapest[]` — TOP-20 самых дешевых
+- `flights.direct[]` — только прямые рейсы
+- `aggregatedFlightsByDayOfWeek[]` — уникальные рейсы по дням недели
+- `airlines[]` — уникальные IATA коды авиакомпаний
+
+**Кеш-стратегия:**
+```
+Redis L1 (24ч) → API при miss
+```
+
+**Обоснование:** Персонализированные данные (зависят от origin), часто обновляются.
+
+---
+
+#### 5. Calendar Data
+
+**Redis Key:** `city-calendar:${cityCode}:${origin}:${locale}:${currency}`  
+**TTL:** 24 часа (86400s)  
+**Зависит от:** origin, locale, currency  
+**MongoDB L2:** Нет
+
+**Источник:**
+- Travelpayouts API: `getGroupedPrices()`
+```javascript
+{
+  origin: userGeo,
+  destination: cityCode,
+  beginning_of_period: today,
+  period_type: 'month',
+  group_by: 'departure_at',
+  one_way: true,
+  market: locale,       // Из запроса
+  currency: currency    // Из запроса
+}
+```
+
+**Кеш-стратегия:**
+```
+Redis L1 (24ч) → API при miss
+```
+
+---
+
+### Итоговая таблица кеширования
+
+| Слой | Redis Key | TTL | Зависит от | MongoDB L2 | API market | API currency |
+|------|-----------|-----|------------|------------|------------|--------------|
+| Static | `city-page-static:{code}:{locale}` | 7д | locale | ❌ | - | - |
+| Facts | `city-facts:{code}` | 30д | ❌ | ✅ | ru (default) | RUB (default) |
+| Secondary | `city-secondary:{code}:{locale}:{currency}` | 14д | locale + currency | ❌ | locale | currency |
+| Flights | `city-flights:{code}:{origin}:{locale}:{currency}` | 24ч | origin + locale + currency | ❌ | locale | currency |
+| Calendar | `city-calendar:{code}:{origin}:{locale}:{currency}` | 24ч | origin + locale + currency | ❌ | locale | currency |
+
+### City.statistics Schema (MongoDB L2)
+
+```typescript
+{
+  statistics: {
+    // Только для Facts (универсальные числа)
+    directFlightsToCity: number,
+    citiesToCity: number,
+    airportsCount: number,
+    factsLastUpdated: Date
+  }
+}
+```
+
+### Response Structure
+
+```json
+{
+  "meta": {
+    "locale": "ru",
+    "currency": "RUB",
+    "cacheStatus": "static:HIT|facts:HIT|secondary:MISS|flights:HIT|calendar:HIT"
+  },
+  "pageData": { /* Cities collection */ },
+  "pageGlobalData": { /* CitiesFlightsPage global */ },
+  "facts": {
+    "directFlightsToCity": 45,
+    "citiesToCity": 28,
+    "airportsCount": 4
+  },
+  "directFlightsToCity": [
+    { "cityName": "Санкт-Петербург", "iataCode": "LED", "minPrice": 3500 }
+  ],
+  "airports": [
+    { "name": "Домодедово", "iataCode": "DME", "minPrice": 3500 },
+    { "name": "Внуково", "iataCode": "VKO", "minPrice": null }
+  ],
+  "flights": {
+    "nearestDates": [],
+    "cheapest": [],
+    "direct": []
+  },
+  "aggregatedFlightsByDayOfWeek": [
+    {
+      "route": "LED → MOW",
+      "airline": "SU",
+      "days": ["пн", "ср", "пт"],
+      "minPrice": 3500
+    }
+  ],
+  "airlines": ["SU", "S7", "FV"],
+  "calendar": [],
+  "userGeo": { "success": true }
+}
+```
+
+### HTTP Cache Headers
+
+```http
+Cache-Control: public, s-maxage=86400, stale-while-revalidate=172800
+Vary: Accept-Language, X-User-Geo
+X-Cache-Status: static:HIT|facts:HIT|secondary:MISS|flights:HIT|calendar:HIT
+```
+
+**TTL:** Минимальный из всех слоев = 24 часа (flights/calendar)
+
+### Ключевые решения
+
+✅ **Facts универсальны** — не зависят от locale/currency, один кеш для всех  
+✅ **MongoDB L2 для facts** — персистентность через City.statistics  
+✅ **Secondary с locale+currency** — названия в кеше (enrichment при агрегации)  
+✅ **Один API запрос** для facts + secondary при обоих MISS  
+✅ **Все limits = 200** для Travelpayouts API  
+✅ **market=locale, currency=currency** для всех API (кроме facts: market=ru, currency=RUB)  
+✅ **Единый endpoint** — фронтенд делает один HTTP запрос
+

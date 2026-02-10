@@ -205,11 +205,43 @@ export const Cities: CollectionConfig = {
 					},
 				},
 				{
+					name: 'directFlightsToCity',
+					type: 'number',
+					label: 'Прямых рейсов в город',
+					admin: {
+						description: 'Количество прямых рейсов в этот город из разных городов',
+					},
+				},
+				{
+					name: 'citiesToCity',
+					type: 'number',
+					label: 'Городов с рейсами в город',
+					admin: {
+						description: 'Количество городов, из которых есть рейсы в этот город',
+					},
+				},
+				{
+					name: 'airportsCount',
+					type: 'number',
+					label: 'Количество аэропортов',
+					admin: {
+						description: 'Количество аэропортов в городе с рейсами',
+					},
+				},
+				{
 					name: 'airlinesCount',
 					type: 'number',
 					label: 'Количество авиакомпаний',
 					admin: {
 						description: 'Например: На Пхукет летает 46 авиакомпаний',
+					},
+				},
+				{
+					name: 'factsLastUpdated',
+					type: 'date',
+					label: 'Дата обновления фактов',
+					admin: {
+						description: 'Когда последний раз обновлялась статистика города',
 					},
 				},
 			],

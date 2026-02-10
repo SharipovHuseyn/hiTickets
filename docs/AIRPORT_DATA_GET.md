@@ -65,3 +65,9 @@
     userGeo: {success: false, message: "не удалось определить ваше местопожение для сбора рейсов"}
 }
 ```
+
+## Архитектура кеширования (как требует проект):
+
+L1: Redis (hot cache) — 14д/30д TTL, автоматическое истечение
+L2: MongoDB Airport.statistics (persistent fallback) — проверка lastUpdated
+HTTP Cache-Control — s-maxage + stale-while-revalidate для CDN
