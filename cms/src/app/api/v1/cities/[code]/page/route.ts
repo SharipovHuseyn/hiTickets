@@ -257,11 +257,10 @@ export async function GET(request: NextRequest, context: CityPageContext) {
 				const airportsResult = await payload.find({
 					collection: 'airports',
 				where: { cityCode: { equals: cityCode } },
-				// Enrich flights with requested locale BEFORE aggregating
-				const enrichedFlights = await enrichFlights(payload, factsFlights, locale);
-				secondary = aggregateSecondary(enrichedFlights, airportsResult.docs);
+				limit: 100,
+				locale: locale as 'ru' | 'en',
+			});
 
-				// Cache secondary in Redis
 				await cacheManager.set({ key: secondaryCacheKey, ttl: CACHE_TTL.SECONDARY }, secondary);
 			}
 		}
