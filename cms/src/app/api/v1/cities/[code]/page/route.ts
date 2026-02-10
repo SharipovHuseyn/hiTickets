@@ -256,11 +256,7 @@ export async function GET(request: NextRequest, context: CityPageContext) {
 				// Fetch city airports for aggregateSecondary
 				const airportsResult = await payload.find({
 					collection: 'airports',
-					where: { cityIataCode: { equals: cityCode } },
-					limit: 100,
-					locale: locale as 'ru' | 'en',
-				});
-
+				where: { cityCode: { equals: cityCode } },
 				// Enrich flights with requested locale BEFORE aggregating
 				const enrichedFlights = await enrichFlights(payload, factsFlights, locale);
 				secondary = aggregateSecondary(enrichedFlights, airportsResult.docs);
