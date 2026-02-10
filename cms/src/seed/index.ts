@@ -488,26 +488,24 @@ async function seedCountries(payload: Payload, apiUrl: string): Promise<void> {
 				slug: country.cca3.toLowerCase(), // Используем CCA3 код как slug (например: rus, usa, gbr)
 				isoCode: country.cca2,
 				geography: {
-					capital: capitalCities.map((city) => ({ city })),
-					region: country.region,
-					subregion: country.subregion,
-					area: country.area,
-					population: country.population,
-				},
-				media: {
-					flagSvg: country.flags.svg,
-					flagPng: country.flags.png,
-				},
-			}
+				// capital: relationship поле, требует ID города - устанавливается отдельно
+				region: country.region,
+				subregion: country.subregion,
+				area: country.area,
+				population: country.population,
+			},
+			// Флаги из REST Countries API не используются (media группы нет в схеме)
+			// В будущем можно загрузить в about.image или meta.image
+		}
 
-			if (existing.docs.length > 0) {
-				// ОБНОВЛЯЕМ существующую страну
-				await payload.update({
-					collection: 'countries',
-					id: existing.docs[0].id,
-					data: countryData,
-					locale: 'ru',
-				})
+		if (existing.docs.length > 0) {
+			// ОБНОВЛЯЕМ существующую страну
+			await payload.update({
+				collection: 'countries',
+				id: existing.docs[0].id,
+				data: countryData,
+				locale: 'ru',
+			})
 
 				updated++
 				console.log(`🔄 Обновлена страна: ${country.cca2} - ${ruCommon}`)
