@@ -50,6 +50,7 @@ import { AirlinesFlightsPage } from './collections/AirlinesFlightsPage/config'
 import { AirportsFlightsPage } from './collections/AirportsFlightsPage/config'
 import { CitiesFlightsPage } from './collections/CitiesFlightsPage/config'
 import { CountriesFlightsPage } from './collections/CountriesFlightsPage/config'
+import { cacheManager } from './integrations/travelpayouts'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -123,6 +124,12 @@ export default buildConfig({
     redisURL: process.env.REDIS_URL || undefined,
     keyPrefix: 'payload-kv',
   }),
+  // Инициализация при старте приложения
+  onInit: async (payload) => {
+    // Инициализировать CacheManager с подключением к Redis
+    await cacheManager.init(payload)
+    payload.logger.info('💾 Travelpayouts CacheManager initialized')
+  },
   plugins: [
     payloadCloudPlugin(),
     // storage-adapter-placeholder

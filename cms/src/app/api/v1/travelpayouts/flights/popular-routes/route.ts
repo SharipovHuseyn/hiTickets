@@ -9,7 +9,6 @@
 import { NextRequest } from 'next/server';
 import { aviasalesProvider } from '@/integrations/travelpayouts/providers/aviasales';
 import { buildPopularRoutesData, type PopularRoute } from '@/integrations/travelpayouts/enrichment';
-import { cacheManager } from '@/integrations/travelpayouts/core/cache-manager';
 import { CACHE_TTL } from '@/integrations/travelpayouts/types';
 import { getPayload } from 'payload';
 import config from '@payload-config';
@@ -104,7 +103,7 @@ export async function GET(request: NextRequest) {
   let popularRoutes: PopularRoute[];
   try {
     const payload = await getPayload({ config });
-    await cacheManager.init(payload);
+    // CacheManager уже инициализирован в payload.config.ts onInit hook
 
     popularRoutes = await buildPopularRoutesData(
       payload,
