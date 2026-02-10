@@ -257,9 +257,6 @@ export async function GET(request: NextRequest, context: CityPageContext) {
 				locale: locale as 'ru' | 'en',
 			});
 
-			console.log(`[city-page] Fetched ${airportsResult.docs.length} airports for ${cityCode}`);
-			console.log(`[city-page] Enriching ${factsFlights.length} flights for secondary data`);
-
 			// Enrich flights with requested locale BEFORE aggregating
 			const enrichedFlights = await enrichFlights(payload, factsFlights, locale);
 			secondary = aggregateSecondary(enrichedFlights, airportsResult.docs);
@@ -272,8 +269,13 @@ export async function GET(request: NextRequest, context: CityPageContext) {
 	}
 
 	// ============================================
+	// 4. FLIGHTS DATA (24h, if origin provided)
+	// ============================================
+	let flightsData: any = null;
+	let aggregatedFlightsByDayOfWeek: any = null;
+	let airlines: any = null;
 
-		if (origin) {
+	if (origin) {
 			const flightsCacheKey = `city-flights:${cityCode}:${origin}:${locale}:${currency}`;
 			const flightsCached = await cacheManager.get<{
 				classified: any;
@@ -344,95 +346,94 @@ export async function GET(request: NextRequest, context: CityPageContext) {
 			}
 		}
 
-		// ============================================
-		// 5. CALENDAR DATA (24h, if origin provided)
-		// ============================================
-		let calendar: any = null;
+	// ============================================
+	// 5. CALENDAR DATA (24h, if origin provided)
+	// ============================================
+	let calendar: any = null;
 
-		if (origin) {
-			const calendarCacheKey = `city-calendar:${cityCode}:${origin}:${locale}:${currency}`;
-			const calendarCached = await cacheManager.get<any>({
-				key: calendarCacheKey,
-				ttl: CACHE_TTL.CALENDAR,
+	if (origin) {
+		const calendarCacheKey = `city-calendar:${cityCode}:${origin}:${locale}:${currency}`;
+		const calendarCached = await cacheManager.get<any>({
+			key: calendarCacheKey,
+			ttl: CACHE_TTL.CALENDAR,
+		});
+		let cachedCalendar = calendarCached?.data || null;
+
+		if (!cachedCalendar) {
+			console.log('[city-page] Fetching calendar from API');
+
+			const today = new Date();
+
+			const calendarResult = await aviasalesProvider.getGroupedPrices({
+				origin,
+				destination: cityCode,
+				departure_at: today.toISOString().split('T')[0],
+				group_by: 'departure_at',
+				market: locale,
+				currency: currency,
 			});
-			let cachedCalendar = calendarCached?.data || null;
 
-			if (!cachedCalendar) {
-				console.log('[city-page] Fetching calendar from API');
+			if (!calendarResult.success || !calendarResult.data) {
+				console.warn('[city-page] Calendar API error:', calendarResult.error);
+				// Continue without calendar data
+			} else {
+				cachedCalendar = calendarResult.data;
 
-				const today = new Date();
-
-				const calendarResult = await aviasalesProvider.getGroupedPrices({
-					origin,
-					destination: cityCode,
-					departure_at: today.toISOString().split('T')[0],
-					group_by: 'departure_at',
-					market: locale,
-					currency: currency,
-				});
-
-				if (!calendarResult.success || !calendarResult.data) {
-					console.warn('[city-page] Calendar API error:', calendarResult.error);
-					// Continue without calendar data
-				} else {
-					cachedCalendar = calendarResult.data;
-
-					// Cache
-					await cacheManager.set(
-						{ key: calendarCacheKey, ttl: CACHE_TTL.CALENDAR },
-						cachedCalendar,
-					);
-				}
+				// Cache
+				await cacheManager.set(
+					{ key: calendarCacheKey, ttl: CACHE_TTL.CALENDAR },
+					cachedCalendar,
+				);
 			}
-
-			calendar = cachedCalendar;
 		}
 
-		// ============================================
-		// RESPONSE
-		// ============================================
-		const cacheStatus = [
-			staticData ? 'static:hit' : 'static:miss',
-			facts ? 'facts:hit' : 'facts:miss',
-			secondary ? 'secondary:hit' : 'secondary:miss',
-			origin && flightsData ? 'flights:hit' : origin ? 'flights:miss' : 'flights:n/a',
-			origin && calendar ? 'calendar:hit' : origin ? 'calendar:miss' : 'calendar:n/a',
-		].join(',');
-
-		const response = {
-			meta: {
-				locale,
-				currency,
-				cacheStatus,
-			},
-			pageData: staticData.pageData,
-			pageGlobalData: staticData.pageGlobalData,
-			facts,
-			directFlightsToCity: secondary?.directFlightsToCity || [],
-			airports: secondary?.airports || [],
-			flights: flightsData,
-			aggregatedFlightsByDayOfWeek,
-			airlines,
-			calendar,
-			userGeo: origin
-				? { success: true, origin }
-				: { success: false, message: 'No origin provided' },
-		};
-
-		return NextResponse.json(
-			{
-				success: true,
-				data: response,
-			},
-			{
-				headers: {
-					'Cache-Control': `public, s-maxage=${HTTP_CACHE_TTL.CITY_PAGE}, stale-while-revalidate=${HTTP_CACHE_TTL.CITY_PAGE * 2}`,
-					'X-Cache-Status': cacheStatus,
-				},
-			},
-		);
-	} catch (error) {
-		console.error('[city-page] Internal error:', error);
-		return errorResponse('INTERNAL_ERROR', error instanceof Error ? error.message : 'Unknown error', 500);
+		calendar = cachedCalendar;
 	}
+
+	// ============================================
+	// RESPONSE
+	// ============================================
+	const cacheStatus = [
+		staticData ? 'static:hit' : 'static:miss',
+		facts ? 'facts:hit' : 'facts:miss',
+		secondary ? 'secondary:hit' : 'secondary:miss',
+		origin && flightsData ? 'flights:hit' : origin ? 'flights:miss' : 'flights:n/a',
+		origin && calendar ? 'calendar:hit' : origin ? 'calendar:miss' : 'calendar:n/a',
+	].join(',');
+
+	const response = {
+		meta: {
+			locale,
+			currency,
+			cacheStatus,
+		},
+		pageData: staticData.pageData,
+		pageGlobalData: staticData.pageGlobalData,
+		facts,
+		directFlightsToCity: secondary?.directFlightsToCity || [],
+		airports: secondary?.airports || [],
+		flights: flightsData,
+		aggregatedFlightsByDayOfWeek,
+		airlines,
+		calendar,
+		userGeo: origin
+			? { success: true, origin }
+			: { success: false, message: 'No origin provided' },
+	};
+
+	return NextResponse.json(
+		{
+			success: true,
+			data: response,
+		},
+		{
+			headers: {
+				'Cache-Control': `public, s-maxage=${HTTP_CACHE_TTL.CITY_PAGE}, stale-while-revalidate=${HTTP_CACHE_TTL.CITY_PAGE * 2}`,
+				'X-Cache-Status': cacheStatus,
+			},
+		},
+	);
+} catch (error) {
+	console.error('[city-page] Internal error:', error);
+	return errorResponse('INTERNAL_ERROR', error instanceof Error ? error.message : 'Unknown error', 500);
 }
