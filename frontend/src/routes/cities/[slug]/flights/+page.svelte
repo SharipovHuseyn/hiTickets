@@ -176,7 +176,7 @@
 
 		<!-- Origin-dependent blocks - show only if user geo detected -->
 		{#if hasOrigin}
-			<!-- <Sections.TicketsCalendar
+			<Sections.TicketsCalendar
 				sectionId="price-calendar"
 				origin={data.userGeo?.origin || data.meta?.origin || ''}
 				destination={cityIataCode}
@@ -184,7 +184,7 @@
 				locale={data.meta?.locale as 'ru' | 'en' | undefined}
 				title={cityName ? `Цены на авиабилеты в ${cityName}` : 'Цены на авиабилеты'}
 				flightsData={calendarData}
-			/> -->
+			/>
 			<Sections.TicketsToDirection
 				sectionId="flight-tickets"
 				title={cityName ? `Билеты на самолет в ${cityName}` : 'Билеты на самолет'}

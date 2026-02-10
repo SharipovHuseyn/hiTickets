@@ -337,6 +337,25 @@ Redis L1 (24ч) → API при miss
 Redis L1 (24ч) → API при miss
 ```
 
+**Формат данных:**
+
+```typescript
+{
+  data: CalendarPrice[],      // Массив цен по дням
+  meta: {
+    origin: string,            // IATA код города отправления
+    destination: string,       // IATA код города назначения
+    groupBy: 'departure_at',   // Группировка по дате вылета
+    daysWithPrices: number     // Количество дней с ценами
+  },
+  stats: {
+    minPrice: number,          // Минимальная цена
+    maxPrice: number,          // Максимальная цена
+    avgPrice: number           // Средняя цена
+  }
+}
+```
+
 ---
 
 ### Итоговая таблица кеширования
@@ -403,7 +422,35 @@ Redis L1 (24ч) → API при miss
     { "iataCode": "S7", "name": "S7 Airlines" },
     { "iataCode": "FV", "name": "Россия" }
   ],
-  "calendar": [],
+  "calendar": {
+    "data": [
+      {
+        "date": "2026-02-10",
+        "price": 3500,
+        "currency": "RUB",
+        "origin": "MOW",
+        "destination": "LED",
+        "airline": "SU",
+        "transfers": 0,
+        "duration": 80,
+        "tripClass": 0,
+        "returnDate": null,
+        "actual": true,
+        "fetchedAt": "2026-02-10T12:00:00Z"
+      }
+    ],
+    "meta": {
+      "origin": "MOW",
+      "destination": "LED",
+      "groupBy": "departure_at",
+      "daysWithPrices": 30
+    },
+    "stats": {
+      "minPrice": 3500,
+      "maxPrice": 8900,
+      "avgPrice": 5200
+    }
+  },
   "userGeo": { "success": true }
 }
 ```

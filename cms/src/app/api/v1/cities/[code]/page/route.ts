@@ -391,7 +391,28 @@ export async function GET(request: NextRequest, context: CityPageContext) {
 				console.warn('[city-page] Calendar API error:', calendarResult.error);
 				// Continue without calendar data
 			} else {
-				cachedCalendar = calendarResult.data;
+				const prices = calendarResult.data;
+				
+				// Calculate stats
+				const stats = {
+					minPrice: prices.length > 0 ? Math.min(...prices.map((p) => p.price)) : 0,
+					maxPrice: prices.length > 0 ? Math.max(...prices.map((p) => p.price)) : 0,
+					avgPrice: prices.length > 0 
+						? Math.round(prices.reduce((sum, p) => sum + p.price, 0) / prices.length)
+						: 0,
+				};
+
+				// Format calendar response
+				cachedCalendar = {
+					data: prices,
+					meta: {
+						origin,
+						destination: cityCode,
+						groupBy: 'departure_at',
+						daysWithPrices: prices.length,
+					},
+					stats,
+				};
 
 				// Cache
 				await cacheManager.set(

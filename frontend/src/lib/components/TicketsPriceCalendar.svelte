@@ -29,7 +29,7 @@
 
 	let {
 		monthName = '',
-		flightsData = {},
+		flightsData = [],
 		onNextMonth = () => {},
 		onPrevMonth = () => {},
 		filterType = $bindable<FilterType>('one-way'),
