@@ -267,11 +267,11 @@ export async function GET(request: NextRequest, context: CityPageContext) {
 			console.log(`[city-page] Aggregated secondary: ${secondary.directFlightsToCity.length} cities, ${secondary.airports.length} airports`);
 
 			// Cache secondary in Redis
-		// 4. FLIGHTS DATA (24h, if origin provided)
-		// ============================================
-		let flightsData: any = null;
-		let aggregatedFlightsByDayOfWeek: any = null;
-		let airlines: any = null;
+			await cacheManager.set({ key: secondaryCacheKey, ttl: CACHE_TTL.SECONDARY }, secondary);
+		}
+	}
+
+	// ============================================
 
 		if (origin) {
 			const flightsCacheKey = `city-flights:${cityCode}:${origin}:${locale}:${currency}`;
