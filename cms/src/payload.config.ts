@@ -7,7 +7,8 @@ import { buildConfig } from 'payload'
 import { fileURLToPath } from 'url'
 import sharp from 'sharp'
 import { seoPlugin } from '@payloadcms/plugin-seo'
-import { s3Storage } from '@payloadcms/storage-s3';
+import { s3Storage } from '@payloadcms/storage-s3'
+import { redisKVAdapter } from '@payloadcms/kv-redis'
 
 import { Users } from './collections/Users/config'
 import { Media } from './collections/Media/config'
@@ -115,6 +116,13 @@ export default buildConfig({
     url: process.env.DATABASE_URI || '',
   }),
   sharp,
+  // Redis KV storage for locks, rate limiting, upload caching
+  // Используется Payload CMS для внутренних механизмов
+  // Примечание: Для кеширования Travelpayouts API используется отдельный RedisCache (см. integrations/travelpayouts/core/redis-client.ts)
+  kv: redisKVAdapter({
+    redisURL: process.env.REDIS_URL || undefined,
+    keyPrefix: 'payload-kv',
+  }),
   plugins: [
     payloadCloudPlugin(),
     // storage-adapter-placeholder
