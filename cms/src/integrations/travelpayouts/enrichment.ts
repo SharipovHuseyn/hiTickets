@@ -227,7 +227,7 @@ export async function enrichFlights(
 
   // Предзагрузить все города пакетно
   if (cityCodes.size > 0) {
-    console.log('[ENRICHMENT] Loading cities:', Array.from(cityCodes));
+    console.log('[ENRICHMENT] Loading cities:', Array.from(cityCodes).length);
     const citiesResult = await payload.find({
       collection: 'cities',
       where: { iataCode: { in: Array.from(cityCodes) } },
@@ -244,6 +244,7 @@ export async function enrichFlights(
 
   // Предзагрузить все аэропорты пакетно
   if (airportCodes.size > 0) {
+    console.log('[ENRICHMENT] Loading airports:', Array.from(airportCodes).length);
     const airportsResult = await payload.find({
       collection: 'airports',
       where: { iataCode: { in: Array.from(airportCodes) } },
@@ -259,6 +260,7 @@ export async function enrichFlights(
 
   // Предзагрузить все авиакомпании пакетно
   if (airlineCodes.size > 0) {
+    console.log('[ENRICHMENT] Loading airlines:', Array.from(airlineCodes).length);
     const airlinesResult = await payload.find({
       collection: 'airlines',
       where: { iataCode: { in: Array.from(airlineCodes) } },

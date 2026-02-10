@@ -1,11 +1,11 @@
 import { getAirportBySlug } from '$lib/server/cms/airport';
 import { getCityByIataCode } from '$lib/server/cms/city';
-import { getFlightDirections, getCalendarPrices } from '$lib/server/cms/flights';
-import { analyzeFlightData } from '$lib/server/cms/flight-analysis';
-import { enrichWithCategories } from '$lib/api/calendar-transform';
+import { getFlightDirections } from '$lib/server/cms/flights';
+import { getOrComputeFacts } from '$lib/server/cms/airport-facts';
 import { findGlobal } from '$lib/server/cms/api';
 import type { PageServerLoad } from './$types';
 import type { NormalizedDirection } from '$lib/server/cms/flights-types';
+import type { AirlineInfo } from '$lib/types';
 
 // ============================================
 // Loader: Airport Flights Page
@@ -19,7 +19,18 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 		return {
 			slug,
 			airport: null,
-			popularFlights: { success: false, data: [] },
+			flights: { nearestDates: [], cheapest: [], direct: [] },
+			airlines: [],
+			facts: {
+				directionsFromAirport: 0,
+				airlinesToAirport: 0,
+				directFlightsFromAirport: 0,
+				directFlightsToAirport: 0,
+				citiesToAirport: 0
+			},
+			directFlightsFromAirport: [],
+			directFlightsToAirport: [],
+			userGeo: { success: false, message: 'Аэропорт не найден' },
 			searchFormData: { from: null, to: null }
 		};
 	}
@@ -34,11 +45,9 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 	const { currency, locale } = locals.userPrefs;
 	const validLocale = locale === 'ru' || locale === 'en' ? locale : 'ru';
 	const today = new Date().toISOString().split('T')[0];
-
-	// Следующий месяц для агрегации данных за период
-	const nextMonth = new Date();
-	nextMonth.setMonth(nextMonth.getMonth() + 1);
-	const monthStr = nextMonth.toISOString().slice(0, 7); // "2026-03"
+	
+	// Текущий месяц для запроса всех авиакомпаний
+	const currentMonth = new Date().toISOString().slice(0, 7); // YYYY-MM
 
 	// Получаем название города пользователя из CMS
 	let fromCityName = locals.userGeo.city;
@@ -59,135 +68,141 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 		to: { name: airportData.name, iataCode: airportIata }
 	};
 
+	// UserGeo для возврата в случае отсутствия геолокации
+	const userGeo = locals.userGeo.iataCode
+		? { success: true as const, ...locals.userGeo }
+		: { success: false as const, message: 'Не удалось определить ваше местоположение для сбора рейсов' };
+
 	// ============================================
 	// 2. Параллельная загрузка всех данных
 	// ============================================
 
 	const [
-		popularFlightsResult,
+		userToAirportFlightsResult,
 		directFlightsFromResult,
 		directFlightsToResult,
-		calendarResult,
-		userToAirportResult,
+		monthlyFlightsResult,
 		pageData
 	] = await Promise.all([
-		// Popular flights FROM airport (200, non-direct)
-		getFlightDirections({
-			origin: airportIata,
-			limit: 200,
-			direct: false,
-			currency,
-			locale: validLocale,
-			departDate: monthStr
-		}).catch(() => ({ success: false as const, data: undefined })),
-
-		// Direct flights FROM airport (200, unique destinations)
-		getFlightDirections({
-			origin: airportIata,
-			limit: 200,
-			direct: true,
-			currency,
-			locale: validLocale,
-			departDate: monthStr
-		}).catch(() => ({ success: false as const, data: undefined })),
-
-		// Direct flights TO airport (200 for full analysis, multiple airlines per route)
-		getFlightDirections({
-			destination: airportIata,
-			limit: 200,
-			direct: true,
-			currency,
-			locale: validLocale,
-			departDate: monthStr
-		}).catch(() => ({ success: false as const, data: undefined })),
-
-		// Calendar prices: userGeo → airport
-		locals.userGeo.iataCode
-			? getCalendarPrices({
-					origin: locals.userGeo.iataCode,
-					destination: airportIata,
-					currency,
-					locale: validLocale
-				}).catch(() => ({ success: false as const, data: undefined }))
-			: Promise.resolve({ success: false as const, data: undefined }),
-
-		// User to airport flights (next month for better coverage)
+		// 1. Flights FROM user TO airport (45 для классификации на 3 категории по 15)
 		locals.userGeo.iataCode
 			? getFlightDirections({
 					origin: locals.userGeo.iataCode,
 					destination: airportIata,
-					departDate: monthStr,
+					limit: 45,
 					currency,
 					locale: validLocale,
-					limit: 30
+					departDate: today
+				}).catch(() => ({ success: false as const, data: undefined }))
+			: Promise.resolve({
+					success: false as const,
+					data: undefined,
+					error: { code: 'NO_GEO', message: 'Геолокация пользователя недоступна' }
+				}),
+
+		// 2. Direct flights FROM airport (200, unique destinations, for facts + display)
+		getFlightDirections({
+			origin: airportIata,
+			limit: 200,
+			direct: true,
+			unique: true,
+			currency,
+			locale: validLocale,
+			departDate: today
+		}).catch(() => ({ success: false as const, data: undefined })),
+
+		// 3. Direct flights TO airport (200, unique origins, for facts + display)
+		getFlightDirections({
+			destination: airportIata,
+			limit: 200,
+			direct: true,
+			unique: true,
+			currency,
+			locale: validLocale,
+			departDate: today
+		}).catch(() => ({ success: false as const, data: undefined })),
+
+		// 4. Monthly flights (user → airport) for full airline list
+		locals.userGeo.iataCode
+			? getFlightDirections({
+					origin: locals.userGeo.iataCode,
+					destination: airportIata,
+					limit: 200,
+					currency,
+					locale: validLocale,
+					departDate: currentMonth
 				}).catch(() => ({ success: false as const, data: undefined }))
 			: Promise.resolve({ success: false as const, data: undefined }),
 
-		// Page global data
+		// 5. Page global data
 		findGlobal('airports-flights-page', {
 			locale: validLocale
 		}).catch(() => null)
 	]);
 
 	// ============================================
-	// 3. Анализ данных рейсов
+	// 3. Классификация рейсов на 3 категории
 	// ============================================
 
-	const popularFlights = popularFlightsResult.success ? popularFlightsResult.data || [] : [];
-	const directFlightsFrom = directFlightsFromResult.success
-		? directFlightsFromResult.data || []
+	const userFlights = userToAirportFlightsResult.success
+		? (userToAirportFlightsResult.data || [])
 		: [];
-	const directFlightsTo = directFlightsToResult.success ? directFlightsToResult.data || [] : [];
 
-	// Анализируем популярные рейсы ИЗ аэропорта для статистики
-	const outboundAnalysis = analyzeFlightData(popularFlights as NormalizedDirection[], 5);
+	// Ближайшие даты (все рейсы, отсортированы по дате, макс 15)
+	const nearestDates = userFlights
+		.slice()
+		.sort((a, b) => new Date(a.departDate).getTime() - new Date(b.departDate).getTime())
+		.slice(0, 15);
 
-	// Анализируем входящие рейсы В аэропорт для списка авиакомпаний и городов
-	const inboundAnalysis = analyzeFlightData(directFlightsTo as NormalizedDirection[], 5);
+	// Самые дешевые (отсортированы по цене, макс 15)
+	const cheapest = userFlights
+		.slice()
+		.sort((a, b) => a.price - b.price)
+		.slice(0, 15);
+
+	// Прямые рейсы (только transfers === 0, макс 15)
+	const direct = userFlights
+		.filter((flight) => flight.transfers === 0)
+		.slice(0, 15);
 
 	// ============================================
-	// 4. Построить факты об аэропорте
+	// 4. Получить или вычислить факты
 	// ============================================
 
-	// Уникальные страны назначения из популярных рейсов
-	const uniqueCountries = new Set<string>();
-	popularFlights.forEach((flight: NormalizedDirection) => {
-		if (flight.destination?.code) {
-			uniqueCountries.add(flight.destination.code);
+	const directFlightsFrom = directFlightsFromResult.success
+		? (directFlightsFromResult.data || [])
+		: [];
+	const directFlightsTo = directFlightsToResult.success
+		? (directFlightsToResult.data || [])
+		: [];
+
+	const facts = await getOrComputeFacts(airportData, directFlightsFrom, directFlightsTo);
+
+	// ============================================
+	// 5. Извлечь авиакомпании
+	// ============================================
+
+	const monthlyFlights = monthlyFlightsResult.success
+		? (monthlyFlightsResult.data || [])
+		: [];
+
+	// Используем месячные данные для полного списка авиакомпаний
+	// Если не доступны - используем directFlightsTo как fallback
+	const airlineSource = monthlyFlights.length > 0 ? monthlyFlights : directFlightsTo;
+	
+	const airlineMap = new Map<string, AirlineInfo>();
+	airlineSource.forEach((flight: NormalizedDirection) => {
+		if (flight.airline?.code && !airlineMap.has(flight.airline.code)) {
+			airlineMap.set(flight.airline.code, {
+				code: flight.airline.code,
+				name: flight.airline.name
+			});
 		}
 	});
 
-	// Уникальные города из входящих рейсов
-	const inboundCities = new Set<string>();
-	directFlightsTo.forEach((flight: NormalizedDirection) => {
-		if (flight.origin?.code) {
-			inboundCities.add(flight.origin.code);
-		}
-	});
-
-	const airportFlightFacts = {
-		uniqueDestinationsCount: uniqueCountries.size,
-		airlinesCount: inboundAnalysis.airlines.length,
-		directFlightsFromCount: directFlightsFrom.length,
-		directFlightsToCount: directFlightsTo.length,
-		inboundCitiesCount: inboundCities.size
-	};
-
-	// ============================================
-	// 5. Трансформировать календарь цен
-	// ============================================
-
-	let calendar = null;
-	if (calendarResult.success && calendarResult.data && Array.isArray(calendarResult.data) && calendarResult.data.length > 0) {
-		const stats = {
-			minPrice: 'stats' in calendarResult && calendarResult.stats?.minPrice ? calendarResult.stats.minPrice : null,
-			maxPrice: 'stats' in calendarResult && calendarResult.stats?.maxPrice ? calendarResult.stats.maxPrice : null,
-			avgPrice: 'stats' in calendarResult && calendarResult.stats?.avgPrice ? calendarResult.stats.avgPrice : null,
-			daysWithPrices: calendarResult.data.length,
-			groupBy: 'departure_at' as const
-		};
-		calendar = enrichWithCategories(calendarResult.data, stats);
-	}
+	const airlines = Array.from(airlineMap.values()).sort((a, b) =>
+		a.code.localeCompare(b.code)
+	);
 
 	// ============================================
 	// 6. Вернуть все данные
@@ -196,32 +211,33 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 	console.log('[AIRPORT_FLIGHTS] Loaded data:', {
 		airport: airportData.name,
 		iata: airportIata,
-		monthStr,
-		popularFlights: popularFlights.length,
+		userGeo: locals.userGeo.iataCode,
+		today,
+		flights: {
+			nearestDates: nearestDates.length,
+			cheapest: cheapest.length,
+			direct: direct.length
+		},
 		directFrom: directFlightsFrom.length,
 		directTo: directFlightsTo.length,
-		facts: airportFlightFacts,
-		apiResults: {
-			popularFlightsSuccess: popularFlightsResult.success,
-			directFromSuccess: directFlightsFromResult.success,
-			directToSuccess: directFlightsToResult.success
-		}
+		airlines: airlines.length,
+		facts
 	});
 
 	return {
 		slug,
 		airport: airportData,
-		popularFlights: popularFlightsResult,
-		directFlightsFrom: directFlightsFromResult,
-		directFlightsTo: directFlightsToResult,
-		outboundAnalysis,
-		inboundAnalysis,
-		airportFlightFacts,
-		calendar,
-		userToAirportFlights: userToAirportResult.success && userToAirportResult.data ? userToAirportResult.data : null,
+		flights: {
+			nearestDates,
+			cheapest,
+			direct
+		},
+		airlines,
+		facts,
+		directFlightsFromAirport: directFlightsFrom,
+		directFlightsToAirport: directFlightsTo,
+		userGeo,
 		pageData,
-		userGeo: locals.userGeo,
-		userPrefs: locals.userPrefs,
 		searchFormData
 	};
 };

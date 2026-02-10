@@ -10,6 +10,15 @@ export const Airports: CollectionConfig = {
 	},
 	access: {
 		read: () => true,
+		update: ({ data }) => {
+			// Разрешаем обновление без аутентификации только для поля statistics
+			// Это нужно для обновления статистики со стороны фронтенда
+			if (data && Object.keys(data).length === 1 && data.statistics) {
+				return true
+			}
+			// Для всех остальных случаев требуется аутентификация
+			return false
+		},
 	},
 	hooks: {
 		// Автоматическая привязка city и country по кодам
@@ -214,11 +223,11 @@ export const Airports: CollectionConfig = {
 			},
 			fields: [
 				{
-					name: 'countriesCount',
+					name: 'directionsFromAirport',
 					type: 'number',
-					label: 'Количество стран летающих в аэропорт',
+					label: 'Количество направлений из аэропорта',
 					admin: {
-						description: 'Число стран, из которых есть прямые рейсы в этот аэропорт',
+						description: 'Число уникальных направлений с прямыми рейсами из этого аэропорта',
 					},
 				},
 				{
@@ -251,6 +260,15 @@ export const Airports: CollectionConfig = {
 					label: 'Количество городов летающих в этот аэропорт',
 					admin: {
 						description: 'Число городов, из которых есть прямые рейсы в этот аэропорт',
+					},
+				},
+				{
+					name: 'statisticsUpdatedAt',
+					type: 'date',
+					label: 'Дата последнего обновления статистики',
+					admin: {
+						description: 'Когда статистика аэропорта была обновлена в последний раз (TTL: 30 дней)',
+						readOnly: true,
 					},
 				},
 			],

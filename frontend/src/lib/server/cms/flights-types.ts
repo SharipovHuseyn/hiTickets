@@ -104,6 +104,7 @@ export interface DirectionsParams {
 	currency?: string;
 	limit?: number;
 	direct?: boolean;
+	unique?: boolean;
 	sorting?: 'price' | 'route';
 	departDate?: string;
 }

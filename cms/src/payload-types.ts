@@ -78,7 +78,6 @@ export interface Config {
     airports: Airport;
     airlines: Airline;
     'travelpayouts-cache': TravelpayoutsCache;
-    'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
     'payload-migrations': PayloadMigration;
@@ -96,7 +95,6 @@ export interface Config {
     airports: AirportsSelect<false> | AirportsSelect<true>;
     airlines: AirlinesSelect<false> | AirlinesSelect<true>;
     'travelpayouts-cache': TravelpayoutsCacheSelect<false> | TravelpayoutsCacheSelect<true>;
-    'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
     'payload-migrations': PayloadMigrationsSelect<false> | PayloadMigrationsSelect<true>;
@@ -677,9 +675,9 @@ export interface Airport {
    */
   statistics?: {
     /**
-     * Число стран, из которых есть прямые рейсы в этот аэропорт
+     * Число уникальных направлений с прямыми рейсами из этого аэропорта
      */
-    countriesCount?: number | null;
+    directionsFromAirport?: number | null;
     /**
      * Число авиакомпаний, обслуживающих рейсы в/из этого аэропорта
      */
@@ -696,6 +694,10 @@ export interface Airport {
      * Число городов, из которых есть прямые рейсы в этот аэропорт
      */
     citiesCount?: number | null;
+    /**
+     * Когда статистика аэропорта была обновлена в последний раз (TTL: 30 дней)
+     */
+    statisticsUpdatedAt?: string | null;
   };
   meta?: {
     title?: string | null;
@@ -862,23 +864,6 @@ export interface TravelpayoutsCache {
   expiresAt: string;
   updatedAt: string;
   createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "payload-kv".
- */
-export interface PayloadKv {
-  id: string;
-  key: string;
-  data:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1242,11 +1227,12 @@ export interface AirportsSelect<T extends boolean = true> {
   statistics?:
     | T
     | {
-        countriesCount?: T;
+        directionsFromAirport?: T;
         airlinesCount?: T;
         directFlightsFrom?: T;
         directFlightsTo?: T;
         citiesCount?: T;
+        statisticsUpdatedAt?: T;
       };
   meta?:
     | T
@@ -1332,14 +1318,6 @@ export interface TravelpayoutsCacheSelect<T extends boolean = true> {
   expiresAt?: T;
   updatedAt?: T;
   createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "payload-kv_select".
- */
-export interface PayloadKvSelect<T extends boolean = true> {
-  key?: T;
-  data?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

@@ -64,7 +64,7 @@ export async function GET(request: NextRequest) {
     limit,
   };
 
-  console.log('[price-range] Request params:', params);
+  console.log(`[price-range] ${params.origin} → ${params.destination}, limit: ${params.limit}`);
   const result = await aviasalesProvider.searchByPriceRange(params);
 
   if (!result.success) {

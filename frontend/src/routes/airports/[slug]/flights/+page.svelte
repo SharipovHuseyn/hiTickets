@@ -1,7 +1,5 @@
 <script lang="ts">
-	import { browser } from '$app/environment';
-	import type { NormalizedDirection } from '$lib/api/flights';
-	import { fetchFlightDirections } from '$lib/api/flights-client';
+	import type { NormalizedDirection } from '$lib/server/cms/flights-types';
 	import CondensedSectionGrid from '$lib/components/CondensedSectionGrid.svelte';
 	import * as Icons from '$lib/components/icons';
 	import IconChevronDown from '$lib/components/icons/IconChevronDown.svelte';
@@ -20,47 +18,25 @@
 
 	const { data }: PageProps = $props();
 
-	let visibleCount = $state<number>(10);
+	let visibleCount = $state<number>(15);
 
 	// Защита от null
 	const airport = $derived(data.airport);
 
-	// Мутабельные данные рейсов (для client-side обновлений)
-	let flights = $state<NormalizedDirection[]>(
-		(data.popularFlights as any)?.success && (data.popularFlights as any).data ? (data.popularFlights as any).data : []
+	// Текущий режим фильтрации (только UI-переключатель, без API вызовов)
+	let currentMode = $state<'nearestDates' | 'cheapest' | 'direct'>('nearestDates');
+
+	// Текущие рейсы для отображения (из предзагруженных данных)
+	const flights = $derived<NormalizedDirection[]>(
+		airport && data.flights ? data.flights[currentMode] : []
 	);
 
-	// Прямые рейсы ИЗ аэропорта (не обновляются при переключении mode)
-	const directFlightsFrom = $derived<NormalizedDirection[]>(
-		(data.directFlightsFrom as any)?.success && (data.directFlightsFrom as any).data
-			? (data.directFlightsFrom as any).data
-			: []
-	);
-
-	// Прямые рейсы В аэропорт
-	const directFlightsTo = $derived<NormalizedDirection[]>(
-		(data.directFlightsTo as any)?.success && (data.directFlightsTo as any).data ? (data.directFlightsTo as any).data : []
-	);
-
-	// Текущий режим фильтрации
-	let currentMode = $state<'upcoming' | 'cheapest' | 'direct'>('upcoming');
-
-	// Loading и error состояния
-	let loading = $state(false);
-	let error = $state<string | null>(null);
-
-	// Синхронизация flights с data при навигации между аэропортами
+	// Синхронизация visibleCount с данными при навигации между аэропортами
 	$effect(() => {
 		if (airport?.iataCode) {
-			// Обновляем flights при изменении аэропорта
-			flights =
-				(data.popularFlights as any)?.success && (data.popularFlights as any).data
-					? (data.popularFlights as any).data
-					: [];
 			// Сбрасываем состояние при навигации
-			visibleCount = 10;
-			currentMode = 'upcoming';
-			error = null;
+			visibleCount = 15;
+			currentMode = 'nearestDates';
 		}
 	});
 
@@ -84,51 +60,11 @@
 		airport ? buildAirportSchema(airport, data.userPrefs?.locale || 'ru') : null
 	);
 
-	// Функция для переключения режимов (client-side)
-	async function setMode(mode: 'upcoming' | 'cheapest' | 'direct') {
-		if (!airport || !browser) return;
-
-		// Если уже в этом режиме - ничего не делаем
-		if (mode === currentMode) return;
-
-		try {
-			loading = true;
-			error = null;
-
-			// Следующий месяц для агрегации
-			const nextMonth = new Date();
-			nextMonth.setMonth(nextMonth.getMonth() + 1);
-			const monthStr = nextMonth.toISOString().slice(0, 7);
-
-			// Загружаем данные с кешированием
-			const result = await fetchFlightDirections({
-				origin: airport.iataCode,
-				mode,
-				destination: data.userGeo?.iataCode || undefined,
-				currency: data.userPrefs?.currency,
-				locale: data.userPrefs?.locale,
-				limit: 10,
-				departDate: monthStr
-			});
-
-			// Обновляем данные
-			if (result.flights.success && result.flights.data) {
-				flights = result.flights.data;
-				currentMode = mode;
-				visibleCount = 10; // Сброс пагинации
-
-				// Обновляем URL без перезагрузки
-				const url = new URL(window.location.href);
-				url.searchParams.set('mode', mode);
-				window.history.replaceState({}, '', url.toString());
-			} else {
-				throw new Error(result.flights.error?.message || 'Не удалось загрузить рейсы');
-			}
-		} catch (err) {
-			console.error('[FLIGHTS] Error switching mode:', err);
-			error = err instanceof Error ? err.message : 'Произошла ошибка при загрузке данных';
-		} finally {
-			loading = false;
+	// Функция для переключения режимов (только UI, без API вызовов)
+	function setMode(mode: 'nearestDates' | 'cheapest' | 'direct') {
+		if (mode !== currentMode) {
+			currentMode = mode;
+			visibleCount = 15; // Сброс пагинации при переключении режима
 		}
 	}
 </script>
@@ -173,21 +109,39 @@
 		{#if airport}
 			<Section.Root>
 				<h3 class="mb-5 text-center text-22 tablet:text-23 desktop:text-29">
-					Авиабилеты из аэропорта {airport.name} ({airport.iataCode})
-					{#if data.userGeo?.city}
-						в {data.userGeo.city}
+					Авиабилеты
+					{#if data.userGeo?.success && 'city' in data.userGeo && data.userGeo.city}
+						из {data.userGeo.city}
+					{:else}
+						из вашего города
 					{/if}
+					в аэропорт {airport.name} ({airport.iataCode})
 				</h3>
-				<div class="mb-7.5 grid w-full place-items-start overflow-x-auto tablet:place-items-center">
+				{#if !data.userGeo?.success}
+					<!-- Заглушка при отсутствии геолокации -->
+					<div
+						class="mb-5 flex flex-col items-center gap-4 rounded-default border border-gray-200 bg-gray-50 px-6 py-8"
+					>
+						<div class="text-center">
+							<p class="mb-2 text-18 font-medium">
+								{data.userGeo?.message || 'Мы не смогли определить ваш город отправления'}
+							</p>
+							<p class="text-gray-600">
+								Пожалуйста, используйте форму поиска выше для выбора маршрута.
+							</p>
+						</div>
+					</div>
+				{:else}
+					<div class="mb-7.5 grid w-full place-items-start overflow-x-auto tablet:place-items-center">
 					<ul class="flex justify-center gap-2.5">
 						<li>
 							<button
 								type="button"
-								onclick={() => setMode('upcoming')}
+								onclick={() => setMode('nearestDates')}
 								class={cn(
 									'transition-default h-10 rounded-default border px-4.5 whitespace-nowrap',
 									'hover:border-blue-stroke hover:bg-selected-blue hover:text-accent-blue',
-									currentMode === 'upcoming'
+									currentMode === 'nearestDates'
 										? 'border-blue-stroke bg-selected-blue text-accent-blue'
 										: 'border-white bg-white'
 								)}>На ближайшие даты</button
@@ -221,24 +175,7 @@
 						</li>
 					</ul>
 				</div>
-				{#if loading}
-					<!-- Loading spinner -->
-					<div class="flex items-center justify-center py-10">
-						<div class="h-12 w-12 animate-spin rounded-full border-b-2 border-accent-blue"></div>
-					</div>
-				{:else if error}
-					<!-- Inline error -->
-					<div class="mb-5 rounded-default border border-red-200 bg-red-50 px-6 py-4">
-						<p class="text-center text-red-700">{error}</p>
-						<button
-							type="button"
-							onclick={() => setMode(currentMode)}
-							class="mx-auto mt-3 block text-accent-blue hover:underline"
-						>
-							Попробовать снова
-						</button>
-					</div>
-				{:else if flights.length === 0}
+				{#if flights.length === 0}
 					<p class="mb-3 text-center text-gray-500">Билеты не найдены</p>
 				{:else}
 					<ul class="mb-3 flex flex-col gap-3">
@@ -282,20 +219,19 @@
 						{/each}
 					</ul>
 					{#if flights.length > visibleCount}
-						<button
-							onclick={() => (visibleCount += 10)}
-							disabled={loading}
-							class={cn(
-								'inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-default',
-								'transition-default border border-gray-200 font-medium',
-								'hover:bg-selected-blue hover:text-accent-blue',
-								loading ? 'cursor-not-allowed bg-gray-100 opacity-50' : 'bg-white'
-							)}
-						>
-							<span>Показать ещё</span><IconChevronDown />
-						</button>
+					<button
+					onclick={() => (visibleCount += 15)}
+					class={cn(
+					'inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-default',
+					'transition-default border border-gray-200 font-medium bg-white',
+					'hover:bg-selected-blue hover:text-accent-blue'
+					)}
+					>
+					<span>Показать ещё</span><IconChevronDown />
+					</button>
 					{/if}
 				{/if}
+			{/if}
 			</Section.Root>
 		{/if}
 		{#if airport}
@@ -320,47 +256,47 @@
 						},
 						{
 							Icon: Icons.IconAirplateWithClock,
-							title: `${data.airportFlightFacts?.uniqueDestinationsCount ?? '-'}`,
+							title: `${data.facts?.directionsFromAirport ?? '-'}`,
 							subtitle: `направлений из ${airport?.iataCode ?? '-'}`
 						},
 						{
 							Icon: Icons.IconArrowDownWithPercent,
-							title: `${data.airportFlightFacts?.airlinesCount ?? '-'}`,
+							title: `${data.facts?.airlinesToAirport ?? '-'}`,
 							subtitle: `Авиакомпаний летящих в ${airport?.iataCode ?? '-'}`
 						},
 						{
 							Icon: Icons.IconCurrencySymbolCircle,
-							title: `${data.airportFlightFacts?.directFlightsFromCount ?? '-'}`,
+							title: `${data.facts?.directFlightsFromAirport ?? '-'}`,
 							subtitle: `Прямые рейсы из ${airport?.name ?? '-'}`
 						},
 						{
 							Icon: Icons.IconSunFilled45,
-							title: `${data.airportFlightFacts?.directFlightsToCount ?? '-'}`,
+							title: `${data.facts?.directFlightsToAirport ?? '-'}`,
 							subtitle: `Прямые рейсы в ${airport?.name ?? '-'}`
 						},
 						{
 							Icon: Icons.IconMoonFilled45,
-							title: `${data.airportFlightFacts?.inboundCitiesCount ?? '-'}`,
+							title: `${data.facts?.citiesToAirport ?? '-'}`,
 							subtitle: `городов летают в ${airport?.iataCode ?? '-'}`
 						}
 					]}
 				/>
 				<Sections.AirlinesList
 					title={`Авиакомпании, летающие в аэропорт ${airport.name} (${airport.iataCode})`}
-					subtitle={`Долететь до ${airport.name} можно на рейсах ${data.airportFlightFacts?.airlinesCount || ''} авиакомпаний.`}
-					airlines={data.inboundAnalysis?.airlines ?? []}
+					subtitle={`Долететь до ${airport.name} можно на рейсах ${data.airlines?.length || ''} авиакомпаний.`}
+					airlines={data.airlines ?? []}
 				/>
 				<!-- Прямые рейсы ИЗ аэропорта -->
 				<Sections.DirectFlights
-					title={`Прямые рейсы из ${airport.name} (${directFlightsFrom.length} рейсов)`}
+					title={`Прямые рейсы из ${airport.name} (${data.directFlightsFromAirport?.length || 0} рейсов)`}
 					subtitle={`Просмотрите список прямых рейсов, вылетающих из аэропорта ${airport.name}. Здесь вы найдете актуальную информацию о направлениях, авиакомпаниях и расписании, что поможет вам спланировать ваше путешествие без пересадок.`}
-					tickets={directFlightsFrom}
+					tickets={data.directFlightsFromAirport ?? []}
 				/>
 				<!-- Прямые рейсы В аэропорт -->
 				<Sections.DirectFlights
-					title={`Прямые рейсы в ${airport.name} (${directFlightsTo.length} рейсов)`}
+					title={`Прямые рейсы в ${airport.name} (${data.directFlightsToAirport?.length || 0} рейсов)`}
 					subtitle={`Просмотрите список прямых рейсов, прилетающих в аэропорт ${airport.name}. Здесь вы найдете актуальную информацию о направлениях, авиакомпаниях и расписании, что поможет вам спланировать ваше путешествие без пересадок.`}
-					tickets={directFlightsTo}
+					tickets={data.directFlightsToAirport ?? []}
 				/>
 			</CondensedSectionGrid>
 			<Section.Root>

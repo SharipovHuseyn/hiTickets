@@ -57,7 +57,7 @@ export async function GET(request: NextRequest) {
     direct: searchParams.get('direct') === 'true',
   };
 
-  console.log('[calendar] Request params:', params);
+  console.log(`[calendar] ${params.origin} → ${params.destination}, period: ${params.departure_at}`);
   const result = await aviasalesProvider.getGroupedPrices(params);
 
   if (!result.success) {

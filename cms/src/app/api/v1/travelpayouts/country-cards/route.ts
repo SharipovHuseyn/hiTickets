@@ -76,7 +76,7 @@ export async function GET(request: NextRequest) {
 
     // Берём первые 100 направлений, чтобы не тянуть слишком много, но иметь запас для фильтрации по изображениям
     const destinationCodes = directionEntries.slice(0, 100).map(([code]) => code);
-    console.log('[country-cards] Top destination codes:', destinationCodes);
+    console.log('[country-cards] Processing', destinationCodes.length, 'destination codes');
 
     // Получаем города с связанными странами
     const citiesData = await payload.find({
@@ -108,7 +108,7 @@ export async function GET(request: NextRequest) {
       }
     });
 
-    console.log('[country-cards] Unique countries:', countryIsoCodes, countriesMap);
+    console.log('[country-cards] Found', countryIsoCodes.length, 'unique countries');
 
     // Минимальная цена по стране из направлений
     const countryPrices = new Map<string, number>();
@@ -151,7 +151,7 @@ export async function GET(request: NextRequest) {
       .sort((a, b) => (a.price ?? Infinity) - (b.price ?? Infinity))
       .slice(0, limit); // Первые N стран, изображение может отсутствовать
 
-    console.log('[country-cards] Country cards:', countryCards);
+    console.log('[country-cards] Returning', countryCards.length, 'country cards');
 
     return cachedResponse(
       countryCards,

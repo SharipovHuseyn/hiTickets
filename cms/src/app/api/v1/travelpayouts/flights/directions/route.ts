@@ -70,16 +70,21 @@ export async function GET(request: NextRequest) {
   }
 
   // Определяем тип запроса для sorting/unique:
-  // - Конкретный маршрут (origin + destination) → sorting по запросу, unique=false
-  // - Популярные направления (только один параметр) → sorting=route, unique=true
+  // - Конкретный маршрут (origin + destination) → sorting по запросу, unique=false (если не задано явно)
+  // - Популярные направления (только один параметр) → sorting=route, unique=true (если не задано явно)
   const isSpecificRoute = Boolean(origin && destination);
   const sorting = isSpecificRoute
     ? (searchParams.get('sorting') as 'price' | 'route' | 'distance_unit_price') || 'price'
     : 'route';
-  const unique = !isSpecificRoute;
+  
+  // Поддержка явного параметра unique из query string
+  const explicitUnique = searchParams.get('unique');
+  const unique = explicitUnique !== null 
+    ? explicitUnique === 'true' 
+    : !isSpecificRoute;
 
   console.log(
-    `[directions] ${isSpecificRoute ? 'Route' : 'Directions'} ${origin || 'ANY'} → ${destination || 'ANY'} depart=${departDate || 'any'} direct=${direct || false}`,
+    `[directions] ${isSpecificRoute ? 'Route' : 'Directions'} ${origin || 'ANY'} → ${destination || 'ANY'} depart=${departDate || 'any'} direct=${direct || false} unique=${unique}`,
   );
 
   // Запрос к API
