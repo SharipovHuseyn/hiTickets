@@ -391,8 +391,18 @@ export async function GET(request: NextRequest, context: CityPageContext) {
 		if (!cachedCalendar) {
 			console.log('[city-page] Fetching calendar from API');
 
-			// Use query param or default to today (matching calendar endpoint)
-			const departureAt = searchParams.get('departure_at') || searchParams.get('month') || new Date().toISOString().split('T')[0];
+			// Use query param or default to current month (matching calendar endpoint)
+			// departure_at should be in YYYY-MM format for monthly data
+			let departureAt = searchParams.get('departure_at') || searchParams.get('month');
+			
+			if (!departureAt) {
+				// Default to current month in YYYY-MM format
+				const today = new Date();
+				departureAt = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`;
+			} else if (departureAt.length > 7) {
+				// If full date provided (YYYY-MM-DD), extract only year-month
+				departureAt = departureAt.substring(0, 7);
+			}
 
 			// Build params matching calendar endpoint format
 			const calendarParams = {
@@ -407,7 +417,9 @@ export async function GET(request: NextRequest, context: CityPageContext) {
 				direct: calendarDirect,
 			};
 
-			console.log(`[city-page] Calendar params: ${origin} → ${cityCode}, period: ${departureAt}, direct: ${calendarDirect}`);
+			console.log(`[city-page] Calendar request: ${origin} → ${cityCode}`);
+			console.log(`[city-page] Calendar params:`, JSON.stringify(calendarParams, null, 2));
+			
 			const calendarResult = await aviasalesProvider.getGroupedPrices(calendarParams);
 
 			if (!calendarResult.success || !calendarResult.data) {
