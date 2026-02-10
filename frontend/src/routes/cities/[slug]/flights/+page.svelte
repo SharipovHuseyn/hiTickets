@@ -9,7 +9,7 @@
 	import * as Section from '$lib/components/Section';
 	import { SeoHead } from '$lib/components/seo';
 	import { buildBreadcrumbSchema, buildPlaceSchema } from '$lib/utils/schema-builders';
-	import type { PageProps } from './$types';
+	import type { PageData, PageProps } from './$types';
 
 	// Type for the new unified response
 	interface CityPageData {
@@ -48,7 +48,7 @@
 		};
 	}
 
-	const { data }: { data: CityPageData } = $props();
+	const { data }: { data: PageData & CityPageData } = $props();
 
 	// City info from unified endpoint
 	const city = $derived(data.pageData || null);
@@ -175,35 +175,33 @@
 		{/if}
 
 		<!-- Origin-dependent blocks - show only if user geo detected -->
-		{#if hasOrigin}
-			<Sections.TicketsCalendar
-				sectionId="price-calendar"
-				origin={data.userGeo?.origin || data.meta?.origin || ''}
-				destination={cityIataCode}
-				currency={data.meta?.currency}
-				locale={data.meta?.locale as 'ru' | 'en' | undefined}
-				title={cityName ? `Цены на авиабилеты в ${cityName}` : 'Цены на авиабилеты'}
-				flightsData={calendarData}
-			/>
-			<Sections.TicketsToDirection
-				sectionId="flight-tickets"
-				title={cityName ? `Билеты на самолет в ${cityName}` : 'Билеты на самолет'}
-				{city}
-				userGeo={{
-					iataCode: data.userGeo?.origin || data.meta?.origin || '',
-					city: null,
-					country: null
-				}}
-				userPrefs={{ currency: data.meta?.currency || 'RUB', locale: data.meta?.locale || 'ru' }}
-				filters={{ mode: 'upcoming' }}
-				flightsData={allFlights()}
-			/>
-			<Sections.FlightsSchedule
-				sectionId="flight-schedule"
-				title={`Расписание самолётов в ${cityName} на сегодня и завтра`}
-				subtitle={`Здесь представлено актуальное расписание рейсов в ${cityName} на сегодня и завтра. Вы также можете выбрать любую другую дату, чтобы заранее спланировать поездку.`}
-			/>
-		{/if}
+		<Sections.TicketsCalendar
+			sectionId="price-calendar"
+			origin={data.userGeo?.origin || data.meta?.origin || ''}
+			destination={cityIataCode}
+			currency={data.meta?.currency}
+			locale={data.meta?.locale as 'ru' | 'en' | undefined}
+			title={cityName ? `Цены на авиабилеты в ${cityName}` : 'Цены на авиабилеты'}
+			flightsData={calendarData}
+		/>
+		<Sections.TicketsToDirection
+			sectionId="flight-tickets"
+			title={cityName ? `Билеты на самолет в ${cityName}` : 'Билеты на самолет'}
+			{city}
+			userGeo={{
+				iataCode: data.userGeo?.origin || data.meta?.origin || '',
+				city: null,
+				country: null
+			}}
+			userPrefs={{ currency: data.meta?.currency || 'RUB', locale: data.meta?.locale || 'ru' }}
+			filters={{ mode: 'upcoming' }}
+			flightsData={allFlights()}
+		/>
+		<Sections.FlightsSchedule
+			sectionId="flight-schedule"
+			title={`Расписание самолётов в ${cityName} на сегодня и завтра`}
+			subtitle={`Здесь представлено актуальное расписание рейсов в ${cityName} на сегодня и завтра. Вы также можете выбрать любую другую дату, чтобы заранее спланировать поездку.`}
+		/>
 
 		<!-- Always-visible blocks (not dependent on origin) -->
 		<CondensedSectionGrid>
@@ -267,9 +265,7 @@
 		</Section.Root>
 
 		<!-- Меню навигации по маршрутам -->
-		{#if data.pageGlobalData?.flightNavigation}
-			<Sections.FlightsNavigationMenu navigationData={data.pageGlobalData.flightNavigation} />
-		{/if}
+		<Sections.FlightsNavigationMenu navigationData={data.flightNavigation} />
 
 		<!-- Хлебные крошки -->
 		<Sections.Breadcrumbs items={breadcrumbs} />

@@ -36,6 +36,14 @@
 		skeleton = false
 	}: Props = $props();
 
+	$inspect('[PROPS] TicketsPriceCalendar received props:', {
+		monthName,
+		flightsData,
+		onNextMonth,
+		onPrevMonth,
+		filterType,
+		skeleton
+	});
 	const ticketDate = $derived(
 		flightsData.data.length > 0 ? flightsData.data[0].date : new Date().toISOString()
 	);

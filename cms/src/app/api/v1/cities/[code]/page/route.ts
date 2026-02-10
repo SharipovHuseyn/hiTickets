@@ -366,63 +366,46 @@ export async function GET(request: NextRequest, context: CityPageContext) {
 	let calendar: any = null;
 
 	if (origin) {
-		const calendarCacheKey = `city-calendar:${cityCode}:${origin}:${locale}:${currency}`;
-		const calendarCached = await cacheManager.get<any>({
-			key: calendarCacheKey,
-			ttl: CACHE_TTL.CALENDAR,
-		});
-		let cachedCalendar = calendarCached?.data || null;
+		console.log('[city-page] Fetching calendar from internal API');
 
-		if (!cachedCalendar) {
-			console.log('[city-page] Fetching calendar from API');
+		const today = new Date();
+		const calendarUrl = new URL(`${request.url.split('/api')[0]}/api/v1/travelpayouts/flights/calendar`);
+		calendarUrl.searchParams.set('origin', origin);
+		calendarUrl.searchParams.set('destination', cityCode);
+		calendarUrl.searchParams.set('departure_at', today.toISOString().split('T')[0]);
+		calendarUrl.searchParams.set('group_by', 'departure_at');
+		calendarUrl.searchParams.set('currency', currency);
+		calendarUrl.searchParams.set('locale', locale);
 
-			const today = new Date();
-
-			const calendarResult = await aviasalesProvider.getGroupedPrices({
-				origin,
-				destination: cityCode,
-				departure_at: today.toISOString().split('T')[0],
-				group_by: 'departure_at',
-				market: locale,
-				currency: currency,
-			});
-
-			if (!calendarResult.success || !calendarResult.data) {
-				console.warn('[city-page] Calendar API error:', calendarResult.error);
-				// Continue without calendar data
-			} else {
-				const prices = calendarResult.data;
+		try {
+			const calendarResponse = await fetch(calendarUrl.toString());
+			
+			if (calendarResponse.ok) {
+				const calendarResult = await calendarResponse.json();
 				
-				// Calculate stats
-				const stats = {
-					minPrice: prices.length > 0 ? Math.min(...prices.map((p) => p.price)) : 0,
-					maxPrice: prices.length > 0 ? Math.max(...prices.map((p) => p.price)) : 0,
-					avgPrice: prices.length > 0 
-						? Math.round(prices.reduce((sum, p) => sum + p.price, 0) / prices.length)
-						: 0,
-				};
-
-				// Format calendar response
-				cachedCalendar = {
-					data: prices,
-					meta: {
-						origin,
-						destination: cityCode,
-						groupBy: 'departure_at',
-						daysWithPrices: prices.length,
-					},
-					stats,
-				};
-
-				// Cache
-				await cacheManager.set(
-					{ key: calendarCacheKey, ttl: CACHE_TTL.CALENDAR },
-					cachedCalendar,
-				);
+				if (calendarResult.success && calendarResult.data) {
+					calendar = {
+						data: calendarResult.data,
+						meta: {
+							origin,
+							destination: cityCode,
+							groupBy: 'departure_at',
+							daysWithPrices: calendarResult.stats?.daysWithPrices || calendarResult.data.length,
+						},
+						stats: calendarResult.stats || {
+							minPrice: 0,
+							maxPrice: 0,
+							avgPrice: 0,
+						},
+					};
+				}
+			} else {
+				console.warn('[city-page] Calendar API error:', calendarResponse.status);
 			}
+		} catch (error) {
+			console.error('[city-page] Calendar fetch error:', error);
+			// Continue without calendar data
 		}
-
-		calendar = cachedCalendar;
 	}
 
 	// ============================================

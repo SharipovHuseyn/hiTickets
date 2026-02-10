@@ -309,32 +309,22 @@ Redis L1 (24ч) → API при miss
 
 #### 5. Calendar Data
 
-**Redis Key:** `city-calendar:${cityCode}:${origin}:${locale}:${currency}`  
-**TTL:** 24 часа (86400s)  
+**Источник:** Внутренний endpoint `/api/v1/travelpayouts/flights/calendar`  
+**TTL:** 24 часа (управляется calendar endpoint)  
 **Зависит от:** origin, locale, currency  
 **MongoDB L2:** Нет
 
-**Источник:**
-
-- Travelpayouts API: `getGroupedPrices()`
+**Внутренний запрос:**
 
 ```javascript
-{
-  origin: userGeo,
-  destination: cityCode,
-  beginning_of_period: today,
-  period_type: 'month',
-  group_by: 'departure_at',
-  one_way: true,
-  market: locale,       // Из запроса
-  currency: currency    // Из запроса
-}
+GET /api/v1/travelpayouts/flights/calendar?origin={origin}&destination={cityCode}&departure_at={today}&group_by=departure_at&currency={currency}&locale={locale}
 ```
 
 **Кеш-стратегия:**
 
 ```
-Redis L1 (24ч) → API при miss
+Calendar endpoint имеет собственное кеширование (Redis L1, 24ч)
+City page делает внутренний fetch к calendar endpoint
 ```
 
 **Формат данных:**

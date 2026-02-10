@@ -130,7 +130,7 @@
 	{:else}
 		<TicketsPriceCalendar
 			monthName={currentMonthName}
-			flightsData={prices?.data}
+			flightsData={prices}
 			{onNextMonth}
 			{onPrevMonth}
 			bind:filterType

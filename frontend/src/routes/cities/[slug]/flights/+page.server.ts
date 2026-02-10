@@ -39,6 +39,6 @@ export const load: PageServerLoad = async ({ params, locals, fetch }) => {
 
 	// API wraps response in {success: true, data: {...}}
 
-	console.log('[CITY_FLIGHTS] Unified API response structure:', data.data);
+	console.log('[CITY_FLIGHTS] Unified API response structure:', data.data.calendar);
 	return data.data;
 };
