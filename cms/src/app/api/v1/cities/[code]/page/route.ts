@@ -383,24 +383,14 @@ export async function GET(request: NextRequest, context: CityPageContext) {
 			if (calendarResponse.ok) {
 				const calendarResult = await calendarResponse.json();
 				
-				if (calendarResult.success && calendarResult.data) {
-					calendar = {
-						data: calendarResult.data,
-						meta: {
-							origin,
-							destination: cityCode,
-							groupBy: 'departure_at',
-							daysWithPrices: calendarResult.stats?.daysWithPrices || calendarResult.data.length,
-						},
-						stats: calendarResult.stats || {
-							minPrice: 0,
-							maxPrice: 0,
-							avgPrice: 0,
-						},
-					};
+				if (calendarResult.success) {
+					calendar = calendarResult;
+					console.log('[city-page] Calendar loaded successfully');
+				} else {
+					console.warn('[city-page] Calendar API returned error:', calendarResult.error);
 				}
 			} else {
-				console.warn('[city-page] Calendar API error:', calendarResponse.status);
+				console.warn('[city-page] Calendar API HTTP error:', calendarResponse.status);
 			}
 		} catch (error) {
 			console.error('[city-page] Calendar fetch error:', error);
