@@ -219,11 +219,7 @@ export async function GET(request: NextRequest, context: CityPageContext) {
 				return errorResponse('API_ERROR', apiResult.error?.message || 'API error', 500);
 			}
 
-			factsFlights = apiResult.data;
-
-			// Calculate facts
-			if (!facts) {
-				facts = aggregateFacts(factsFlights);
+		console.log(`[city-page] API returned ${apiResult.data.length} flights for ${cityCode}`);
 
 				// Update MongoDB L2
 				const cityResult = await payload.find({
@@ -261,11 +257,16 @@ export async function GET(request: NextRequest, context: CityPageContext) {
 				locale: locale as 'ru' | 'en',
 			});
 
-				await cacheManager.set({ key: secondaryCacheKey, ttl: CACHE_TTL.SECONDARY }, secondary);
-			}
-		}
+			console.log(`[city-page] Fetched ${airportsResult.docs.length} airports for ${cityCode}`);
+			console.log(`[city-page] Enriching ${factsFlights.length} flights for secondary data`);
 
-		// ============================================
+			// Enrich flights with requested locale BEFORE aggregating
+			const enrichedFlights = await enrichFlights(payload, factsFlights, locale);
+			secondary = aggregateSecondary(enrichedFlights, airportsResult.docs);
+
+			console.log(`[city-page] Aggregated secondary: ${secondary.directFlightsToCity.length} cities, ${secondary.airports.length} airports`);
+
+			// Cache secondary in Redis
 		// 4. FLIGHTS DATA (24h, if origin provided)
 		// ============================================
 		let flightsData: any = null;
@@ -309,16 +310,22 @@ export async function GET(request: NextRequest, context: CityPageContext) {
 					console.warn('[city-page] Flights API error:', flightsResult.error);
 					// Continue without flights data
 				} else {
-					// Extract airlines BEFORE enrichment (needs NormalizedFlight[])
-					const extractedAirlines = extractAirlines(flightsResult.data);
+			console.log(`[city-page] Flights API returned ${flightsResult.data.length} flights from ${origin} to ${cityCode}`);
 
-					// Enrich AFTER extracting airlines
-					const enrichedFlights = await enrichFlights(payload, flightsResult.data, locale);
+			// Extract airlines BEFORE enrichment (needs NormalizedFlight[])
+			const extractedAirlines = extractAirlines(flightsResult.data);
+			console.log(`[city-page] Extracted ${extractedAirlines.length} unique airlines`);
 
-					const classified = classifyFlights(enrichedFlights);
-					const aggregated = aggregateByWeekday(enrichedFlights, locale);
+			// Enrich AFTER extracting airlines
+			const enrichedFlights = await enrichFlights(payload, flightsResult.data, locale);
 
-					const newCachedFlights = {
+			const classified = classifyFlights(enrichedFlights);
+			const aggregated = aggregateByWeekday(enrichedFlights, locale);
+
+			console.log(`[city-page] Classified flights: nearest=${classified.nearestDates.length}, cheapest=${classified.cheapest.length}, direct=${classified.direct.length}`);
+			console.log(`[city-page] Aggregated by weekday: ${aggregated.length} unique routes`);
+
+			const newCachedFlights = {
 						classified,
 						aggregated,
 						airlines: extractedAirlines,
