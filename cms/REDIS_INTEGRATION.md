@@ -60,6 +60,38 @@ CACHE_ENABLED=true                # Включить кеш Travelpayouts (defau
 CACHE_DEFAULT_TTL=3600            # TTL по умолчанию (default: 3600 секунд)
 ```
 
+### Инициализация
+
+**Автоматическая инициализация при старте:**
+
+Redis подключается автоматически через `onInit` хук в [src/payload.config.ts](src/payload.config.ts):
+
+```typescript
+export default buildConfig({
+  // ...
+  onInit: async (payload) => {
+    await cacheManager.init(payload)
+    payload.logger.info('💾 Travelpayouts CacheManager initialized')
+  },
+})
+```
+
+**Ожидаемые логи при старте:**
+
+```
+[CacheManager] Initialized with Payload + Redis
+[RedisCache] Connected successfully
+💾 Travelpayouts CacheManager initialized
+```
+
+**Если Redis недоступен:**
+
+```
+[RedisCache] REDIS_URL not configured, Redis cache disabled
+[CacheManager] Initialized with Payload + in-memory fallback
+💾 Travelpayouts CacheManager initialized
+```
+
 ### Docker Compose
 
 Redis контейнер уже настроен в `devops/backend.compose.yml`:
