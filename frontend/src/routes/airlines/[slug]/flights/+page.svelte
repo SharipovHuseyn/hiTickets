@@ -1,17 +1,20 @@
 <script lang="ts">
+	import { page } from '$app/stores';
 	import BaseButton from '$lib/components/BaseButton.svelte';
 	import BoundaryError from '$lib/components/BoundaryError.svelte';
-	import Breadcrumbs from '$lib/components/ui/Breadcrumbs.svelte';
+	import CondensedSectionGrid from '$lib/components/CondensedSectionGrid.svelte';
 	import FlightsNavigationBlock from '$lib/components/FlightsNavigationBlock.svelte';
+	import * as Icons from '$lib/components/icons';
 	import InfoButton from '$lib/components/InfoButton.svelte';
 	import MainPageSeoBlock from '$lib/components/MainPageSeoBlock.svelte';
 	import MainRoot from '$lib/components/MainRoot.svelte';
+	import * as Sections from '$lib/components/PremadeSections';
 	import SearchTicketsButton from '$lib/components/SearchTicketsButton.svelte';
 	import * as Section from '$lib/components/Section';
 	import { SeoHead } from '$lib/components/seo';
-	import { buildAirlineSchema, buildBreadcrumbSchema } from '$lib/utils/schema-builders';
-	import { page } from '$app/stores';
+	import Breadcrumbs from '$lib/components/ui/Breadcrumbs.svelte';
 	import { anchorsButtons, seoDataFlights } from '$lib/placeholder.data';
+	import { buildAirlineSchema, buildBreadcrumbSchema } from '$lib/utils/schema-builders';
 	import type { PageData } from './$types';
 
 	interface Props {
@@ -123,6 +126,61 @@
 				</ul>
 			</div>
 		</Section.Root>
+
+
+		<CondensedSectionGrid>
+			<!-- Airline Stats Grid -->
+			<Sections.StatsGrid
+				sectionId="facts"
+				title={`Дешевые авиабилеты в ${city?.name}`}
+				items={[
+					{
+						Icon: Icons.IconAirplane45,
+						title: `${cityInboundData.directRoutes.length}`,
+						subtitle: `Код iata ${city?.name}`
+					},
+					{
+						Icon: Icons.IconRouteAndPoints,
+						title: `${cityInboundData.airlines.length}`,
+						subtitle: `городов летает ${city?.name}`
+					},
+					{
+						Icon: Icons.IconClocks45,
+						title: `${cityAirports.length ?? '-'}`,
+						subtitle: `стран летает ${city?.name}`
+					},
+					{
+						Icon: Icons.IconClocks45,
+						title: `${cityAirports.length ?? '-'}`,
+						subtitle: `аэропортов обслуживает ${city?.name}`
+					}
+				]}
+			/>
+
+			<!-- Direct flights to the city -->
+			<Sections.CitiesList
+				title={`Прямые рейсы в ${city?.name} летают <span class="text-accent-blue">из ${cityInboundData.directRoutes.length} городов</span>`}
+				cities={cityInboundData.directRoutes}
+			/>
+
+			<!-- List of airlines flying to the city -->
+			<Sections.AirlinesList
+				sectionId="airlines"
+				title={`В ${city?.name} летает <span class="text-accent-blue">${cityInboundData.airlines.length} авиакомпаний</span>`}
+				subtitle={cityInboundData.airlines.length > 0
+					? `На ${city?.name} можно добраться рейсами более чем ${cityInboundData.airlines.length} авиакомпаний. Среди наиболее востребованных — ${popularAirlines}. Продолжительность перелёта зависит от выбранного маршрута и пересадок. Самый короткий рейс — ${cityInboundData.shortestRoute?.duration} минут, выполняется авиакомпанией ${cityInboundData.shortestRoute?.airline.name} (${cityInboundData.shortestRoute?.airline.code}) по маршруту ${cityInboundData.shortestRoute?.origin.name} — ${cityInboundData.shortestRoute?.destination.name}.`
+					: `Загрузка данных об авиакомпаниях...`}
+				airlines={cityInboundData.airlines}
+			/>
+
+			<!-- Список аэропортов города -->
+			<Sections.AirportsList
+				sectionId="airports"
+				title={city?.name ? `Аэропорты ${city?.name}` : 'Аэропорты'}
+				airports={cityAirports}
+			/>
+		</CondensedSectionGrid>
+
 		<Section.Root>
 			<MainPageSeoBlock
 				title={seoDataFlights.title}
