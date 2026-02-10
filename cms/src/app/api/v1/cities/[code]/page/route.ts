@@ -41,6 +41,13 @@ interface CityPageContext {
  * - origin: IATA код города пользователя (optional)
  * - locale: ru, en, az (default: ru)
  * - currency: RUB, USD, EUR, AZN, KZT, UZS, GEL (default: RUB)
+ * 
+ * Calendar-specific params:
+ * - departure_at: YYYY-MM or YYYY-MM-DD (default: today)
+ * - month: YYYY-MM (alias for departure_at)
+ * - direct: true/false (only direct flights in calendar, default: false)
+ * - min_trip_duration: number (minimum trip duration in days for RT tickets)
+ * - max_trip_duration: number (maximum trip duration in days for RT tickets)
  */
 export async function GET(request: NextRequest, context: CityPageContext) {
 	const { code } = await context.params;
@@ -51,6 +58,13 @@ export async function GET(request: NextRequest, context: CityPageContext) {
 	const origin = searchParams.get('origin')?.toUpperCase();
 	const locale = searchParams.get('locale')?.toLowerCase() || 'ru';
 	const currency = searchParams.get('currency')?.toUpperCase() || 'RUB';
+
+	// Calendar-specific parameters
+	const minTrip = searchParams.get('min_trip_duration');
+	const maxTrip = searchParams.get('max_trip_duration');
+	const minTripDuration = minTrip ? parseInt(minTrip, 10) : undefined;
+	const maxTripDuration = maxTrip ? parseInt(maxTrip, 10) : undefined;
+	const calendarDirect = searchParams.get('direct') === 'true';
 
 	console.log(
 		`[city-page] Request for ${cityCode}, origin=${origin || 'none'}, locale=${locale}, currency=${currency}`,
@@ -366,36 +380,68 @@ export async function GET(request: NextRequest, context: CityPageContext) {
 	let calendar: any = null;
 
 	if (origin) {
-		console.log('[city-page] Fetching calendar from internal API');
+		// Build cache key with all parameters (matching calendar endpoint logic)
+		const calendarCacheKey = `city-calendar:${cityCode}:${origin}:${locale}:${currency}:${calendarDirect}:${minTripDuration || 'none'}:${maxTripDuration || 'none'}`;
+		const calendarCached = await cacheManager.get<any>({
+			key: calendarCacheKey,
+			ttl: CACHE_TTL.CALENDAR,
+		});
+		let cachedCalendar = calendarCached?.data || null;
 
-		const today = new Date();
-		const calendarUrl = new URL(`${request.url.split('/api')[0]}/api/v1/travelpayouts/flights/calendar`);
-		calendarUrl.searchParams.set('origin', origin);
-		calendarUrl.searchParams.set('destination', cityCode);
-		calendarUrl.searchParams.set('departure_at', today.toISOString().split('T')[0]);
-		calendarUrl.searchParams.set('group_by', 'departure_at');
-		calendarUrl.searchParams.set('currency', currency);
-		calendarUrl.searchParams.set('locale', locale);
+		if (!cachedCalendar) {
+			console.log('[city-page] Fetching calendar from API');
 
-		try {
-			const calendarResponse = await fetch(calendarUrl.toString());
-			
-			if (calendarResponse.ok) {
-				const calendarResult = await calendarResponse.json();
-				
-				if (calendarResult.success) {
-					calendar = calendarResult;
-					console.log('[city-page] Calendar loaded successfully');
-				} else {
-					console.warn('[city-page] Calendar API returned error:', calendarResult.error);
-				}
+			// Use query param or default to today (matching calendar endpoint)
+			const departureAt = searchParams.get('departure_at') || searchParams.get('month') || new Date().toISOString().split('T')[0];
+
+			// Build params matching calendar endpoint format
+			const calendarParams = {
+				origin,
+				destination: cityCode,
+				departure_at: departureAt,
+				group_by: 'departure_at' as const,
+				min_trip_duration: minTripDuration,
+				max_trip_duration: maxTripDuration,
+				currency: currency,
+				market: locale,
+				direct: calendarDirect,
+			};
+
+			console.log(`[city-page] Calendar params: ${origin} → ${cityCode}, period: ${departureAt}, direct: ${calendarDirect}`);
+			const calendarResult = await aviasalesProvider.getGroupedPrices(calendarParams);
+
+			if (!calendarResult.success || !calendarResult.data) {
+				console.warn('[city-page] Calendar API error:', calendarResult.error);
+				// Continue without calendar data
 			} else {
-				console.warn('[city-page] Calendar API HTTP error:', calendarResponse.status);
+				const prices = calendarResult.data;
+				
+				// Calculate stats (matching calendar endpoint logic)
+				const stats = {
+					minPrice: prices.length > 0 ? Math.min(...prices.map((p) => p.price)) : null,
+					maxPrice: prices.length > 0 ? Math.max(...prices.map((p) => p.price)) : null,
+					avgPrice: prices.length > 0 
+						? Math.round(prices.reduce((sum, p) => sum + p.price, 0) / prices.length)
+						: null,
+					daysWithPrices: prices.length,
+					groupBy: 'departure_at',
+				};
+
+				// Format calendar response (matching calendar endpoint structure)
+				cachedCalendar = {
+					data: prices,
+					stats,
+				};
+
+				// Cache
+				await cacheManager.set(
+					{ key: calendarCacheKey, ttl: CACHE_TTL.CALENDAR },
+					cachedCalendar,
+				);
 			}
-		} catch (error) {
-			console.error('[city-page] Calendar fetch error:', error);
-			// Continue without calendar data
 		}
+
+		calendar = cachedCalendar;
 	}
 
 	// ============================================

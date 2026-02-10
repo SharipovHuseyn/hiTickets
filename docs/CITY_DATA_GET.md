@@ -309,22 +309,39 @@ Redis L1 (24ч) → API при miss
 
 #### 5. Calendar Data
 
-**Источник:** Внутренний endpoint `/api/v1/travelpayouts/flights/calendar`  
-**TTL:** 24 часа (управляется calendar endpoint)  
-**Зависит от:** origin, locale, currency  
+**Redis Key:** `city-calendar:${cityCode}:${origin}:${locale}:${currency}:${direct}:${minTripDuration}:${maxTripDuration}`  
+**TTL:** 24 часа (86400s)  
+**Зависит от:** origin, locale, currency, direct, min_trip_duration, max_trip_duration  
 **MongoDB L2:** Нет
 
-**Внутренний запрос:**
+**Источник:**
+
+- Travelpayouts API: `getGroupedPrices()`
 
 ```javascript
-GET /api/v1/travelpayouts/flights/calendar?origin={origin}&destination={cityCode}&departure_at={today}&group_by=departure_at&currency={currency}&locale={locale}
+{
+  origin: userGeo,
+  destination: cityCode,
+  departure_at: departure_at || month || today,  // Из query params или today
+  group_by: 'departure_at',
+  min_trip_duration: minTripDuration,  // Из query params (optional)
+  max_trip_duration: maxTripDuration,  // Из query params (optional)
+  direct: direct,                       // Из query params (default: false)
+  market: locale,                       // Из запроса
+  currency: currency                    // Из запроса
+}
 ```
+
+**Query параметры:**
+- `departure_at` или `month`: YYYY-MM или YYYY-MM-DD (default: today)
+- `direct`: true/false (только прямые рейсы, default: false)
+- `min_trip_duration`: число дней (минимальная длительность поездки для RT)
+- `max_trip_duration`: число дней (максимальная длительность поездки для RT)
 
 **Кеш-стратегия:**
 
 ```
-Calendar endpoint имеет собственное кеширование (Redis L1, 24ч)
-City page делает внутренний fetch к calendar endpoint
+Redis L1 (24ч) → API при miss
 ```
 
 **Формат данных:**
@@ -332,12 +349,14 @@ City page делает внутренний fetch к calendar endpoint
 ```typescript
 {
   data: CalendarPrice[],      // Массив цен по дням
-  meta: {
-    origin: string,            // IATA код города отправления
-    destination: string,       // IATA код города назначения
-    groupBy: 'departure_at',   // Группировка по дате вылета
-    daysWithPrices: number     // Количество дней с ценами
-  },
+  stats: {
+    minPrice: number | null,   // Минимальная цена
+    maxPrice: number | null,   // Максимальная цена
+    avgPrice: number | null,   // Средняя цена
+    daysWithPrices: number,    // Количество дней с ценами
+    groupBy: 'departure_at'    // Тип группировки
+  }
+}
   stats: {
     minPrice: number,          // Минимальная цена
     maxPrice: number,          // Максимальная цена
@@ -356,7 +375,7 @@ City page делает внутренний fetch к calendar endpoint
 | Facts | `city-facts:{code}` | 30д | ❌ | ✅ | ru (default) | RUB (default) |
 | Secondary | `city-secondary:{code}:{locale}:{currency}` | 14д | locale + currency | ❌ | locale | currency |
 | Flights | `city-flights:{code}:{origin}:{locale}:{currency}` | 24ч | origin + locale + currency | ❌ | locale | currency |
-| Calendar | `city-calendar:{code}:{origin}:{locale}:{currency}` | 24ч | origin + locale + currency | ❌ | locale | currency |
+| Calendar | `city-calendar:{code}:{origin}:{locale}:{currency}:{direct}:{minTrip}:{maxTrip}` | 24ч | origin + locale + currency + filters | ❌ | locale | currency |
 
 ### City.statistics Schema (MongoDB L2)
 
@@ -429,16 +448,12 @@ City page делает внутренний fetch к calendar endpoint
         "fetchedAt": "2026-02-10T12:00:00Z"
       }
     ],
-    "meta": {
-      "origin": "MOW",
-      "destination": "LED",
-      "groupBy": "departure_at",
-      "daysWithPrices": 30
-    },
     "stats": {
       "minPrice": 3500,
       "maxPrice": 8900,
-      "avgPrice": 5200
+      "avgPrice": 5200,
+      "daysWithPrices": 30,
+      "groupBy": "departure_at"
     }
   },
   "userGeo": { "success": true }
