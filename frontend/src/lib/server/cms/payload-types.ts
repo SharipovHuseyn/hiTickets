@@ -451,9 +451,25 @@ export interface City {
      */
     directFlightsFromCities?: number | null;
     /**
+     * Количество прямых рейсов в этот город из разных городов
+     */
+    directFlightsToCity?: number | null;
+    /**
+     * Количество городов, из которых есть рейсы в этот город
+     */
+    citiesToCity?: number | null;
+    /**
+     * Количество аэропортов в городе с рейсами
+     */
+    airportsCount?: number | null;
+    /**
      * Например: На Пхукет летает 46 авиакомпаний
      */
     airlinesCount?: number | null;
+    /**
+     * Когда последний раз обновлялась статистика города
+     */
+    factsLastUpdated?: string | null;
   };
   about?: {
     title?: string | null;
@@ -1122,7 +1138,11 @@ export interface CitiesSelect<T extends boolean = true> {
     | T
     | {
         directFlightsFromCities?: T;
+        directFlightsToCity?: T;
+        citiesToCity?: T;
+        airportsCount?: T;
         airlinesCount?: T;
+        factsLastUpdated?: T;
       };
   about?:
     | T
