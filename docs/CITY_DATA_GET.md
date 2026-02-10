@@ -9,13 +9,15 @@
 - календарь цен рейсов (origin=user-geo, destination=city) на месяц (уже реализовано, использовать существующую реализацию)
 
 - массив рейсов из гео пользователя в этот город на ближайшие 7 дней (origin=user-geo, destination=city)
-  - количество рейсов для запроса с учетом фильтрации не ограничено
-  - если рейсов нет, пустой объект и сообщение, что рейсы не найдены
-  - рейсы должны быть классифицированы по категориям:
-    - ближайшие даты (все рейсы на сегодня и завтра по дате запроса)
-    - самые дешевые (рейсы минимальной стоимости)
-      - для получения дешевых рейсов имеет смысл изначально запросить рейсы с пометкой grouped_by=price, что вернет min стоимость как маркер для последующей фильтрации
-    - прямые рейсы (только прямые рейсы)
+  - запрашивается весь месяц (`departure_at: "YYYY-MM"`) для эффективности, затем фильтруется на бэкенде для 7 дней
+  - билеты **в один конец** (`one_way: true`), без указания обратного рейса
+  - количество рейсов для запроса: limit = 200
+  - если рейсов нет, пустой массив
+  - возвращается **сырой массив** обогащенных рейсов (EnrichedFlight[])
+  - **классификация выполняется на клиенте** (фронтенд) в зависимости от режима фильтрации:
+    - `upcoming` — ближайшие даты (фильтр: сегодня/завтра, сортировка по дате)
+    - `cheapest` — самые дешевые (сортировка по цене)
+    - `direct` — прямые рейсы (фильтр: transfers === 0, сортировка по цене)
 
 - массив рейсов агрегированный по дням недели (пт,вт, ср, чт, пт, сб, вс) для отображения в виде списка уникальных рейсов с пометкой дня недели в которые он летает
   - массив формируется на базе рейсов для ближайших 7 дней, так как в этом случае будет достаточно рейсов для получения уникальных рейсов и дней недели, в которые они летают
@@ -61,12 +63,9 @@
 ```json
 {
     calendar: [...],
-    flights: {
-        nearestDates: [...],
-        cheapest: [...],
-        direct: [...]
-    },
+    flights: [...], // Сырой массив EnrichedFlight[], классификация на клиенте
     aggregatedFlightsByDayOfWeek: [...],
+    airlines: ["SU", "S7", "FV"],
     facts: {
         directionsFromCity: 0,
         airlinesToCity: 0,
@@ -75,7 +74,6 @@
         citiesToCity: 0
     },
     directFlightsToCity: [...],
-    airlines: [...],
     airports: [
         {
             name: "Airport 1",
@@ -106,6 +104,8 @@ HTTP Cache-Control — s-maxage + stale-while-revalidate для CDN
 - важно учесть оба параметра при кешировании данных и явным образом указать валюту и язык в возвращаемых данных (можно как глобальный параметр ответа)
 - получится так, пользователь запосил город для ru:rub и мы вернем ему данные ru:rub, а если для aze:azn мы вернем ему соответственно на нужном языке и валюте
 - также для всех запросов к cms важно явным образом указывать на каком языке должны быть возвращены данные!
+- валидация валюты в модуле app/api/v1/currencies.ts
+- валидация языка из модуля языков payload cms
 
 ---
 
@@ -116,11 +116,13 @@ HTTP Cache-Control — s-maxage + stale-while-revalidate для CDN
 **Endpoint:** `GET /api/v1/cities/[code]/page`
 
 **Query параметры:**
+
 - `origin` — IATA код города пользователя (опционально)
 - `locale` — язык интерфейса (ru, en, az) — обязательно
 - `currency` — валюта для цен (RUB, USD, EUR, AZN) — обязательно
 
 **Пример запроса:**
+
 ```
 GET /api/v1/cities/MOW/page?origin=LED&locale=ru&currency=RUB
 ```
@@ -135,10 +137,12 @@ GET /api/v1/cities/MOW/page?origin=LED&locale=ru&currency=RUB
 **MongoDB L2:** Нет
 
 **Источник:**
+
 - Payload CMS: Cities collection + CitiesFlightsPage global
 - Запрос с явным `locale: locale`
 
 **Кеш-стратегия:**
+
 ```
 Redis L1 (7д) → CMS при miss
 ```
@@ -153,7 +157,9 @@ Redis L1 (7д) → CMS при miss
 **MongoDB L2:** ✅ City.statistics (factsLastUpdated)
 
 **Источник:**
+
 - Travelpayouts API: `getPricesForDates()`
+
 ```javascript
 {
   destination: cityCode,
@@ -167,11 +173,13 @@ Redis L1 (7д) → CMS при miss
 ```
 
 **Данные:**
+
 - `directFlightsToCity` (number) — количество прямых рейсов
 - `citiesToCity` (number) — количество городов с прямыми рейсами
 - `airportsCount` (number) — количество аэропортов в городе
 
 **Кеш-стратегия:**
+
 ```
 1. Redis L1 (30д) → HIT? return
 2. MongoDB L2: City.statistics.factsLastUpdated
@@ -192,7 +200,9 @@ Redis L1 (7д) → CMS при miss
 **MongoDB L2:** Нет
 
 **Источник:**
+
 - Travelpayouts API: `getPricesForDates()` (тот же запрос что для facts)
+
 ```javascript
 {
   destination: cityCode,
@@ -204,13 +214,16 @@ Redis L1 (7д) → CMS при miss
   currency: currency   // Из запроса (влияет на цены)
 }
 ```
+
 - Enrichment через Payload (добавление названий на locale)
 
 **Данные:**
+
 - `directFlightsToCity[]` — города с прямыми рейсами (название, IATA, минимальная цена)
 - `airports[]` — аэропорты города (название, IATA, минимальная цена или null)
 
 **Кеш-стратегия:**
+
 ```
 1. Redis L1 (14д) → HIT? return (названия уже в кеше)
 2. Redis MISS → API (market=locale, currency=currency)
@@ -232,36 +245,62 @@ Redis L1 (7д) → CMS при miss
 **MongoDB L2:** Нет
 
 **Источник:**
+
 - Travelpayouts API: `getPricesForDates()`
+
 ```javascript
 {
   origin: userGeo,
   destination: cityCode,
-  departure_at: today,
-  return_at: today + 7d,
-  one_way: false,
-  direct: false,        // Включаем прямые и с пересадками
+  departure_at: "YYYY-MM",  // Весь месяц для эффективности (один запрос)
+  one_way: true,             // В один конец
+  direct: false,             // Включаем прямые и с пересадками
   limit: 200,
   sorting: 'price',
   unique: false,
-  market: locale,       // Из запроса
-  currency: currency    // Из запроса
+  market: locale,            // Из запроса
+  currency: currency         // Из запроса
+}
+```
+
+**Обработка на бэкенде:**
+
+1. Запрос месяца от API
+2. Фильтрация рейсов для ближайших 7 дней:
+
+```javascript
+filteredFlights = apiFlights.filter(f => 
+  f.departDate >= today && f.departDate <= today+7d
+)
+```
+
+3. Enrichment (добавление названий городов/аэропортов/авиакомпаний)
+2. Возврат сырого массива `EnrichedFlight[]`
+
+**Обработка на клиенте (фронтенд):**
+Классификация через `$derived` в зависимости от режима `currentMode`:
+
+```javascript
+switch (currentMode) {
+  case 'upcoming':  // Фильтр сегодня/завтра, сортировка по дате
+  case 'cheapest':  // Сортировка по цене
+  case 'direct':    // Фильтр transfers === 0, сортировка по цене
 }
 ```
 
 **Данные:**
-- `flights.nearestDates[]` — рейсы на сегодня/завтра
-- `flights.cheapest[]` — TOP-20 самых дешевых
-- `flights.direct[]` — только прямые рейсы
+
+- `flights[]` — сырой массив EnrichedFlight[] (все рейсы за 7 дней)
 - `aggregatedFlightsByDayOfWeek[]` — уникальные рейсы по дням недели
 - `airlines[]` — уникальные IATA коды авиакомпаний
 
 **Кеш-стратегия:**
+
 ```
 Redis L1 (24ч) → API при miss
 ```
 
-**Обоснование:** Персонализированные данные (зависят от origin), часто обновляются.
+**Обоснование:** Персонализированные данные (зависят от origin), часто обновляются. Запрос месяца с фильтрацией эффективнее 7 отдельных запросов. Клиентская фильтрация позволяет мгновенно переключаться между режимами без повторных запросов к API.
 
 ---
 
@@ -273,7 +312,9 @@ Redis L1 (24ч) → API при miss
 **MongoDB L2:** Нет
 
 **Источник:**
+
 - Travelpayouts API: `getGroupedPrices()`
+
 ```javascript
 {
   origin: userGeo,
@@ -288,6 +329,7 @@ Redis L1 (24ч) → API при miss
 ```
 
 **Кеш-стратегия:**
+
 ```
 Redis L1 (24ч) → API при miss
 ```
@@ -341,11 +383,10 @@ Redis L1 (24ч) → API при miss
     { "name": "Домодедово", "iataCode": "DME", "minPrice": 3500 },
     { "name": "Внуково", "iataCode": "VKO", "minPrice": null }
   ],
-  "flights": {
-    "nearestDates": [],
-    "cheapest": [],
-    "direct": []
-  },
+  "flights": [
+    /* Массив EnrichedFlight[] - все рейсы за 7 дней */
+    /* Клиент фильтрует/сортирует в зависимости от режима */
+  ],
   "aggregatedFlightsByDayOfWeek": [
     {
       "route": "LED → MOW",
@@ -376,7 +417,9 @@ X-Cache-Status: static:HIT|facts:HIT|secondary:MISS|flights:HIT|calendar:HIT
 ✅ **MongoDB L2 для facts** — персистентность через City.statistics  
 ✅ **Secondary с locale+currency** — названия в кеше (enrichment при агрегации)  
 ✅ **Один API запрос** для facts + secondary при обоих MISS  
+✅ **Flights: месяц + фильтрация** — запрос departure_at="YYYY-MM", one_way=true, фильтрация на бэкенде для 7 дней  
+✅ **Классификация на клиенте** — backend возвращает сырой массив, frontend фильтрует upcoming/cheapest/direct локально  
+✅ **Мгновенное переключение** — режимы фильтрации без повторных API запросов  
 ✅ **Все limits = 200** для Travelpayouts API  
 ✅ **market=locale, currency=currency** для всех API (кроме facts: market=ru, currency=RUB)  
 ✅ **Единый endpoint** — фронтенд делает один HTTP запрос
-

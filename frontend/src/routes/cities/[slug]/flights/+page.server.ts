@@ -15,7 +15,7 @@ export const load: PageServerLoad = async ({ params, locals, fetch }) => {
 	url.searchParams.set('locale', locale);
 	url.searchParams.set('currency', currency);
 
-	console.log('[CITY_FLIGHTS] Fetching from unified endpoint:', url.toString());
+	// console.log('[CITY_FLIGHTS] Fetching from unified endpoint:', url.toString());
 
 	const response = await fetch(url.toString());
 
@@ -38,5 +38,7 @@ export const load: PageServerLoad = async ({ params, locals, fetch }) => {
 	});
 
 	// API wraps response in {success: true, data: {...}}
+
+	// console.log('[CITY_FLIGHTS] Unified API response structure:', data.data);
 	return data.data;
 };

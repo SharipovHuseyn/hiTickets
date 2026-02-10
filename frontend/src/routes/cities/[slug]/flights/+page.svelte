@@ -36,11 +36,7 @@
 			iataCode: string;
 			minPrice: number | null;
 		}>;
-		flights: {
-			nearestDates: any[];
-			cheapest: any[];
-			direct: any[];
-		} | null;
+		flights: any[] | null;
 		aggregatedFlightsByDayOfWeek: any[] | null;
 		airlines: string[] | null;
 		calendar: any[] | null;
@@ -94,21 +90,13 @@
 		}))
 	);
 
-	// Flights data for TicketsToDirection - combine all classified flights
+	// Flights data for TicketsToDirection - pass raw array for client-side filtering
 	const allFlights = $derived(() => {
 		if (!hasOrigin || !data.flights) {
 			return { success: false, data: [] };
 		}
 		
-		const classified = data.flights;
-		// Combine all categories for display
-		const combinedFlights = [
-			...(classified.nearestDates || []),
-			...(classified.cheapest || []),
-			...(classified.direct || [])
-		];
-		
-		return { success: true, data: combinedFlights };
+		return { success: true, data: data.flights };
 	});
 
 	// Calendar data
@@ -179,7 +167,7 @@
 
 		<!-- Origin-dependent blocks - show only if user geo detected -->
 		{#if hasOrigin}
-			<Sections.TicketsCalendar
+			<!-- <Sections.TicketsCalendar
 				sectionId="price-calendar"
 				origin={data.userGeo?.origin || data.meta?.origin || ''}
 				destination={cityIataCode}
@@ -187,7 +175,7 @@
 				locale={data.meta?.locale as 'ru' | 'en' | undefined}
 				title={cityName ? `Цены на авиабилеты в ${cityName}` : 'Цены на авиабилеты'}
 				flightsData={calendarData}
-			/>
+			/> -->
 			<Sections.TicketsToDirection
 				sectionId="flight-tickets"
 				title={cityName ? `Билеты на самолет в ${cityName}` : 'Билеты на самолет'}

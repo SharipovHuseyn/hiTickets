@@ -2,7 +2,6 @@
 	import { browser } from '$app/environment';
 	import { replaceState } from '$app/navigation';
 	import type { NormalizedDirection } from '$lib/api/flights';
-	import { fetchFlightDirections } from '$lib/api/flights-client';
 	import * as Section from '$lib/components/Section';
 	import TicketPreviewItem from '$lib/components/TicketPreviewItem.svelte';
 	import type { UserGeo, UserPrefs } from '$lib/types';
@@ -25,74 +24,77 @@
 	let { title, subtitle, city, userGeo, filters, flightsData, sectionId }: Props = $props();
 
 	let visibleCount = $state<number>(10);
-	let loading = $state(false);
-	let error = $state<string | null>(null);
 
 	// Текущий режим фильтрации
 	let currentMode = $state<'upcoming' | 'cheapest' | 'direct'>(
 		(filters?.mode as 'upcoming' | 'cheapest' | 'direct') || 'upcoming'
 	);
 
-	// Мутабельные данные рейсов (для client-side обновлений)
-	let flights = $state<NormalizedDirection[]>(
+	// Сырые данные рейсов (все рейсы с сервера)
+	const rawFlights = $derived<NormalizedDirection[]>(
 		flightsData?.success && flightsData.data ? flightsData.data : []
 	);
 
-	// Синхронизация flights с flightsData при навигации между городами
-	$effect(() => {
-		if (city?.iataCode) {
-			// Обновляем flights при изменении города
-			flights = flightsData?.success && flightsData.data ? flightsData.data : [];
-			visibleCount = 10;
-			currentMode = (filters?.mode as 'upcoming' | 'cheapest' | 'direct') || 'upcoming';
-			error = null;
+	// Отфильтрованные рейсы согласно currentMode (клиентская фильтрация)
+	const flights = $derived.by(() => {
+		if (rawFlights.length === 0) return [];
+
+		const today = new Date();
+		const tomorrow = new Date(today);
+		tomorrow.setDate(tomorrow.getDate() + 1);
+		const todayStr = today.toISOString().split('T')[0];
+		const tomorrowStr = tomorrow.toISOString().split('T')[0];
+
+		switch (currentMode) {
+			case 'upcoming':
+				// Ближайшие даты - фильтр сегодня/завтра, сортировка по дате
+				return rawFlights
+					.filter(f => {
+						const departDate = f.departDate.split('T')[0];
+						return departDate === todayStr || departDate === tomorrowStr;
+					})
+					.sort((a, b) => new Date(a.departDate).getTime() - new Date(b.departDate).getTime());
+
+			case 'cheapest':
+				// Самые дешевые - сортировка по цене
+				return [...rawFlights].sort((a, b) => a.price - b.price);
+
+			case 'direct':
+				// Прямые рейсы - фильтр transfers === 0
+				return rawFlights
+					.filter(f => f.transfers === 0)
+					.sort((a, b) => a.price - b.price);
+
+			default:
+				return rawFlights;
 		}
 	});
-	// Функция для переключения режимов (client-side)
-	async function setMode(mode: 'upcoming' | 'cheapest' | 'direct') {
-		if (!browser) return;
 
-		// Если уже в этом режиме - ничего не делаем
+	// Синхронизация при изменении города
+	$effect(() => {
+		if (city?.iataCode) {
+			visibleCount = 10;
+			currentMode = (filters?.mode as 'upcoming' | 'cheapest' | 'direct') || 'upcoming';
+		}
+	});
+
+	// Переключение режима (без API запросов - только локальная фильтрация)
+	function setMode(mode: string) {
+		if (!browser) return;
 		if (mode === currentMode) return;
 
-		try {
-			loading = true;
-			error = null;
-
-			// Следующий месяц для агрегации
-			const nextMonth = new Date();
-			nextMonth.setMonth(nextMonth.getMonth() + 1);
-			const monthStr = nextMonth.toISOString().slice(0, 7);
-
-			// Загружаем данные с кешированием
-			// Если есть userGeo - рейсы userGeo → city
-			// Если нет - популярные направления ИЗ города
-			const result = await fetchFlightDirections({
-				origin: userGeo?.iataCode || city.iataCode,
-				destination: userGeo?.iataCode ? city.iataCode : undefined,
-				mode,
-				departDate: monthStr
-			});
-
-			// Обновляем данные
-			if (result.flights.success && result.flights.data) {
-				flights = result.flights.data;
-				currentMode = mode;
-				visibleCount = 10; // Сброс пагинации
-
-				// Обновляем URL без перезагрузки
-				const url = new URL(window.location.href);
-				url.searchParams.set('mode', mode);
-				replaceState('', url.toString());
-			} else {
-				throw new Error(result.flights.error?.message || 'Не удалось загрузить рейсы');
-			}
-		} catch (err) {
-			console.error('[FLIGHTS] Error switching mode:', err);
-			error = err instanceof Error ? err.message : 'Произошла ошибка при загрузке данных';
-		} finally {
-			loading = false;
+		if (mode !== 'upcoming' && mode !== 'cheapest' && mode !== 'direct') {
+			console.warn('[FLIGHTS] Invalid mode:', mode);
+			return;
 		}
+
+		currentMode = mode;
+		visibleCount = 10; // Сброс пагинации
+
+		// Обновляем URL без перезагрузки
+		const url = new URL(window.location.href);
+		url.searchParams.set('mode', mode);
+		replaceState('', url.toString());
 	}
 </script>
 
@@ -107,28 +109,10 @@
 		]}
 		{setMode}
 	/>
-	{#if loading}
-		<!-- Loading spinner -->
-		<div class="flex items-center justify-center py-10">
-			<div class="h-12 w-12 animate-spin rounded-full border-b-2 border-accent-blue"></div>
-		</div>
-	{:else if error}
-		<!-- Inline error -->
-		<div class="mb-5 rounded-default border border-red-200 bg-red-50 px-6 py-4">
-			<p class="text-center text-red-700">{error}</p>
-			<button
-				type="button"
-				onclick={() => setMode(currentMode)}
-				class="mx-auto mt-3 block text-accent-blue hover:underline"
-			>
-				Попробовать снова
-			</button>
-		</div>
-	{:else if flights.length === 0}
+	{#if flights.length === 0}
 		<p class="mb-3 text-center text-gray-500">Билеты не найдены</p>
 	{:else}
-		<ul class="mb-3 flex flex-col gap-3">
-			{#each flights.slice(0, visibleCount) as flight (flight.id)}
+		<ul class="mb-3 flex flex-col gap-3">{#each flights.slice(0, visibleCount) as flight (flight.id)}
 				<li>
 					<TicketPreviewItem
 						imgUrl={flight.airline ? getAirlineLogoUrl(flight.airline.code) : ''}
@@ -168,12 +152,10 @@
 		{#if flights.length > visibleCount}
 			<button
 				onclick={() => (visibleCount += 10)}
-				disabled={loading}
 				class={cn(
 					'inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-default',
 					'transition-default border border-gray-200 font-medium',
-					'hover:bg-selected-blue hover:text-accent-blue',
-					loading ? 'cursor-not-allowed bg-gray-100 opacity-50' : 'bg-white'
+					'hover:bg-selected-blue hover:text-accent-blue bg-white'
 				)}
 			>
 				<span>Показать ещё</span><IconChevronDown />

@@ -11,7 +11,6 @@ import { getValidCurrencies, isValidCurrency } from '../../../currencies';
 import {
 	aggregateFacts,
 	aggregateSecondary,
-	classifyFlights,
 	aggregateByWeekday,
 	extractAirlines,
 } from '../../utils';
@@ -219,7 +218,16 @@ export async function GET(request: NextRequest, context: CityPageContext) {
 				return errorResponse('API_ERROR', apiResult.error?.message || 'API error', 500);
 			}
 
-		console.log(`[city-page] API returned ${apiResult.data.length} flights for ${cityCode}`);
+			console.log(`[city-page] API returned ${apiResult.data.length} flights for ${cityCode}`);
+
+			// Save raw flights for later use
+			factsFlights = apiResult.data;
+
+			// Calculate facts if needed
+			if (!facts) {
+				facts = aggregateFacts(factsFlights);
+
+				console.log(`[city-page] Aggregated facts: directFlights=${facts.directFlightsToCity}, cities=${facts.citiesToCity}, airports=${facts.airportsCount}`);
 
 				// Update MongoDB L2
 				const cityResult = await payload.find({
@@ -247,26 +255,26 @@ export async function GET(request: NextRequest, context: CityPageContext) {
 				await cacheManager.set({ key: factsCacheKey, ttl: CACHE_TTL.FACTS }, facts);
 			}
 
-			// Calculate secondary
+			// Calculate secondary if needed
 			if (!secondary) {
 				// Fetch city airports for aggregateSecondary
 				const airportsResult = await payload.find({
 					collection: 'airports',
-				where: { cityCode: { equals: cityCode } },
-				limit: 100,
-				locale: locale as 'ru' | 'en',
-			});
+					where: { cityCode: { equals: cityCode } },
+					limit: 100,
+					locale: locale as 'ru' | 'en',
+				});
 
-			// Enrich flights with requested locale BEFORE aggregating
-			const enrichedFlights = await enrichFlights(payload, factsFlights, locale);
-			secondary = aggregateSecondary(enrichedFlights, airportsResult.docs);
+				// Enrich flights with requested locale BEFORE aggregating
+				const enrichedFlights = await enrichFlights(payload, factsFlights, locale);
+				secondary = aggregateSecondary(enrichedFlights, airportsResult.docs);
 
-			console.log(`[city-page] Aggregated secondary: ${secondary.directFlightsToCity.length} cities, ${secondary.airports.length} airports`);
+				console.log(`[city-page] Aggregated secondary: ${secondary.directFlightsToCity.length} cities, ${secondary.airports.length} airports`);
 
-			// Cache secondary in Redis
-			await cacheManager.set({ key: secondaryCacheKey, ttl: CACHE_TTL.SECONDARY }, secondary);
+				// Cache secondary in Redis
+				await cacheManager.set({ key: secondaryCacheKey, ttl: CACHE_TTL.SECONDARY }, secondary);
+			}
 		}
-	}
 
 	// ============================================
 	// 4. FLIGHTS DATA (24h, if origin provided)
@@ -278,15 +286,14 @@ export async function GET(request: NextRequest, context: CityPageContext) {
 	if (origin) {
 			const flightsCacheKey = `city-flights:${cityCode}:${origin}:${locale}:${currency}`;
 			const flightsCached = await cacheManager.get<{
-				classified: any;
-				aggregated: any;
-				airlines: any;
-			}>({
-				key: flightsCacheKey,
-				ttl: CACHE_TTL.FLIGHTS,
-			});
-			let cachedFlights = flightsCached?.data || null;
-
+			flights: any;
+			aggregated: any;
+			airlines: any;
+		}>({
+			key: flightsCacheKey,
+			ttl: CACHE_TTL.FLIGHTS,
+		});
+		let cachedFlights = flightsCached?.data || null;
 			if (!cachedFlights) {
 				console.log('[city-page] Fetching flights from API');
 
@@ -294,61 +301,68 @@ export async function GET(request: NextRequest, context: CityPageContext) {
 				const sevenDaysLater = new Date(today);
 				sevenDaysLater.setDate(today.getDate() + 7);
 
-				const flightsResult = await aviasalesProvider.getPricesForDates({
-					origin,
-					destination: cityCode,
-					departure_at: today.toISOString().split('T')[0],
-					return_at: sevenDaysLater.toISOString().split('T')[0],
-					one_way: false,
-					direct: false,
-					limit: 200,
-					sorting: 'price',
-					unique: false,
-					market: locale,
-					currency: currency,
+			// Request entire month to get flights for next 7 days
+			const departureMonth = today.toISOString().substring(0, 7); // "2026-02"
+
+			const flightsResult = await aviasalesProvider.getPricesForDates({
+				origin,
+				destination: cityCode,
+				departure_at: departureMonth, // Request month, not specific date
+				one_way: true, // One-way flights
+				direct: false,
+				limit: 200,
+				sorting: 'price',
+				unique: false,
+				market: locale,
+				currency: currency,
+			});
+
+			if (!flightsResult.success || !flightsResult.data) {
+				console.warn('[city-page] Flights API error:', flightsResult.error);
+				// Continue without flights data
+			} else {
+				console.log(`[city-page] Flights API returned ${flightsResult.data.length} flights from ${origin} to ${cityCode}`);
+
+				// Filter flights for next 7 days only
+				const todayStr = today.toISOString().split('T')[0];
+				const sevenDaysLaterStr = sevenDaysLater.toISOString().split('T')[0];
+				
+				const filteredFlights = flightsResult.data.filter((flight) => {
+					return flight.departDate >= todayStr && flight.departDate <= sevenDaysLaterStr;
 				});
 
-				if (!flightsResult.success || !flightsResult.data) {
-					console.warn('[city-page] Flights API error:', flightsResult.error);
-					// Continue without flights data
-				} else {
-			console.log(`[city-page] Flights API returned ${flightsResult.data.length} flights from ${origin} to ${cityCode}`);
+				console.log(`[city-page] Filtered to ${filteredFlights.length} flights within next 7 days (${todayStr} to ${sevenDaysLaterStr})`);
 
-			// Extract airlines BEFORE enrichment (needs NormalizedFlight[])
-			const extractedAirlines = extractAirlines(flightsResult.data);
-			console.log(`[city-page] Extracted ${extractedAirlines.length} unique airlines`);
+				// Extract airlines BEFORE enrichment (needs NormalizedFlight[])
+				const extractedAirlines = extractAirlines(filteredFlights);
+				console.log(`[city-page] Extracted ${extractedAirlines.length} unique airlines`);
 
-			// Enrich AFTER extracting airlines
-			const enrichedFlights = await enrichFlights(payload, flightsResult.data, locale);
+				// Enrich AFTER extracting airlines
+				const enrichedFlights = await enrichFlights(payload, filteredFlights, locale);
 
-			const classified = classifyFlights(enrichedFlights);
-			const aggregated = aggregateByWeekday(enrichedFlights, locale);
+				const aggregated = aggregateByWeekday(enrichedFlights, locale);
 
-			console.log(`[city-page] Classified flights: nearest=${classified.nearestDates.length}, cheapest=${classified.cheapest.length}, direct=${classified.direct.length}`);
-			console.log(`[city-page] Aggregated by weekday: ${aggregated.length} unique routes`);
+				console.log(`[city-page] Enriched ${enrichedFlights.length} flights for client-side filtering`);
+				console.log(`[city-page] Aggregated by weekday: ${aggregated.length} unique routes`);
 
-			const newCachedFlights = {
-						classified,
-						aggregated,
-						airlines: extractedAirlines,
-					};
-					cachedFlights = newCachedFlights;
+				const newCachedFlights = {
+					flights: enrichedFlights,
+				aggregated,
+				airlines: extractedAirlines,
+			};
+			cachedFlights = newCachedFlights;
 
-					// Cache
-					await cacheManager.set({ key: flightsCacheKey, ttl: CACHE_TTL.FLIGHTS }, newCachedFlights);
-				}
-			}
-
-			if (cachedFlights) {
-				flightsData = cachedFlights.classified;
-				aggregatedFlightsByDayOfWeek = cachedFlights.aggregated;
-				airlines = cachedFlights.airlines;
-			}
+			// Cache
+			await cacheManager.set({ key: flightsCacheKey, ttl: CACHE_TTL.FLIGHTS }, newCachedFlights);
 		}
+	}
 
-	// ============================================
-	// 5. CALENDAR DATA (24h, if origin provided)
-	// ============================================
+	if (cachedFlights) {
+		flightsData = cachedFlights.flights;
+		aggregatedFlightsByDayOfWeek = cachedFlights.aggregated;
+		airlines = cachedFlights.airlines;
+	}
+}
 	let calendar: any = null;
 
 	if (origin) {
@@ -433,7 +447,8 @@ export async function GET(request: NextRequest, context: CityPageContext) {
 			},
 		},
 	);
-} catch (error) {
-	console.error('[city-page] Internal error:', error);
-	return errorResponse('INTERNAL_ERROR', error instanceof Error ? error.message : 'Unknown error', 500);
+	} catch (error) {
+		console.error('[city-page] Internal error:', error);
+		return errorResponse('INTERNAL_ERROR', error instanceof Error ? error.message : 'Unknown error', 500);
+	}
 }
