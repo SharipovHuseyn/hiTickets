@@ -65,7 +65,10 @@
     calendar: [...],
     flights: [...], // Сырой массив EnrichedFlight[], классификация на клиенте
     aggregatedFlightsByDayOfWeek: [...],
-    airlines: ["SU", "S7", "FV"],
+    airlines: [
+        { "iataCode": "SU", "name": "Аэрофлот" },
+        { "iataCode": "S7", "name": "S7 Airlines" }
+    ],
     facts: {
         directionsFromCity: 0,
         airlinesToCity: 0,
@@ -292,7 +295,7 @@ switch (currentMode) {
 
 - `flights[]` — сырой массив EnrichedFlight[] (все рейсы за 7 дней)
 - `aggregatedFlightsByDayOfWeek[]` — уникальные рейсы по дням недели
-- `airlines[]` — уникальные IATA коды авиакомпаний
+- `airlines[]` — объекты с полями `iataCode` и `name` (из CMS)
 
 **Кеш-стратегия:**
 
@@ -395,7 +398,11 @@ Redis L1 (24ч) → API при miss
       "minPrice": 3500
     }
   ],
-  "airlines": ["SU", "S7", "FV"],
+  "airlines": [
+    { "iataCode": "SU", "name": "Аэрофлот" },
+    { "iataCode": "S7", "name": "S7 Airlines" },
+    { "iataCode": "FV", "name": "Россия" }
+  ],
   "calendar": [],
   "userGeo": { "success": true }
 }

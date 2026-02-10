@@ -334,7 +334,7 @@ export async function GET(request: NextRequest, context: CityPageContext) {
 				console.log(`[city-page] Filtered to ${filteredFlights.length} flights within next 7 days (${todayStr} to ${sevenDaysLaterStr})`);
 
 				// Extract airlines BEFORE enrichment (needs NormalizedFlight[])
-				const extractedAirlines = extractAirlines(filteredFlights);
+				const extractedAirlines = await extractAirlines(payload, filteredFlights, locale);
 				console.log(`[city-page] Extracted ${extractedAirlines.length} unique airlines`);
 
 				// Enrich AFTER extracting airlines
