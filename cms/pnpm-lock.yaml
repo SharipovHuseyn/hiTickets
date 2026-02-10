@@ -21,8 +21,8 @@ importers:
         specifier: 3.74.0
         version: 3.74.0(@aws-sdk/credential-providers@3.982.0)(payload@3.74.0(graphql@16.12.0)(typescript@5.9.3))
       '@payloadcms/kv-redis':
-        specifier: ^3.76.0
-        version: 3.76.0(payload@3.74.0(graphql@16.12.0)(typescript@5.9.3))
+        specifier: ^3.74.0
+        version: 3.74.0(payload@3.74.0(graphql@16.12.0)(typescript@5.9.3))
       '@payloadcms/next':
         specifier: 3.74.0
         version: 3.74.0(@types/react@19.2.11)(graphql@16.12.0)(monaco-editor@0.55.1)(next@16.1.6(@babel/core@7.29.0)(@playwright/test@1.58.1)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)(sass@1.77.4))(payload@3.74.0(graphql@16.12.0)(typescript@5.9.3))(react-dom@19.2.4(react@19.2.4))(react@19.2.4)(typescript@5.9.3)
@@ -1145,11 +1145,11 @@ packages:
       graphql: ^16.8.1
       payload: 3.74.0
 
-  '@payloadcms/kv-redis@3.76.0':
-    resolution: {integrity: sha512-2YjCCcQUMpDGOYzEWxNy2DbLB43Gp8ip1QrkRjwjwKa8oAGXKDR9iBpigWCTuR+9Gv/uEOSZY0mBLWHUeHGZ2w==}
+  '@payloadcms/kv-redis@3.74.0':
+    resolution: {integrity: sha512-EPYikWX64p110FPU5jtT7yUiiVX/OAvYm0T7bjU5ipwSQmxUjqP++6JZ73hEXmZa1D0IPVktv28y6HW1uTxU8Q==}
     engines: {node: ^18.20.2 || >=20.9.0}
     peerDependencies:
-      payload: 3.76.0
+      payload: 3.74.0
 
   '@payloadcms/next@3.74.0':
     resolution: {integrity: sha512-OfiUmCdhqgAGbN99FSQYfmJeHBdwUDzx2WlP4fxDeOW6LpnHNaipq9gvk1535+V0mPJXRRWIYQf3yPIxC9nOeA==}
@@ -5769,7 +5769,7 @@ snapshots:
     transitivePeerDependencies:
       - typescript
 
-  '@payloadcms/kv-redis@3.76.0(payload@3.74.0(graphql@16.12.0)(typescript@5.9.3))':
+  '@payloadcms/kv-redis@3.74.0(payload@3.74.0(graphql@16.12.0)(typescript@5.9.3))':
     dependencies:
       ioredis: 5.9.2
       payload: 3.74.0(graphql@16.12.0)(typescript@5.9.3)
