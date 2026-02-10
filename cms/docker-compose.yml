@@ -3,7 +3,7 @@ version: '3'
 services:
   payload:
     container_name: payload
-    image: node:18-alpine
+    image: node:22-alpine
     volumes:
       - .:/home/node/app
       - node_modules:/home/node/app/node_modules
