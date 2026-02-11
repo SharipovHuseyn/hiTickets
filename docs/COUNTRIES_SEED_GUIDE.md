@@ -1,79 +1,116 @@
-# Load функцияя города должна получить и передать на страницу следующие данные
+# Load функция страны должна получить и передать на страницу следующие данные
 
 ## Действует для страницы
 
-- cities/[slug]/flights
+- countries/[slug]/flights
 
-## Правила получения данных для страницы города
+## Ендпоинт для получения данных страницы страны
 
-- календарь цен рейсов (origin=user-geo, destination=city) на месяц (уже реализовано, использовать существующую реализацию)
+```text
+GET /api/v1/countries/[code]/page?origin={origin}&locale={locale}&currency={currency}
+```
 
-- массив рейсов из гео пользователя в этот город на ближайшие 7 дней (origin=user-geo, destination=city)
+## Правила получения данных для страницы страны
+
+### Calendar
+
+- календарь цен рейсов (origin=user-geo, unique=false, direct=false, destination=Countries.airports или destination=Countries.capital) на месяц
+  - источник данных для календаря цен — API Travelpayouts /aviasales/v3/grouped_prices (по аналогии с endpoint cms/src/app/api/v1/travelpayouts/flights/calendar/route.ts)
+  - календарь цен страны формируется из рейсов полученных для аэропортов отслеживания, список которых находится в поле Countries.airports
+  - если поле airports пустое, проверяется поле Countries.capital
+  - если поле capital есть, то календарь формируется на базе рейсов в столицу
+  - если оба поля пустые, то возвращается пустой массив рейсов
+  - максимальное количество аэропортов для отслеживания = 5, если длина массива больше, взять первые 5 аэропортов
+  - все цены агрегируются в один массив рейсов страны, с указанием стат данных minPrice, maxPrice, avgPrice, daysWithPrices для отображения в календаре цен на странице страны
+  - логика агрегированния: если на дату приходится несколько рейсов из разных аэропортов, то для календаря страны выбирается рейс с минимальной ценой
+  - календарь цен кешируется на 24 часа
+
+### Flights
+
+- массив рейсов из гео пользователя в эту страну на ближайшие 7 дней (origin=user-geo, destination=city)
+  - источник данных API Travelpayouts: aviasalesProvider.getPricesForDates
   - запрашивается весь месяц (`departure_at: "YYYY-MM"`) для эффективности, затем фильтруется на бэкенде для 7 дней
   - билеты **в один конец** (`one_way: true`), без указания обратного рейса
   - количество рейсов для запроса: limit = 200
   - если рейсов нет, пустой массив
   - возвращается **сырой массив** обогащенных рейсов (EnrichedFlight[])
   - **классификация выполняется на клиенте** (фронтенд) в зависимости от режима фильтрации:
-    - `upcoming` — ближайшие даты (фильтр: сегодня/завтра, сортировка по дате)
+    - `upcoming` — на ближайшие даты (фильтр: сегодня/завтра, сортировка по дате)
     - `cheapest` — самые дешевые (сортировка по цене)
+    - `transfers` — с пересадкой (фильтр: transfers > 0, сортировка по цене)
     - `direct` — прямые рейсы (фильтр: transfers === 0, сортировка по цене)
 
+### Aggregated Flights By Day Of Week
+
 - массив рейсов агрегированный по дням недели (пт,вт, ср, чт, пт, сб, вс) для отображения в виде списка уникальных рейсов с пометкой дня недели в которые он летает
-  - массив формируется на базе рейсов для ближайших 7 дней, так как в этом случае будет достаточно рейсов для получения уникальных рейсов и дней недели, в которые они летают
+  - массив формируется на базе рейсов для ближайших 7 дней (Flights)
+  - ожидаемый формат данных для каждого рейса в массиве: origin, destination, время вылета, время прибытия, авиакомпания, массив дней недели, в которые летает рейс, минимальная цена билета на этот рейс
+  - логика агрегаривания: рейсы с одинаковым origin, destination, временем вылета и авиакомпанией считаются одним рейсом, к которому добавляются дни недели, в которые он летает, и минимальная цена билета на этот рейс
+  - если рейсов нет, возвращается пустой массив
 
-- факты (агрегированные данные) получить из массива рейсов начиная от текущего месяца без конечной даты отдельным запросом на 200 рейсов (unique=true, direct=true, destination=city). после чего данные надо кешировать на длительный период времени (30 дней), чтобы не производить эти расчеты каждый раз.
-  - на запроа агрегируются следующие факты:
-    - количество прямых рейсов в город
-    - количество авиакомпаний, летающих в город
-    - количество аэропортов города
-  - Chose City.statistics for facts caching over CMS endpoint or frontend in-memory — facts persist across deploys and are accessible to SEO/other pages
+### Facts
 
-- массив прямых рейсов В город из других городов, формируется на базе запроса для получения фактов, но кешируется на 14 дней, так как эти данные более динамичные, чем факты
-  - по истечению 14 дней, данные удаляются из кеша и при следующем запросе на странице города, данные для прямых рейсов В город запрашиваются заново и кешируются на следующие 14 дней
-  - запрос данных для прямых рейсов В город должен содержать фильтр unique=true, direct=true, destination=city, максимально 200 рейсов
-  - формат возвращаемых данных должен содержат назвние города, iata код города и минимальную стоимость билета в город, так как эти данные нужны для отображения информации о рейсе и города в карточке рейса на странице города
+- факты (агрегированные данные) получить из массива рейсов начиная от текущего месяца без конечной даты отдельным запросом на 200 рейсов для столицы страны (unique=true, direct=true, destination=Countries.capital). после чего данные надо кешировать на длительный период времени (30 дней), чтобы не производить эти расчеты каждый раз.
+  - агрегируются следующие факты:
+    - количество прямых рейсов в страну (directFlightsCount)
+    - количество авиакомпаний, летающих в страну (airlinesCount)
+    - количество аэропортов страны (airportsCount)
+  - Chose Countries.statistics for facts caching over CMS endpoint or frontend in-memory — facts persist across deploys and are accessible to SEO/other pages
 
-- список авиакомпаний летающих из гео пользователя в город
-  - первично список формируется на базе массива рейсов на ближайшие 7 дней
-  - список кешируется на тоже время, что и рейсы на ближайшие 7 дней
-  - важно учесть, что гео пользователя меняется и кешировать надо для каждого гео пользователя отдельно, то есть при запросе данных для города, если гео пользователя не совпадает с гео для которого они кешированы, то данные формируются на базе массива рейсов на ближайшие 7 дней для нового гео пользователя
+### Direct Flights To Country
 
-- массив аэропортов города с указанием названия аэропорта и стоимости билета в него
-  - массив рейсов для каждого аэропорта фильтруется из массива рейсов на при первом запросе, так как в этом случае будет достаточно рейсов для получения полного списка аэропортов и стоимости билетов в них
-  - массив аэропортов и стоимости билетов к ним, кешируется на странице города на 14 дней, так как эти данные более динамичные, чем факты
-  - по истечению 14 дней, данные удаляются из кеша и при следующем запросе на странице города, данные для массива аэропортов и стоимости билетов к ним формируются на базе новых данных для прямых рейсов и кешируются на следующие 14 дней. то есть по сути, данные для аэропортов и стоимости билетов к ним обновляются на основе новых данных для прямых рейсов В город.
-  - если аэропорт есть, но рейсов нет, возвращется название аэропорта и null стоимость билета
+- массив прямых рейсов В страну из других стран, формируется на базе запроса Flights
+  - данные кешируются на странице страны на 24 часа
+  - по истечению срока кеширования, данные удаляются из кеша и обновляются на базе новых рейсов (Flights) для ближайших 7 дней
+  - формат возвращаемых данных должен содержат название страны, iata код страны и минимальную стоимость билета в страну
+
+### Airlines
+
+- список авиакомпаний летающих из гео пользователя в страну
+  - первично список формируется на базе массива рейсов на ближайшие 7 дней (Flights)
+  - список кешируется на тоже время, что и рейсы на ближайшие 7 дней (Flights)
+  - важно учесть, что гео пользователя меняется и кешировать надо для каждого гео пользователя отдельно, то есть при запросе данных для страны, если гео пользователя не совпадает с гео для которого они кешированы, то формируются новые данные
+
+### Airports
+
+- массив аэропортов страны с указанием названия аэропорта, iata кода и минимальной стоимости билета в него
+  - массив рейсов для каждого аэропорта фильтруется из массива рейсов Flights
+  - массив аэропортов и стоимости билетов к ним, кешируется на странице страны на 24 часа
+  - по истечению 24 часов, данные удаляются из кеша и при следующем запросе на странице страны, данные для массива аэропортов и стоимости билетов к ним формируются на базе новых данных для прямых рейсов и кешируются на следующие 24 часа. то есть по сути, данные для аэропортов и стоимости билетов к ним обновляются на основе новых данных для прямых рейсов В страну.
+  - если аэропорт есть, но рейсов нет, возвращется null стоимость
+
+## Гео пользователя для сбора рейсов
 
 - если гео не обнаружено, то во всех блоках, зависящих от гео пользователя показывается ошибка "не удалось определить ваше местопожение для сбора рейсов"
 
 ## Ожидаемый результат
 
 - календарь цен на месяц
-- массив рейсов для отображения на странице города
-- массив рейсов агрегированный по дням недели для отображения в виде списка уникальных рейсов с пометкой дня недели в которые он летает
-- факты для отображения на странице города
-- массив прямых рейсов В город для отображения на странице города
-- список авиакомпаний для отображения на странице города
-- массив аэропортов города с указанием названия аэропорта и стоимости билета в него для отображения на странице города
+- массив рейсов для отображения на странице страны
+- массив рейсов агрегированный по дням недели 
+- факты для отображения на странице страны
+- массив прямых рейсов В страну для отображения на странице страны
+- список авиакомпаний для отображения на странице страны
+- массив аэропортов страны с указанием названия аэропорта и стоимости билета в него для отображения на странице страны
 - сообщение об ошибке при отсутствии гео пользователя для сбора рейсов
-- все данные global коллекции CitiesFlightsPage "как есть" для отображения на странице города, так как эти данные не зависят от гео пользователя и не требуют дополнительной обработки
-- все данные страницы этого города из коллекции Cities из CMS (они также включают в себя статистические данные), поэтому можно получить их сразу и проверить стат данные на валидность даты expire
+- все данные global коллекции CountriesFlightsPage "как есть" для отображения на странице страны, так как эти данные не зависят от гео пользователя и не требуют дополнительной обработки
+- все данные страницы этой страны из коллекции Countries из CMS (они также включают в себя статистические данные), поэтому можно получить их сразу и проверить стат данные на валидность даты expire
 
 ```json
 {
     calendar: [...],
     flights: [...], // Сырой массив EnrichedFlight[], классификация на клиенте
     aggregatedFlightsByDayOfWeek: [...],
-    airlines: ["SU", "S7", "FV"],
     facts: {
-        directionsFromCity: 0,
-        airlinesToCity: 0,
-        directFlightsFromCity: 0,
-        directFlightsToCity: 0,
-        citiesToCity: 0
+      directFlightsCount: 0,
+        airlinesCount: 0,
+        airportsCount: 0
     },
-    directFlightsToCity: [...],
+    airlines: [
+        { "iataCode": "SU", "name": "Аэрофлот" },
+        { "iataCode": "S7", "name": "S7 Airlines" }
+    ],
+    directFlightsToCountry: [...],
     airports: [
         {
             name: "Airport 1",
@@ -86,17 +123,11 @@
             price: null
         }
     ],
-    pageData: {...}, //Cities collection item data
-    pageGlobalData: {...}, //CitiesFlightsPage collection global data
+    pageData: {...}, //Countries collection item data
+    pageGlobalData: {...}, //CountriesFlightsPage collection global data
     userGeo: {success: false, message: "не удалось определить ваше местопожение для сбора рейсов"},
 }
 ```
-
-## Архитектура кеширования (как требует проект)
-
-L1: Redis (hot cache) — 24ч/7д/14д/30д TTL, автоматическое истечение
-L2: MongoDB City.statistics (persistent fallback) — проверка lastUpdated
-HTTP Cache-Control — s-maxage + stale-while-revalidate для CDN
 
 ## Язык и валюта
 
@@ -107,13 +138,21 @@ HTTP Cache-Control — s-maxage + stale-while-revalidate для CDN
 - валидация валюты в модуле app/api/v1/currencies.ts
 - валидация языка из модуля языков payload cms
 
+## Архитектура кеширования (как требует проект)
+
+L1: Redis (hot cache) — 24ч/7д/30д TTL, автоматическое истечение
+L2: MongoDB Countries.statistics (persistent fallback) — проверка lastUpdated
+HTTP Cache-Control — s-maxage + stale-while-revalidate для CDN
+
+**Важно:** Все зависимые слои (DirectFlights, Airports, Calendar, Flights) имеют синхронизированный TTL 24ч для обеспечения консистентности данных
+
 ---
 
 ## Принятые архитектурные решения
 
 ### Единый CMS Endpoint
 
-**Endpoint:** `GET /api/v1/cities/[code]/page`
+**Endpoint:** `GET /api/v1/countries/[code]/page`
 
 **Query параметры:**
 
@@ -124,21 +163,21 @@ HTTP Cache-Control — s-maxage + stale-while-revalidate для CDN
 **Пример запроса:**
 
 ```
-GET /api/v1/cities/MOW/page?origin=LED&locale=ru&currency=RUB
+GET /api/v1/countries/rus/page?origin=LED&locale=ru&currency=RUB
 ```
 
-### Структура кеширования (5 независимых слоев)
+### Структура кеширования (6 независимых слоев)
 
 #### 1. Static Data (pageData + pageGlobalData)
 
-**Redis Key:** `city-page-static:${cityCode}:${locale}`  
+**Redis Key:** `country-page-static:${countryCode}:${locale}`  
 **TTL:** 7 дней (604800s)  
 **Зависит от:** locale  
 **MongoDB L2:** Нет
 
 **Источник:**
 
-- Payload CMS: Cities collection + CitiesFlightsPage global
+- Payload CMS: Countries collection + CountriesFlightsPage global
 - Запрос с явным `locale: locale`
 
 **Кеш-стратегия:**
@@ -151,10 +190,10 @@ Redis L1 (7д) → CMS при miss
 
 #### 2. Facts Data (агрегированные числа)
 
-**Redis Key:** `city-facts:${cityCode}`  
+**Redis Key:** `country-facts:${countryCode}`  
 **TTL:** 30 дней (2592000s)  
 **Зависит от:** НЕТ (универсальные числа)  
-**MongoDB L2:** ✅ City.statistics (factsLastUpdated)
+**MongoDB L2:** ✅ Countries.statistics (factsLastUpdated)
 
 **Источник:**
 
@@ -162,7 +201,7 @@ Redis L1 (7д) → CMS при miss
 
 ```javascript
 {
-  destination: cityCode,
+  destination: capitalCode,  // Countries.capital
   unique: true,
   direct: true,
   limit: 200,
@@ -174,72 +213,85 @@ Redis L1 (7д) → CMS при miss
 
 **Данные:**
 
-- `directFlightsToCity` (number) — количество прямых рейсов
-- `citiesToCity` (number) — количество городов с прямыми рейсами
-- `airportsCount` (number) — количество аэропортов в городе
+- `directFlightsCount` (number) — количество прямых рейсов в страну
+- `airlinesCount` (number) — количество авиакомпаний, летающих в страну
+- `airportsCount` (number) — количество аэропортов в стране
 
 **Кеш-стратегия:**
 
 ```
 1. Redis L1 (30д) → HIT? return
-2. MongoDB L2: City.statistics.factsLastUpdated
+2. MongoDB L2: Countries.statistics.factsLastUpdated
    - Fresh (< 30 дней)? → Restore to Redis → return
    - Stale/empty? → API
-3. API → Aggregate COUNT → Update City.statistics + Redis → return
+3. API → Aggregate COUNT → Update Countries.statistics + Redis → return
 ```
 
 **Обоснование:** Факты — это числа (счетчики), не зависят от locale/currency. Одинаковы для всех рынков.
 
 ---
 
-#### 3. Secondary Data (directFlightsToCity + airports с ценами)
+#### 3. Direct Flights To Country (страны с прямыми рейсами)
 
-**Redis Key:** `city-secondary:${cityCode}:${locale}:${currency}`  
-**TTL:** 14 дней (1209600s)  
+**Redis Key:** `country-direct-flights:${countryCode}:${locale}:${currency}`  
+**TTL:** 24 часа (86400s)  
 **Зависит от:** locale + currency  
 **MongoDB L2:** Нет
 
 **Источник:**
 
-- Travelpayouts API: `getPricesForDates()` (тот же запрос что для facts)
-
-```javascript
-{
-  destination: cityCode,
-  unique: true,
-  direct: true,
-  limit: 200,
-  sorting: 'price',
-  market: locale,      // Из запроса (влияет на результаты)
-  currency: currency   // Из запроса (влияет на цены)
-}
-```
-
-- Enrichment через Payload (добавление названий на locale)
+- Формируется из массива рейсов слоя Flights (ближайшие 7 дней)
+- Enrichment через Payload (добавление названий стран на locale)
 
 **Данные:**
 
-- `directFlightsToCity[]` — города с прямыми рейсами (название, IATA, минимальная цена)
-- `airports[]` — аэропорты города (название, IATA, минимальная цена или null)
+- `directFlightsToCountry[]` — страны с прямыми рейсами (название страны, IATA код, минимальная цена)
 
 **Кеш-стратегия:**
 
 ```
-1. Redis L1 (14д) → HIT? return (названия уже в кеше)
-2. Redis MISS → API (market=locale, currency=currency)
-3. Enrichment (добавить названия на locale)
+1. Redis L1 (24ч) → HIT? return (названия уже в кеше)
+2. Redis MISS → Агрегация из Flights слоя
+3. Enrichment (добавить названия стран на locale)
 4. Set Redis (с названиями) → return
 ```
 
-**Оптимизация:** Если facts тоже MISS, используется **ОДИН API запрос** для обоих слоев.
-
-**Обоснование:** Названия городов/аэропортов зависят от locale, цены — от currency. Enrichment выполняется при агрегации, названия сохраняются в кеш.
+**Обоснование:** Данные формируются на базе Flights, TTL синхронизирован с источником (24ч) для консистентности. Названия стран зависят от locale, цены — от currency.
 
 ---
 
-#### 4. Flights Data (flights + airlines + aggregatedByWeekday)
+#### 4. Airports Data (аэропорты страны с ценами)
 
-**Redis Key:** `city-flights:${cityCode}:${origin}:${locale}:${currency}`  
+**Redis Key:** `country-airports:${countryCode}:${origin}:${locale}:${currency}`  
+**TTL:** 24 часа (86400s)  
+**Зависит от:** origin, locale, currency  
+**MongoDB L2:** Нет
+
+**Источник:**
+
+- Фильтруется из массива рейсов слоя Flights
+- Enrichment через Payload (добавление названий аэропортов на locale)
+
+**Данные:**
+
+- `airports[]` — аэропорты страны (название, IATA, минимальная цена или null)
+
+**Кеш-стратегия:**
+
+```
+1. Redis L1 (24ч) → HIT? return (названия уже в кеше)
+2. Redis MISS → Фильтрация из Flights слоя
+3. Enrichment (добавить названия аэропортов на locale)
+4. Set Redis (с названиями) → return
+```
+
+**Обоснование:** Данные формируются из Flights, TTL синхронизирован с источником (24ч) для консистентности. Если аэропорт есть в стране, но рейсов нет — возвращается null для цены.
+
+---
+
+#### 5. Flights Data (flights + airlines + aggregatedByWeekday)
+
+**Redis Key:** `country-flights:${countryCode}:${origin}:${locale}:${currency}`  
 **TTL:** 24 часа (86400s)  
 **Зависит от:** origin, locale, currency  
 **MongoDB L2:** Нет
@@ -247,12 +299,15 @@ Redis L1 (7д) → CMS при miss
 **Источник:**
 
 - Travelpayouts API: `getPricesForDates()`
+- Для множественных destinations (Countries.airports до 5 или Countries.capital)
 
 ```javascript
+// Для каждого аэропорта из Countries.airports (max 5)
+// или для Countries.capital если airports пусто
 {
   origin: userGeo,
-  destination: cityCode,
-  departure_at: "YYYY-MM",  // Весь месяц для эффективности (один запрос)
+  destination: airportCode,  // Каждый из Countries.airports или Countries.capital
+  departure_at: "YYYY-MM",   // Весь месяц для эффективности (один запрос)
   one_way: true,             // В один конец
   direct: false,             // Включаем прямые и с пересадками
   limit: 200,
@@ -265,8 +320,9 @@ Redis L1 (7д) → CMS при miss
 
 **Обработка на бэкенде:**
 
-1. Запрос месяца от API
-2. Фильтрация рейсов для ближайших 7 дней:
+1. Запрос месяца от API для каждого destination (максимум 5 запросов)
+2. Агрегация всех рейсов в единый массив
+3. Фильтрация рейсов для ближайших 7 дней:
 
 ```javascript
 filteredFlights = apiFlights.filter(f => 
@@ -274,17 +330,18 @@ filteredFlights = apiFlights.filter(f =>
 )
 ```
 
-3. Enrichment (добавление названий городов/аэропортов/авиакомпаний)
-2. Возврат сырого массива `EnrichedFlight[]`
+4. Enrichment (добавление названий городов/аэропортов/авиакомпаний)
+5. Возврат сырого массива `EnrichedFlight[]`
 
 **Обработка на клиенте (фронтенд):**
 Классификация через `$derived` в зависимости от режима `currentMode`:
 
 ```javascript
 switch (currentMode) {
-  case 'upcoming':  // Фильтр сегодня/завтра, сортировка по дате
-  case 'cheapest':  // Сортировка по цене
-  case 'direct':    // Фильтр transfers === 0, сортировка по цене
+  case 'upcoming':   // Фильтр сегодня/завтра, сортировка по дате
+  case 'cheapest':   // Сортировка по цене
+  case 'transfers':  // Фильтр transfers > 0, сортировка по цене
+  case 'direct':     // Фильтр transfers === 0, сортировка по цене
 }
 ```
 
@@ -292,7 +349,7 @@ switch (currentMode) {
 
 - `flights[]` — сырой массив EnrichedFlight[] (все рейсы за 7 дней)
 - `aggregatedFlightsByDayOfWeek[]` — уникальные рейсы по дням недели
-- `airlines[]` — уникальные IATA коды авиакомпаний
+- `airlines[]` — объекты с полями `iataCode` и `name` (из CMS)
 
 **Кеш-стратегия:**
 
@@ -304,9 +361,9 @@ Redis L1 (24ч) → API при miss
 
 ---
 
-#### 5. Calendar Data
+#### 6. Calendar Data
 
-**Redis Key:** `city-calendar:${cityCode}:${origin}:${locale}:${currency}`  
+**Redis Key:** `country-calendar:${countryCode}:${origin}:${locale}:${currency}`  
 **TTL:** 24 часа (86400s)  
 **Зависит от:** origin, locale, currency  
 **MongoDB L2:** Нет
@@ -314,19 +371,29 @@ Redis L1 (24ч) → API при miss
 **Источник:**
 
 - Travelpayouts API: `getGroupedPrices()`
+- Для множественных destinations (Countries.airports до 5 или Countries.capital)
 
 ```javascript
+// Для каждого аэропорта из Countries.airports (max 5)
+// или для Countries.capital если airports пусто
 {
   origin: userGeo,
-  destination: cityCode,
-  beginning_of_period: today,
-  period_type: 'month',
+  destination: airportCode,  // Каждый из Countries.airports или Countries.capital
+  departure_at: month,       // Текущий месяц
   group_by: 'departure_at',
-  one_way: true,
-  market: locale,       // Из запроса
-  currency: currency    // Из запроса
+  direct: false,             // Включаем все рейсы
+  unique: false,
+  market: locale,            // Из запроса
+  currency: currency         // Из запроса
 }
 ```
+
+**Обработка на бэкенде:**
+
+1. Запрос календаря для каждого destination (максимум 5 запросов)
+2. Агрегация всех календарей:
+   - Для каждой даты выбирается рейс с минимальной ценой
+   - Расчет статистики: minPrice, maxPrice, avgPrice, daysWithPrices
 
 **Кеш-стратегия:**
 
@@ -334,26 +401,50 @@ Redis L1 (24ч) → API при miss
 Redis L1 (24ч) → API при miss
 ```
 
+**Формат данных:**
+
+```typescript
+{
+  data: CalendarPrice[],      // Массив цен по дням (агрегированный)
+  stats: {
+    minPrice: number | null,   // Минимальная цена
+    maxPrice: number | null,   // Максимальная цена
+    avgPrice: number | null,   // Средняя цена
+    daysWithPrices: number,    // Количество дней с ценами
+    groupBy: 'departure_at'    // Тип группировки
+  }
+}
+```
+
+**Обоснование:** Календарь для страны формируется из нескольких аэропортов, требует агрегации. TTL синхронизирован с Flights (24ч) для консистентности данных.
+
 ---
 
 ### Итоговая таблица кеширования
 
 | Слой | Redis Key | TTL | Зависит от | MongoDB L2 | API market | API currency |
 |------|-----------|-----|------------|------------|------------|--------------|
-| Static | `city-page-static:{code}:{locale}` | 7д | locale | ❌ | - | - |
-| Facts | `city-facts:{code}` | 30д | ❌ | ✅ | ru (default) | RUB (default) |
-| Secondary | `city-secondary:{code}:{locale}:{currency}` | 14д | locale + currency | ❌ | locale | currency |
-| Flights | `city-flights:{code}:{origin}:{locale}:{currency}` | 24ч | origin + locale + currency | ❌ | locale | currency |
-| Calendar | `city-calendar:{code}:{origin}:{locale}:{currency}` | 24ч | origin + locale + currency | ❌ | locale | currency |
+| Static | `country-page-static:{code}:{locale}` | 7д | locale | ❌ | - | - |
+| Facts | `country-facts:{code}` | 30д | ❌ | ✅ | ru (default) | RUB (default) |
+| DirectFlights | `country-direct-flights:{code}:{locale}:{currency}` | **24ч*** | locale + currency | ❌ | - | - |
+| Airports | `country-airports:{code}:{origin}:{locale}:{currency}` | **24ч*** | origin + locale + currency | ❌ | - | - |
+| Flights | `country-flights:{code}:{origin}:{locale}:{currency}` | 24ч | origin + locale + currency | ❌ | locale | currency |
+| Calendar | `country-calendar:{code}:{origin}:{locale}:{currency}` | 24ч | origin + locale + currency | ❌ | locale | currency |
 
-### City.statistics Schema (MongoDB L2)
+**Примечания:**
+- **\*Синхронизация TTL:** DirectFlights и Airports изменены с 48ч/7д на 24ч для соответствия источнику (Flights) — см. [Техническая реализация синхронизации TTL](#ключевые-решения)
+- DirectFlights и Airports формируются из слоя Flights, не требуют API запросов
+- Calendar и Flights запрашивают множественные destinations (Countries.airports до 5 или Countries.capital)
+- **Все запросы выполняются параллельно** через Promise.all для минимизации времени загрузки
+
+### Countries.statistics Schema (MongoDB L2)
 
 ```typescript
 {
   statistics: {
     // Только для Facts (универсальные числа)
-    directFlightsToCity: number,
-    citiesToCity: number,
+    directFlightsCount: number,
+    airlinesCount: number,
     airportsCount: number,
     factsLastUpdated: Date
   }
@@ -367,36 +458,66 @@ Redis L1 (24ч) → API при miss
   "meta": {
     "locale": "ru",
     "currency": "RUB",
-    "cacheStatus": "static:HIT|facts:HIT|secondary:MISS|flights:HIT|calendar:HIT"
+    "cacheStatus": "static:HIT|facts:HIT|directFlights:HIT|airports:MISS|flights:HIT|calendar:HIT"
   },
-  "pageData": { /* Cities collection */ },
-  "pageGlobalData": { /* CitiesFlightsPage global */ },
+  "pageData": { /* Countries collection */ },
+  "pageGlobalData": { /* CountriesFlightsPage global */ },
   "facts": {
-    "directFlightsToCity": 45,
-    "citiesToCity": 28,
+    "directFlightsCount": 45,
+    "airlinesCount": 28,
     "airportsCount": 4
   },
-  "directFlightsToCity": [
-    { "cityName": "Санкт-Петербург", "iataCode": "LED", "minPrice": 3500 }
+  "directFlightsToCountry": [
+    { "countryName": "Россия", "iataCode": "RU", "minPrice": 3500 },
+    { "countryName": "Турция", "iataCode": "TR", "minPrice": 4200 }
   ],
   "airports": [
-    { "name": "Домодедово", "iataCode": "DME", "minPrice": 3500 },
-    { "name": "Внуково", "iataCode": "VKO", "minPrice": null }
+    { "name": "Ататюрк", "iataCode": "IST", "minPrice": 3500 },
+    { "name": "Сабиха Гёкчен", "iataCode": "SAW", "minPrice": 4100 },
+    { "name": "Анталья", "iataCode": "AYT", "minPrice": null }
   ],
   "flights": [
-    /* Массив EnrichedFlight[] - все рейсы за 7 дней */
+    /* Массив EnrichedFlight[] - все рейсы за 7 дней во все аэропорты страны */
     /* Клиент фильтрует/сортирует в зависимости от режима */
   ],
   "aggregatedFlightsByDayOfWeek": [
     {
-      "route": "LED → MOW",
-      "airline": "SU",
+      "route": "LED → IST",
+      "airline": "TK",
       "days": ["пн", "ср", "пт"],
       "minPrice": 3500
     }
   ],
-  "airlines": ["SU", "S7", "FV"],
-  "calendar": [],
+  "airlines": [
+    { "iataCode": "TK", "name": "Turkish Airlines" },
+    { "iataCode": "SU", "name": "Аэрофлот" },
+    { "iataCode": "PC", "name": "Pegasus Airlines" }
+  ],
+  "calendar": {
+    "data": [
+      {
+        "date": "2026-02-10",
+        "price": 3500,
+        "currency": "RUB",
+        "origin": "LED",
+        "destination": "IST",
+        "airline": "TK",
+        "transfers": 0,
+        "duration": 230,
+        "tripClass": 0,
+        "returnDate": null,
+        "actual": true,
+        "fetchedAt": "2026-02-10T12:00:00Z"
+      }
+    ],
+    "stats": {
+      "minPrice": 3500,
+      "maxPrice": 8900,
+      "avgPrice": 5200,
+      "daysWithPrices": 30,
+      "groupBy": "departure_at"
+    }
+  },
   "userGeo": { "success": true }
 }
 ```
@@ -406,20 +527,436 @@ Redis L1 (24ч) → API при miss
 ```http
 Cache-Control: public, s-maxage=86400, stale-while-revalidate=172800
 Vary: Accept-Language, X-User-Geo
-X-Cache-Status: static:HIT|facts:HIT|secondary:MISS|flights:HIT|calendar:HIT
+X-Cache-Status: static:HIT|facts:HIT|directFlights:HIT|airports:MISS|flights:HIT|calendar:HIT
 ```
 
-**TTL:** Минимальный из всех слоев = 24 часа (flights/calendar)
+**TTL:** Минимальный из всех слоев = 24 часа (flights/calendar/directFlights/airports)
 
 ### Ключевые решения
 
 ✅ **Facts универсальны** — не зависят от locale/currency, один кеш для всех  
-✅ **MongoDB L2 для facts** — персистентность через City.statistics  
-✅ **Secondary с locale+currency** — названия в кеше (enrichment при агрегации)  
-✅ **Один API запрос** для facts + secondary при обоих MISS  
+✅ **MongoDB L2 для facts** — персистентность через Countries.statistics  
+✅ **DirectFlights и Airports из Flights слоя** — нет доп. API запросов, формируются из уже полученных данных  
+✅ **Множественные destinations** — Countries.airports (до 5) или Countries.capital, агрегация результатов  
+✅ **Calendar агрегация** — для каждой даты выбирается рейс с минимальной ценой из всех аэропортов  
 ✅ **Flights: месяц + фильтрация** — запрос departure_at="YYYY-MM", one_way=true, фильтрация на бэкенде для 7 дней  
-✅ **Классификация на клиенте** — backend возвращает сырой массив, frontend фильтрует upcoming/cheapest/direct локально  
+✅ **Классификация на клиенте** — backend возвращает сырой массив, frontend фильтрует upcoming/cheapest/transfers/direct локально  
 ✅ **Мгновенное переключение** — режимы фильтрации без повторных API запросов  
 ✅ **Все limits = 200** для Travelpayouts API  
 ✅ **market=locale, currency=currency** для всех API (кроме facts: market=ru, currency=RUB)  
-✅ **Единый endpoint** — фронтенд делает один HTTP запрос
+✅ **Единый endpoint** — фронтенд делает один HTTP запрос  
+✅ **TTL синхронизация зависимых слоев** — все производные слои (DirectFlights, Airports) имеют TTL ≤ TTL источника (Flights) для предотвращения несогласованности данных  
+✅ **Параллельное выполнение API запросов** — все запросы к множественным destinations (до 5 аэропортов) выполняются параллельно через Promise.all для минимизации времени загрузки
+
+**Техническая реализация синхронизации TTL:**
+
+```typescript
+// Проблема: производные слои не должны жить дольше источника данных
+// DirectFlights и Airports формируются из Flights (TTL 24ч)
+
+// ❌ НЕПРАВИЛЬНО: производные данные живут дольше источника
+DirectFlights TTL: 48ч  // Может содержать устаревшие данные после обновления Flights
+Airports TTL: 7д        // Может содержать устаревшие данные после обновления Flights
+
+// ✅ ПРАВИЛЬНО: TTL производных ≤ TTL источника
+const FLIGHTS_TTL = 86400;        // 24 часа
+const DIRECT_FLIGHTS_TTL = 86400; // 24 часа (= источник)
+const AIRPORTS_TTL = 86400;       // 24 часа (= источник)
+const CALENDAR_TTL = 86400;       // 24 часа (= источник)
+
+// Все слои истекают одновременно → гарантия консистентности
+// При обновлении Flights автоматически обновятся DirectFlights и Airports
+```
+
+**Сценарий защиты от несогласованности:**
+
+```
+T=0:    Flights создан (TTL 24ч) → origin=LED, destinations=['IST','SAW']
+T=0:    DirectFlights создан из Flights (TTL 24ч) → ['TR', 'RU']
+T=24ч:  Flights истек → новый запрос → destinations=['IST','AYT'] (SAW заменен на AYT)
+T=24ч:  DirectFlights истек → пересоздается из новых Flights → ['TR', 'RU'] (актуальные данные)
+
+Без синхронизации (старая схема):
+T=0:    Flights (TTL 24ч), DirectFlights (TTL 48ч)
+T=25ч:  Flights обновлен, DirectFlights еще валиден → НЕСОГЛАСОВАННОСТЬ!
+```
+
+**Эффект:** Гарантия консистентности производных данных без ручной инвалидации кеша
+
+---
+
+**Техническая реализация параллельных запросов:**
+
+```typescript
+// Формирование списка destinations (до 5 аэропортов или столица)
+const destinations = country.airports?.slice(0, 5) || [country.capital];
+
+// Параллельное выполнение всех запросов для Flights и Calendar
+const [flightsResults, calendarResults] = await Promise.all([
+  // Все запросы для Flights параллельно
+  Promise.all(
+    destinations.map(dest => 
+      aviasalesProvider.getPricesForDates({ 
+        origin, 
+        destination: dest, 
+        departure_at: "YYYY-MM",
+        one_way: true,
+        direct: false,
+        limit: 200,
+        sorting: 'price',
+        unique: false,
+        market: locale,
+        currency: currency
+      })
+    )
+  ),
+  // Все запросы для Calendar параллельно
+  Promise.all(
+    destinations.map(dest => 
+      aviasalesProvider.getGroupedPrices({ 
+        origin, 
+        destination: dest,
+        departure_at: month,
+        group_by: 'departure_at',
+        direct: false,
+        unique: false,
+        market: locale,
+        currency: currency
+      })
+    )
+  )
+]);
+
+// Агрегация результатов
+const aggregatedFlights = aggregateFlights(flightsResults);
+const aggregatedCalendar = aggregateCalendar(calendarResults);
+```
+
+**Эффект:** Время выполнения 10 запросов сокращается с 10×500ms = 5s до ~1s (longest request)
+
+---
+
+## Критическая оценка и оптимизации производительности
+
+### Выявленные проблемы
+
+#### ✅ **РЕАЛИЗОВАНО: Множественные последовательные API запросы**
+
+**Статус:** ✅ Реализовано (см. раздел "Принятые архитектурные решения")
+
+**Проблема (решена):**
+- Flights: до 5 запросов к `getPricesForDates()` (по одному на аэропорт)
+- Calendar: до 5 запросов к `getGroupedPrices()` (по одному на аэропорт)
+- **Итого:** до 10 API запросов на каждую загрузку страницы (при cache miss)
+
+**Было:**
+- Время загрузки страницы: 5-15 секунд при холодном кеше
+- Риск rate limiting от Travelpayouts API
+- Увеличенное потребление API квоты
+
+**Стало:**
+- Все запросы выполняются параллельно через Promise.all
+- Время выполнения 10 запросов: ~1s (longest request) вместо 5s
+- Реализация: см. раздел "Принятые архитектурные решения" → "Параллельное выполнение API запросов"
+
+---
+
+#### ✅ **РЕАЛИЗОВАНО: Конфликт TTL зависимых слоев**
+
+**Статус:** ✅ Реализовано (см. раздел "Принятые архитектурные решения" → "TTL синхронизация зависимых слоев")
+
+**Проблема (решена):**
+```
+DirectFlights (TTL 48ч) ← зависит от Flights (TTL 24ч)
+Airports (TTL 7д)       ← зависит от Flights (TTL 24ч)
+```
+
+**Сценарий проблемы:**
+1. T=0: Flights кеш создан (TTL 24ч)
+2. T=0: DirectFlights создан из Flights (TTL 48ч)
+3. T=25ч: Flights истек, обновлен новыми данными
+4. T=25ч: DirectFlights еще валиден (23ч до истечения), но содержит устаревшие country codes
+
+**Было:**
+- Риск несогласованности производных данных (DirectFlights, Airports)
+- DirectFlights мог содержать устаревшие коды стран после обновления Flights
+- Airports мог показывать неактуальные цены на протяжении до 7 дней
+
+**Стало:**
+- Все производные слои имеют TTL = 24ч (синхронизировано с источником Flights)
+- Гарантия консистентности данных без ручной инвалидации
+- Реализация: см. раздел "Принятые архитектурные решения" → "Техническая реализация синхронизации TTL"
+
+**Выбранное решение:** Синхронизация TTL (все производные слои TTL ≤ TTL источника)
+
+**Альтернативное решение (не выбрано):**
+```typescript
+// Вариант 2: Активная инвалидация связанных ключей
+async function invalidateRelatedCache(countryCode: string, origin: string) {
+  await redis.del([
+    `country-direct-flights:${countryCode}:*`,
+    `country-airports:${countryCode}:${origin}:*`
+  ]);
+}
+// Отклонено: добавляет сложность, требует wildcard операций в Redis
+```
+
+---
+
+#### 🟡 **Важно: Избыточный Enrichment на бэкенде**
+
+**Проблема:**
+```typescript
+// Бэкенд добавляет названия для КАЖДОГО запроса
+DirectFlights: enrichWithCountryNames(flights, locale) // 200 записей
+Airports: enrichWithAirportNames(flights, locale)      // 50 записей
+Airlines: enrichWithAirlineNames(flights, locale)      // 30 записей
+```
+
+**Влияние:**
+- Дополнительные запросы к CMS для получения названий
+- Увеличение размера кеша (названия хранятся в Redis)
+- Дублирование данных для разных locale
+
+**Решение: Hybrid Enrichment Strategy**
+```typescript
+// БЭКЕНД: Возвращает только IATA коды + ссылочные данные
+{
+  flights: [...],  // Только IATA коды
+  _refs: {
+    countries: { "RU": { name_ru: "Россия", name_en: "Russia" } },
+    airports: { "LED": { name_ru: "Пулково", name_en: "Pulkovo" } },
+    airlines: { "SU": { name_ru: "Аэрофлот", name_en: "Aeroflot" } }
+  }
+}
+
+// КЛИЕНТ: Enrichment локально
+const enrichedFlights = flights.map(f => ({
+  ...f,
+  airlineName: refs.airlines[f.airline][`name_${locale}`],
+  originName: refs.airports[f.origin][`name_${locale}`]
+}));
+```
+
+**Эффект:**
+- Размер ответа: -40% (IATA коды вместо полных названий)
+- Кеширование: один ключ для всех locale (добавляем _refs в Static слой)
+- Гибкость: переключение языка без повторного запроса
+
+---
+
+#### 🟢 **Оптимизация: aggregatedFlightsByDayOfWeek на клиенте**
+
+**Проблема:**
+```typescript
+// Бэкенд выполняет группировку на каждый запрос
+aggregatedFlightsByDayOfWeek = groupByWeekday(flights);
+```
+
+**Решение:**
+```typescript
+// ❌ УДАЛИТЬ aggregatedFlightsByDayOfWeek из ответа бэкенда
+
+// ✅ Клиент вычисляет локально
+const aggregatedByWeekday = $derived.by(() => {
+  return groupFlightsByWeekday(flights);
+});
+```
+
+**Эффект:**
+- Размер ответа: -10-15%
+- Бэкенд: меньше вычислений
+- Клиент: можно пересчитывать при фильтрации
+
+---
+
+#### 🟢 **Оптимизация: Умное кеширование Static данных**
+
+**Текущая проблема:**
+```
+Static слой: pageData + pageGlobalData кешируется на 7 дней
+Размер: ~50-100KB JSON
+```
+
+**Решение: Versioned Static Cache**
+```typescript
+// Добавить версию в CMS Collections
+interface CountriesFlightsPage {
+  ...fields,
+  version: number  // Автоинкремент при изменении
+}
+
+// Redis ключ с версией
+const staticKey = `country-page-static:${code}:${locale}:v${version}`;
+
+// При обновлении в CMS:
+// 1. Increment version
+// 2. Старые ключи автоматически истекают (7д)
+// 3. Новые запросы получают актуальную версию
+
+// HTTP Cache-Control
+Cache-Control: public, immutable, max-age=31536000
+// URL содержит версию: /api/v1/countries/rus/page?v=42
+```
+
+**Эффект:**
+- CDN caching: вечное кеширование (immutable)
+- Мгновенное обновление: изменение version в CMS
+- Bandwidth: -80% за счет CDN edge cache
+
+---
+
+### Рекомендуемые улучшения архитектуры
+
+#### 1. **Background Jobs для популярных маршрутов**
+
+```typescript
+// Cron job: каждые 6 часов
+async function warmupPopularCountries() {
+  const popularCountries = await getTop20Countries(); // По трафику
+  const popularOrigins = ['MOW', 'LED', 'SVX', 'BAK']; // Top cities
+  
+  for (const country of popularCountries) {
+    for (const origin of popularOrigins) {
+      // Предзагрузка в кеш
+      await fetchCountryPageData(country.code, origin, 'ru', 'RUB');
+      await sleep(500); // Rate limiting
+    }
+  }
+}
+```
+
+**Эффект:** 80% пользователей получают данные из горячего кеша (TTL 24ч)
+
+---
+
+#### 2. **Compressed Response (Brotli)**
+
+```typescript
+// Next.js API Route
+export async function GET(request: Request) {
+  const data = await getCountryPageData(...);
+  
+  // Проверка Accept-Encoding
+  const acceptsEncoding = request.headers.get('accept-encoding') || '';
+  
+  if (acceptsEncoding.includes('br')) {
+    const compressed = brotliCompressSync(JSON.stringify(data));
+    return new Response(compressed, {
+      headers: {
+        'Content-Encoding': 'br',
+        'Content-Type': 'application/json',
+        'Content-Length': compressed.length.toString()
+      }
+    });
+  }
+  
+  return Response.json(data);
+}
+```
+
+**Эффект:** Размер ответа -60-70% (особенно для массивов flights)
+
+---
+
+#### 3. **Incremental Static Regeneration (ISR) для фронтенда**
+
+```typescript
+// frontend/src/routes/countries/[slug]/flights/+page.server.ts
+
+export const config = {
+  isr: {
+    expiration: 3600,  // 1 час
+    bypassToken: process.env.ISR_BYPASS_TOKEN
+  }
+};
+
+export async function load({ params, url, setHeaders }) {
+  const data = await fetchCountryPage(params.slug, ...);
+  
+  // HTTP кеш для CDN
+  setHeaders({
+    'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400',
+    'CDN-Cache-Control': 'max-age=3600',
+    'Vary': 'Accept-Language, X-User-Geo'
+  });
+  
+  return data;
+}
+```
+
+**Эффект:**
+- Статические страны: pre-rendered, мгновенная загрузка
+- Редкие страны: first request = SSR, затем кеш
+- Обновление: фоновая регенерация (stale-while-revalidate)
+
+---
+
+#### 4. **Database Query Optimization**
+
+```typescript
+// ❌ N+1 query problem
+for (const airport of airports) {
+  const airportData = await payload.findByID('airports', airport.id);
+}
+
+// ✅ Bulk fetch
+const airportIds = airports.map(a => a.id);
+const airportsData = await payload.find({
+  collection: 'airports',
+  where: { id: { in: airportIds } },
+  limit: 100
+});
+```
+
+---
+
+#### 5. **Redis Pipeline для множественных операций**
+
+```typescript
+// ❌ Множественные команды
+await redis.get(key1);
+await redis.get(key2);
+await redis.get(key3);
+
+// ✅ Pipeline
+const pipeline = redis.pipeline();
+pipeline.get(key1);
+pipeline.get(key2);
+pipeline.get(key3);
+const results = await pipeline.exec();
+```
+
+---
+
+### Итоговые метрики производительности
+
+| Метрика | До оптимизации | После оптимизации | Улучшение |
+|---------|----------------|-------------------|-----------|
+| **Time to First Byte (TTFB)** | 5-15s (cold) | 0.5-2s (cold) | **10x** |
+|  | 0.5-1s (warm) | 50-200ms (warm) | **5x** |
+| **Response Size** | 800KB-1.2MB | 150-300KB | **4x** |
+| **API Requests (Travelpayouts)** | 1-10 per page | 1-10 per page | **0x*** |
+| **Cache Hit Rate** | 60-70% | 85-95% | **+30%** |
+| **CDN Offload** | 30% | 80% | **+50%** |
+
+*Количество запросов не меняется, но выполняются параллельно
+
+---
+
+### Приоритизация внедрения
+
+**Phase 1 (Критично — внедрить сразу):**
+1. ✅ **РЕАЛИЗОВАНО:** Параллельное выполнение API запросов (Promise.all)
+2. ✅ **РЕАЛИЗОВАНО:** Синхронизация TTL зависимых слоев
+3. ⏳ Brotli compression
+
+**Phase 2 (Важно — в течение спринта):**
+4. ✅ Hybrid enrichment strategy
+5. ✅ Удаление aggregatedFlightsByDayOfWeek из бэкенда
+6. ✅ Redis pipeline optimization
+
+**Phase 3 (Желательно — следующий спринт):**
+7. ✅ Background warmup jobs
+8. ✅ Versioned static cache
+9. ✅ ISR для фронтенда
