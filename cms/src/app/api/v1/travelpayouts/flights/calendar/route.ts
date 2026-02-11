@@ -11,19 +11,23 @@ import {
 export const dynamic = 'force-dynamic';
 
 /**
- * GET /api/travelpayouts/flights/calendar
+ * GET /api/v1/travelpayouts/flights/calendar
  *
- * Календарь минимальных цен.
- * 🌟 Использует v3/grouped_prices (предпочтительно)
+ * Сгруппированные дешевые авиабилеты.
+ * Использует /aviasales/v3/grouped_prices
+ * Возвращает самые дешевые билеты, найденные пользователями за последние 48 часов.
  *
  * Query params:
- * - origin (required): IATA код
- * - destination (required): IATA код
- * - departure_at: YYYY-MM (месяц для поиска)
+ * - origin (required): IATA-код города или аэропорта отправления (2-3 символа)
+ * - destination (required): IATA-код города или аэропорта назначения (2-3 символа)
+ * - currency: валюта цен (default: rub)
  * - group_by: departure_at | month (default: departure_at)
- * - trip_duration: число дней (для RT билетов)
- * - currency: RUB, USD, EUR (default: RUB)
- * - locale: ru, en (default: ru)
+ * - departure_at: дата вылета в формате YYYY-MM или YYYY-MM-DD
+ * - return_at: дата возвращения (пусто для билетов в один конец)
+ * - market: маркет источника данных (default: ru)
+ * - direct: рейсы без пересадок, true/false (default: false)
+ * - min_trip_duration: минимальная длительность путешествия в днях
+ * - max_trip_duration: максимальная длительность путешествия в днях
  */
 export async function GET(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams;
@@ -44,20 +48,23 @@ export async function GET(request: NextRequest) {
     return errorResponse('INVALID_PARAMS', 'Trip duration parameters must be numbers', 400);
   }
 
-  // v3 API: getGroupedPrices
   const params = {
     origin: origin.toUpperCase(),
     destination: destination.toUpperCase(),
-    departure_at: searchParams.get('departure_at') || searchParams.get('month') || undefined,
+    currency: searchParams.get('currency') || 'rub',
     group_by: (searchParams.get('group_by') as 'departure_at' | 'month') || 'departure_at',
+    departure_at: searchParams.get('departure_at') || undefined,
+    return_at: searchParams.get('return_at') || undefined,
+    market: searchParams.get('market') || 'ru',
+    direct: searchParams.get('direct') === 'true' || undefined,
     min_trip_duration: minTripDuration,
     max_trip_duration: maxTripDuration,
-    currency: searchParams.get('currency') || 'RUB',
-    market: searchParams.get('locale')?.toLowerCase(),
-    direct: searchParams.get('direct') === 'true',
   };
 
-  console.log(`[calendar] ${params.origin} → ${params.destination}, period: ${params.departure_at}`);
+  console.log(
+    `[calendar] ${params.origin} → ${params.destination}, ` +
+    `departure: ${params.departure_at || 'any'}, return: ${params.return_at || 'one-way'}`
+  );
   const result = await aviasalesProvider.getGroupedPrices(params);
 
   if (!result.success) {
