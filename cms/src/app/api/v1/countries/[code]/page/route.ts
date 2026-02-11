@@ -7,7 +7,6 @@ import { aviasalesProvider } from '@/integrations/travelpayouts/providers/aviasa
 import { enrichFlights } from '@/integrations/travelpayouts/enrichment';
 import { cacheManager } from '@/integrations/travelpayouts/core/cache-manager';
 import { errorResponse, HTTP_CACHE_TTL } from '../../../travelpayouts/utils';
-import { compressResponse } from '../../../travelpayouts/compression';
 import { getValidCurrencies, isValidCurrency } from '../../../currencies';
 import {
 	aggregateFacts,
@@ -518,7 +517,7 @@ export async function GET(request: NextRequest, context: CountryPageContext) {
 			_refs,
 		};
 
-		return compressResponse(response, {
+		return NextResponse.json(response, {
 			headers: {
 				'Cache-Control': `public, s-maxage=${CACHE_TTL.FLIGHTS}, stale-while-revalidate=${CACHE_TTL.FLIGHTS * 2}`,
 				'Vary': 'Accept-Language, X-User-Geo',

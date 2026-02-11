@@ -174,7 +174,7 @@
 			</div>
 		{/if}
 
-		<!-- Origin-dependent blocks - show only if user geo detected -->
+		<!-- Календарь рейсов -->
 		<Sections.TicketsCalendar
 			sectionId="price-calendar"
 			origin={data.userGeo?.origin || data.meta?.origin || ''}
@@ -184,7 +184,8 @@
 			title={cityName ? `Цены на авиабилеты в ${cityName}` : 'Цены на авиабилеты'}
 			flightsData={calendarData}
 		/>
-		<Sections.TicketsToDirection
+		<!-- Рейсы в город -->
+		<Sections.FlightsTickets
 			sectionId="flight-tickets"
 			title={cityName ? `Билеты на самолет в ${cityName}` : 'Билеты на самолет'}
 			{city}
@@ -197,16 +198,16 @@
 			filters={{ mode: 'upcoming' }}
 			flightsData={allFlights()}
 		/>
+		<!--  -->
 		<Sections.FlightsSchedule
 			sectionId="flight-schedule"
 			title={`Расписание самолётов в ${cityName} на сегодня и завтра`}
 			subtitle={`Здесь представлено актуальное расписание рейсов в ${cityName} на сегодня и завтра. Вы также можете выбрать любую другую дату, чтобы заранее спланировать поездку.`}
 		/>
 
-		<!-- Always-visible blocks (not dependent on origin) -->
 		<CondensedSectionGrid>
-			<!-- City Stats Grid -->
-			<Sections.StatsGrid
+			<!-- Факты о городе -->
+			<Sections.Facts
 				sectionId="facts"
 				title={`Дешевые авиабилеты в ${cityName}`}
 				items={[
@@ -228,13 +229,13 @@
 				]}
 			/>
 
-			<!-- Direct flights to the city -->
+			<!-- Прямые рейсы в город -->
 			<Sections.CitiesList
 				title={`Прямые рейсы в ${cityName} летают <span class="text-accent-blue">из ${directRoutes.length} городов</span>`}
 				cities={directRoutes}
 			/>
 
-			<!-- List of airlines flying to the city -->
+			<!-- Список авиакомпаний летающих в город -->
 			<Sections.AirlinesList
 				sectionId="airlines"
 				title={`В ${cityName} летает <span class="text-accent-blue">${airlines.length} авиакомпаний</span>`}

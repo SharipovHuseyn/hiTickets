@@ -550,7 +550,6 @@ X-Cache-Status: static:HIT|facts:HIT|directFlights:HIT|airports:MISS|flights:HIT
 ✅ **Параллельное выполнение API запросов** — все запросы к множественным destinations (до 5 аэропортов) выполняются параллельно через Promise.all для минимизации времени загрузки  
 ✅ **Hybrid Enrichment Strategy** — бэкенд возвращает только IATA коды + справочные данные (_refs на текущем locale), enrichment выполняется на клиенте для минимизации размера ответа  
 ✅ **Клиентская агрегация по дням недели** — бэкенд возвращает сырой массив flights[], агрегация по дням недели (aggregatedFlightsByDayOfWeek) вычисляется на клиенте через $derived для уменьшения размера ответа и возможности пересчета при фильтрации  
-✅ **Brotli Compression** — сжатие JSON ответов через brotliCompressSync с уровнем 4 для баланса скорости/размера, автоматическая распаковка браузером без конфигурации на frontend  
 ✅ **Database Bulk Fetch** — предотвращение N+1 запросов через единичный WHERE IN query вместо циклических findByID, используется универсальный паттерн bulkFetch<T>()  
 ✅ **Redis Pipeline** — группировка множественных GET/SET операций в один roundtrip через ioredis pipeline(), сокращение сетевых обращений от 12 до 2
 
@@ -844,105 +843,6 @@ const aggregatedCalendar = aggregateCalendar(calendarResults);
 ```
 
 **Эффект:** Время выполнения 10 запросов сокращается с 10×500ms = 5s до ~1s (longest request)
-
----
-
-**Техническая реализация Brotli Compression:**
-
-```typescript
-// Проблема: JSON ответы 480KB-720KB содержат повторяющиеся структуры
-// flights[], airports[], airlines[] имеют идентичные ключи для каждого элемента
-
-// ❌ НЕПРАВИЛЬНО: отправка несжатого JSON
-export async function GET(request: Request) {
-  const data = await getCountryPageData(...);
-  return Response.json(data);  // 720KB → длительная передача по сети
-}
-// Проблема: медленная загрузка на медленных соединениях (3G: ~6s для 720KB)
-
-// ✅ ПРАВИЛЬНО: Brotli сжатие на бэкенде
-import { brotliCompressSync } from 'node:zlib';
-
-export async function GET(request: Request) {
-  const data = await getCountryPageData(...);
-  const json = JSON.stringify(data);
-  
-  // Проверка поддержки Brotli в браузере
-  const acceptEncoding = request.headers.get('accept-encoding') || '';
-  
-  if (acceptEncoding.includes('br')) {
-    // Уровень 4: оптимальный баланс скорость/размер
-    // Уровни 1-3: быстрее, но меньше сжатие
-    // Уровни 5-11: медленнее, но больше сжатие
-    const compressed = brotliCompressSync(Buffer.from(json), {
-      params: {
-        [constants.BROTLI_PARAM_QUALITY]: 4,  // Рекомендуемый уровень для API
-        [constants.BROTLI_PARAM_MODE]: constants.BROTLI_MODE_TEXT  // JSON = текст
-      }
-    });
-    
-    return new Response(compressed, {
-      status: 200,
-      headers: {
-        'Content-Encoding': 'br',
-        'Content-Type': 'application/json; charset=utf-8',
-        'Content-Length': compressed.length.toString(),
-        'Cache-Control': 'public, s-maxage=86400, stale-while-revalidate=172800',
-        'Vary': 'Accept-Encoding, Accept-Language, X-User-Geo'
-      }
-    });
-  }
-  
-  // Fallback для старых браузеров (очень редко)
-  return new Response(json, {
-    status: 200,
-    headers: {
-      'Content-Type': 'application/json; charset=utf-8',
-      'Cache-Control': 'public, s-maxage=86400, stale-while-revalidate=172800'
-    }
-  });
-}
-```
-
-**Инструкция для frontend:**
-
-```typescript
-// Frontend: НИКАКИХ изменений не требуется!
-// Браузер автоматически:
-// 1. Отправляет Accept-Encoding: br, gzip, deflate в запросе
-// 2. Получает Content-Encoding: br в ответе
-// 3. Автоматически распаковывает Brotli → JSON
-// 4. fetch() возвращает уже распакованные данные
-
-// Использование как обычно:
-const response = await fetch('/api/v1/countries/rus/page?origin=LED&locale=ru&currency=RUB');
-const data = await response.json();  // Уже распаковано браузером!
-
-// Проверка сжатия в DevTools:
-// Network tab → Response Headers → Content-Encoding: br
-// Size column показывает: "150 KB / 720 KB" (передано / распаковано)
-```
-
-**Поддержка браузерами:**
-
-```
-Chrome 50+        ✅ (2016)
-Firefox 44+       ✅ (2016)
-Safari 11+        ✅ (2017)
-Edge 15+          ✅ (2017)
-Opera 38+         ✅ (2016)
-
-Покрытие: 98% пользователей (caniuse.com)
-Fallback: автоматический (браузер просто не отправит 'br' в Accept-Encoding)
-```
-
-**Эффект:**
-
-- Размер передачи: 720KB → 150-220KB (60-70% сжатие)
-- Скорость загрузки на 3G: 6s → 1.5s (4x улучшение)
-- CDN bandwidth: -70% для всех API endpoints
-- Уровень 4: сжатие за ~50ms (не блокирует ответ)
-- Кеширование: CDN кеширует сжатую версию
 
 ---
 
@@ -1357,47 +1257,6 @@ aggregatedFlightsByDayOfWeek = groupByWeekday(flights);
 
 ---
 
-#### ✅ **РЕАЛИЗОВАНО: Brotli Compression**
-
-**Статус:** ✅ Реализовано (см. раздел "Принятые архитектурные решения" → "Brotli Compression")
-
-**Проблема (решена):**
-
-```typescript
-// JSON ответы содержат повторяющиеся структуры
-flights: [{ origin, destination, price, ... }, ...200 раз]
-airports: [{ iataCode, name, ... }, ...50 раз]
-// Размер без сжатия: 480-720KB
-```
-
-**Было:**
-
-- Размер ответа: 480-720KB несжатого JSON
-- Время загрузки на 3G: 6-8 секунд
-- CDN bandwidth стоимость: высокая
-- Медленная загрузка на мобильных устройствах
-
-**Стало:**
-
-- Brotli сжатие с уровнем 4 через brotliCompressSync
-- Размер ответа: 150-220KB (60-70% сжатие)
-- Время загрузки на 3G: 1.5-2s (4x улучшение)
-- Автоматическая распаковка браузером (98% поддержка)
-- Нулевая конфигурация на frontend — браузер обрабатывает автоматически
-- CDN кеширует сжатую версию
-- Реализация: см. раздел "Принятые архитектурные решения" → "Техническая реализация Brotli Compression"
-
-**Выбранное решение:** Brotli level 4 для баланса скорости/размера
-
-**Альтернативное решение (не выбрано):**
-
-```typescript
-// Вариант 2: Gzip compression
-// Отклонено: Brotli дает на 15-20% лучшее сжатие для JSON при той же скорости
-```
-
----
-
 #### ✅ **РЕАЛИЗОВАНО: Database Query Optimization (Bulk Fetch)**
 
 **Статус:** ✅ Реализовано (см. раздел "Принятые архитектурные решения" → "Database Bulk Fetch")
@@ -1548,36 +1407,7 @@ async function warmupPopularCountries() {
 
 ---
 
-#### 2. **Compressed Response (Brotli)**
-
-```typescript
-// Next.js API Route
-export async function GET(request: Request) {
-  const data = await getCountryPageData(...);
-  
-  // Проверка Accept-Encoding
-  const acceptsEncoding = request.headers.get('accept-encoding') || '';
-  
-  if (acceptsEncoding.includes('br')) {
-    const compressed = brotliCompressSync(JSON.stringify(data));
-    return new Response(compressed, {
-      headers: {
-        'Content-Encoding': 'br',
-        'Content-Type': 'application/json',
-        'Content-Length': compressed.length.toString()
-      }
-    });
-  }
-  
-  return Response.json(data);
-}
-```
-
-**Эффект:** Размер ответа -60-70% (особенно для массивов flights)
-
----
-
-#### 3. **Incremental Static Regeneration (ISR) для фронтенда**
+#### 2. **Incremental Static Regeneration (ISR) для фронтенда**
 
 ```typescript
 // frontend/src/routes/countries/[slug]/flights/+page.server.ts
@@ -1669,7 +1499,6 @@ const results = await pipeline.exec();
 
 1. ✅ **РЕАЛИЗОВАНО:** Параллельное выполнение API запросов (Promise.all)
 2. ✅ **РЕАЛИЗОВАНО:** Синхронизация TTL зависимых слоев
-3. ✅ **РЕАЛИЗОВАНО:** Brotli compression (уровень 4, автоматическая распаковка в браузере)
 
 **Phase 2 (Важно — в течение спринта):**
 4. ✅ **РЕАЛИЗОВАНО:** Hybrid enrichment strategy
