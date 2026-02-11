@@ -547,7 +547,115 @@ X-Cache-Status: static:HIT|facts:HIT|directFlights:HIT|airports:MISS|flights:HIT
 ✅ **Единый endpoint** — фронтенд делает один HTTP запрос  
 ✅ **TTL синхронизация зависимых слоев** — все производные слои (DirectFlights, Airports) имеют TTL ≤ TTL источника (Flights) для предотвращения несогласованности данных  
 ✅ **Параллельное выполнение API запросов** — все запросы к множественным destinations (до 5 аэропортов) выполняются параллельно через Promise.all для минимизации времени загрузки  
-✅ **Hybrid Enrichment Strategy** — бэкенд возвращает только IATA коды + справочные данные (_refs), enrichment выполняется на клиенте для минимизации размера ответа и поддержки переключения языка без повторных запросов
+✅ **Hybrid Enrichment Strategy** — бэкенд возвращает только IATA коды + справочные данные (_refs), enrichment выполняется на клиенте для минимизации размера ответа и поддержки переключения языка без повторных запросов  
+✅ **Клиентская агрегация по дням недели** — бэкенд возвращает сырой массив flights[], агрегация по дням недели (aggregatedFlightsByDayOfWeek) вычисляется на клиенте через $derived для уменьшения размера ответа и возможности пересчета при фильтрации
+
+**Техническая реализация клиентской агрегации по дням недели:**
+
+```typescript
+// Проблема: бэкенд выполняет группировку для каждого запроса и увеличивает размер ответа
+// aggregatedFlightsByDayOfWeek добавляет 10-15% к размеру JSON
+
+// ❌ НЕПРАВИЛЬНО: бэкенд возвращает готовую агрегацию
+interface CountryPageResponse {
+  flights: EnrichedFlight[];               // Сырые данные
+  aggregatedFlightsByDayOfWeek: AggregatedFlight[];  // Дублирование логики
+  // Проблема: данные дублируются, размер ответа увеличивается
+  // Невозможность пересчета при изменении фильтров на клиенте
+}
+
+// ✅ ПРАВИЛЬНО: бэкенд возвращает только сырые данные
+interface CountryPageResponse {
+  flights: EnrichedFlight[];  // Только сырой массив
+  // aggregatedFlightsByDayOfWeek удален из ответа
+}
+
+// Клиент: агрегация через $derived (Svelte 5 runes)
+const aggregatedFlightsByDayOfWeek = $derived.by(() => {
+  // Группировка рейсов по уникальным комбинациям:
+  // origin + destination + departureTime + airline
+  const grouped = new Map<string, {
+    route: string;
+    airline: string;
+    departureTime: string;
+    arrivalTime: string;
+    days: string[];       // ['пн', 'ср', 'пт']
+    minPrice: number;
+  }>();
+
+  flights.forEach(flight => {
+    const key = `${flight.origin}-${flight.destination}-${flight.departureTime}-${flight.airline}`;
+    const dayOfWeek = getDayOfWeek(flight.departureAt, locale);  // 'пн', 'вт', ...
+    
+    const existing = grouped.get(key);
+    if (existing) {
+      // Добавить день недели, если еще нет
+      if (!existing.days.includes(dayOfWeek)) {
+        existing.days.push(dayOfWeek);
+      }
+      // Обновить минимальную цену
+      existing.minPrice = Math.min(existing.minPrice, flight.price);
+    } else {
+      grouped.set(key, {
+        route: `${flight.originName} → ${flight.destinationName}`,
+        airline: flight.airlineCode,
+        departureTime: flight.departureTime,
+        arrivalTime: flight.arrivalTime,
+        days: [dayOfWeek],
+        minPrice: flight.price
+      });
+    }
+  });
+
+  return Array.from(grouped.values())
+    .sort((a, b) => a.minPrice - b.minPrice);  // Сортировка по цене
+});
+
+// Использование в компоненте
+{#each aggregatedFlightsByDayOfWeek as flight}
+  <div class="flight-card">
+    <span>{flight.route}</span>
+    <span>{flight.days.join(', ')}</span>
+    <span>{flight.minPrice} {currency}</span>
+  </div>
+{/each}
+```
+
+**Преимущества клиентской агрегации:**
+
+```typescript
+// 1. Реактивность при фильтрации
+const filteredFlights = $derived.by(() => {
+  switch (currentMode) {
+    case 'direct':
+      return flights.filter(f => f.transfers === 0);
+    case 'cheapest':
+      return flights.sort((a, b) => a.price - b.price);
+    default:
+      return flights;
+  }
+});
+
+// aggregatedFlightsByDayOfWeek автоматически пересчитывается
+// при изменении filteredFlights благодаря $derived
+const aggregatedFlightsByDayOfWeek = $derived.by(() => {
+  return groupByWeekday(filteredFlights);  // Использует отфильтрованные данные
+});
+
+// 2. Мгновенное обновление UI без запросов к серверу
+// При переключении режима фильтрации:
+// - НЕТ повторного запроса к API
+// - НЕТ ожидания ответа сервера
+// - Мгновенное обновление aggregatedFlightsByDayOfWeek
+```
+
+**Эффект:**
+- Размер ответа: -10-15% (удалена дублированная агрегация)
+- Бэкенд: меньше вычислений при каждом запросе
+- Клиент: автоматический пересчет при изменении фильтров
+- UX: мгновенное обновление списка рейсов по дням недели при фильтрации
+
+---
 
 **Техническая реализация Hybrid Enrichment Strategy:**
 
@@ -812,28 +920,39 @@ Airlines: enrichWithAirlineNames(flights, locale)      // 30 записей
 
 ---
 
-#### 🟢 **Оптимизация: aggregatedFlightsByDayOfWeek на клиенте**
+#### ✅ **РЕАЛИЗОВАНО: aggregatedFlightsByDayOfWeek на клиенте**
 
-**Проблема:**
+**Статус:** ✅ Реализовано (см. раздел "Принятые архитектурные решения" → "Клиентская агрегация по дням недели")
+
+**Проблема (решена):**
 ```typescript
-// Бэкенд выполняет группировку на каждый запрос
+// Бэкенд выполнял группировку для каждого запроса
 aggregatedFlightsByDayOfWeek = groupByWeekday(flights);
+// Увеличивал размер ответа на 10-15%
+// Невозможность пересчета при фильтрации без повторного запроса
 ```
 
-**Решение:**
-```typescript
-// ❌ УДАЛИТЬ aggregatedFlightsByDayOfWeek из ответа бэкенда
+**Было:**
+- Бэкенд возвращал flights[] + aggregatedFlightsByDayOfWeek[] (дублирование данных)
+- Размер ответа: +10-15% из-за агрегированных данных
+- При фильтрации на клиенте aggregatedFlightsByDayOfWeek не обновлялся
+- Дополнительные вычисления на бэкенде при каждом запросе
 
-// ✅ Клиент вычисляет локально
-const aggregatedByWeekday = $derived.by(() => {
-  return groupFlightsByWeekday(flights);
-});
-```
-
-**Эффект:**
+**Стало:**
+- Бэкенд возвращает только flights[] (сырой массив)
+- Клиент вычисляет aggregatedFlightsByDayOfWeek через $derived
 - Размер ответа: -10-15%
-- Бэкенд: меньше вычислений
-- Клиент: можно пересчитывать при фильтрации
+- Автоматический пересчет при изменении фильтров (реактивность Svelte 5)
+- Мгновенное обновление UI без запросов к серверу
+- Реализация: см. раздел "Принятые архитектурные решения" → "Техническая реализация клиентской агрегации по дням недели"
+
+**Выбранное решение:** Клиентская агрегация через $derived.by()
+
+**Альтернативное решение (не выбрано):**
+```typescript
+// Вариант 2: Кеширование агрегации на бэкенде
+// Отклонено: не решает проблему размера ответа и отсутствия реактивности
+```
 
 ---
 
@@ -1020,7 +1139,7 @@ const results = await pipeline.exec();
 
 **Phase 2 (Важно — в течение спринта):**
 4. ✅ **РЕАЛИЗОВАНО:** Hybrid enrichment strategy
-5. ⏳ Удаление aggregatedFlightsByDayOfWeek из бэкенда
+5. ✅ **РЕАЛИЗОВАНО:** Удаление aggregatedFlightsByDayOfWeek из бэкенда (клиентская агрегация)
 6. ⏳ Redis pipeline optimization
 
 **Phase 3 (Желательно — следующий спринт):**
