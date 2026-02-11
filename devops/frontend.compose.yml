@@ -21,6 +21,8 @@ services:
       - "traefik.http.services.frontend.loadbalancer.server.port=${FRONTEND_LOADBALANCER_PORT}"
       # Compression middleware
       - "traefik.http.middlewares.frontend-compress.compress=true"
+      - "traefik.http.middlewares.frontend-compress.compress.minresponsebodybytes=1024"
+      - "traefik.http.middlewares.frontend-compress.compress.excludedcontenttypes=text/event-stream,application/grpc"
       # Cache headers middleware (preserves upstream Cache-Control)
       - "traefik.http.middlewares.frontend-cache.headers.customresponseheaders.X-Cache-Status=HIT-FROM-TRAEFIK"
       - "traefik.http.routers.frontend.middlewares=frontend-compress,frontend-cache"
