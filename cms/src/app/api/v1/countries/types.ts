@@ -14,18 +14,18 @@ export interface CountryFacts {
 
 /**
  * Страна с минимальной ценой для списка прямых рейсов
+ * (Hybrid Enrichment: только IATA коды, названия в _refs)
  */
 export interface DirectFlightCountry {
-	countryName: string
 	iataCode: string
 	minPrice: number
 }
 
 /**
  * Аэропорт страны с минимальной ценой
+ * (Hybrid Enrichment: только IATA коды, названия в _refs)
  */
 export interface CountryAirportInfo {
-	name: string
 	iataCode: string
 	minPrice: number | null // null если рейсов нет
 }
@@ -53,6 +53,16 @@ export interface AggregatedFlightByWeekday {
 }
 
 /**
+ * Справочные данные для Hybrid Enrichment (клиентский enrichment)
+ * Содержит названия на запрошенном locale
+ */
+export interface CountryPageRefs {
+	countries: Record<string, string> // isoCode -> name
+	airports: Record<string, string>  // iataCode -> name
+	airlines: Record<string, string>  // iataCode -> name
+}
+
+/**
  * Полный ответ endpoint /api/v1/countries/[code]/page
  */
 export interface CountryPageResponse {
@@ -67,7 +77,6 @@ export interface CountryPageResponse {
 	directFlightsToCountry: DirectFlightCountry[]
 	airports: CountryAirportInfo[]
 	flights: EnrichedFlight[]
-	aggregatedFlightsByDayOfWeek: AggregatedFlightByWeekday[]
 	airlines: AirlineInfo[]
 	calendar: {
 		data: any[]
@@ -83,4 +92,5 @@ export interface CountryPageResponse {
 		success: boolean
 		message?: string
 	}
+	_refs: CountryPageRefs // Справочные данные для клиентского enrichment
 }

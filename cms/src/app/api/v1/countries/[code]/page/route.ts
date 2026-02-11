@@ -7,16 +7,16 @@ import { aviasalesProvider } from '@/integrations/travelpayouts/providers/aviasa
 import { enrichFlights } from '@/integrations/travelpayouts/enrichment';
 import { cacheManager } from '@/integrations/travelpayouts/core/cache-manager';
 import { errorResponse, HTTP_CACHE_TTL } from '../../../travelpayouts/utils';
+import { compressResponse } from '../../../travelpayouts/compression';
 import { getValidCurrencies, isValidCurrency } from '../../../currencies';
 import {
 	aggregateFacts,
 	aggregateDirectFlights,
 	aggregateAirports,
-	aggregateByWeekday,
-	extractAirlines,
 	aggregateCalendar,
-} from '../utils';
-import type { CountryFacts } from '../types';
+	buildRefs,
+} from '../../utils';
+import type { CountryFacts } from '../../types';
 import type { NormalizedFlight } from '@/integrations/travelpayouts/providers/aviasales/types';
 
 export const dynamic = 'force-dynamic';
@@ -107,12 +107,13 @@ export async function GET(request: NextRequest, context: CountryPageContext) {
 		if (!staticData) {
 			console.log('[country-page] Fetching static data from CMS');
 
-			// Fetch country
+			// Fetch country by slug (not iataCode)
 			const countryResult = await payload.find({
 				collection: 'countries',
-				where: { iataCode: { equals: countryCode } },
+				where: { slug: { equals: countryCode.toLowerCase() } },
 				limit: 1,
 				locale: locale as 'ru' | 'en',
+				depth: 2, // Get capital and airports relationships
 			});
 
 			if (countryResult.docs.length === 0) {
@@ -120,6 +121,20 @@ export async function GET(request: NextRequest, context: CountryPageContext) {
 			}
 
 			const countryDoc = countryResult.docs[0];
+			
+			// Extract capital IATA code from relationship
+			const capitalCity = countryDoc.geography?.capital;
+			const capitalIataCode = typeof capitalCity === 'object' && capitalCity !== null 
+				? (capitalCity as any).iataCode 
+				: null;
+			
+			// Extract airport IATA codes from relationships
+			const airportsArray = countryDoc.airports || [];
+			const airportIataCodes = airportsArray
+				.filter((airport): airport is any => typeof airport === 'object' && airport !== null)
+				.map((airport: any) => airport.iataCode)
+				.filter(Boolean)
+				.slice(0, 5); // Limit to 5 airports
 
 			// Fetch CountriesFlightsPage global
 			const pageGlobal = await payload.findGlobal({
@@ -129,11 +144,10 @@ export async function GET(request: NextRequest, context: CountryPageContext) {
 
 			const pageData = {
 				name: countryDoc.name,
-				iataCode: countryDoc.iataCode,
+				isoCode: countryDoc.isoCode,
 				slug: countryDoc.slug,
-				capital: countryDoc.capital,
-				airports: countryDoc.airports || [],
-				coordinates: countryDoc.coordinates,
+				capital: capitalIataCode,
+				airports: airportIataCodes,
 			};
 
 			const newStaticData = { pageData, pageGlobalData: pageGlobal };
@@ -162,7 +176,7 @@ export async function GET(request: NextRequest, context: CountryPageContext) {
 			// Check MongoDB L2 (Country.statistics)
 			const countryResult = await payload.find({
 				collection: 'countries',
-				where: { iataCode: { equals: countryCode } },
+				where: { slug: { equals: countryCode.toLowerCase() } },
 				limit: 1,
 			});
 
@@ -176,7 +190,7 @@ export async function GET(request: NextRequest, context: CountryPageContext) {
 			if (isFactsFresh && stats) {
 				console.log('[country-page] Restoring facts from MongoDB L2');
 				facts = {
-					directFlightsCount: stats.directFlightsCount || 0,
+					directFlightsCount: stats.directFlights || 0,
 					airlinesCount: stats.airlinesCount || 0,
 					airportsCount: stats.airportsCount || 0,
 					lastUpdated: stats.factsLastUpdated!,
@@ -212,7 +226,7 @@ export async function GET(request: NextRequest, context: CountryPageContext) {
 							id: countryDoc.id,
 							data: {
 								statistics: {
-									directFlightsCount: facts.directFlightsCount,
+									directFlights: facts.directFlightsCount,
 									airlinesCount: facts.airlinesCount,
 									airportsCount: facts.airportsCount,
 									factsLastUpdated: facts.lastUpdated,
@@ -231,7 +245,6 @@ export async function GET(request: NextRequest, context: CountryPageContext) {
 		// 3. FLIGHTS DATA (24h) + dependent layers
 		// ============================================
 		let flightsData: any = null;
-		let aggregatedFlightsByDayOfWeek: any = null;
 		let airlines: any = null;
 		let directFlightsToCountry: any = null;
 		let airports: any = null;
@@ -240,7 +253,6 @@ export async function GET(request: NextRequest, context: CountryPageContext) {
 			const flightsCacheKey = `country-flights:${countryCode}:${origin}:${locale}:${currency}`;
 			const flightsCached = await cacheManager.get<{
 				flights: any;
-				aggregated: any;
 				airlines: any;
 			}>({
 				key: flightsCacheKey,
@@ -267,7 +279,7 @@ export async function GET(request: NextRequest, context: CountryPageContext) {
 					// ✅ PARALLEL REQUESTS for all destinations
 					console.log(`[country-page] Fetching flights to ${destinations.length} destinations in parallel`);
 					
-					const flightsPromises = destinations.map((dest) =>
+					const flightsPromises = destinations.map((dest: string) =>
 						aviasalesProvider.getPricesForDates({
 							origin,
 							destination: dest,
@@ -322,12 +334,8 @@ export async function GET(request: NextRequest, context: CountryPageContext) {
 						// Enrich flights
 						const enrichedFlights = await enrichFlights(payload, filteredFlights, locale);
 
-						// Aggregate by weekday
-						const aggregated = aggregateByWeekday(enrichedFlights, locale);
-
 						const newCachedFlights = {
 							flights: enrichedFlights,
-							aggregated,
 							airlines: extractedAirlines,
 						};
 						cachedFlights = newCachedFlights;
@@ -335,14 +343,13 @@ export async function GET(request: NextRequest, context: CountryPageContext) {
 						// Cache
 						await cacheManager.set({ key: flightsCacheKey, ttl: CACHE_TTL.FLIGHTS }, newCachedFlights);
 
-						console.log(`[country-page] Cached ${enrichedFlights.length} flights, ${aggregated.length} aggregated, ${extractedAirlines.length} airlines`);
+						console.log(`[country-page] Cached ${enrichedFlights.length} flights, ${extractedAirlines.length} airlines`);
 					}
 				}
 			}
 
 			if (cachedFlights) {
 				flightsData = cachedFlights.flights;
-				aggregatedFlightsByDayOfWeek = cachedFlights.aggregated;
 				airlines = cachedFlights.airlines;
 
 				// ============================================
@@ -379,21 +386,19 @@ export async function GET(request: NextRequest, context: CountryPageContext) {
 				if (!airports && flightsData && flightsData.length > 0) {
 					console.log('[country-page] Aggregating airports from cached flights');
 					
-					// Fetch all country airports from CMS for proper names
-					const countryAirportsDocs = await payload.find({
-						collection: 'airports',
-						where: { countryCode: { equals: countryCode } },
-						limit: 100,
-						locale: locale as 'ru' | 'en',
-					});
-
-					airports = aggregateAirports(
-						flightsData,
-						countryAirportsDocs.docs.map(doc => ({
-							iataCode: doc.iataCode,
-							name: doc.name,
-						}))
+					// Use country airports from static data (already cached)
+					// Extract unique destination airports from flights
+					const destinationAirportCodes = Array.from(
+						new Set(flightsData.map((f: any) => f.destination_airport).filter(Boolean))
 					);
+					
+					// Prepare airport references (IATA codes only for aggregation)
+					const airportRefs = countryAirports.map((iataCode: string) => ({
+						iataCode,
+						name: '', // Not needed anymore - will be in _refs
+					}));
+
+					airports = aggregateAirports(flightsData, airportRefs);
 					
 					// Cache
 					await cacheManager.set(
@@ -435,7 +440,7 @@ export async function GET(request: NextRequest, context: CountryPageContext) {
 					// ✅ PARALLEL REQUESTS for all destinations
 					console.log(`[country-page] Fetching calendar for ${destinations.length} destinations in parallel`);
 					
-					const calendarPromises = destinations.map((dest) =>
+					const calendarPromises = destinations.map((dest: string) =>
 						aviasalesProvider.getGroupedPrices({
 							origin,
 							destination: dest,
@@ -444,7 +449,6 @@ export async function GET(request: NextRequest, context: CountryPageContext) {
 							currency: currency,
 							market: locale,
 							direct: false,
-							unique: false,
 						})
 					);
 
@@ -469,6 +473,18 @@ export async function GET(request: NextRequest, context: CountryPageContext) {
 		// ============================================
 		// RESPONSE
 		// ============================================
+		
+		// Build _refs for Hybrid Enrichment (client-side enrichment)
+		const countryCodes = directFlightsToCountry ? directFlightsToCountry.map((c: any) => c.iataCode) : [];
+		const airportCodes = airports ? airports.map((a: any) => a.iataCode) : [];
+		const airlineCodes = airlines ? airlines.map((a: any) => a.iataCode) : [];
+		
+		const _refs = await buildRefs(payload, locale, {
+			countryCodes,
+			airportCodes,
+			airlineCodes,
+		});
+		
 		const cacheStatus = [
 			'static:' + (staticData ? 'HIT' : 'MISS'),
 			'facts:' + (facts ? 'HIT' : 'MISS'),
@@ -494,15 +510,15 @@ export async function GET(request: NextRequest, context: CountryPageContext) {
 			directFlightsToCountry: directFlightsToCountry || [],
 			airports: airports || [],
 			flights: flightsData || [],
-			aggregatedFlightsByDayOfWeek: aggregatedFlightsByDayOfWeek || [],
 			airlines: airlines || [],
 			calendar: calendar || { data: [], stats: { minPrice: null, maxPrice: null, avgPrice: null, daysWithPrices: 0, groupBy: 'departure_at' } },
 			userGeo: origin
 				? { success: true, origin }
 				: { success: false, message: 'не удалось определить ваше местопожение для сбора рейсов' },
+			_refs,
 		};
 
-		return NextResponse.json(response, {
+		return compressResponse(response, {
 			headers: {
 				'Cache-Control': `public, s-maxage=${CACHE_TTL.FLIGHTS}, stale-while-revalidate=${CACHE_TTL.FLIGHTS * 2}`,
 				'Vary': 'Accept-Language, X-User-Geo',

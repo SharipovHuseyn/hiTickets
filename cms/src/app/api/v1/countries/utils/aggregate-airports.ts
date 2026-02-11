@@ -5,31 +5,28 @@ import type { CountryAirportInfo } from '../types'
 
 /**
  * Aggregate airports in the country with minimum price
+ * Returns only IATA codes (Hybrid Enrichment: names in _refs)
  * 
  * @param flights - Enriched flights array
  * @param countryAirports - List of all airports in the country from CMS (optional)
- * @returns Array of airports with prices (null if no flights)
+ * @returns Array of airports with prices (null if no flights, IATA codes only)
  */
 export function aggregateAirports(
 	flights: EnrichedFlight[],
 	countryAirports?: Array<{ iataCode: string; name: string }>
 ): CountryAirportInfo[] {
 	// Group flights by destination airport
-	const airportsMap = new Map<string, { name: string, minPrice: number }>()
+	const airportsMap = new Map<string, number>()
 	
 	for (const flight of flights) {
-		const airportCode = flight.destination_airport
-		const airportName = flight.destination_airport_name || airportCode
+		const airportCode = flight.destinationAirport?.code
 		
 		if (!airportCode) continue
 		
 		const existing = airportsMap.get(airportCode)
 		
-		if (!existing || flight.price < existing.minPrice) {
-			airportsMap.set(airportCode, {
-				name: airportName,
-				minPrice: flight.price,
-			})
+		if (!existing || flight.price < existing) {
+			airportsMap.set(airportCode, flight.price)
 		}
 	}
 	
@@ -38,12 +35,11 @@ export function aggregateAirports(
 		const result: CountryAirportInfo[] = []
 		
 		for (const airport of countryAirports) {
-			const flightData = airportsMap.get(airport.iataCode)
+			const flightPrice = airportsMap.get(airport.iataCode)
 			
 			result.push({
-				name: airport.name,
 				iataCode: airport.iataCode,
-				minPrice: flightData ? flightData.minPrice : null,
+				minPrice: flightPrice !== undefined ? flightPrice : null,
 			})
 		}
 		
@@ -57,10 +53,9 @@ export function aggregateAirports(
 	
 	// Otherwise, return only airports with flights
 	const result: CountryAirportInfo[] = Array.from(airportsMap.entries())
-		.map(([iataCode, data]) => ({
-			name: data.name,
+		.map(([iataCode, minPrice]) => ({
 			iataCode,
-			minPrice: data.minPrice,
+			minPrice,
 		}))
 		.sort((a, b) => a.minPrice! - b.minPrice!)
 	

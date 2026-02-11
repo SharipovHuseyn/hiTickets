@@ -33,6 +33,7 @@ export interface EnrichedAirline {
 export interface EnrichedFlight extends Omit<NormalizedFlight, 'origin' | 'destination' | 'airline' | 'originAirport' | 'destinationAirport'> {
   origin: EnrichedCity
   originAirport?: EnrichedAirport
+  origin_country_code?: string // ISO код страны origin (added for aggregation)
   destination: EnrichedCity
   destinationAirport?: EnrichedAirport
   airline?: EnrichedAirline
@@ -117,8 +118,9 @@ async function getCityName(
   iataCode: string,
   cache: EnrichmentCache,
 ): Promise<string | null> {
-  if (cache.cities.has(iataCode)) {
-    return cache.cities.get(iataCode)!
+  const cityData = cache.cities.get(iataCode) as any
+  if (cityData) {
+    return typeof cityData === 'string' ? cityData : (cityData.name || null)
   }
 
   try {
@@ -129,14 +131,32 @@ async function getCityName(
       locale: 'ru', // Используем русскую локаль по умолчанию
     })
 
-    const name = result.docs[0]?.name || null
-    cache.cities.set(iataCode, name)
-    return name
+    const city = result.docs[0]
+    const data = {
+      name: city?.name || null,
+      countryCode: city?.countryCode || null,
+    }
+    cache.cities.set(iataCode, data as any)
+    return data.name
   } catch (error) {
     console.error(`Error fetching city ${iataCode}:`, error)
-    cache.cities.set(iataCode, null)
+    cache.cities.set(iataCode, { name: null, countryCode: null } as any)
     return null
   }
+}
+
+/**
+ * Получить код страны города по IATA-коду
+ */
+function getCityCountryCode(
+  iataCode: string,
+  cache: EnrichmentCache,
+): string | null {
+  const cityData = cache.cities.get(iataCode) as any
+  if (cityData && typeof cityData === 'object') {
+    return cityData.countryCode || null
+  }
+  return null
 }
 
 /**
@@ -239,7 +259,11 @@ export async function enrichFlights(
     console.log('[ENRICHMENT] Found cities:', citiesResult.docs.length);
     citiesResult.docs.forEach((city) => {
       if (city.iataCode) {
-        cache.cities.set(city.iataCode, city.name)
+        // Store both name and countryCode (ISO code)
+        cache.cities.set(city.iataCode, {
+          name: city.name,
+          countryCode: city.countryCode || null,
+        } as any)
       }
     })
   }
@@ -286,6 +310,7 @@ export async function enrichFlights(
           code: flight.origin,
           name: await getCityName(payload, flight.origin, cache),
         },
+        origin_country_code: getCityCountryCode(flight.origin, cache),
         destination: {
           code: flight.destination,
           name: await getCityName(payload, flight.destination, cache),

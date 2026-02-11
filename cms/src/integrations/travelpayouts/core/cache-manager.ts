@@ -423,6 +423,65 @@ export class CacheManager {
   }
 
   /**
+   * Получить несколько ключей параллельно (bulk GET для pipeline оптимизации)
+   * Использует Promise.all для параллельных запросов
+   * 
+   * @param requests - Массив запросов с ключами и опциями
+   * @returns Массив результатов в том же порядке
+   */
+  async bulkGet<T = any>(
+    requests: Array<{ key: string; ttl: number; staleWhileRevalidate?: boolean }>
+  ): Promise<Array<CachedResponse<T> | null>> {
+    if (!cacheConfig.enabled) {
+      return requests.map(() => null);
+    }
+
+    console.log(`[CacheManager] Bulk GET: ${requests.length} keys`);
+    
+    // Параллельное выполнение всех GET операций
+    const results = await Promise.all(
+      requests.map((req) =>
+        this.get<T>({
+          key: req.key,
+          ttl: req.ttl,
+          staleWhileRevalidate: req.staleWhileRevalidate,
+        })
+      )
+    );
+
+    return results;
+  }
+
+  /**
+   * Сохранить несколько ключей параллельно (bulk SET для pipeline оптимизации)
+   * Использует Promise.all для параллельных запросов
+   * 
+   * @param requests - Массив запросов с ключами, данными и TTL
+   */
+  async bulkSet<T = any>(
+    requests: Array<{ key: string; data: T; ttl: number }>
+  ): Promise<void> {
+    if (!cacheConfig.enabled) {
+      return;
+    }
+
+    console.log(`[CacheManager] Bulk SET: ${requests.length} keys`);
+    
+    // Параллельное выполнение всех SET операций
+    await Promise.all(
+      requests.map((req) =>
+        this.set<T>(
+          {
+            key: req.key,
+            ttl: req.ttl,
+          },
+          req.data
+        )
+      )
+    );
+  }
+
+  /**
    * Извлечь имя провайдера из ключа (provider:endpoint:params)
    */
   private extractProvider(key: string): string {

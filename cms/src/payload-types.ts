@@ -557,6 +557,10 @@ export interface Country {
      * Например: 27 аэропортов Таиланда
      */
     airportsCount?: number | null;
+    /**
+     * Автоматически обновляется при пересчете статистики через API
+     */
+    factsLastUpdated?: string | null;
   };
   about?: {
     image?: (string | null) | Media;
@@ -1185,6 +1189,7 @@ export interface CountriesSelect<T extends boolean = true> {
         directFlightsFromCities?: T;
         airlinesCount?: T;
         airportsCount?: T;
+        factsLastUpdated?: T;
       };
   about?:
     | T

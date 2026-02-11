@@ -35,7 +35,7 @@ export function aggregateByWeekday(
 	for (const flight of flights) {
 		// Create key from route components (origin, destination, departure time, airline)
 		const departureTime = flight.departDate ? new Date(flight.departDate).toISOString().slice(11, 16) : undefined
-		const arrivalTime = flight.arriveDate ? new Date(flight.arriveDate).toISOString().slice(11, 16) : undefined
+		const arrivalTime = flight.arrivalDate ? new Date(flight.arrivalDate).toISOString().slice(11, 16) : undefined
 		const airline = flight.airline?.code || ''
 		
 		const key = `${flight.origin.code}-${flight.destination.code}-${departureTime}-${airline}`
@@ -47,7 +47,7 @@ export function aggregateByWeekday(
 				origin: flight.origin.code,
 				destination: flight.destination.code,
 				airline,
-				airlineName: flight.airline?.name,
+				airlineName: flight.airline?.name || undefined,
 				departureTime,
 				arrivalTime,
 				currency: flight.currency,

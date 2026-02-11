@@ -75,6 +75,15 @@ export const Countries: CollectionConfig = {
             description: 'Например: 27 аэропортов Таиланда',
           },
         },
+        {
+          name: 'factsLastUpdated',
+          type: 'date',
+          label: 'Дата последнего обновления фактов',
+          admin: {
+            description: 'Автоматически обновляется при пересчете статистики через API',
+            readOnly: true,
+          },
+        },
       ],
     },
 
