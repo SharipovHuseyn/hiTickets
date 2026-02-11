@@ -607,7 +607,7 @@ export interface Country {
    */
   cities?: (string | City)[] | null;
   /**
-   * Аэропорты отслеживания для билетов в эту страну
+   * Аэропорты отслеживания для билетов в эту страну, не более 5
    */
   airports?: (string | Airport)[] | null;
   meta?: {

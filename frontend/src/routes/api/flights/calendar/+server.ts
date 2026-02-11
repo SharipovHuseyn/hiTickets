@@ -68,7 +68,7 @@ export const GET: RequestHandler = async ({ url, cookies }) => {
 
 		// Загружаем данные календаря
 		const result = await getCalendarPrices(params);
-
+		console.log('[API] Calendar result:', { success: result.success, dataLength: result });
 		if (!result.success) {
 			return json(
 				{

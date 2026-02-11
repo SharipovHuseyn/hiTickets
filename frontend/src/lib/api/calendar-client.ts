@@ -91,7 +91,7 @@ export async function fetchCalendarPrices(
 			console.log('[CLIENT] ✅ CACHE HIT:', cacheKey);
 			console.log('[CLIENT] 📦 Cached data:', {
 				success: cached.success,
-				dataLength: cached.data?.length ?? 0,
+				dataLength: cached.data,
 				stats: cached.stats,
 				meta: cached.meta
 			});
@@ -136,7 +136,7 @@ export async function fetchCalendarPrices(
 		console.log('[CLIENT] 📥 Raw API response:', {
 			success: result.success,
 			dataType: Array.isArray(result.data) ? 'array' : typeof result.data,
-			dataLength: result.data?.length ?? 0,
+			dataLength: result.data,
 			stats: result.stats,
 			meta: result.meta
 		});

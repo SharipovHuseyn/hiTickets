@@ -51,8 +51,12 @@ async function fetchFlightsApi<T>(
 		}
 
 		const data = await response.json();
-		console.log('[FLIGHTS_SERVER] Success:', { endpoint, dataLength: data.data?.length });
-		return data;
+		if (!data.success) {
+			console.error('[FLIGHTS_SERVER] API returned success: false:', data);
+			return { success: false, error: data.error || { code: 'UNKNOWN', message: 'API error' } };
+		}
+		console.log('[FLIGHTS_SERVER] Success:', { endpoint, dataLength: data});
+		return data.data;
 	} catch (error) {
 		console.error('[FLIGHTS_SERVER] Fetch error:', error);
 		return {

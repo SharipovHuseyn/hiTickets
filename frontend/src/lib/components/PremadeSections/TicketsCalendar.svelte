@@ -37,13 +37,23 @@
 	}: Props = $props();
 
 	// Состояние компонента - используем начальные данные для SSR
-	let prices = $state<CalendarPrices | undefined>(flightsData);
+	let loadPrices = $state<CalendarPrices | undefined>(flightsData);
+	let prices = $derived<CalendarPrices | undefined>(loadPrices);
 	let loading = $state<boolean>(false);
 	let error = $state<string | null>(null);
 	let filterType = $state<FilterType>('one-way');
-	$inspect('[PROPS] Prices state initialized with:', prices);
 	// Флаг для отслеживания первого рендера
 	let isInitialRender = $state(true);
+	let prevDestination = $state(destination);
+
+	$effect(() => {
+		if (destination && destination !== prevDestination) {
+			loadPrices = flightsData;
+			currentDate = getInitialDate();
+			isInitialRender = false;
+			prevDestination = destination; // Обновляем предыдущий пункт назначения
+		}
+	});
 
 	// Текущий месяц для отображения
 	function getInitialDate(): Date {
@@ -108,7 +118,7 @@
 		const nextDate = new Date(currentDate);
 		nextDate.setMonth(nextDate.getMonth() + 1);
 		currentDate = nextDate;
-		prices = await loadCalendarData(true);
+		loadPrices = await loadCalendarData(true);
 	}
 
 	// Переход к предыдущему месяцу
@@ -116,7 +126,7 @@
 		const prevDate = new Date(currentDate);
 		prevDate.setMonth(prevDate.getMonth() - 1);
 		currentDate = prevDate;
-		prices = await loadCalendarData(true);
+		loadPrices = await loadCalendarData(true);
 	}
 </script>
 

@@ -180,7 +180,7 @@ export const Countries: CollectionConfig = {
       relationTo: 'airports',
       label: 'Аэропорты отслеживания',
       admin: {
-        description: 'Аэропорты отслеживания для билетов в эту страну',
+        description: 'Аэропорты отслеживания для билетов в эту страну, не более 5',
       },
       filterOptions: ({id}) => {
         if (!id) return true;
