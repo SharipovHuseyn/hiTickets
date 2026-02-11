@@ -546,7 +546,80 @@ X-Cache-Status: static:HIT|facts:HIT|directFlights:HIT|airports:MISS|flights:HIT
 ✅ **market=locale, currency=currency** для всех API (кроме facts: market=ru, currency=RUB)  
 ✅ **Единый endpoint** — фронтенд делает один HTTP запрос  
 ✅ **TTL синхронизация зависимых слоев** — все производные слои (DirectFlights, Airports) имеют TTL ≤ TTL источника (Flights) для предотвращения несогласованности данных  
-✅ **Параллельное выполнение API запросов** — все запросы к множественным destinations (до 5 аэропортов) выполняются параллельно через Promise.all для минимизации времени загрузки
+✅ **Параллельное выполнение API запросов** — все запросы к множественным destinations (до 5 аэропортов) выполняются параллельно через Promise.all для минимизации времени загрузки  
+✅ **Hybrid Enrichment Strategy** — бэкенд возвращает только IATA коды + справочные данные (_refs), enrichment выполняется на клиенте для минимизации размера ответа и поддержки переключения языка без повторных запросов
+
+**Техническая реализация Hybrid Enrichment Strategy:**
+
+```typescript
+// Проблема: enrichment на бэкенде увеличивает размер ответа и дублирует данные для разных locale
+// DirectFlights, Airports, Airlines содержат полные названия для каждого запроса
+
+// ❌ НЕПРАВИЛЬНО: enrichment на бэкенде для каждого locale
+interface DirectFlightCountry {
+  countryName: string;  // "Россия" для ru, "Russia" для en → дублирование в кеше
+  iataCode: string;
+  minPrice: number;
+}
+// Проблема: для каждого locale нужен отдельный кеш-ключ
+// Redis: country-direct-flights:rus:ru:RUB → {name: "Россия"}
+// Redis: country-direct-flights:rus:en:RUB → {name: "Russia"}
+
+// ✅ ПРАВИЛЬНО: бэкенд возвращает IATA коды + справочник
+interface CountryPageResponse {
+  directFlightsToCountry: {
+    iataCode: string;      // Только код
+    minPrice: number;
+  }[];
+  
+  _refs: {                 // Справочные данные для всех locale
+    countries: {
+      [code: string]: {
+        name_ru: string;
+        name_en: string;
+        name_az: string;
+      }
+    };
+    airports: { /* аналогично */ };
+    airlines: { /* аналогично */ };
+  }
+}
+
+// Клиент: enrichment локально
+const enrichedCountries = directFlightsToCountry.map(item => ({
+  ...item,
+  countryName: _refs.countries[item.iataCode][`name_${locale}`]
+}));
+```
+
+**Структура _refs в ответе:**
+
+```typescript
+{
+  _refs: {
+    countries: {
+      "RU": { name_ru: "Россия", name_en: "Russia", name_az: "Rusiya" },
+      "TR": { name_ru: "Турция", name_en: "Turkey", name_az: "Türkiyə" }
+    },
+    airports: {
+      "IST": { name_ru: "Ататюрк", name_en: "Ataturk", name_az: "Atatürk" },
+      "LED": { name_ru: "Пулково", name_en: "Pulkovo", name_az: "Pulkovo" }
+    },
+    airlines: {
+      "TK": { name_ru: "Turkish Airlines", name_en: "Turkish Airlines", name_az: "Turkish Airlines" },
+      "SU": { name_ru: "Аэрофлот", name_en: "Aeroflot", name_az: "Aeroflot" }
+    }
+  }
+}
+```
+
+**Эффект:**
+- Размер ответа: -40% (IATA коды вместо полных названий)
+- Кеширование: один Redis ключ вместо 3 (ru/en/az)
+- Гибкость: переключение языка без повторного запроса к API
+- _refs добавляется в Static слой (TTL 7д) и кешируется для всех языков
+
+---
 
 **Техническая реализация синхронизации TTL:**
 
@@ -703,45 +776,39 @@ async function invalidateRelatedCache(countryCode: string, origin: string) {
 
 ---
 
-#### 🟡 **Важно: Избыточный Enrichment на бэкенде**
+#### ✅ **РЕАЛИЗОВАНО: Избыточный Enrichment на бэкенде**
 
-**Проблема:**
+**Статус:** ✅ Реализовано (см. раздел "Принятые архитектурные решения" → "Hybrid Enrichment Strategy")
+
+**Проблема (решена):**
 ```typescript
-// Бэкенд добавляет названия для КАЖДОГО запроса
+// Бэкенд добавлял названия для КАЖДОГО запроса
 DirectFlights: enrichWithCountryNames(flights, locale) // 200 записей
 Airports: enrichWithAirportNames(flights, locale)      // 50 записей
 Airlines: enrichWithAirlineNames(flights, locale)      // 30 записей
 ```
 
-**Влияние:**
-- Дополнительные запросы к CMS для получения названий
-- Увеличение размера кеша (названия хранятся в Redis)
-- Дублирование данных для разных locale
+**Было:**
+- Дополнительные запросы к CMS для получения названий при каждом запросе
+- Увеличение размера кеша (названия хранятся в Redis для каждого locale)
+- Дублирование данных для разных locale (3 кеш-ключа: ru/en/az)
+- Размер ответа: 800KB-1.2MB
 
-**Решение: Hybrid Enrichment Strategy**
+**Стало:**
+- Бэкенд возвращает только IATA коды + справочные данные (_refs) для всех языков
+- Enrichment выполняется на клиенте локально
+- Один кеш-ключ вместо трех (добавили _refs в Static слой)
+- Размер ответа: -40% (480KB-720KB)
+- Мгновенное переключение языка без повторного запроса
+- Реализация: см. раздел "Принятые архитектурные решения" → "Техническая реализация Hybrid Enrichment Strategy"
+
+**Выбранное решение:** Hybrid Enrichment Strategy (бэкенд: IATA коды + _refs, клиент: enrichment)
+
+**Альтернативное решение (не выбрано):**
 ```typescript
-// БЭКЕНД: Возвращает только IATA коды + ссылочные данные
-{
-  flights: [...],  // Только IATA коды
-  _refs: {
-    countries: { "RU": { name_ru: "Россия", name_en: "Russia" } },
-    airports: { "LED": { name_ru: "Пулково", name_en: "Pulkovo" } },
-    airlines: { "SU": { name_ru: "Аэрофлот", name_en: "Aeroflot" } }
-  }
-}
-
-// КЛИЕНТ: Enrichment локально
-const enrichedFlights = flights.map(f => ({
-  ...f,
-  airlineName: refs.airlines[f.airline][`name_${locale}`],
-  originName: refs.airports[f.origin][`name_${locale}`]
-}));
+// Вариант 2: Server-side enrichment с агрессивным кешированием
+// Отклонено: не решает проблему дублирования данных для разных locale
 ```
-
-**Эффект:**
-- Размер ответа: -40% (IATA коды вместо полных названий)
-- Кеширование: один ключ для всех locale (добавляем _refs в Static слой)
-- Гибкость: переключение языка без повторного запроса
 
 ---
 
@@ -952,9 +1019,9 @@ const results = await pipeline.exec();
 3. ⏳ Brotli compression
 
 **Phase 2 (Важно — в течение спринта):**
-4. ✅ Hybrid enrichment strategy
-5. ✅ Удаление aggregatedFlightsByDayOfWeek из бэкенда
-6. ✅ Redis pipeline optimization
+4. ✅ **РЕАЛИЗОВАНО:** Hybrid enrichment strategy
+5. ⏳ Удаление aggregatedFlightsByDayOfWeek из бэкенда
+6. ⏳ Redis pipeline optimization
 
 **Phase 3 (Желательно — следующий спринт):**
 7. ✅ Background warmup jobs
