@@ -112,12 +112,13 @@ export interface DirectionsParams {
 export interface CalendarParams {
 	origin: string;
 	destination: string;
-	departure_at?: string; // YYYY-MM
+	departure_at?: string; // YYYY-MM или YYYY-MM-DD
+	return_at?: string; // дата возвращения (опционально)
 	group_by?: 'departure_at' | 'month';
 	min_trip_duration?: number;
 	max_trip_duration?: number;
-	currency?: string;
-	locale?: 'ru' | 'en';
+	currency?: string; // rub, usd, eur и т.д.
+	market?: string; // маркет источника данных (default: ru)
 	direct?: boolean;
 }
 
