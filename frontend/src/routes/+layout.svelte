@@ -58,28 +58,6 @@
 <svelte:head>
 	<link rel="icon" href={favicon} />
 
-	<!-- Preload critical fonts -->
-	<link
-		rel="preload"
-		href="/node_modules/@fontsource/roboto/files/roboto-cyrillic-400-normal.woff2"
-		as="font"
-		type="font/woff2"
-		crossorigin="anonymous"
-	/>
-	<link
-		rel="preload"
-		href="/node_modules/@fontsource/roboto/files/roboto-cyrillic-500-normal.woff2"
-		as="font"
-		type="font/woff2"
-		crossorigin="anonymous"
-	/>
-	<link
-		rel="preload"
-		href="/node_modules/@fontsource/roboto/files/roboto-cyrillic-600-normal.woff2"
-		as="font"
-		type="font/woff2"
-		crossorigin="anonymous"
-	/>
 </svelte:head>
 
 <ModeWatcher />
