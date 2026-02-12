@@ -2,11 +2,13 @@
 	import MicroCardRoot from '$lib/components/MicroCards/MicroCardRoot.svelte';
 	import * as Section from '$lib/components/Section';
 	import type { Airport } from '$lib/server/cms/payload-types';
+	import { activeCurrency } from '$lib/share.svelte';
+	import { currencyData } from '$lib/utils';
 
 	interface Props {
 		title: string;
 		subtitle?: string;
-		airports: Airport[];
+		airports: (Airport & { minPrice: number })[]; // Расширяем тип Airport, добавляя поле minPrice
 		sectionId?: string;
 	}
 
@@ -25,7 +27,10 @@
 				className="py-4.25 px-5.75 text-left space-y-2 border border-[#898F9A]/20 rounded-default text-black dark:text-white"
 			>
 				<h5 class="font-medium group-hover:text-accent-blue">{airport.name}</h5>
-				<span class="text-[18px] font-normal text-accent-blue">{airport.iataCode}</span>
+				<span class="text-[18px] font-normal text-accent-blue"
+					>от {airport.minPrice.toLocaleString('ru-RU')}
+					{currencyData.find((c) => c.code === activeCurrency.value?.code)?.symbol}</span
+				>
 			</MicroCardRoot>
 		{/each}
 	</div>

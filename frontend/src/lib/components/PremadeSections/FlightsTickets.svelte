@@ -49,7 +49,7 @@
 			case 'upcoming':
 				// Ближайшие даты - фильтр сегодня/завтра, сортировка по дате
 				return rawFlights
-					.filter(f => {
+					.filter((f) => {
 						const departDate = f.departDate.split('T')[0];
 						return departDate === todayStr || departDate === tomorrowStr;
 					})
@@ -61,9 +61,7 @@
 
 			case 'direct':
 				// Прямые рейсы - фильтр transfers === 0
-				return rawFlights
-					.filter(f => f.transfers === 0)
-					.sort((a, b) => a.price - b.price);
+				return rawFlights.filter((f) => f.transfers === 0).sort((a, b) => a.price - b.price);
 
 			default:
 				return rawFlights;
@@ -114,11 +112,10 @@
 	{:else}
 		<ul class="mb-3 flex flex-col gap-3">
 			{#each flights.slice(0, visibleCount) as flight (flight.id)}
-			<li>{JSON.stringify(flight)}</li>
 				<li>
 					<TicketPreviewItem
 						imgUrl={flight.airline ? getAirlineLogoUrl(flight.airline.code) : ''}
-						airlineName={(flight.airline?.name) || 'Неизвестная авиакомпания'}
+						airlineName={flight.airline?.name || 'Неизвестная авиакомпания'}
 						iataCode={flight.airline?.code || '-'}
 						start={{
 							city: flight.origin.name || flight.origin.code,
@@ -157,7 +154,7 @@
 				class={cn(
 					'inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-default',
 					'transition-default border border-gray-200 font-medium',
-					'hover:bg-selected-blue hover:text-accent-blue bg-white'
+					'bg-white hover:bg-selected-blue hover:text-accent-blue'
 				)}
 			>
 				<span>Показать ещё</span><IconChevronDown />

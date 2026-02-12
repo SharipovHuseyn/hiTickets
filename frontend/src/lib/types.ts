@@ -21,7 +21,7 @@ export interface DirectRoute {
 }
 
 export interface AirlineInfo {
-	code: string;
+	iataCode: string;
 	name: string | null;
 }
 

@@ -115,7 +115,7 @@
 				? `Цены на авиабилеты в ${capitalCity.name} (${country?.name})`
 				: `Цены на авиабилеты в ${country?.name || ''}`}
 		/>
-		
+
 		<!-- Рейсы в страну (персонализированные из гео пользователя) -->
 		{#if data.userGeo?.iataCode}
 			<Sections.FlightsTickets
@@ -131,17 +131,19 @@
 			/>
 		{:else}
 			<Section.Root>
-				<p class="text-center text-gray-500">{'Не удалось определить ваше местоположение для показа рейсов'}</p>
+				<p class="text-center text-gray-500">
+					{'Не удалось определить ваше местоположение для показа рейсов'}
+				</p>
 			</Section.Root>
 		{/if}
-		
+
 		<!-- Рейсы с группировкой по дням недели -->
 		<Sections.FlightsSchedule
 			sectionId="flight-schedule"
 			title={`Расписание самолётов в ${capitalCity?.name || country?.name || ''} на сегодня и завтра`}
 			subtitle={`Здесь представлено актуальное расписание рейсов в ${capitalCity?.name || country?.name || ''}. Вы также можете выбрать любую другую дату, чтобы заранее спланировать поездку. В расписании указано точное время вылета и прибытия, а также авиакомпании, выполняющие рейсы в ${capitalCity?.name || country?.name || ''} в ближайшие дни. Все данные обновляются автоматически и отражают текущее состояние рейсов, включая изменения, задержки и отмены.`}
 		/>
-		
+
 		<CondensedSectionGrid>
 			<!-- Факты о стране -->
 			{#if facts}
@@ -185,15 +187,12 @@
 					airlines={pageData.airlines}
 				/>
 			{/if}
-
 			<!-- Список аэропортов страны с ценами -->
-			{#if adaptedAirports.length > 0}
-				<Sections.AirportsList
-					sectionId="airports"
-					title={`Аэропорты ${country?.name || ''}`}
-					airports={adaptedAirports}
-				/>
-			{/if}
+			<Sections.AirportsList
+				sectionId="airports"
+				title={`Аэропорты ${country?.name || ''}`}
+				airports={adaptedAirports}
+			/>
 		</CondensedSectionGrid>
 
 		<!-- SEO блок для страны -->
