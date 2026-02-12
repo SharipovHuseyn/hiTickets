@@ -6,7 +6,7 @@
 
 	interface Props {
 		imgUrl: string;
-		airline: string;
+		airlineName: string;
 		iataCode: string;
 		start: { city: string; airport: string; time: string; date: string };
 		end: { city: string; airport: string; time: string; date: string };
@@ -23,7 +23,7 @@
 
 	let {
 		imgUrl,
-		airline,
+		airlineName,
 		iataCode,
 		start,
 		end,
@@ -95,12 +95,12 @@
 		<!-- Airline Logo and Info -->
 		<div class="mb-7 flex items-center gap-2.5 tablet:mb-0">
 			{#if imgUrl}
-				<img src={imgUrl} alt={airline} class="mb-2.5 h-12 w-12 object-contain" />
+				<img src={imgUrl} alt={airlineName} class="mb-2.5 h-12 w-12 object-contain" />
 			{:else}
 				<span>ЛОГО</span>
 			{/if}
 			<div class="flex flex-col gap-0.5 text-sm">
-				<span class="font-medium">{airline}</span>
+				<span class="font-medium">{airlineName}</span>
 				<span class="text-gray-500">{iataCode}</span>
 			</div>
 		</div>
