@@ -36,9 +36,15 @@
 					>
 						{route.cityName || route.cityCode}
 					</p>
-					<p class="text-lg text-accent-blue desktop:text-base">
-						от {route.minPrice.toLocaleString('ru-RU')} ₽
-					</p>
+					{#if route.minPrice === undefined}
+						<p class="text-lg text-accent-blue desktop:text-base">
+							{route?.airportCode}
+						</p>
+					{:else}
+						<p class="text-lg text-accent-blue desktop:text-base">
+							от {route?.minPrice?.toLocaleString('ru-RU')} ₽
+						</p>
+					{/if}
 				</a>
 			{/each}
 		</div>
