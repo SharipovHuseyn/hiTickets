@@ -106,10 +106,15 @@ export async function GET(request: NextRequest, context: CountryPageContext) {
 		if (!staticData) {
 			console.log('[country-page] Fetching static data from CMS');
 
-			// Fetch country by slug (not iataCode)
+			// Fetch country by slug OR ISO code (supports both /countries/{slug} and /countries/{iso})
 			const countryResult = await payload.find({
 				collection: 'countries',
-				where: { slug: { equals: countryCode.toLowerCase() } },
+				where: {
+					or: [
+						{ slug: { equals: countryCode.toLowerCase() } },
+						{ isoCode: { equals: countryCode } },
+					],
+				},
 				limit: 1,
 				locale: locale as 'ru' | 'en',
 				depth: 2, // Get capital and airports relationships
@@ -175,7 +180,12 @@ export async function GET(request: NextRequest, context: CountryPageContext) {
 			// Check MongoDB L2 (Country.statistics)
 			const countryResult = await payload.find({
 				collection: 'countries',
-				where: { slug: { equals: countryCode.toLowerCase() } },
+				where: {
+					or: [
+						{ slug: { equals: countryCode.toLowerCase() } },
+						{ isoCode: { equals: countryCode } },
+					],
+				},
 				limit: 1,
 			});
 
