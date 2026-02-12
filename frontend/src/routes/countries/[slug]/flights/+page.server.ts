@@ -36,8 +36,7 @@ export const load: PageServerLoad = async ({ params, locals, fetch }) => {
 		throw error(500, 'Failed to load country data');
 	}
 
-	const apiResponse = await response.json();
-	const data = apiResponse.data as CountryPageResponse;
+	const data = await response.json() as CountryPageResponse;
 
 	console.log('[COUNTRY_FLIGHTS] Data loaded successfully:', {
 		country: data.pageData?.name,

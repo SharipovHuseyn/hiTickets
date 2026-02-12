@@ -6,7 +6,7 @@
 	import IconTelegram from '$lib/components/icons/IconTelegram.svelte';
 	import { SeoHead } from '$lib/components/seo';
 	import { buildBreadcrumbSchema } from '$lib/utils/schema-builders';
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import { quintOut } from 'svelte/easing';
 	import { slide } from 'svelte/transition';
 
@@ -41,7 +41,7 @@
 	const breadcrumbSchema = $derived(
 		buildBreadcrumbSchema(
 			[{ name: 'Главная', path: '/' }, { name: 'Авиабилеты' }],
-			$page.url.origin,
+			page.url.origin,
 			data.userPrefs?.locale || 'ru'
 		)
 	);

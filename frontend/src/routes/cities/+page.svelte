@@ -14,7 +14,7 @@
 	import { buildBreadcrumbSchema, buildItemListSchema } from '$lib/utils/schema-builders';
 	import { filterAndSearch } from '$lib/helpers';
 	import { seoDataAirports } from '$lib/placeholder.data';
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import type { City, Country } from '$lib/server/cms/payload-types';
 	import type { PageData } from './$types';
 	import { MEDIA_STORAGE_URL } from '$lib/utils';
@@ -33,7 +33,7 @@
 				{ name: 'Авиабилеты', path: '/flights' },
 				{ name: 'Города' }
 			],
-			$page.url.origin,
+			page.url.origin,
 			data.userPrefs?.locale || 'ru'
 		)
 	);
@@ -46,7 +46,7 @@
 			})),
 			'Города мира',
 			'/cities',
-			$page.url.origin,
+			page.url.origin,
 			data.userPrefs?.locale || 'ru'
 		)
 	);

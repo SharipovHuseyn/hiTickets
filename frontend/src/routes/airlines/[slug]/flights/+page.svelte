@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import BaseButton from '$lib/components/BaseButton.svelte';
 	import BoundaryError from '$lib/components/BoundaryError.svelte';
 	import CondensedSectionGrid from '$lib/components/CondensedSectionGrid.svelte';
@@ -35,7 +35,7 @@
 						{ name: 'Авиакомпании', path: '/airlines' },
 						{ name: data.airline.name }
 					],
-					$page.url.origin,
+					page.url.origin,
 					data.userPrefs?.locale || 'ru'
 				)
 			: null
@@ -130,7 +130,7 @@
 
 		<CondensedSectionGrid>
 			<!-- Airline Stats Grid -->
-			<Sections.StatsGrid
+			<Sections.Facts
 				sectionId="facts"
 				title={`Дешевые авиабилеты в ${city?.name}`}
 				items={[

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { SeoMeta, SiteGlobal, SchemaWithPlacement } from '$lib/types/seo';
 	import { mergeSeoData, buildCanonicalUrl } from '$lib/utils/seo';
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import JsonLd from './JsonLd.svelte';
 
 	interface Props {
@@ -24,7 +24,7 @@
 
 	// Канонический URL
 	const canonicalUrl = $derived(
-		mergedSeo.canonical || buildCanonicalUrl($page.url.pathname, $page.url.origin)
+		mergedSeo.canonical || buildCanonicalUrl(page.url.pathname, page.url.origin)
 	);
 
 	// OG Locale

@@ -17,7 +17,6 @@ export const load: PageServerLoad = async (event) => {
 			const seoBlockDescription = lexicalConverter.convert({ editorState: pageData.seoBlock.text });
 			pageData.seoBlock.text = seoBlockDescription.html;
 		}
-		console.log('[countries +page.server] Countries page data loaded:', pageData);
 	} catch (error) {
 		console.error('[countries +page.server] Error loading page data:', error);
 	}

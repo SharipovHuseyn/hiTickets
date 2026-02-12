@@ -6,7 +6,7 @@
 	import * as Section from '$lib/components/Section';
 	import { SeoHead } from '$lib/components/seo';
 	import { buildBreadcrumbSchema, buildItemListSchema } from '$lib/utils/schema-builders';
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import type { PageData } from './$types';
 	import MicroCardRoot from '$lib/components/MicroCards/MicroCardRoot.svelte';
 	import MicroCardsGrid from '$lib/components/MicroCards/MicroCardsGrid.svelte';
@@ -58,7 +58,7 @@
 				{ name: 'Авиабилеты', path: '/flights' },
 				{ name: 'Маршруты' }
 			],
-			$page.url.origin,
+			page.url.origin,
 			data.userPrefs?.locale || 'ru'
 		)
 	);
@@ -71,7 +71,7 @@
 			})),
 			'Популярные маршруты',
 			'/cities',
-			$page.url.origin,
+			page.url.origin,
 			data.userPrefs?.locale || 'ru'
 		)
 	);

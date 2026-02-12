@@ -10,7 +10,7 @@
 	import TicketPreviewItem from '$lib/components/TicketPreviewItem.svelte';
 	import { SeoHead } from '$lib/components/seo';
 	import { buildAirportSchema, buildBreadcrumbSchema } from '$lib/utils/schema-builders';
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import { anchorsButtons, seoDataAirportSherem } from '$lib/placeholder.data';
 	import { cn } from '$lib/utils';
 	import { getAirlineLogoUrl } from '$lib/utils/airline-logo';
@@ -50,7 +50,7 @@
 						{ name: 'Аэропорты', path: '/airports' },
 						{ name: airport.name }
 					],
-					$page.url.origin,
+					page.url.origin,
 					data.userPrefs?.locale || 'ru'
 				)
 			: null
@@ -86,7 +86,7 @@
 
 <svelte:boundary onerror={(error) => console.error(error)}>
 	<MainRoot>
-		<Section.Root className="grid grid-cols-1">
+		<Section.Root className="grid grid-cols-1" id="online-board">
 			<Section.NavGroup menuItems={anchorsButtons.airports} />
 			{#if airport}
 				<Section.TitleGroup
@@ -107,7 +107,7 @@
 			{/if}
 		</Section.Root>
 		{#if airport}
-			<Section.Root>
+			<Section.Root id="flight-tickets">
 				<h3 class="mb-5 text-center text-22 tablet:text-23 desktop:text-29">
 					Авиабилеты
 					{#if data.userGeo?.success && 'city' in data.userGeo && data.userGeo.city}
@@ -123,7 +123,7 @@
 						class="mb-5 flex flex-col items-center gap-4 rounded-default border border-gray-200 bg-gray-50 px-6 py-8"
 					>
 						<div class="text-center">
-							<p class="mb-2 text-18 font-medium">
+							<p class="text-18 mb-2 font-medium">
 								{data.userGeo?.message || 'Мы не смогли определить ваш город отправления'}
 							</p>
 							<p class="text-gray-600">
@@ -132,111 +132,113 @@
 						</div>
 					</div>
 				{:else}
-					<div class="mb-7.5 grid w-full place-items-start overflow-x-auto tablet:place-items-center">
-					<ul class="flex justify-center gap-2.5">
-						<li>
-							<button
-								type="button"
-								onclick={() => setMode('nearestDates')}
-								class={cn(
-									'transition-default h-10 rounded-default border px-4.5 whitespace-nowrap',
-									'hover:border-blue-stroke hover:bg-selected-blue hover:text-accent-blue',
-									currentMode === 'nearestDates'
-										? 'border-blue-stroke bg-selected-blue text-accent-blue'
-										: 'border-white bg-white'
-								)}>На ближайшие даты</button
-							>
-						</li>
-						<li>
-							<button
-								type="button"
-								onclick={() => setMode('cheapest')}
-								class={cn(
-									'transition-default h-10 rounded-default border px-4.5 whitespace-nowrap',
-									'hover:border-blue-stroke hover:bg-selected-blue hover:text-accent-blue',
-									currentMode === 'cheapest'
-										? 'border-blue-stroke bg-selected-blue text-accent-blue'
-										: 'border-white bg-white'
-								)}>Самые дешевые</button
-							>
-						</li>
-						<li>
-							<button
-								type="button"
-								onclick={() => setMode('direct')}
-								class={cn(
-									'transition-default h-10 rounded-default border px-4.5 whitespace-nowrap',
-									'hover:border-blue-stroke hover:bg-selected-blue hover:text-accent-blue',
-									currentMode === 'direct'
-										? 'border-blue-stroke bg-selected-blue text-accent-blue'
-										: 'border-white bg-white'
-								)}>Прямые рейсы</button
-							>
-						</li>
-					</ul>
-				</div>
-				{#if flights.length === 0}
-					<p class="mb-3 text-center text-gray-500">Билеты не найдены</p>
-				{:else}
-					<ul class="mb-3 flex flex-col gap-3">
-						{#each flights.slice(0, visibleCount) as flight (flight.id)}
-							{@const startTime = new Date(flight.departDate).toLocaleTimeString('ru-RU', {
-								hour: '2-digit',
-								minute: '2-digit'
-							})}
-							{@const endTime = flight.arrivalDate
-								? new Date(flight.arrivalDate).toLocaleTimeString('ru-RU', {
-										hour: '2-digit',
-										minute: '2-digit'
-									})
-								: '—'}
-							<li>
-								<TicketPreviewItem
-									imgUrl={flight.airline ? getAirlineLogoUrl(flight.airline.code) : ''}
-									airline={flight.airline?.name || 'Неизвестная авиакомпания'}
-									iataCode={flight.airline?.code || '-'}
-									start={{
-										city: flight.origin.name || flight.origin.code,
-										airport: flight.origin.code,
-										time: startTime,
-										date: flight.departDate
-									}}
-									end={{
-										city: flight.destination.name || flight.destination.code,
-										airport: flight.destination.code,
-										time: endTime,
-										date: flight.arrivalDate || flight.departDate
-									}}
-									price={flight.price}
-									transfers={flight.transfers}
-									duration={flight.duration}
-									isCheapest={flight.badges?.includes('cheapest') ?? false}
-									isFastest={flight.badges?.includes('fastest') ?? false}
-									isLongLayover={flight.badges?.includes('long_layover') ?? false}
-									bookingUrl={flight.bookingUrl}
-								/>
-							</li>
-						{/each}
-					</ul>
-					{#if flights.length > visibleCount}
-					<button
-					onclick={() => (visibleCount += 15)}
-					class={cn(
-					'inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-default',
-					'transition-default border border-gray-200 font-medium bg-white',
-					'hover:bg-selected-blue hover:text-accent-blue'
-					)}
+					<div
+						class="mb-7.5 grid w-full place-items-start overflow-x-auto tablet:place-items-center"
 					>
-					<span>Показать ещё</span><IconChevronDown />
-					</button>
+						<ul class="flex justify-center gap-2.5">
+							<li>
+								<button
+									type="button"
+									onclick={() => setMode('nearestDates')}
+									class={cn(
+										'transition-default h-10 rounded-default border px-4.5 whitespace-nowrap',
+										'hover:border-blue-stroke hover:bg-selected-blue hover:text-accent-blue',
+										currentMode === 'nearestDates'
+											? 'border-blue-stroke bg-selected-blue text-accent-blue'
+											: 'border-white bg-white'
+									)}>На ближайшие даты</button
+								>
+							</li>
+							<li>
+								<button
+									type="button"
+									onclick={() => setMode('cheapest')}
+									class={cn(
+										'transition-default h-10 rounded-default border px-4.5 whitespace-nowrap',
+										'hover:border-blue-stroke hover:bg-selected-blue hover:text-accent-blue',
+										currentMode === 'cheapest'
+											? 'border-blue-stroke bg-selected-blue text-accent-blue'
+											: 'border-white bg-white'
+									)}>Самые дешевые</button
+								>
+							</li>
+							<li>
+								<button
+									type="button"
+									onclick={() => setMode('direct')}
+									class={cn(
+										'transition-default h-10 rounded-default border px-4.5 whitespace-nowrap',
+										'hover:border-blue-stroke hover:bg-selected-blue hover:text-accent-blue',
+										currentMode === 'direct'
+											? 'border-blue-stroke bg-selected-blue text-accent-blue'
+											: 'border-white bg-white'
+									)}>Прямые рейсы</button
+								>
+							</li>
+						</ul>
+					</div>
+					{#if flights.length === 0}
+						<p class="mb-3 text-center text-gray-500">Билеты не найдены</p>
+					{:else}
+						<ul class="mb-3 flex flex-col gap-3">
+							{#each flights.slice(0, visibleCount) as flight (flight.id)}
+								{@const startTime = new Date(flight.departDate).toLocaleTimeString('ru-RU', {
+									hour: '2-digit',
+									minute: '2-digit'
+								})}
+								{@const endTime = flight.arrivalDate
+									? new Date(flight.arrivalDate).toLocaleTimeString('ru-RU', {
+											hour: '2-digit',
+											minute: '2-digit'
+										})
+									: '—'}
+								<li>
+									<TicketPreviewItem
+										imgUrl={flight.airline ? getAirlineLogoUrl(flight.airline.code) : ''}
+										airlineName={flight.airline?.name || 'Неизвестная авиакомпания'}
+										iataCode={flight.airline?.code || '-'}
+										start={{
+											city: flight.origin.name || flight.origin.code,
+											airport: flight.origin.code,
+											time: startTime,
+											date: flight.departDate
+										}}
+										end={{
+											city: flight.destination.name || flight.destination.code,
+											airport: flight.destination.code,
+											time: endTime,
+											date: flight.arrivalDate || flight.departDate
+										}}
+										price={flight.price}
+										transfers={flight.transfers}
+										duration={flight.duration}
+										isCheapest={flight.badges?.includes('cheapest') ?? false}
+										isFastest={flight.badges?.includes('fastest') ?? false}
+										isLongLayover={flight.badges?.includes('long_layover') ?? false}
+										bookingUrl={flight.bookingUrl}
+									/>
+								</li>
+							{/each}
+						</ul>
+						{#if flights.length > visibleCount}
+							<button
+								onclick={() => (visibleCount += 15)}
+								class={cn(
+									'inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-default',
+									'transition-default border border-gray-200 bg-white font-medium',
+									'hover:bg-selected-blue hover:text-accent-blue'
+								)}
+							>
+								<span>Показать ещё</span><IconChevronDown />
+							</button>
+						{/if}
 					{/if}
 				{/if}
-			{/if}
 			</Section.Root>
 		{/if}
 		{#if airport}
 			<CondensedSectionGrid>
-				<Sections.StatsGrid
+				<Sections.Facts
 					title={`Интересные факты об аэропорте ${airport.name}`}
 					items={[
 						{
@@ -281,6 +283,7 @@
 						}
 					]}
 				/>
+				<!-- Авиакомпании летающие в аэропорт -->
 				<Sections.AirlinesList
 					title={`Авиакомпании, летающие в аэропорт ${airport.name} (${airport.iataCode})`}
 					subtitle={`Долететь до ${airport.name} можно на рейсах ${data.airlines?.length || ''} авиакомпаний.`}

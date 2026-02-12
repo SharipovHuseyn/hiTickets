@@ -15,7 +15,6 @@
 	import { buildBreadcrumbSchema, buildPlaceSchema } from '$lib/utils/schema-builders';
 	import type { PageProps } from './$types';
 	import {
-		adaptFlightsToDirections,
 		adaptDirectFlightsToTickets,
 		adaptAirportsWithPrices
 	} from '$lib/adapters/country-page-adapters';
@@ -29,13 +28,10 @@
 	const facts = $derived(pageData.facts);
 	const _refs = $derived(pageData._refs || { countries: {}, airports: {}, airlines: {} });
 
-	// Адаптированные данные для компонентов
-	const adaptedFlights = $derived(
-		pageData.flights && pageData._refs
-			? adaptFlightsToDirections(pageData.flights, pageData._refs)
-			: []
-	);
+	// Flights уже полностью готовы к использованию - CMS возвращает все нужные поля
+	const flights = $derived(pageData.flights || []);
 
+	// Hybrid Enrichment только для DirectFlights и Airports
 	const adaptedDirectFlights = $derived(
 		pageData.directFlightsToCountry && pageData._refs
 			? adaptDirectFlightsToTickets(
@@ -45,7 +41,7 @@
 				)
 			: []
 	);
-
+	console.log('[ADAPTER] Adapted direct flights:', adaptedDirectFlights);
 	const adaptedAirports = $derived(
 		pageData.airports && pageData._refs
 			? adaptAirportsWithPrices(pageData.airports, pageData._refs)
@@ -106,9 +102,6 @@
 		<!-- Группа навигации по странице -->
 		<Section.Root className="grid grid-cols-1">
 			<Section.NavGroup menuItems={anchorsButtons.countries} />
-			{#if country}
-				<Section.TitleGroup title={`Цены на авиабилеты в ${country.name}`} />
-			{/if}
 		</Section.Root>
 		<!-- Календарь цен -->
 		<Sections.TicketsCalendar
@@ -117,7 +110,7 @@
 			destination={capitalCity?.iataCode}
 			currency={data.userPrefs?.currency}
 			locale={data.userPrefs?.locale as 'ru' | 'en'}
-			calendarPrices={pageData.calendar}
+			flightsData={pageData.calendar}
 			title={capitalCity
 				? `Цены на авиабилеты в ${capitalCity.name} (${country?.name})`
 				: `Цены на авиабилеты в ${country?.name || ''}`}
@@ -134,7 +127,7 @@
 				userGeo={data.userGeo}
 				userPrefs={data.userPrefs}
 				filters={{ mode: currentMode }}
-				flightsData={{ success: true, data: adaptedFlights }}
+				flightsData={{ success: true, data: flights }}
 			/>
 		{:else}
 			<Section.Root>
@@ -177,11 +170,10 @@
 
 			<!-- Список прямых рейсов в страну (из разных стран) -->
 			{#if adaptedDirectFlights.length > 0}
-				<Sections.DirectFlights
-					sectionId="direct-flights"
-					title={`Прямые рейсы в ${country?.name || ''}`}
+				<Sections.CitiesList
+					title={`Прямые рейсы в ${country?.name || ''} летают из ${adaptedDirectFlights.length} городов.`}
 					subtitle="Направления с прямыми рейсами"
-					tickets={adaptedDirectFlights}
+					cities={adaptedDirectFlights}
 				/>
 			{/if}
 

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import AlphabetFilter from '$lib/components/AlphabetSearch/AlphabetFilter.svelte';
 	import BoundaryError from '$lib/components/BoundaryError.svelte';
 	import FlightsNavigationBlock from '$lib/components/FlightsNavigationBlock.svelte';
@@ -32,7 +32,7 @@
 				{ name: 'Авиабилеты', path: '/flights' },
 				{ name: 'Страны' }
 			],
-			$page.url.origin,
+			page.url.origin,
 			data.userPrefs?.locale || 'ru'
 		)
 	);
@@ -45,7 +45,7 @@
 			})),
 			'Страны мира',
 			'/countries',
-			$page.url.origin,
+			page.url.origin,
 			data.userPrefs?.locale || 'ru'
 		)
 	);
