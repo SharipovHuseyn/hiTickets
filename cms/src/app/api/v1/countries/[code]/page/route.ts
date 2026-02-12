@@ -132,13 +132,57 @@ export async function GET(request: NextRequest, context: CountryPageContext) {
 				? (capitalCity as any).iataCode 
 				: null;
 			
-			// Extract airport IATA codes from relationships
-			const airportsArray = countryDoc.airports || [];
-			const airportIataCodes = airportsArray
-				.filter((airport): airport is any => typeof airport === 'object' && airport !== null)
-				.map((airport: any) => airport.iataCode)
-				.filter(Boolean)
-				.slice(0, 5); // Limit to 5 airports
+			// Extract airport IATA codes from CMS relationship: airports.country -> countries.id
+			const airportsByCountry = await payload.find({
+				collection: 'airports',
+				where: {
+					country: { equals: countryDoc.id },
+				},
+				limit: 1000,
+				depth: 0,
+				locale: locale as 'ru' | 'en',
+			});
+
+			let airportIataCodes = Array.from(
+				new Set(
+					airportsByCountry.docs
+						.map((airport: any) => airport.iataCode)
+						.filter((code: string | null | undefined): code is string => Boolean(code))
+				)
+			);
+
+			// Fallback to countries.airports for backward compatibility
+			if (airportIataCodes.length === 0) {
+				const airportsArray = Array.isArray(countryDoc.airports) ? countryDoc.airports : [];
+				const airportIataFromObjects = airportsArray
+					.map((airport) =>
+						typeof airport === 'object' && airport !== null ? (airport as any).iataCode : null
+					)
+					.filter((code): code is string => Boolean(code));
+				const airportIds = airportsArray
+					.filter((airport) => typeof airport === 'string')
+					.map((airport) => airport as string);
+
+				let airportsById: Array<{ iataCode?: string }> = [];
+				if (airportIds.length > 0) {
+					const airportsResult = await payload.find({
+						collection: 'airports',
+						where: {
+							id: { in: airportIds as string[] },
+						},
+						limit: airportIds.length,
+						depth: 0,
+					});
+					airportsById = airportsResult.docs as Array<{ iataCode?: string }>;
+				}
+
+				airportIataCodes = Array.from(
+					new Set(
+						[...airportIataFromObjects, ...airportsById.map((airport) => airport.iataCode)]
+							.filter((code): code is string => Boolean(code))
+					)
+				);
+			}
 
 			// Fetch CountriesFlightsPage global
 			const pageGlobal = await payload.findGlobal({
@@ -152,6 +196,7 @@ export async function GET(request: NextRequest, context: CountryPageContext) {
 				slug: countryDoc.slug,
 				capital: capitalIataCode,
 				airports: airportIataCodes,
+				airportsCount: airportIataCodes.length,
 			};
 
 			const newStaticData = { pageData, pageGlobalData: pageGlobal };
@@ -161,8 +206,31 @@ export async function GET(request: NextRequest, context: CountryPageContext) {
 			await cacheManager.set({ key: staticCacheKey, ttl: CACHE_TTL.STATIC }, newStaticData);
 		}
 
-		const countryCapital = staticData.pageData.capital;
-		const countryAirports = staticData.pageData.airports || [];
+		const pageData = staticData?.pageData || {
+			name: '',
+			isoCode: countryCode,
+			slug: countryCode.toLowerCase(),
+			capital: null,
+			airports: [],
+			airportsCount: 0,
+		};
+		const pageGlobalData = staticData?.pageGlobalData || null;
+
+		const countryCapital = pageData.capital || null;
+		const countryAirports = Array.isArray(pageData.airports) ? pageData.airports : [];
+		const countryAirportsForFlights = countryAirports;
+		const countryAirportsForSearch = countryAirports.slice(0, 5);
+		const countryAirportsCount =
+			typeof pageData.airportsCount === 'number'
+				? pageData.airportsCount
+				: countryAirports.length;
+		const normalizeAirportPrices = (items: any[] | null | undefined) =>
+			Array.isArray(items)
+				? items.map((item) => ({
+						...item,
+						minPrice: typeof item?.minPrice === 'number' ? item.minPrice : 0,
+				  }))
+				: [];
 
 		// ============================================
 		// 2. FACTS DATA (30d) - MongoDB L2 fallback
@@ -201,7 +269,7 @@ export async function GET(request: NextRequest, context: CountryPageContext) {
 				facts = {
 					directFlightsCount: stats.directFlights || 0,
 					airlinesCount: stats.airlinesCount || 0,
-					airportsCount: stats.airportsCount || 0,
+					airportsCount: countryAirportsCount,
 					lastUpdated: stats.factsLastUpdated!,
 				};
 
@@ -226,6 +294,7 @@ export async function GET(request: NextRequest, context: CountryPageContext) {
 
 					if (factsResult.success && factsResult.data) {
 						facts = aggregateFacts(factsResult.data);
+						facts.airportsCount = countryAirportsCount;
 
 						console.log(`[country-page] Aggregated facts: directFlights=${facts.directFlightsCount}, airlines=${facts.airlinesCount}, airports=${facts.airportsCount}`);
 
@@ -273,8 +342,8 @@ export async function GET(request: NextRequest, context: CountryPageContext) {
 				console.log('[country-page] Fetching flights from API with parallel requests');
 
 				// Determine destinations (up to 5 airports or capital)
-				const destinations = countryAirports.length > 0
-					? countryAirports.slice(0, 5)
+				const destinations = countryAirportsForFlights.length > 0
+					? countryAirportsForFlights
 					: countryCapital ? [countryCapital] : [];
 
 				if (destinations.length === 0) {
@@ -391,15 +460,12 @@ export async function GET(request: NextRequest, context: CountryPageContext) {
 					ttl: CACHE_TTL.AIRPORTS,
 				});
 				airports = airportsCached?.data || null;
+				if (airports) {
+					airports = normalizeAirportPrices(airports);
+				}
 
-				if (!airports && flightsData && flightsData.length > 0) {
+				if (!airports) {
 					console.log('[country-page] Aggregating airports from cached flights');
-					
-					// Use country airports from static data (already cached)
-					// Extract unique destination airports from flights
-					const destinationAirportCodes = Array.from(
-						new Set(flightsData.map((f: any) => f.destination_airport).filter(Boolean))
-					);
 					
 					// Prepare airport references (IATA codes only for aggregation)
 					const airportRefs = countryAirports.map((iataCode: string) => ({
@@ -407,7 +473,7 @@ export async function GET(request: NextRequest, context: CountryPageContext) {
 						name: '', // Not needed anymore - will be in _refs
 					}));
 
-					airports = aggregateAirports(flightsData, airportRefs);
+					airports = normalizeAirportPrices(aggregateAirports(flightsData || [], airportRefs));
 					
 					// Cache
 					await cacheManager.set(
@@ -435,8 +501,8 @@ export async function GET(request: NextRequest, context: CountryPageContext) {
 				console.log('[country-page] Fetching calendar from API with parallel requests');
 
 				// Determine destinations (up to 5 airports or capital)
-				const destinations = countryAirports.length > 0
-					? countryAirports.slice(0, 5)
+				const destinations = countryAirportsForSearch.length > 0
+					? countryAirportsForSearch
 					: countryCapital ? [countryCapital] : [];
 
 				if (destinations.length === 0) {
@@ -509,8 +575,8 @@ export async function GET(request: NextRequest, context: CountryPageContext) {
 				currency,
 				cacheStatus,
 			},
-			pageData: staticData.pageData,
-			pageGlobalData: staticData.pageGlobalData,
+			pageData,
+			pageGlobalData,
 			facts: facts || {
 				directFlightsCount: 0,
 				airlinesCount: 0,
