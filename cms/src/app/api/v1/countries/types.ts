@@ -34,7 +34,7 @@ export interface CountryAirportInfo {
  * Данные авиакомпании
  */
 export interface AirlineInfo {
-	iataCode: string
+	code: string
 	name: string
 }
 
