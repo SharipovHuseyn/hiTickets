@@ -1,5 +1,5 @@
 import { getFlightNavigationData } from '$lib/server/cms/flights';
-import { findGlobal } from '$lib/server/cms/api';
+import { findGlobal, type LocaleOption } from '$lib/server/cms/api';
 import type { LayoutServerLoad } from './$types';
 
 /**
@@ -9,6 +9,7 @@ import type { LayoutServerLoad } from './$types';
  */
 export const load: LayoutServerLoad = async ({ locals }) => {
 	const userGeo = locals.userGeo;
+	const userLocale = (locals.userPrefs.locale as LocaleOption) || 'ru';
 
 	// Загрузить данные для навигационного меню
 	let flightNavigation = null;
@@ -17,7 +18,7 @@ export const load: LayoutServerLoad = async ({ locals }) => {
 			console.log('[+layout.server] Fetching flight navigation data for origin:', userGeo.iataCode);
 			const navigationResponse = await getFlightNavigationData({
 				origin: userGeo.iataCode,
-				locale: 'ru',
+				locale: userLocale,
 				currency: 'RUB',
 				limit: 7
 			});
