@@ -3,14 +3,13 @@ version: '3'
 services:
   payload:
     container_name: payload
-    image: node:22-alpine
-    volumes:
-      - .:/home/node/app
-      - node_modules:/home/node/app/node_modules
-    working_dir: /home/node/app/
-    command: sh -c "corepack enable && corepack prepare pnpm@latest --activate && pnpm install && pnpm build && pnpm start"
-    depends_on:
-      - mongo
+    build:
+      context: ..
+      dockerfile: ./cms/Dockerfile
+    environment:
+      NODE_ENV: production
+    ports:
+      - '3000:3000'
  # comment
   # Ensure your DATABASE_URI uses 'mongo' as the hostname ie. mongodb://mongo/my-db-name
   # mongo:
@@ -33,7 +32,3 @@ services:
   #   ports:
   #     - "5432:5432"
 
-volumes:
-  # data:
-  # pgdata:
-  node_modules:

@@ -1,7 +1,7 @@
 services:
   frontend:
     build:
-      context: .
-      dockerfile: Dockerfile
+      context: ..
+      dockerfile: ./frontend/Dockerfile
     container_name: frontend
     restart: always

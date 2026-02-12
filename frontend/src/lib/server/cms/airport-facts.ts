@@ -6,7 +6,7 @@
  */
 
 import type { NormalizedDirection } from './flights-types';
-import type { Airport } from './payload-types';
+import type { Airport } from '@ramis/payload-types';
 
 const PAYLOAD_API_URL = process.env.PAYLOAD_API_URL || 'http://localhost:3000/api';
 

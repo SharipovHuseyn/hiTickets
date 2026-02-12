@@ -1,6 +1,6 @@
 import { findInCollection, type LocaleOption } from './api';
 import type { PaginatedDocs } from './custom-types';
-import type { City, Airport } from './payload-types';
+import type { City, Airport } from '@ramis/payload-types';
 
 /**
  * Получить все города (с пагинацией)
