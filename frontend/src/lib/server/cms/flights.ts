@@ -4,10 +4,12 @@ import type {
 	ApiResponse,
 	CalendarParams,
 	CalendarPrice,
+	DefaultMeta,
 	DirectionsParams,
 	FlightNavigationData,
 	FlightSearchParams,
 	GeoInfo,
+	NavigationMeta,
 	NavigationParams,
 	NormalizedDirection,
 	NormalizedFlight,
@@ -23,15 +25,19 @@ console.log('[FLIGHTS_SERVER][INIT] CMS URL:', CMS_URL);
 /**
  * Внутренняя функция для запросов к Travelpayouts API через CMS
  */
-async function fetchFlightsApi<T>(
+async function fetchFlightsApi<T, M = DefaultMeta, P extends object = object>(
 	endpoint: string,
-	params?: Record<string, string | number | boolean | undefined>
-): Promise<ApiResponse<T>> {
+	params?: P
+): Promise<ApiResponse<T, M>> {
 	const url = new URL(`${CMS_URL}/api/v1/travelpayouts${endpoint}`);
 
 	if (params) {
-		Object.entries(params).forEach(([key, value]) => {
-			if (value !== undefined) {
+		Object.entries(params as Record<string, unknown>).forEach(([key, value]) => {
+			if (
+				value !== undefined &&
+				value !== null &&
+				(typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean')
+			) {
 				url.searchParams.set(key, String(value));
 			}
 		});
@@ -55,8 +61,8 @@ async function fetchFlightsApi<T>(
 			console.error('[FLIGHTS_SERVER] API returned success: false:', data);
 			return { success: false, error: data.error || { code: 'UNKNOWN', message: 'API error' } };
 		}
-		console.log('[FLIGHTS_SERVER] Success:', { endpoint, dataLength: data});
-		return data.data;
+		console.log('[FLIGHTS_SERVER] Success:', { endpoint, response: data });
+		return data;
 	} catch (error) {
 		console.error('[FLIGHTS_SERVER] Fetch error:', error);
 		return {
@@ -127,16 +133,11 @@ export async function searchByPriceRange(
  * Возвращает популярные направления, страны, города, авиакомпании, аэропорты и маршруты
  * Кеширование: 24 часа на стороне CMS
  */
-export async function getFlightNavigationData(params?: NavigationParams): Promise<
-	ApiResponse<FlightNavigationData> & {
-		meta?: {
-			origin: string;
-			detectedOrigin: boolean;
-			locale: string;
-			currency: string;
-			limit: number;
-		};
-	}
-> {
-	return fetchFlightsApi('/flights/navigation', params);
+export async function getFlightNavigationData(
+	params?: NavigationParams
+): Promise<ApiResponse<FlightNavigationData, NavigationMeta>> {
+	return fetchFlightsApi<FlightNavigationData, NavigationMeta, NavigationParams>(
+		'/flights/navigation',
+		params
+	);
 }
