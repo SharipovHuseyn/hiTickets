@@ -7,7 +7,7 @@ import type { AirlineInfo } from '../types'
  * Extract unique airlines from flights
  * 
  * @param flights - Enriched flights array
- * @returns Array of unique airlines with IATA code and name
+ * @returns Array of unique airlines with code and name
  */
 export function extractAirlines(flights: EnrichedFlight[]): AirlineInfo[] {
 	const airlinesMap = new Map<string, string>()
@@ -19,8 +19,8 @@ export function extractAirlines(flights: EnrichedFlight[]): AirlineInfo[] {
 	}
 	
 	const result: AirlineInfo[] = Array.from(airlinesMap.entries())
-		.map(([iataCode, name]) => ({
-			iataCode,
+		.map(([code, name]) => ({
+			code,
 			name,
 		}))
 		.sort((a, b) => a.name.localeCompare(b.name))
