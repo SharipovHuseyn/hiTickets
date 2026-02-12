@@ -39,13 +39,31 @@ export interface AirlineInfo {
 
 /**
  * Enriched Flight (from CMS Travelpayouts integration)
+ * CMS уже возвращает обогащенные данные с объектами, а не строками
  */
 export interface EnrichedFlight {
-	origin: string;
-	destination: string;
+	origin: {
+		code: string;
+		name: string | null;
+	};
+	destination: {
+		code: string;
+		name: string | null;
+	};
 	origin_airport?: string;
 	destination_airport?: string;
-	airline?: string;
+	originAirport?: {
+		code: string;
+		name: string | null;
+	};
+	destinationAirport?: {
+		code: string;
+		name: string | null;
+	};
+	airline?: {
+		code: string;
+		name: string | null;
+	};
 	price: number;
 	transfers: number;
 	departDate: string;
