@@ -99,30 +99,63 @@ GET /api/v1/countries/[code]/page?origin={origin}&locale={locale}&currency={curr
 ```json
 {
     calendar: [...],
-    flights: [...], // Сырой массив EnrichedFlight[], классификация на клиенте
+    
+    // ✅ Flights — ПОЛНОСТЬЮ ENRICHED, готовы к использованию без маппинга
+    // Содержат все поля: id, origin/destination/airline с названиями, bookingUrl, badges, fetchedAt
+    flights: [
+        {
+            "id": "ist-gnj-2026-02-12-19207",
+            "origin": { "code": "IST", "name": "Стамбул" },
+            "originAirport": { "code": "IST", "name": "Стамбул Новый аэропорт" },
+            "destination": { "code": "GNJ", "name": "Гянджа" },
+            "destinationAirport": { "code": "GNJ", "name": "Гянджа" },
+            "airline": { "code": "DP", "name": "Победа" },
+            "price": 19207,
+            "currency": "RUB",
+            "transfers": 1,
+            "departDate": "2026-02-12T19:45:00+03:00",
+            "returnDate": null,
+            "bookingUrl": "https://www.aviasales.ru/search/...",
+            "badges": [],
+            "fetchedAt": "2026-02-11T22:00:25.676Z",
+            "duration": 1120
+        }
+    ],
+    
     aggregatedFlightsByDayOfWeek: [...],
+    
     facts: {
       directFlightsCount: 0,
         airlinesCount: 0,
         airportsCount: 0
     },
+    
+    // ✅ Airlines — ПОЛНОСТЬЮ ENRICHED с названиями
     airlines: [
         { "iataCode": "SU", "name": "Аэрофлот" },
         { "iataCode": "S7", "name": "S7 Airlines" }
     ],
-    directFlightsToCountry: [...],
-    airports: [
-        {
-            name: "Airport 1",
-            iataCod: "ABC",
-            price: 100
-        },
-        {
-            name: "Airport 2",
-            iataCod: "DEF",
-            price: null
-        }
+    
+    // ⚡ DirectFlights — HYBRID ENRICHMENT (только IATA коды, названия в _refs)
+    directFlightsToCountry: [
+        { "iataCode": "RU", "minPrice": 3500 },
+        { "iataCode": "TR", "minPrice": 4200 }
     ],
+    
+    // ⚡ Airports — HYBRID ENRICHMENT (только IATA коды, названия в _refs)
+    airports: [
+        { "iataCode": "IST", "minPrice": 3500 },
+        { "iataCode": "SAW", "minPrice": 4100 },
+        { "iataCode": "AYT", "minPrice": null }
+    ],
+    
+    // Справочные данные для client-side enrichment DirectFlights и Airports
+    _refs: {
+        countries: { "RU": "Россия", "TR": "Турция" },
+        airports: { "IST": "Стамбул Новый", "SAW": "Сабиха Гёкчен", "AYT": "Анталья" },
+        airlines: { "TK": "Turkish Airlines", "PC": "Pegasus" }
+    },
+    
     pageData: {...}, //Countries collection item data
     pageGlobalData: {...}, //CountriesFlightsPage collection global data
     userGeo: {success: false, message: "не удалось определить ваше местопожение для сбора рейсов"},
@@ -330,26 +363,37 @@ filteredFlights = apiFlights.filter(f =>
 )
 ```
 
-1. Enrichment (добавление названий городов/аэропортов/авиакомпаний)
-2. Возврат сырого массива `EnrichedFlight[]`
+4. **ПОЛНОЕ ENRICHMENT** (добавление всех названий городов/аэропортов/авиакомпаний на locale)
+5. Возврат **полностью обогащенного массива** `EnrichedFlight[]` с полями:
+   - ✅ `id` — уникальный идентификатор рейса
+   - ✅ `origin/destination/airline` — объекты с `{code, name}` (названия уже на locale)
+   - ✅ `bookingUrl` — прямая ссылка на бронирование
+   - ✅ `badges` — массив меток (пустой или заполненный)
+   - ✅ `fetchedAt` — timestamp получения данных
+   - ✅ Все остальные поля (price, currency, transfers, departDate, duration, etc.)
 
-**Обработка на клиенте (фронтенд):**
+**ВАЖНО:** После получения flights **НИКАКОГО маппинга на фронтенде НЕ ТРЕБУЕТСЯ**. Данные используются "as is".
+
+**Фильтрация/сортировка на клиенте (фронтенд):**
 Классификация через `$derived` в зависимости от режима `currentMode`:
 
 ```javascript
-switch (currentMode) {
-  case 'upcoming':   // Фильтр сегодня/завтра, сортировка по дате
-  case 'cheapest':   // Сортировка по цене
-  case 'transfers':  // Фильтр transfers > 0, сортировка по цене
-  case 'direct':     // Фильтр transfers === 0, сортировка по цене
-}
+// Используем готовые данные БЕЗ маппинга
+const filteredFlights = $derived.by(() => {
+  switch (currentMode) {
+    case 'upcoming':   // Фильтр сегодня/завтра, сортировка по дате
+    case 'cheapest':   // Сортировка по цене
+    case 'transfers':  // Фильтр transfers > 0, сортировка по цене
+    case 'direct':     // Фильтр transfers === 0, сортировка по цене
+  }
+});
 ```
 
 **Данные:**
 
-- `flights[]` — сырой массив EnrichedFlight[] (все рейсы за 7 дней)
+- `flights[]` — **полностью enriched массив** EnrichedFlight[] (готов к использованию без маппинга)
 - `aggregatedFlightsByDayOfWeek[]` — уникальные рейсы по дням недели
-- `airlines[]` — объекты с полями `iataCode` и `name` (из CMS)
+- `airlines[]` — объекты с полями `iataCode` и `name` (из CMS, полностью enriched)
 
 **Кеш-стратегия:**
 
@@ -358,6 +402,10 @@ Redis L1 (24ч) → API при miss
 ```
 
 **Обоснование:** Персонализированные данные (зависят от origin), часто обновляются. Запрос месяца с фильтрацией эффективнее 7 отдельных запросов. Клиентская фильтрация позволяет мгновенно переключаться между режимами без повторных запросов к API.
+
+**Enrichment Strategy:**
+- ✅ **Flights** — FULL ENRICHMENT на бэкенде (все названия уже в ответе)
+- ⚡ **DirectFlights, Airports** — HYBRID ENRICHMENT (только IATA коды + _refs для client-side enrichment)
 
 ---
 
@@ -541,8 +589,9 @@ X-Cache-Status: static:HIT|facts:HIT|directFlights:HIT|airports:MISS|flights:HIT
 ✅ **Множественные destinations** — Countries.airports (до 5) или Countries.capital, агрегация результатов  
 ✅ **Calendar агрегация** — для каждой даты выбирается рейс с минимальной ценой из всех аэропортов  
 ✅ **Flights: месяц + фильтрация** — запрос departure_at="YYYY-MM", one_way=true, фильтрация на бэкенде для 7 дней  
-✅ **Классификация на клиенте** — backend возвращает сырой массив, frontend фильтрует upcoming/cheapest/transfers/direct локально  
-✅ **Мгновенное переключение** — режимы фильтрации без повторных API запросов  
+✅ **Flights FULL ENRICHMENT** — backend возвращает полностью готовые данные (id, названия, bookingUrl, badges, fetchedAt), маппинг НЕ требуется  
+✅ **Классификация на клиенте** — frontend фильтрует/сортирует готовые данные (upcoming/cheapest/transfers/direct) локально  
+✅ **Мгновенное переключение** — режимы фильтрации без повторных API запросов, без маппинга данных  
 ✅ **Все limits = 200** для Travelpayouts API  
 ✅ **market=locale, currency=currency** для всех API (кроме facts: market=ru, currency=RUB)  
 ✅ **Единый endpoint** — фронтенд делает один HTTP запрос  
@@ -1101,288 +1150,6 @@ results.forEach(([err, result], index) => {
 
 ---
 
-## Критическая оценка и оптимизации производительности
-
-### Выявленные проблемы
-
-#### ✅ **РЕАЛИЗОВАНО: Множественные последовательные API запросы**
-
-**Статус:** ✅ Реализовано (см. раздел "Принятые архитектурные решения")
-
-**Проблема (решена):**
-
-- Flights: до 5 запросов к `getPricesForDates()` (по одному на аэропорт)
-- Calendar: до 5 запросов к `getGroupedPrices()` (по одному на аэропорт)
-- **Итого:** до 10 API запросов на каждую загрузку страницы (при cache miss)
-
-**Было:**
-
-- Время загрузки страницы: 5-15 секунд при холодном кеше
-- Риск rate limiting от Travelpayouts API
-- Увеличенное потребление API квоты
-
-**Стало:**
-
-- Все запросы выполняются параллельно через Promise.all
-- Время выполнения 10 запросов: ~1s (longest request) вместо 5s
-- Реализация: см. раздел "Принятые архитектурные решения" → "Параллельное выполнение API запросов"
-
----
-
-#### ✅ **РЕАЛИЗОВАНО: Конфликт TTL зависимых слоев**
-
-**Статус:** ✅ Реализовано (см. раздел "Принятые архитектурные решения" → "TTL синхронизация зависимых слоев")
-
-**Проблема (решена):**
-
-```
-DirectFlights (TTL 48ч) ← зависит от Flights (TTL 24ч)
-Airports (TTL 7д)       ← зависит от Flights (TTL 24ч)
-```
-
-**Сценарий проблемы:**
-
-1. T=0: Flights кеш создан (TTL 24ч)
-2. T=0: DirectFlights создан из Flights (TTL 48ч)
-3. T=25ч: Flights истек, обновлен новыми данными
-4. T=25ч: DirectFlights еще валиден (23ч до истечения), но содержит устаревшие country codes
-
-**Было:**
-
-- Риск несогласованности производных данных (DirectFlights, Airports)
-- DirectFlights мог содержать устаревшие коды стран после обновления Flights
-- Airports мог показывать неактуальные цены на протяжении до 7 дней
-
-**Стало:**
-
-- Все производные слои имеют TTL = 24ч (синхронизировано с источником Flights)
-- Гарантия консистентности данных без ручной инвалидации
-- Реализация: см. раздел "Принятые архитектурные решения" → "Техническая реализация синхронизации TTL"
-
-**Выбранное решение:** Синхронизация TTL (все производные слои TTL ≤ TTL источника)
-
-**Альтернативное решение (не выбрано):**
-
-```typescript
-// Вариант 2: Активная инвалидация связанных ключей
-async function invalidateRelatedCache(countryCode: string, origin: string) {
-  await redis.del([
-    `country-direct-flights:${countryCode}:*`,
-    `country-airports:${countryCode}:${origin}:*`
-  ]);
-}
-// Отклонено: добавляет сложность, требует wildcard операций в Redis
-```
-
----
-
-#### ✅ **РЕАЛИЗОВАНО: Избыточный Enrichment на бэкенде**
-
-**Статус:** ✅ Реализовано (см. раздел "Принятые архитектурные решения" → "Hybrid Enrichment Strategy")
-
-**Проблема (решена):**
-
-```typescript
-// Бэкенд добавлял названия для КАЖДОГО запроса
-DirectFlights: enrichWithCountryNames(flights, locale) // 200 записей
-Airports: enrichWithAirportNames(flights, locale)      // 50 записей
-Airlines: enrichWithAirlineNames(flights, locale)      // 30 записей
-```
-
-**Было:**
-
-- Дополнительные запросы к CMS для получения названий при каждом запросе
-- Увеличение размера кеша (названия хранятся в Redis для каждого locale)
-- Дублирование данных для разных locale через fetch обоих языков (6 DB queries: ru+en × 3 коллекции)
-- Размер ответа: 800KB-1.2MB
-
-**Стало:**
-
-- Бэкенд возвращает только IATA коды + справочные данные (_refs на текущем locale)
-- Enrichment выполняется на клиенте локально
-- Database queries: 3 вместо 6 (один запрос на коллекцию с нужным locale)
-- Кеш-ключ уже содержит locale: `country-page-static:${code}:${locale}`
-- Размер ответа: -40% (480KB-720KB)
-- При переключении языка: новый запрос с другим locale → новый _refs
-- Реализация: см. раздел "Принятые архитектурные решения" → "Техническая реализация Hybrid Enrichment Strategy"
-
-**Выбранное решение:** Hybrid Enrichment Strategy (бэкенд: IATA коды + _refs на текущем locale, клиент: enrichment)
-
-**Альтернативное решение (не выбрано):**
-
-```typescript
-// Вариант 2: Server-side enrichment с агрессивным кешированием
-// Отклонено: не решает проблему дублирования данных для разных locale
-```
-
----
-
-#### ✅ **РЕАЛИЗОВАНО: aggregatedFlightsByDayOfWeek на клиенте**
-
-**Статус:** ✅ Реализовано (см. раздел "Принятые архитектурные решения" → "Клиентская агрегация по дням недели")
-
-**Проблема (решена):**
-
-```typescript
-// Бэкенд выполнял группировку для каждого запроса
-aggregatedFlightsByDayOfWeek = groupByWeekday(flights);
-// Увеличивал размер ответа на 10-15%
-// Невозможность пересчета при фильтрации без повторного запроса
-```
-
-**Было:**
-
-- Бэкенд возвращал flights[] + aggregatedFlightsByDayOfWeek[] (дублирование данных)
-- Размер ответа: +10-15% из-за агрегированных данных
-- При фильтрации на клиенте aggregatedFlightsByDayOfWeek не обновлялся
-- Дополнительные вычисления на бэкенде при каждом запросе
-
-**Стало:**
-
-- Бэкенд возвращает только flights[] (сырой массив)
-- Клиент вычисляет aggregatedFlightsByDayOfWeek через $derived
-- Размер ответа: -10-15%
-- Автоматический пересчет при изменении фильтров (реактивность Svelte 5)
-- Мгновенное обновление UI без запросов к серверу
-- Реализация: см. раздел "Принятые архитектурные решения" → "Техническая реализация клиентской агрегации по дням недели"
-
-**Выбранное решение:** Клиентская агрегация через $derived.by()
-
-**Альтернативное решение (не выбрано):**
-
-```typescript
-// Вариант 2: Кеширование агрегации на бэкенде
-// Отклонено: не решает проблему размера ответа и отсутствия реактивности
-```
-
----
-
-#### ✅ **РЕАЛИЗОВАНО: Database Query Optimization (Bulk Fetch)**
-
-**Статус:** ✅ Реализовано (см. раздел "Принятые архитектурные решения" → "Database Bulk Fetch")
-
-**Проблема (решена):**
-
-```typescript
-// N+1 query при enrichment рейсов
-for (const flight of flights) {  // 200 рейсов
-  await payload.findByID('airports', flight.origin);      // Запрос 1
-  await payload.findByID('airports', flight.destination); // Запрос 2
-  await payload.findByID('airlines', flight.airline);     // Запрос 3
-}
-// Итого: 200 × 3 = 600 MongoDB queries!
-```
-
-**Было:**
-
-- MongoDB queries: 400-600 на каждый page load
-- Время enrichment: 3-5 секунд при холодном кеше MongoDB
-- Высокая нагрузка на БД
-- Риск превышения connection pool limit при высоком трафике
-
-**Стало:**
-
-- Единичный WHERE IN query вместо циклических findByID
-- MongoDB queries: 3-5 (airports + airlines + countries bulk fetch)
-- Время enrichment: 50-100ms (50x улучшение)
-- Универсальная утилита bulkFetch<T>() для повторного использования
-- Map-based lookup для O(1) доступа к данным
-- Реализация: см. раздел "Принятые архитектурные решения" → "Техническая реализация Database Bulk Fetch"
-
-**Выбранное решение:** Bulk fetch через WHERE IN + Map lookup
-
-**Альтернативное решение (не выбрано):**
-
-```typescript
-// Вариант 2: DataLoader pattern с батчингом
-// Отклонено: добавляет сложность, WHERE IN проще и эффективнее для нашего случая
-```
-
----
-
-#### ✅ **РЕАЛИЗОВАНО: Redis Pipeline Optimization**
-
-**Статус:** ✅ Реализовано (см. раздел "Принятые архитектурные решения" → "Redis Pipeline")
-
-**Проблема (решена):**
-
-```typescript
-// Последовательные Redis операции
-const static = await redis.get(key1);      // Roundtrip 1
-const facts = await redis.get(key2);       // Roundtrip 2
-const flights = await redis.get(key3);     // Roundtrip 3
-const calendar = await redis.get(key4);    // Roundtrip 4
-const directFlights = await redis.get(key5); // Roundtrip 5
-const airports = await redis.get(key6);    // Roundtrip 6
-// 6 network roundtrips + 6 SET roundtrips = 12 roundtrips total
-```
-
-**Было:**
-
-- Network roundtrips: 12 на каждый request (6 GET + 6 SET)
-- Latency overhead: 6-12ms при локальном Redis, 20-40ms при удаленном
-- Неэффективное использование сетевых ресурсов
-- При высокой нагрузке latency может достигать 50-100ms
-
-**Стало:**
-
-- Группировка операций через ioredis pipeline()
-- Network roundtrips: 2 (1 GET pipeline + 1 SET pipeline)
-- Latency overhead: 1-2ms при локальном Redis, 4-8ms при удаленном
-- Пропускная способность Redis: +6x для multi-key операций
-- Применяется для всех endpoints с множественными cache keys
-- Реализация: см. раздел "Принятые архитектурные решения" → "Техническая реализация Redis Pipeline"
-
-**Выбранное решение:** ioredis pipeline() для группировки команд
-
-**Альтернативное решение (не выбрано):**
-
-```typescript
-// Вариант 2: MGET для чтения (не подходит для разных TTL)
-// Отклонено: MGET не поддерживает SETEX с разными TTL, pipeline универсальнее
-```
-
----
-
-#### 🟢 **Оптимизация: Умное кеширование Static данных**
-
-**Текущая проблема:**
-
-```
-Static слой: pageData + pageGlobalData кешируется на 7 дней
-Размер: ~50-100KB JSON
-```
-
-**Решение: Versioned Static Cache**
-
-```typescript
-// Добавить версию в CMS Collections
-interface CountriesFlightsPage {
-  ...fields,
-  version: number  // Автоинкремент при изменении
-}
-
-// Redis ключ с версией
-const staticKey = `country-page-static:${code}:${locale}:v${version}`;
-
-// При обновлении в CMS:
-// 1. Increment version
-// 2. Старые ключи автоматически истекают (7д)
-// 3. Новые запросы получают актуальную версию
-
-// HTTP Cache-Control
-Cache-Control: public, immutable, max-age=31536000
-// URL содержит версию: /api/v1/countries/rus/page?v=42
-```
-
-**Эффект:**
-
-- CDN caching: вечное кеширование (immutable)
-- Мгновенное обновление: изменение version в CMS
-- Bandwidth: -80% за счет CDN edge cache
-
----
-
 ### Рекомендуемые улучшения архитектуры
 
 #### 1. **Background Jobs для популярных маршрутов**
@@ -1478,33 +1245,7 @@ const results = await pipeline.exec();
 
 ---
 
-### Итоговые метрики производительности
-
-| Метрика | До оптимизации | После оптимизации | Улучшение |
-|---------|----------------|-------------------|-----------|
-| **Time to First Byte (TTFB)** | 5-15s (cold) | 0.5-2s (cold) | **10x** |
-|  | 0.5-1s (warm) | 50-200ms (warm) | **5x** |
-| **Response Size** | 800KB-1.2MB | 150-300KB | **4x** |
-| **API Requests (Travelpayouts)** | 1-10 per page | 1-10 per page | **0x*** |
-| **Cache Hit Rate** | 60-70% | 85-95% | **+30%** |
-| **CDN Offload** | 30% | 80% | **+50%** |
-
-*Количество запросов не меняется, но выполняются параллельно
-
----
-
-### Приоритизация внедрения
-
-**Phase 1 (Критично — внедрить сразу):**
-
-1. ✅ **РЕАЛИЗОВАНО:** Параллельное выполнение API запросов (Promise.all)
-2. ✅ **РЕАЛИЗОВАНО:** Синхронизация TTL зависимых слоев
-
-**Phase 2 (Важно — в течение спринта):**
-4. ✅ **РЕАЛИЗОВАНО:** Hybrid enrichment strategy
-5. ✅ **РЕАЛИЗОВАНО:** Удаление aggregatedFlightsByDayOfWeek из бэкенда (клиентская агрегация)
-6. ✅ **РЕАЛИЗОВАНО:** Redis pipeline optimization (ioredis pipeline API)
-7. ✅ **РЕАЛИЗОВАНО:** Database Query Optimization (bulk fetch pattern, N+1 prevention)
+### Рекомендации по дальнейшим улучшениям
 
 **Phase 3 (Желательно — следующий спринт):**
 8. ⏳ Background warmup jobs для популярных маршрутов
