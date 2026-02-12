@@ -11,7 +11,7 @@ COPY packages/payload-types/package.json ./packages/payload-types/package.json
 RUN pnpm install --frozen-lockfile
 
 FROM base AS builder
-COPY --from=deps /app/node_modules ./node_modules
+COPY --from=deps /app ./
 COPY . .
 RUN cd ./cms && NODE_OPTIONS="--no-deprecation --max-old-space-size=8000" pnpm run build
 
