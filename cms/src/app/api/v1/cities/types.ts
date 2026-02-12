@@ -46,6 +46,7 @@ export interface AggregatedFlight {
 		code: string
 		name: string | null
 	}
+	departTime?: string
 	originAirport?: {
 		code: string
 		name: string | null
@@ -54,6 +55,7 @@ export interface AggregatedFlight {
 		code: string
 		name: string | null
 	}
+	arrivalTime?: string
 	destinationAirport?: {
 		code: string
 		name: string | null

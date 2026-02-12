@@ -4,6 +4,15 @@ import type { EnrichedFlight } from '@/integrations/travelpayouts/enrichment'
 import type { AggregatedFlight } from '../types'
 import { translateWeekday } from './translate-weekdays'
 
+function extractApiTime(dateTime: string | undefined): string | undefined {
+	if (!dateTime) return undefined
+
+	const source = dateTime.includes('T') ? dateTime.split('T')[1] : dateTime
+	const match = source.match(/^(\d{2}:\d{2})/)
+
+	return match?.[1]
+}
+
 /**
  * Aggregate flights by day of week
  * Groups flights by origin-destination-price and collects weekdays
@@ -47,6 +56,7 @@ export function aggregateByWeekday(
 			code: flight.origin.code,
 			name: flight.origin.name,
 		},
+		departTime: extractApiTime(flight.departDate),
 		originAirport: flight.originAirport
 			? {
 					code: flight.originAirport.code,
@@ -57,6 +67,7 @@ export function aggregateByWeekday(
 			code: flight.destination.code,
 			name: flight.destination.name,
 		},
+		arrivalTime: extractApiTime(flight.arrivalDate),
 		destinationAirport: flight.destinationAirport
 			? {
 					code: flight.destinationAirport.code,
