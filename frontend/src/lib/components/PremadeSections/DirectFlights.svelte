@@ -11,7 +11,7 @@
 		tickets: NormalizedDirection[];
 		sectionId?: string;
 	}
-	let { title, subtitle, tickets, sectionId }: Props = $props();
+	let { title, subtitle, tickets, sectionId = 'direct-flights' }: Props = $props();
 
 	let visibleCount = $state<number>(10);
 </script>
@@ -29,7 +29,7 @@
 				<TicketPreviewItem
 					variant="bordered"
 					imgUrl={flight.airline ? getAirlineLogoUrl(flight.airline.code) : ''}
-					airline={flight.airline?.name || 'Неизвестная авиакомпания'}
+					airlineName={flight.airline?.name || 'Неизвестная авиакомпания'}
 					iataCode={flight.airline?.code || '-'}
 					start={{
 						city: flight.origin.name || flight.origin.code,
