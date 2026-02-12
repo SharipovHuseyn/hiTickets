@@ -1,9 +1,0 @@
-{
-  "name": "ramis-travel",
-  "private": true,
-  "scripts": {
-    "types:generate": "pnpm --filter ./cms generate:types",
-    "types:check": "pnpm --filter ./cms generate:types && git diff --exit-code -- packages/payload-types/src/payload-types.ts"
-  },
-  "packageManager": "pnpm@10.19.0"
-}

@@ -1,6 +1,6 @@
 import { findInCollection, type LocaleOption } from './api';
 import type { PaginatedDocs } from './custom-types';
-import type { Airport } from '@ramis/payload-types';
+import type { Airport } from './payload-types';
 
 async function getAirportsSlugs(locale?: LocaleOption): Promise<PaginatedDocs<Airport>> {
 	return findInCollection('airports', {

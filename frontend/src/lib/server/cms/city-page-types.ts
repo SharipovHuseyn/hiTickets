@@ -1,6 +1,6 @@
 import type { AirlineInfo } from '$lib';
 import type { NormalizedDirection } from './flights-types';
-import type { SiteGlobal } from '@ramis/payload-types';
+import type { SiteGlobal } from './payload-types';
 import type { CalendarPrices } from '$lib/types/tickets-calendar';
 
 export interface CityFacts {

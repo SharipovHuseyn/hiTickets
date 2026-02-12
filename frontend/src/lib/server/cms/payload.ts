@@ -1,5 +1,5 @@
 import { PayloadSDK } from '@payloadcms/sdk';
-import type { Config } from '@ramis/payload-types';
+import type { Config } from './payload-types';
 
 const PAYLOAD_API_URL = process.env.PAYLOAD_API_URL || 'http://localhost:3000/api';
 

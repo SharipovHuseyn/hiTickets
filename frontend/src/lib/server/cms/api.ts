@@ -1,6 +1,6 @@
 import type { PaginatedDocs } from './custom-types';
 import cms from './payload';
-import type { Config } from '@ramis/payload-types';
+import type { Config } from './payload-types';
 
 type FindOptions = Omit<Parameters<typeof cms.find>[0], 'collection'>;
 type Collections = Config['collections'];
