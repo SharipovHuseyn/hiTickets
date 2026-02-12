@@ -23,7 +23,7 @@
 		className
 	)}
 >
-	<h4 class="z-1">{name}</h4>
+	<h4 class="z-1 text-left">{name}</h4>
 	<p class="p2-semibold z-1">от {price ? price : '0'} ₽</p>
 	<img
 		src={imgSrc}
