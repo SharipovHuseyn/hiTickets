@@ -7,15 +7,19 @@
 		children,
 		className,
 		isLoading = false,
-		href
-	}: { children: Snippet; className?: string; isLoading?: boolean; href?: string } = $props();
+		href,
+		ariaLabel
+	}: { children: Snippet; className?: string; isLoading?: boolean; href?: string; ariaLabel?: string } = $props();
 </script>
 
 {#if href}
 	<a
 		{href}
 		target="_blank"
-		rel="noopener noreferrer"
+		rel="external nofollow noopener noreferrer"
+		referrerpolicy="strict-origin-when-cross-origin"
+		title="Открыть предложение на сайте бронирования (в новой вкладке)"
+		aria-label={ariaLabel}
 		class={cn(
 			'h-[66px] w-[209px] bg-accent-blue text-white hover:bg-hover-strong-blue active:bg-active-blue tablet:h-[66px] desktop:h-[66px] dark:bg-accent-blue',
 			'transition-default inline-flex items-center justify-center rounded-default font-medium',

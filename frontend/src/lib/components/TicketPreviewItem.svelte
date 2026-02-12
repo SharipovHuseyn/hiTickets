@@ -67,6 +67,10 @@
 		if (tripClass === 1) return 'Бизнес';
 		return 'Первый класс';
 	});
+	const bookingAriaLabel = $derived.by(
+		() =>
+			`Найти билеты: ${start.city} (${start.airport}) — ${end.city} (${end.airport}), ${price.toLocaleString('ru-RU')} ${currencyData.find((c) => c.code === activeCurrency.value?.code)?.symbol}`
+	);
 </script>
 
 <div
@@ -161,6 +165,7 @@
 			<InfoButton />
 			<SearchTicketsButton
 				href={bookingUrl}
+				ariaLabel={bookingAriaLabel}
 				className="h-9.25 tablet:h-12.5 desktop:h-12.5 tablet:w-full w-[136px]"
 				>Найти билеты</SearchTicketsButton
 			>
