@@ -72,11 +72,14 @@ export interface CalendarPrice {
 	fetchedAt: string;
 }
 
-export interface ApiResponse<T> {
+
+export interface DefaultMeta { fromCache: boolean; duration: number; requestId: string; provider: string }
+
+export interface ApiResponse<T, M = DefaultMeta> {
 	success: boolean;
 	data?: T;
 	error?: { code: string; message: string };
-	meta?: { fromCache: boolean; duration: number; requestId: string; provider: string };
+	meta?: M;
 }
 
 export interface GeoInfo {
@@ -178,6 +181,17 @@ export interface NavigationParams {
 	currency?: string;
 	locale?: 'ru' | 'en';
 	limit?: number;
+}
+
+/**
+ * Мета информация для ответов API, возвращаемая для Навигационного меню
+ */
+export interface NavigationMeta {
+	origin: string;
+	detectedOrigin: boolean;
+	locale: string;
+	currency: string;
+	limit: number;
 }
 
 /**
