@@ -56,7 +56,7 @@
 		return filterAndSearch<Country>(countries, selectedChar, searchValue);
 	});
 
-	const seoBlock = {
+	const seoBlock = $derived({
 		title: data.pageData?.seoBlock?.title ?? 'Ошибка при загрузке данных',
 		content: data.pageData?.seoBlock?.text ?? 'Ошибка при загрузке данных',
 		imgUrl: new URL(
@@ -66,7 +66,7 @@
 			MEDIA_STORAGE_URL
 		).toString(),
 		imgAlt: data.pageData?.seoBlock?.Image?.alt
-	};
+	});
 </script>
 
 <SeoHead

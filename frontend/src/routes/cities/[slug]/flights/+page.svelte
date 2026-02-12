@@ -75,7 +75,6 @@
 
 	// Aggregated flights for schedule
 	const aggregatedFlights = $derived(data.aggregatedFlightsByDayOfWeek || []);
-	$inspect(data.aggregatedFlightsByDayOfWeek, 'Aggregated Flights by Day of Week');
 	// Top airlines for description (take first 3)
 	const popularAirlines = $derived(
 		airlines

@@ -23,12 +23,12 @@
 	<div class="grid grid-cols-1 gap-2 tablet:grid-cols-2 desktop:grid-cols-5">
 		{#each airports as airport}
 			<MicroCardRoot
-				href={`/airports/${airport.slug.toLowerCase()}/flights`}
+				href={`/airports/${airport?.slug?.toLowerCase()}/flights`}
 				className="py-4.25 px-5.75 text-left space-y-2 border border-[#898F9A]/20 rounded-default text-black dark:text-white"
 			>
 				<h5 class="font-medium group-hover:text-accent-blue">{airport.name}</h5>
 				<span class="text-[18px] font-normal text-accent-blue"
-					>от {airport.minPrice.toLocaleString('ru-RU')}
+					>от {airport?.minPrice?.toLocaleString('ru-RU') || 0}
 					{currencyData.find((c) => c.code === activeCurrency.value?.code)?.symbol}</span
 				>
 			</MicroCardRoot>

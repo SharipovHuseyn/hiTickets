@@ -22,7 +22,7 @@
 	const { data }: PageProps = $props();
 
 	// Защита от null и type assertion для новых полей
-	const pageData = data as any;
+	const pageData = $derived(data as any);
 	const slug = $derived(pageData.slug);
 	const country = $derived(pageData.country);
 	const facts = $derived(pageData.facts);
@@ -41,7 +41,7 @@
 				)
 			: []
 	);
-	console.log('[ADAPTER] Adapted direct flights:', adaptedDirectFlights);
+
 	const adaptedAirports = $derived(
 		pageData.airports && pageData._refs
 			? adaptAirportsWithPrices(pageData.airports, pageData._refs)
@@ -139,6 +139,7 @@
 
 		<!-- Рейсы с группировкой по дням недели -->
 		<Sections.FlightsSchedule
+			flights={data.flights}
 			sectionId="flight-schedule"
 			title={`Расписание самолётов в ${capitalCity?.name || country?.name || ''} на сегодня и завтра`}
 			subtitle={`Здесь представлено актуальное расписание рейсов в ${capitalCity?.name || country?.name || ''}. Вы также можете выбрать любую другую дату, чтобы заранее спланировать поездку. В расписании указано точное время вылета и прибытия, а также авиакомпании, выполняющие рейсы в ${capitalCity?.name || country?.name || ''} в ближайшие дни. Все данные обновляются автоматически и отражают текущее состояние рейсов, включая изменения, задержки и отмены.`}

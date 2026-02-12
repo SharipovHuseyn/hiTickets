@@ -51,7 +51,7 @@ export const load: LayoutServerLoad = async ({ locals }) => {
 	} catch (error) {
 		console.error('[+layout.server] Error loading site globals:', error);
 	}
-
+	// console.log('[+layout.server] Site globals data:', siteGlobals);
 	return {
 		userGeo,
 		userPrefs: locals.userPrefs,

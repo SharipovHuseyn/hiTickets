@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { NormalizedDirection } from '$lib/server/cms/flights-types';
+	import { page } from '$app/state';
 	import CondensedSectionGrid from '$lib/components/CondensedSectionGrid.svelte';
 	import * as Icons from '$lib/components/icons';
 	import IconChevronDown from '$lib/components/icons/IconChevronDown.svelte';
@@ -7,13 +7,13 @@
 	import PictureSeoBlock from '$lib/components/PictureSeoBlock.svelte';
 	import * as Sections from '$lib/components/PremadeSections';
 	import * as Section from '$lib/components/Section';
-	import TicketPreviewItem from '$lib/components/TicketPreviewItem.svelte';
 	import { SeoHead } from '$lib/components/seo';
-	import { buildAirportSchema, buildBreadcrumbSchema } from '$lib/utils/schema-builders';
-	import { page } from '$app/state';
+	import TicketPreviewItem from '$lib/components/TicketPreviewItem.svelte';
 	import { anchorsButtons, seoDataAirportSherem } from '$lib/placeholder.data';
+	import type { NormalizedDirection } from '$lib/server/cms/flights-types';
 	import { cn } from '$lib/utils';
 	import { getAirlineLogoUrl } from '$lib/utils/airline-logo';
+	import { buildAirportSchema, buildBreadcrumbSchema } from '$lib/utils/schema-builders';
 	import type { PageProps } from './$types';
 
 	const { data }: PageProps = $props();
