@@ -238,6 +238,7 @@
 		{/if}
 		{#if airport}
 			<CondensedSectionGrid>
+				<!-- Факты -->
 				<Sections.Facts
 					title={`Интересные факты об аэропорте ${airport.name}`}
 					items={[

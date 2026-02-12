@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import type { AirlineInfo } from '$lib';
 	import CondensedSectionGrid from '$lib/components/CondensedSectionGrid.svelte';
 	import * as Icons from '$lib/components/icons';
 	import MainRoot from '$lib/components/MainRoot.svelte';
@@ -8,47 +7,11 @@
 	import * as Sections from '$lib/components/PremadeSections';
 	import * as Section from '$lib/components/Section';
 	import { SeoHead } from '$lib/components/seo';
+	import type { CityPageResponse } from '$lib/server/cms/city-page-types';
 	import { buildBreadcrumbSchema, buildPlaceSchema } from '$lib/utils/schema-builders';
-	import type { PageData, PageProps } from './$types';
+	import type { PageData } from './$types';
 
-	// Type for the new unified response
-	interface CityPageData {
-		meta: {
-			locale: string;
-			currency: string;
-			cacheStatus: string;
-			origin?: string;
-			isExplicitOrigin?: boolean;
-		};
-		pageData: any;
-		pageGlobalData: any;
-		facts: {
-			directFlightsToCity: number;
-			citiesToCity: number;
-			airportsCount: number;
-		};
-		directFlightsToCity: Array<{
-			cityName: string;
-			iataCode: string;
-			minPrice: number;
-		}>;
-		airports: Array<{
-			name: string;
-			iataCode: string;
-			minPrice: number | null;
-		}>;
-		flights: any[] | null;
-		aggregatedFlightsByDayOfWeek: any[] | null;
-		airlines: AirlineInfo[] | null;
-		calendar: any[] | null;
-		userGeo: {
-			success: boolean;
-			message?: string;
-			origin?: string;
-		};
-	}
-
-	const { data }: { data: PageData & CityPageData } = $props();
+	const { data }: { data: PageData & CityPageResponse } = $props();
 
 	// City info from unified endpoint
 	const city = $derived(data.pageData || null);
@@ -97,12 +60,22 @@
 
 	// Calendar data
 	const calendarData = $derived(
-		data.calendar || { data: [], meta: {}, stats: { minPrice: 0, maxPrice: 0 } }
+		data.calendar || {
+			data: [],
+			meta: {},
+			stats: {
+				minPrice: 0,
+				maxPrice: 0,
+				avgPrice: 0,
+				daysWithPrices: 0,
+				groupBy: 'departure_at'
+			}
+		}
 	);
 
 	// Aggregated flights for schedule
 	const aggregatedFlights = $derived(data.aggregatedFlightsByDayOfWeek || []);
-
+	$inspect(data.aggregatedFlightsByDayOfWeek, 'Aggregated Flights by Day of Week');
 	// Top airlines for description (take first 3)
 	const popularAirlines = $derived(
 		airlines
@@ -139,7 +112,13 @@
 	);
 
 	const citySchema = $derived(
-		city ? buildPlaceSchema(city, 'City', data.meta?.locale || 'ru') : null
+		city
+			? buildPlaceSchema(
+					city as import('$lib/server/cms/payload-types').City,
+					'City',
+					data.meta?.locale || 'ru'
+				)
+			: null
 	);
 </script>
 
@@ -184,6 +163,7 @@
 			title={cityName ? `Цены на авиабилеты в ${cityName}` : 'Цены на авиабилеты'}
 			flightsData={calendarData}
 		/>
+
 		<!-- Рейсы в город -->
 		<Sections.FlightsTickets
 			sectionId="flight-tickets"
@@ -198,9 +178,11 @@
 			filters={{ mode: 'upcoming' }}
 			flightsData={allFlights()}
 		/>
-		<!--  -->
+
+		<!-- Рейсы с расписанием с указанием дня недели -->
 		<Sections.FlightsSchedule
 			sectionId="flight-schedule"
+			flights={aggregatedFlights}
 			title={`Расписание самолётов в ${cityName} на сегодня и завтра`}
 			subtitle={`Здесь представлено актуальное расписание рейсов в ${cityName} на сегодня и завтра. Вы также можете выбрать любую другую дату, чтобы заранее спланировать поездку.`}
 		/>
