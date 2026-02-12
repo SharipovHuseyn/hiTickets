@@ -112,11 +112,13 @@
 	{#if flights.length === 0}
 		<p class="mb-3 text-center text-gray-500">Билеты не найдены</p>
 	{:else}
-		<ul class="mb-3 flex flex-col gap-3">{#each flights.slice(0, visibleCount) as flight (flight.id)}
+		<ul class="mb-3 flex flex-col gap-3">
+			{#each flights.slice(0, visibleCount) as flight (flight.id)}
+			<li>{JSON.stringify(flight)}</li>
 				<li>
 					<TicketPreviewItem
 						imgUrl={flight.airline ? getAirlineLogoUrl(flight.airline.code) : ''}
-						airline={flight.airline?.name || 'Неизвестная авиакомпания'}
+						airlineName={(flight.airline?.name) || 'Неизвестная авиакомпания'}
 						iataCode={flight.airline?.code || '-'}
 						start={{
 							city: flight.origin.name || flight.origin.code,
