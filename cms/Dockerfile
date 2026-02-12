@@ -13,7 +13,7 @@ RUN pnpm install --frozen-lockfile --filter ./cms...
 FROM base AS builder
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
-RUN pnpm --filter ./cms build
+RUN NODE_OPTIONS="--no-deprecation --max-old-space-size=8000" pnpm --filter ./cms exec next build
 
 FROM node:22-alpine AS runner
 WORKDIR /app
