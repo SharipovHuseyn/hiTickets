@@ -8,12 +8,12 @@ COPY pnpm-workspace.yaml package.json pnpm-lock.yaml ./
 COPY cms/package.json ./cms/package.json
 COPY frontend/package.json ./frontend/package.json
 COPY packages/payload-types/package.json ./packages/payload-types/package.json
-RUN pnpm install --frozen-lockfile --filter ./cms...
+RUN pnpm install --frozen-lockfile
 
 FROM base AS builder
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
-RUN NODE_OPTIONS="--no-deprecation --max-old-space-size=8000" pnpm --filter ./cms exec next build
+RUN cd ./cms && NODE_OPTIONS="--no-deprecation --max-old-space-size=8000" pnpm run build
 
 FROM node:22-alpine AS runner
 WORKDIR /app
