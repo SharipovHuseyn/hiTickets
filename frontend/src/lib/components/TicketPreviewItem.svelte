@@ -122,7 +122,7 @@
 					<div class="timeline">
 						<div class="timeline__track"></div>
 					</div>
-					<span class="text-xs">{transfersText} | {tripClassText}</span>
+					<span class={cn("text-xs", transfers > 0 && "text-accent-blue")}>{transfersText} | {tripClassText}</span>
 				</div>
 			</div>
 			<div class="flex justify-between text-xs text-gray-500 desktop:text-base">
