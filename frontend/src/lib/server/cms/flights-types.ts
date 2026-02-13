@@ -6,36 +6,47 @@
 export type TicketBadge = 'cheapest' | 'fastest' | 'long_layover';
 
 /**
- * Обогащённая информация о сущности (город, аэропорт, авиакомпания)
+ * NormalizedFlight - RAW flight data (IATA codes only)
+ * Frontend should enrich using _refs for display
  */
-export interface EnrichedEntity {
-	code: string;
-	name: string | null;
-}
-
 export interface NormalizedFlight {
 	id: string;
-	origin: EnrichedEntity;
-	originAirport?: EnrichedEntity;
-	destination: EnrichedEntity;
-	destinationAirport?: EnrichedEntity;
+	
+	// Route (IATA codes)
+	origin: string;
+	originAirport?: string;
+	destination: string;
+	destinationAirport?: string;
+	distance?: number;
+	
+	// Dates
 	departDate: string;
 	returnDate: string | null;
+	arrivalDate?: string;
+	
+	// Price
 	price: number;
 	currency: string;
 	tripClass: 0 | 1 | 2;
-	airline?: EnrichedEntity;
+	
+	// Flight details
+	airline?: string; // IATA code
 	flightNumber?: string;
 	transfers: number;
 	duration?: number;
-	arrivalDate?: string;
-	distance?: number;
 	gate?: string;
+	
+	// Metadata
 	actual: boolean;
 	foundAt: string;
 	fetchedAt: string;
 	bookingUrl?: string;
 	badges: TicketBadge[];
+}
+
+export interface EnrichedEntity {
+	iataCode: string;
+	name: string | null;
 }
 
 export interface NormalizedDirection {

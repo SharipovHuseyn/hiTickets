@@ -151,7 +151,7 @@
 	}
 
 	function handleFromSelect(result: AutocompleteResult) {
-		searchFormState.from = { name: result.name, iataCode: result.code };
+		searchFormState.from = { name: result.name, iataCode: result.iataCode };
 		activeField = null;
 		fromAutocomplete.clear();
 	}
@@ -187,7 +187,7 @@
 	}
 
 	function handleToSelect(result: AutocompleteResult) {
-		searchFormState.to = { name: result.name, iataCode: result.code };
+		searchFormState.to = { name: result.name, iataCode: result.iataCode };
 		activeField = null;
 		toAutocomplete.clear();
 	}
@@ -239,7 +239,7 @@
 				>
 					<SearchInput
 						value={searchFormState.from?.name || ''}
-						code={searchFormState.from?.iataCode || ''}
+						iataCode={searchFormState.from?.iataCode || ''}
 						placeholder="Откуда"
 						className="rounded-t-sm tablet:rounded-sm"
 						loading={fromAutocomplete.loading}
@@ -268,7 +268,7 @@
 				>
 					<SearchInput
 						value={searchFormState.to?.name || ''}
-						code={searchFormState.to?.iataCode || ''}
+						iataCode={searchFormState.to?.iataCode || ''}
 						placeholder="Куда"
 						className="rounded-b-sm tablet:rounded-sm"
 						loading={toAutocomplete.loading}

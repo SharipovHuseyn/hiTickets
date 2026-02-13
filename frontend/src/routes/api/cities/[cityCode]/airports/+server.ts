@@ -8,7 +8,7 @@ import { getCityAirports } from '$lib/server/cms/cities';
 
 export interface CityAirportsResponse {
 	success: boolean;
-	data?: Array<{ code: string; name: string }>;
+	data?: Array<{ iataCode: string; name: string }>;
 	error?: {
 		message: string;
 	};

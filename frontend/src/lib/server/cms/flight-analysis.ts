@@ -157,20 +157,20 @@ export function analyzeFlightData(
 	// Single pass through flights
 	for (const flight of flights) {
 		// 1. Origin airport grouping (for directRoutes)
-		const originCode = flight.origin.code;
+		const originCode = flight.origin.iataCode;
 		const existingOrigin = originAirportMap.get(originCode);
 		if (!existingOrigin || flight.price < existingOrigin.minPrice) {
 			originAirportMap.set(originCode, {
 				airportCode: originCode,
 				airportName: flight.origin.name,
 				cityName: flight.origin.name,
-				cityCode: flight.origin.code,
+				cityCode: flight.origin.iataCode,
 				minPrice: flight.price
 			});
 		}
 
 		// 2. Destination airport prices
-		const destCode = flight.destination.code;
+		const destCode = flight.destination.iataCode;
 		const existingDest = destinationAirportMap.get(destCode);
 		if (!existingDest || flight.price < existingDest.minPrice) {
 			destinationAirportMap.set(destCode, {
@@ -182,7 +182,7 @@ export function analyzeFlightData(
 
 		// 3. Airline tracking (unique + counts combined)
 		if (flight.airline) {
-			const airlineCode = flight.airline.code;
+			const airlineCode = flight.airline.iataCode;
 			const existing = airlineMap.get(airlineCode);
 			if (!existing) {
 				airlineMap.set(airlineCode, { name: flight.airline.name, count: 1 });
@@ -214,8 +214,8 @@ export function analyzeFlightData(
 	// Airlines sorted by code (ascending)
 	const airlineEntries = Array.from(airlineMap.entries());
 	const airlines: AirlineInfo[] = airlineEntries
-		.map(([code, data]) => ({ code, name: data.name }))
-		.sort((a, b) => a.code.localeCompare(b.code));
+		.map(([iataCode, data]) => ({ iataCode, name: data.name }))
+		.sort((a, b) => a.iataCode.localeCompare(b.iataCode));
 
 	// Top airlines using min-heap for O(n log k) instead of O(n log n)
 	const topAirlinesHeap = new MinHeap<TopAirline>(
@@ -223,9 +223,9 @@ export function analyzeFlightData(
 		(a, b) => a.flightCount - b.flightCount
 	);
 
-	for (const [code, data] of airlineEntries) {
+	for (const [iataCode, data] of airlineEntries) {
 		topAirlinesHeap.push({
-			code,
+			iataCode,
 			name: data.name,
 			flightCount: data.count
 		});
@@ -239,15 +239,15 @@ export function analyzeFlightData(
 			? {
 					duration: shortest.duration,
 					airline: {
-						code: shortest.airline.code,
+						iataCode: shortest.airline.iataCode,
 						name: shortest.airline.name
 					},
 					origin: {
-						code: shortest.origin.code,
+						iataCode: shortest.origin.iataCode,
 						name: shortest.origin.name
 					},
 					destination: {
-						code: shortest.destination.code,
+						iataCode: shortest.destination.iataCode,
 						name: shortest.destination.name
 					}
 				}

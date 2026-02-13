@@ -11,18 +11,18 @@
 
 	let { variant = 'default', flight }: Props = $props();
 
-	const airlineCode = $derived(flight.airline?.code || '');
+	const airlineCode = $derived(flight.airline?.iataCode || '');
 	const airlineName = $derived(flight.airline?.name || airlineCode || 'Авиакомпания');
 	const imgUrl = $derived(airlineCode ? getAirlineLogoUrl(airlineCode) : '');
-	const originCode = $derived(flight.origin.code);
-	const destinationCode = $derived(flight.destination.code);
+	const originCode = $derived(flight.origin.iataCode);
+	const destinationCode = $derived(flight.destination.iataCode);
 	const departTime = $derived(flight.departTime || originCode);
 	const arrivalTime = $derived(flight.arrivalTime || destinationCode);
-	const originCity = $derived(flight.origin.name || flight.origin.code);
-	const destinationCity = $derived(flight.destination.name || flight.destination.code);
-	const originAirport = $derived(flight.originAirport?.name || flight.originAirport?.code || '—');
+	const originCity = $derived(flight.origin.name || flight.origin.iataCode);
+	const destinationCity = $derived(flight.destination.name || flight.destination.iataCode);
+	const originAirport = $derived(flight.originAirport?.name || flight.originAirport?.iataCode || '—');
 	const destinationAirport = $derived(
-		flight.destinationAirport?.name || flight.destinationAirport?.code || '—'
+		flight.destinationAirport?.name || flight.destinationAirport?.iataCode || '—'
 	);
 	const bookingUrl = $derived(flight.link || '#');
 	const formattedPrice = $derived(flight.price.toLocaleString('ru-RU'));

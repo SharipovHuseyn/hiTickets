@@ -67,7 +67,7 @@ async function aggregateDestinations(
 	const destinationCodes = new Set<string>();
 
 	for (const flight of flights) {
-		const destCode = flight.destination.code;
+		const destCode = flight.destination.iataCode;
 		const destName = flight.destination.name;
 
 		destinationCodes.add(destCode);
@@ -153,11 +153,11 @@ function formatPopularDestinations(
 ): PopularDestination[] {
 	return flights.slice(0, limit).map((flight) => ({
 		origin: {
-			iataCode: flight.origin.code,
+			iataCode: flight.origin.iataCode,
 			name: flight.origin.name
 		},
 		destination: {
-			iataCode: flight.destination.code,
+			iataCode: flight.destination.iataCode,
 			name: flight.destination.name
 		},
 		price: flight.price
@@ -249,7 +249,7 @@ export const load: PageServerLoad = async (event) => {
 
 		// Фильтруем по авиакомпании
 		allAirlineFlights = combinedFlights.filter(
-			(flight) => flight.airline?.code === airlineData.iataCode
+			(flight) => flight.airline?.iataCode === airlineData.iataCode
 		);
 
 		// Разделяем на прямые и с пересадками

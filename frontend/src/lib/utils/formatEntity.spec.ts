@@ -13,11 +13,11 @@ describe('lib/utils/formatEntity.ts', () => {
 
 	const mockEntity = {
 		name: 'Москва',
-		code: 'MOW'
+		iataCode: 'MOW'
 	};
 
 	const mockEntityWithoutName = {
-		code: 'SIN'
+		iataCode: 'SIN'
 	};
 
 	const mockEntityWithoutCode = {
@@ -28,17 +28,17 @@ describe('lib/utils/formatEntity.ts', () => {
 
 	const mockEntityEmptyStrings = {
 		name: '',
-		code: ''
+		iataCode: ''
 	};
 
 	const mockEntityWithSpaces = {
 		name: '  Москва  ',
-		code: '  MOW  '
+		iataCode: '  MOW  '
 	};
 
 	const mockEntitySpecialChars = {
 		name: 'Сан-Франциско',
-		code: 'SFO-USA'
+		iataCode: 'SFO-USA'
 	};
 
 	// ============================================
@@ -94,7 +94,7 @@ describe('lib/utils/formatEntity.ts', () => {
 		it('должна работать с очень длинным именем', () => {
 			const longEntity = {
 				name: 'Международный аэропорт имени Шереметьева-1',
-				code: 'SVO'
+				iataCode: 'SVO'
 			};
 			const result = formatEntity(longEntity);
 			expect(result).toBe('Международный аэропорт имени Шереметьева-1 (SVO)');
@@ -103,7 +103,7 @@ describe('lib/utils/formatEntity.ts', () => {
 		it('должна работать с числовыми кодами', () => {
 			const numEntity = {
 				name: 'Test City',
-				code: 123
+				iataCode: 123
 			};
 			const result = formatEntity(numEntity as any);
 			expect(result).toBe('Test City (123)');
@@ -112,7 +112,7 @@ describe('lib/utils/formatEntity.ts', () => {
 		it('должна работать с логическими значениями', () => {
 			const boolEntity = {
 				name: 'City',
-				code: true
+				iataCode: true
 			};
 			const result = formatEntity(boolEntity as any);
 			expect(result).toBe('City (true)');
@@ -121,12 +121,12 @@ describe('lib/utils/formatEntity.ts', () => {
 		// --------- ГРАНИЧНЫЕ СЛУЧАИ ---------
 
 		it('должна работать с только пробелами в name', () => {
-			const result = formatEntity({ name: '   ', code: 'MOW' });
+			const result = formatEntity({ name: '   ', iataCode: 'MOW' });
 			expect(result).toBe('    (MOW)');
 		});
 
 		it('должна работать с только пробелами в code', () => {
-			const result = formatEntity({ name: 'Москва', code: '   ' });
+			const result = formatEntity({ name: 'Москва', iataCode: '   ' });
 			expect(result).toBe('Москва (   )');
 		});
 
@@ -138,7 +138,7 @@ describe('lib/utils/formatEntity.ts', () => {
 		it('должна работать с дополнительными свойствами', () => {
 			const enrichedEntity = {
 				name: 'Москва',
-				code: 'MOW',
+				iataCode: 'MOW',
 				country: 'Россия',
 				timezone: 'MSK'
 			};
@@ -151,7 +151,7 @@ describe('lib/utils/formatEntity.ts', () => {
 		it('должна работать с EnrichedEntity типом (мок)', () => {
 			const enrichedEntity: any = {
 				name: 'Москва',
-				code: 'MOW',
+				iataCode: 'MOW',
 				country: 'Россия',
 				timezone: 'MSK',
 				flights: 125
@@ -209,7 +209,7 @@ describe('lib/utils/formatEntity.ts', () => {
 		it('должна работать с очень длинным именем', () => {
 			const longEntity = {
 				name: 'Очень длинное название которое может содержать много символов',
-				code: 'LNG'
+				iataCode: 'LNG'
 			};
 			const result = formatEntityName(longEntity);
 			expect(result).toBe('Очень длинное название которое может содержать много символов');
@@ -224,7 +224,7 @@ describe('lib/utils/formatEntity.ts', () => {
 		it('должна работать с дополнительными свойствами', () => {
 			const enrichedEntity = {
 				name: 'Москва',
-				code: 'MOW',
+				iataCode: 'MOW',
 				country: 'Россия'
 			};
 			const result = formatEntityName(enrichedEntity);
@@ -234,12 +234,12 @@ describe('lib/utils/formatEntity.ts', () => {
 		// --------- ГРАНИЧНЫЕ СЛУЧАИ ---------
 
 		it('должна возвращать пробелы если они есть в name', () => {
-			const result = formatEntityName({ name: '   ', code: 'MOW' });
+			const result = formatEntityName({ name: '   ', iataCode: 'MOW' });
 			expect(result).toBe('   ');
 		});
 
 		it('должна возвращать code если name пуст', () => {
-			const result = formatEntityName({ name: '', code: 'MOW' });
+			const result = formatEntityName({ name: '', iataCode: 'MOW' });
 			expect(result).toBe('MOW');
 		});
 	});
@@ -292,7 +292,7 @@ describe('lib/utils/formatEntity.ts', () => {
 		it('должна работать с очень длинным кодом', () => {
 			const longEntity = {
 				name: 'City',
-				code: 'VERYVERYLONGAIRPORTCODE'
+				iataCode: 'VERYVERYLONGAIRPORTCODE'
 			};
 			const result = formatEntityCode(longEntity);
 			expect(result).toBe('VERYVERYLONGAIRPORTCODE');
@@ -307,7 +307,7 @@ describe('lib/utils/formatEntity.ts', () => {
 		it('должна работать с дополнительными свойствами', () => {
 			const enrichedEntity = {
 				name: 'Москва',
-				code: 'MOW',
+				iataCode: 'MOW',
 				country: 'Россия'
 			};
 			const result = formatEntityCode(enrichedEntity);
@@ -317,19 +317,19 @@ describe('lib/utils/formatEntity.ts', () => {
 		// --------- ГРАНИЧНЫЕ СЛУЧАИ ---------
 
 		it('должна возвращать пробелы если они есть в code', () => {
-			const result = formatEntityCode({ name: 'Москва', code: '   ' });
+			const result = formatEntityCode({ name: 'Москва', iataCode: '   ' });
 			expect(result).toBe('   ');
 		});
 
 		it('должна возвращать пустую строку если code пуст', () => {
-			const result = formatEntityCode({ name: 'Москва', code: '' });
+			const result = formatEntityCode({ name: 'Москва', iataCode: '' });
 			expect(result).toBe('');
 		});
 
 		it('должна работать с числовыми кодами', () => {
 			const numEntity = {
 				name: 'City',
-				code: 123
+				iataCode: 123
 			};
 			const result = formatEntityCode(numEntity as any);
 			expect(result).toBe(123);
@@ -385,9 +385,9 @@ describe('lib/utils/formatEntity.ts', () => {
 
 		it('сценарий: поиск и фильтрация с форматированием', () => {
 			const entities = [
-				{ name: 'Москва', code: 'MOW' },
-				{ name: 'Минск', code: 'MSQ' },
-				{ name: 'Анталия', code: 'GZT' }
+				{ name: 'Москва', iataCode: 'MOW' },
+				{ name: 'Минск', iataCode: 'MSQ' },
+				{ name: 'Анталия', iataCode: 'GZT' }
 			];
 
 			// Фильтруем по коду
@@ -401,9 +401,9 @@ describe('lib/utils/formatEntity.ts', () => {
 
 		it('сценарий: сортировка по форматированному имени', () => {
 			const entities = [
-				{ name: 'Зелёнки', code: 'ZEL' },
-				{ name: 'Анталия', code: 'GZT' },
-				{ name: 'Москва', code: 'MOW' }
+				{ name: 'Зелёнки', iataCode: 'ZEL' },
+				{ name: 'Анталия', iataCode: 'GZT' },
+				{ name: 'Москва', iataCode: 'MOW' }
 			];
 
 			const sorted = [...entities].sort((a, b) =>
@@ -418,14 +418,14 @@ describe('lib/utils/formatEntity.ts', () => {
 		it('сценарий: мультиязычное отображение', () => {
 			const entity = {
 				name: 'Moscow',
-				code: 'MOW'
+				iataCode: 'MOW'
 			};
 
 			expect(formatEntity(entity)).toBe('Moscow (MOW)');
 
 			const entityRu = {
 				name: 'Москва',
-				code: 'MOW'
+				iataCode: 'MOW'
 			};
 
 			expect(formatEntity(entityRu)).toBe('Москва (MOW)');
@@ -440,7 +440,7 @@ describe('lib/utils/formatEntity.ts', () => {
 		it('должны корректно работать с массивом из 1000 сущностей', () => {
 			const largeArray = Array.from({ length: 1000 }, (_, i) => ({
 				name: `City ${i}`,
-				code: `C${i}`
+				iataCode: `C${i}`
 			}));
 
 			const startTime = performance.now();
@@ -455,7 +455,7 @@ describe('lib/utils/formatEntity.ts', () => {
 		it('должны работать с Unicode символами', () => {
 			const unicodeEntity = {
 				name: '北京',
-				code: 'PEI'
+				iataCode: 'PEI'
 			};
 			const result = formatEntity(unicodeEntity);
 			expect(result).toBe('北京 (PEI)');
@@ -464,7 +464,7 @@ describe('lib/utils/formatEntity.ts', () => {
 		it('должны работать с emoji', () => {
 			const emojiEntity = {
 				name: '🏙️ Moscow',
-				code: 'MOW'
+				iataCode: 'MOW'
 			};
 			const result = formatEntity(emojiEntity);
 			expect(result).toBe('🏙️ Moscow (MOW)');
@@ -473,7 +473,7 @@ describe('lib/utils/formatEntity.ts', () => {
 		it('должны работать с очень длинными строками', () => {
 			const longEntity = {
 				name: 'A'.repeat(1000),
-				code: 'B'.repeat(100)
+				iataCode: 'B'.repeat(100)
 			};
 			const result = formatEntity(longEntity);
 			expect(result.length).toBe(1000 + 100 + 3); // name + code + " ()"

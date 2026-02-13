@@ -192,16 +192,16 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 	
 	const airlineMap = new Map<string, AirlineInfo>();
 	airlineSource.forEach((flight: NormalizedDirection) => {
-		if (flight.airline?.code && !airlineMap.has(flight.airline.code)) {
-			airlineMap.set(flight.airline.code, {
-				code: flight.airline.code,
+		if (flight.airline?.iataCode && !airlineMap.has(flight.airline.iataCode)) {
+			airlineMap.set(flight.airline.iataCode, {
+				iataCode: flight.airline.iataCode,
 				name: flight.airline.name
 			});
 		}
 	});
 
 	const airlines = Array.from(airlineMap.values()).sort((a, b) =>
-		a.code.localeCompare(b.code)
+		a.iataCode.localeCompare(b.iataCode)
 	);
 
 	// ============================================

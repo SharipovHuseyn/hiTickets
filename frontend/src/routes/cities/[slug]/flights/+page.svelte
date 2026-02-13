@@ -79,7 +79,7 @@
 	const popularAirlines = $derived(
 		airlines
 			.slice(0, 3)
-			.map((a: any) => a.name || a.code)
+			.map((a: any) => a.name || a.iataCode)
 			.join(', ')
 	);
 

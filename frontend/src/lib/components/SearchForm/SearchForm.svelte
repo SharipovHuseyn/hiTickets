@@ -65,13 +65,13 @@
 		<div class="relative inline-grid grid-cols-[max-content] grid-rows-[max-content]">
 			<SearchInput
 				bind:value={from}
-				bind:code={fromCode}
+				bind:iataCode={fromCode}
 				placeholder="Откуда"
 				className="col-1 row-1 w-[212px]"
 			/>
 			<SearchInput
 				bind:value={to}
-				bind:code={toCode}
+				bind:iataCode={toCode}
 				placeholder="Куда"
 				className="col-1 row-1 ml-[220px]"
 			/>

@@ -3,7 +3,7 @@
 
 	interface Props {
 		value: string;
-		code: string;
+		iataCode: string;
 		placeholder: string;
 		className?: string;
 		loading?: boolean;
@@ -13,7 +13,7 @@
 
 	let {
 		value = $bindable(),
-		code = $bindable(),
+		iataCode = $bindable(),
 		placeholder,
 		className = '',
 		loading = false,
@@ -40,11 +40,11 @@
 		onkeydown={handleKeyDown}
 		class="h-full w-full rounded-sm border-2 border-transparent bg-white px-5 py-[21.5px] text-black placeholder:text-gray-500 focus:border-accent-blue focus:outline-none"
 	/>
-	{#if code && !loading}
+	{#if iataCode && !loading}
 		<span
 			class="pointer-events-none absolute top-1/2 right-5 -translate-y-1/2 text-13 leading-none font-semibold text-gray-500"
 		>
-			{code}
+			{iataCode}
 		</span>
 	{/if}
 	{#if loading}

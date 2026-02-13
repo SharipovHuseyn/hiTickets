@@ -15,7 +15,7 @@ export const load: PageServerLoad = async ({ params, locals, fetch }) => {
 	url.searchParams.set('locale', locale);
 	url.searchParams.set('currency', currency);
 
-	// console.log('[CITY_FLIGHTS] Fetching from unified endpoint:', url.toString());
+	// console.log('[CITY_PAGE] Fetching from unified endpoint:', url.toString());
 
 	const response = await fetch(url.toString());
 
@@ -23,22 +23,105 @@ export const load: PageServerLoad = async ({ params, locals, fetch }) => {
 		if (response.status === 404) {
 			throw error(404, 'City not found');
 		}
-		console.error('[CITY_FLIGHTS] API error:', response.status, response.statusText);
+		console.error('[CITY_PAGE] API error:', response.status, response.statusText);
 		throw error(500, 'Failed to load city data');
 	}
 
 	const data = await response.json();
+	const payloadData = data.data;
 
-	console.log('[CITY_FLIGHTS] Data loaded successfully:', {
-		city: data.data?.pageData?.name,
-		hasOrigin: data.data?.userGeo?.success,
-		factsCount: Object.keys(data.data?.facts || {}).length,
-		flightsClassified: data.data?.flights ? Object.keys(data.data.flights).length : 0,
-		calendarDays: data.data?.calendar?.length || 0
+	if (Array.isArray(payloadData?.calendar?.data)) {
+		const cityRefs = payloadData?._refs?.cities ?? {};
+		const airportRefs = payloadData?._refs?.airports ?? {};
+		const airlineRefs = payloadData?._refs?.airlines ?? {};
+
+		payloadData.calendar.data = payloadData.calendar.data.map(
+			(item: {
+				origin?: string;
+				destination?: string;
+				airline?: string;
+				originAirport?: string;
+				destinationAirport?: string;
+			}) => {
+				const origin = item?.origin ?? '';
+				const destination = item?.destination ?? '';
+				const airline = item?.airline ?? '';
+				const originAirport = item?.originAirport ?? '';
+				const destinationAirport = item?.destinationAirport ?? '';
+
+				return {
+					...item,
+					originName: origin ? cityRefs[origin] || origin : undefined,
+					destinationName: destination ? cityRefs[destination] || destination : undefined,
+					airlineName: airline ? airlineRefs[airline] || airline : undefined,
+					originAirportName: originAirport
+						? airportRefs[originAirport] || originAirport
+						: undefined,
+					destinationAirportName: destinationAirport
+						? airportRefs[destinationAirport] || destinationAirport
+						: undefined,
+				};
+			},
+		);
+	}
+
+	if (Array.isArray(payloadData?.directFlightsToCity)) {
+		const cityRefs = payloadData?._refs?.cities ?? {};
+
+		payloadData.directFlightsToCity = payloadData.directFlightsToCity.map(
+			(item: { iataCode?: string; cityName?: string; minPrice?: number }) => {
+				const iataCode = item?.iataCode ?? '';
+				const cityName = item?.cityName || cityRefs[iataCode] || iataCode;
+
+				return {
+					...item,
+					cityName,
+				};
+			},
+		);
+	}
+
+	if (Array.isArray(payloadData?.airports)) {
+		const airportRefs = payloadData?._refs?.airports ?? {};
+
+		payloadData.airports = payloadData.airports.map(
+			(item: { iataCode?: string; name?: string; minPrice?: number | null }) => {
+				const iataCode = item?.iataCode ?? '';
+				const name = item?.name || airportRefs[iataCode] || iataCode;
+
+				return {
+					...item,
+					name,
+				};
+			},
+		);
+	}
+
+	if (Array.isArray(payloadData?.airlines)) {
+		const airlineRefs = payloadData?._refs?.airlines ?? {};
+
+		payloadData.airlines = payloadData.airlines.map(
+			(item: { iataCode?: string; name?: string }) => {
+				const iataCode = item?.iataCode || '';
+				const name = item?.name || airlineRefs[iataCode] || iataCode;
+
+				return {
+					...item,
+					iataCode,
+					name,
+				};
+			},
+		);
+	}
+
+	console.log('[CITY_PAGE] Data loaded successfully:', {
+		city: payloadData?.pageData?.name,
+		hasOrigin: payloadData?.userGeo?.success,
+		factsCount: Object.keys(payloadData?.facts || {}).length,
+		flightsClassified: payloadData?.flights ? Object.keys(payloadData.flights).length : 0,
+		calendarDays: payloadData?.calendar?.length || 0
 	});
 
-	// API wraps response in {success: true, data: {...}}
-
-	console.log('[CITY_FLIGHTS] Unified API response structure:', data.data.calendar.data.length);
-	return data.data;
+	console.log('[CITY_PAGE] Unified API response structure:', payloadData);
+	return payloadData;
 };

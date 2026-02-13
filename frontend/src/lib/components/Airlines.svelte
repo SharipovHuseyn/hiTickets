@@ -45,8 +45,7 @@
 				<AirlineItem
 					href="/"
 					name={airline.name}
-					code={airline.iataCode}
-					logo={airline.iataCode}
+					iataCode={airline.iataCode}
 					className="w-full"
 				/>
 			{/each}

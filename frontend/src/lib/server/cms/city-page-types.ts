@@ -24,25 +24,25 @@ export interface CityAirportInfo {
 
 export interface AggregatedFlight {
 	origin: {
-		code: string;
+		iataCode: string;
 		name: string | null;
 	};
 	departTime?: string;
 	originAirport?: {
-		code: string;
+		iataCode: string;
 		name: string | null;
 	};
 	destination: {
-		code: string;
+		iataCode: string;
 		name: string | null;
 	};
 	arrivalTime?: string;
 	destinationAirport?: {
-		code: string;
+		iataCode: string;
 		name: string | null;
 	};
 	airline?: {
-		code: string;
+		iataCode: string;
 		name: string | null;
 	};
 	price: number;

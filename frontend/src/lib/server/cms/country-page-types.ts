@@ -1,6 +1,8 @@
 // frontend/src/lib/server/cms/country-page-types.ts
 // Типы для unified endpoint /api/v1/countries/[code]/page
 
+import type { NormalizedFlight } from './flights-types';
+
 /**
  * Факты о стране (универсальные, без зависимости от locale/currency)
  */
@@ -38,49 +40,12 @@ export interface AirlineInfo {
 }
 
 /**
- * Enriched Flight (from CMS Travelpayouts integration)
- * CMS уже возвращает обогащенные данные с объектами, а не строками
- */
-export interface EnrichedFlight {
-	origin: {
-		code: string;
-		name: string | null;
-	};
-	destination: {
-		code: string;
-		name: string | null;
-	};
-	origin_airport?: string;
-	destination_airport?: string;
-	originAirport?: {
-		code: string;
-		name: string | null;
-	};
-	destinationAirport?: {
-		code: string;
-		name: string | null;
-	};
-	airline?: {
-		code: string;
-		name: string | null;
-	};
-	price: number;
-	transfers: number;
-	departDate: string;
-	returnDate?: string;
-	link?: string;
-	departTime?: string;
-	arrivalTime?: string;
-	duration?: number;
-	currency: string;
-}
-
-/**
  * Справочные данные для Hybrid Enrichment (клиентский enrichment)
  * Содержит названия на запрошенном locale
  */
 export interface CountryPageRefs {
 	countries: Record<string, string>; // isoCode -> name
+	cities: Record<string, string>; // iataCode -> name
 	airports: Record<string, string>; // iataCode -> name
 	airlines: Record<string, string>; // iataCode -> name
 }
@@ -99,8 +64,8 @@ export interface CountryPageResponse {
 	facts: CountryFacts;
 	directFlightsToCountry: DirectFlightCountry[];
 	airports: CountryAirportInfo[];
-	flights: EnrichedFlight[];
-	airlines: AirlineInfo[];
+	flights: NormalizedFlight[]; // RAW flights (IATA codes, not enriched)
+	airlines: AirlineInfo[]; // Empty array from backend, extracted on frontend
 	calendar: {
 		data: any[];
 		stats: {

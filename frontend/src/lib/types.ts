@@ -32,7 +32,7 @@ export interface AirportPrice {
 }
 
 export interface TopAirline {
-	code: string;
+	iataCode: string;
 	name: string | null;
 	flightCount: number;
 }
@@ -40,15 +40,15 @@ export interface TopAirline {
 export interface ShortestRoute {
 	duration: number;
 	airline: {
-		code: string;
+		iataCode: string;
 		name: string | null;
 	};
 	origin: {
-		code: string;
+		iataCode: string;
 		name: string | null;
 	};
 	destination: {
-		code: string;
+		iataCode: string;
 		name: string | null;
 	};
 }

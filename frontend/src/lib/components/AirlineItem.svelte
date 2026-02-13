@@ -5,14 +5,14 @@
 
 	interface Props {
 		name: string;
-		code: string;
+		iataCode: string;
 		href: string;
 		className?: string;
 	}
 
-	let { href, name, code, className }: Props = $props();
+	let { href, name, iataCode, className }: Props = $props();
 	let showFallback = $state(false);
-	const imgUrl = getAirlineLogoUrl(code);
+	const imgUrl = getAirlineLogoUrl(iataCode);
 </script>
 
 <a
@@ -36,7 +36,7 @@
 				<div
 					class="absolute inset-0 flex h-full w-full items-center justify-center rounded-full bg-active-blue object-cover font-normal text-white"
 				>
-					{code}
+					{iataCode}
 				</div>
 			{/if}
 		</div>
@@ -48,7 +48,7 @@
 			{name}
 		</p>
 		<p class="overflow-hidden text-sm leading-[22px] font-normal overflow-ellipsis text-gray-500">
-			{code}
+			{iataCode}
 		</p>
 	</div>
 	<ArrowForwardIos class="size-[18.92px] shrink-0 text-gray-400 tablet:hidden" />

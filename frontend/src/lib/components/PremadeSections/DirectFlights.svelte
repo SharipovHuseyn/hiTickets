@@ -28,12 +28,12 @@
 			{#each tickets.slice(0, visibleCount) as flight (flight.id)}
 				<TicketPreviewItem
 					variant="bordered"
-					imgUrl={flight.airline ? getAirlineLogoUrl(flight.airline.code) : ''}
+					imgUrl={flight.airline ? getAirlineLogoUrl(flight.airline.iataCode) : ''}
 					airlineName={flight.airline?.name || 'Неизвестная авиакомпания'}
-					iataCode={flight.airline?.code || '-'}
+					iataCode={flight.airline?.iataCode || '-'}
 					start={{
-						city: flight.origin.name || flight.origin.code,
-						airport: flight.origin.code,
+						city: flight.origin.name || flight.origin.iataCode,
+						airport: flight.origin.iataCode,
 						time: new Date(flight.departDate).toLocaleTimeString('ru-RU', {
 							hour: '2-digit',
 							minute: '2-digit'
@@ -41,8 +41,8 @@
 						date: flight.departDate
 					}}
 					end={{
-						city: flight.destination.name || flight.destination.code,
-						airport: flight.destination.code,
+						city: flight.destination.name || flight.destination.iataCode,
+						airport: flight.destination.iataCode,
 						time: flight.arrivalDate
 							? new Date(flight.arrivalDate).toLocaleTimeString('ru-RU', {
 									hour: '2-digit',

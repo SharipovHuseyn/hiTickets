@@ -129,55 +129,48 @@
 
 
 		<CondensedSectionGrid>
-			<!-- Airline Stats Grid -->
 			<Sections.Facts
 				sectionId="facts"
-				title={`Дешевые авиабилеты в ${city?.name}`}
+				title={`Статистика по ${data.airline?.name || 'авиакомпании'}`}
 				items={[
 					{
 						Icon: Icons.IconAirplane45,
-						title: `${cityInboundData.directRoutes.length}`,
-						subtitle: `Код iata ${city?.name}`
+						title: `${data.stats?.totalFlightsCount || 0}`,
+						subtitle: 'Всего рейсов'
 					},
 					{
 						Icon: Icons.IconRouteAndPoints,
-						title: `${cityInboundData.airlines.length}`,
-						subtitle: `городов летает ${city?.name}`
+						title: `${data.stats?.directFlightsCount || 0}`,
+						subtitle: 'Прямых рейсов'
 					},
 					{
 						Icon: Icons.IconClocks45,
-						title: `${cityAirports.length ?? '-'}`,
-						subtitle: `стран летает ${city?.name}`
+						title: `${data.stats?.transferFlightsCount || 0}`,
+						subtitle: 'Рейсов с пересадками'
 					},
 					{
 						Icon: Icons.IconClocks45,
-						title: `${cityAirports.length ?? '-'}`,
-						subtitle: `аэропортов обслуживает ${city?.name}`
+						title: `${data.stats?.airportsCount || 0}`,
+						subtitle: 'Аэропортов в маршрутах'
 					}
 				]}
 			/>
 
-			<!-- Direct flights to the city -->
 			<Sections.CitiesList
-				title={`Прямые рейсы в ${city?.name} летают <span class="text-accent-blue">из ${cityInboundData.directRoutes.length} городов</span>`}
-				cities={cityInboundData.directRoutes}
+				title={`Популярные города <span class="text-accent-blue">${data.cities?.length || 0}</span>`}
+				cities={(data.cities || []).map((item) => ({
+					cityCode: item.iataCode,
+					cityName: item.name,
+					airportCode: item.iataCode,
+					airportName: item.name,
+					minPrice: item.minPrice
+				}))}
 			/>
 
-			<!-- List of airlines flying to the city -->
-			<Sections.AirlinesList
-				sectionId="airlines"
-				title={`В ${city?.name} летает <span class="text-accent-blue">${cityInboundData.airlines.length} авиакомпаний</span>`}
-				subtitle={cityInboundData.airlines.length > 0
-					? `На ${city?.name} можно добраться рейсами более чем ${cityInboundData.airlines.length} авиакомпаний. Среди наиболее востребованных — ${popularAirlines}. Продолжительность перелёта зависит от выбранного маршрута и пересадок. Самый короткий рейс — ${cityInboundData.shortestRoute?.duration} минут, выполняется авиакомпанией ${cityInboundData.shortestRoute?.airline.name} (${cityInboundData.shortestRoute?.airline.code}) по маршруту ${cityInboundData.shortestRoute?.origin.name} — ${cityInboundData.shortestRoute?.destination.name}.`
-					: `Загрузка данных об авиакомпаниях...`}
-				airlines={cityInboundData.airlines}
-			/>
-
-			<!-- Список аэропортов города -->
 			<Sections.AirportsList
 				sectionId="airports"
-				title={city?.name ? `Аэропорты ${city?.name}` : 'Аэропорты'}
-				airports={cityAirports}
+				title={`Аэропорты по маршрутам ${data.airline?.name || ''}`}
+				airports={(data.airports || []) as any}
 			/>
 		</CondensedSectionGrid>
 

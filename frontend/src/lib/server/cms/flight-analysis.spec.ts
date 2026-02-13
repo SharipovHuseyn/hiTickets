@@ -20,8 +20,8 @@ import type { NormalizedDirection } from './flights-types';
 function createFlight(overrides: Partial<NormalizedDirection> = {}): NormalizedDirection {
 	return {
 		id: 'test-flight-1',
-		origin: { code: 'MOW', name: 'Москва' },
-		destination: { code: 'LED', name: 'Санкт-Петербург' },
+		origin: { iataCode: 'MOW', name: 'Москва' },
+		destination: { iataCode: 'LED', name: 'Санкт-Петербург' },
 		price: 5000,
 		currency: 'RUB',
 		transfers: 0,
@@ -35,7 +35,7 @@ function createFlight(overrides: Partial<NormalizedDirection> = {}): NormalizedD
 }
 
 function createFlightWithAirline(
-	code: string,
+	iataCode: string,
 	name: string,
 	price: number,
 	origin: string = 'MOW',
@@ -43,10 +43,10 @@ function createFlightWithAirline(
 	duration?: number
 ): NormalizedDirection {
 	return createFlight({
-		id: `flight-${code}-${price}`,
-		airline: { code, name },
-		origin: { code: origin, name: `City ${origin}` },
-		destination: { code: destination, name: `City ${destination}` },
+		id: `flight-${iataCode}-${price}`,
+		airline: { iataCode, name },
+		origin: { iataCode: origin, name: `City ${origin}` },
+		destination: { iataCode: destination, name: `City ${destination}` },
 		price,
 		duration
 	});
@@ -111,7 +111,7 @@ describe('analyzeFlightData', () => {
 			});
 
 			expect(result.airlines).toHaveLength(1);
-			expect(result.airlines[0]).toEqual({ code: 'SU', name: 'Аэрофлот' });
+			expect(result.airlines[0]).toEqual({ iataCode: 'SU', name: 'Аэрофлот' });
 
 			expect(result.airportPrices).toHaveLength(1);
 			expect(result.airportPrices[0]).toEqual({
@@ -122,16 +122,16 @@ describe('analyzeFlightData', () => {
 
 			expect(result.topAirlines).toHaveLength(1);
 			expect(result.topAirlines[0]).toEqual({
-				code: 'SU',
+				iataCode: 'SU',
 				name: 'Аэрофлот',
 				flightCount: 1
 			});
 
 			expect(result.shortestRoute).toEqual({
 				duration: 90,
-				airline: { code: 'SU', name: 'Аэрофлот' },
-				origin: { code: 'MOW', name: 'City MOW' },
-				destination: { code: 'LED', name: 'City LED' }
+				airline: { iataCode: 'SU', name: 'Аэрофлот' },
+				origin: { iataCode: 'MOW', name: 'City MOW' },
+				destination: { iataCode: 'LED', name: 'City LED' }
 			});
 		});
 
@@ -191,7 +191,7 @@ describe('analyzeFlightData', () => {
 			const result = analyzeFlightData(flights);
 
 			expect(result.airlines).toHaveLength(3);
-			expect(result.airlines.map((a) => a.code)).toEqual(['DP', 'S7', 'SU']);
+			expect(result.airlines.map((a) => a.iataCode)).toEqual(['DP', 'S7', 'SU']);
 		});
 
 		it('finds min prices by destination airport', () => {
@@ -229,9 +229,9 @@ describe('analyzeFlightData', () => {
 
 			expect(result.shortestRoute).toEqual({
 				duration: 85,
-				airline: { code: 'S7', name: 'S7 Airlines' },
-				origin: { code: 'MOW', name: 'City MOW' },
-				destination: { code: 'LED', name: 'City LED' }
+				airline: { iataCode: 'S7', name: 'S7 Airlines' },
+				origin: { iataCode: 'MOW', name: 'City MOW' },
+				destination: { iataCode: 'LED', name: 'City LED' }
 			});
 		});
 	});
@@ -259,17 +259,17 @@ describe('analyzeFlightData', () => {
 
 			expect(result.topAirlines).toHaveLength(3);
 			expect(result.topAirlines[0]).toEqual({
-				code: 'SU',
+				iataCode: 'SU',
 				name: 'Аэрофлот',
 				flightCount: 4
 			});
 			expect(result.topAirlines[1]).toEqual({
-				code: 'S7',
+				iataCode: 'S7',
 				name: 'S7 Airlines',
 				flightCount: 3
 			});
 			expect(result.topAirlines[2]).toEqual({
-				code: 'DP',
+				iataCode: 'DP',
 				name: 'Победа',
 				flightCount: 2
 			});
@@ -287,7 +287,7 @@ describe('analyzeFlightData', () => {
 			const result = analyzeFlightData(flights, 2);
 
 			expect(result.topAirlines).toHaveLength(2);
-			expect(result.topAirlines[0].code).toBe('SU');
+			expect(result.topAirlines[0].iataCode).toBe('SU');
 			expect(result.topAirlines[0].flightCount).toBe(2);
 		});
 
@@ -337,12 +337,12 @@ describe('analyzeFlightData', () => {
 
 		it('handles null airline name', () => {
 			const flight = createFlight({
-				airline: { code: 'XX', name: null }
+				airline: { iataCode: 'XX', name: null }
 			});
 
 			const result = analyzeFlightData([flight]);
 
-			expect(result.airlines[0]).toEqual({ code: 'XX', name: null });
+			expect(result.airlines[0]).toEqual({ iataCode: 'XX', name: null });
 			expect(result.topAirlines[0].name).toBeNull();
 		});
 

@@ -33,7 +33,7 @@
 							...result,
 							type: 'airport' as const,
 							name: airport.name,
-							code: airport.code
+							iataCode: airport.iataCode
 						},
 						flatIndex
 					});
@@ -73,7 +73,7 @@
 					<AutocompleteCityItem
 						name={result.name}
 						country={result.country_name}
-						iataCode={result.code}
+						iataCode={result.iataCode}
 						{query}
 						isSelected={flatIndex === selectedIndex}
 						onclick={() => handleSelect(result)}
@@ -81,7 +81,7 @@
 				{:else if result.type === 'airport'}
 					<AutocompleteAirportItem
 						name={result.name}
-						iataCode={result.code}
+						iataCode={result.iataCode}
 						isSelected={flatIndex === selectedIndex}
 						onclick={() => handleSelect(result)}
 					/>

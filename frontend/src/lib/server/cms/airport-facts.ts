@@ -35,24 +35,24 @@ export function computeAirportFacts(
 	// Количество направлений ИЗ аэропорта (unique destinations)
 	const uniqueDestinations = new Set<string>();
 	directFlightsFrom.forEach((flight) => {
-		if (flight.destination?.code) {
-			uniqueDestinations.add(flight.destination.code);
+		if (flight.destination?.iataCode) {
+			uniqueDestinations.add(flight.destination.iataCode);
 		}
 	});
 
 	// Количество авиакомпаний летающих В аэропорт (unique airlines)
 	const uniqueAirlines = new Set<string>();
 	directFlightsTo.forEach((flight) => {
-		if (flight.airline?.code) {
-			uniqueAirlines.add(flight.airline.code);
+		if (flight.airline?.iataCode) {
+			uniqueAirlines.add(flight.airline.iataCode);
 		}
 	});
 
 	// Количество городов летающих В аэропорт (unique origin cities)
 	const uniqueCities = new Set<string>();
 	directFlightsTo.forEach((flight) => {
-		if (flight.origin?.code) {
-			uniqueCities.add(flight.origin.code);
+		if (flight.origin?.iataCode) {
+			uniqueCities.add(flight.origin.iataCode);
 		}
 	});
 

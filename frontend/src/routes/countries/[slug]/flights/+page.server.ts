@@ -2,6 +2,10 @@ import type { PageServerLoad } from './$types';
 import { error } from '@sveltejs/kit';
 import type { CountryPageResponse } from '$lib/server/cms/country-page-types';
 import { lexicalConverter } from 'lexical-html-converter';
+import { 
+	adaptFlightsToDirections, 
+	extractAirlines 
+} from '$lib/adapters/country-page-adapters';
 
 const PAYLOAD_API_URL = process.env.PAYLOAD_API_URL || 'http://localhost:3000/api';
 
@@ -61,18 +65,39 @@ export const load: PageServerLoad = async ({ params, locals, fetch }) => {
 	}
 
 	// ============================================
-	// 3. Build search form data
+	// 3. Enrich RAW data via _refs (Hybrid Enrichment)
 	// ============================================
 
-	const searchFormData = userGeo && data._refs?.airports?.[userGeo]
+	// Backend returns RAW flights (IATA codes as strings)
+	// Frontend needs enriched objects for UI components
+	const enrichedFlights = data.flights?.length 
+		? adaptFlightsToDirections(data.flights, data._refs)
+		: [];
+	
+	// Extract and enrich airlines from flights (backend returns empty array)
+	const enrichedAirlines = data.flights?.length 
+		? extractAirlines(data.flights, data._refs)
+		: [];
+
+	console.log('[COUNTRY_FLIGHTS] Enrichment applied:', {
+		rawFlightsCount: data.flights?.length || 0,
+		enrichedFlightsCount: enrichedFlights.length,
+		enrichedAirlinesCount: enrichedAirlines.length
+	});
+
+	// ============================================
+	// 4. Build search form data
+	// ============================================
+
+	const searchFormData = userGeo && data._refs?.cities?.[userGeo]
 		? {
-				from: { name: data._refs.airports[userGeo], iataCode: userGeo },
+				from: { name: data._refs.cities[userGeo], iataCode: userGeo },
 				to: { name: data.pageData?.capital?.name || '', iataCode: data.pageData?.capital }
 			}
 		: null;
 
 	// ============================================
-	// 4. Return unified data structure
+	// 5. Return unified data structure
 	// ============================================
 
 	return {
@@ -87,9 +112,9 @@ export const load: PageServerLoad = async ({ params, locals, fetch }) => {
 		// Facts
 		facts: data.facts,
 		
-		// Flights data (personalized from user geo)
-		flights: data.flights,
-		airlines: data.airlines,
+		// Flights data (enriched via _refs for UI components)
+		flights: enrichedFlights,
+		airlines: enrichedAirlines,
 		directFlightsToCountry: data.directFlightsToCountry,
 		airports: data.airports,
 		

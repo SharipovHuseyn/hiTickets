@@ -16,6 +16,7 @@
 	import type { PageProps } from './$types';
 	import {
 		adaptDirectFlightsToTickets,
+		adaptDirectFlightsToRoutes,
 		adaptAirportsWithPrices
 	} from '$lib/adapters/country-page-adapters';
 
@@ -26,12 +27,15 @@
 	const slug = $derived(pageData.slug);
 	const country = $derived(pageData.country);
 	const facts = $derived(pageData.facts);
-	const _refs = $derived(pageData._refs || { countries: {}, airports: {}, airlines: {} });
+	const _refs = $derived(
+		pageData._refs || { countries: {}, cities: {}, airports: {}, airlines: {} }
+	);
 
-	// Flights уже полностью готовы к использованию - CMS возвращает все нужные поля
+	// Flights enriched via _refs in +page.server.ts (RAW → EnrichedEntity objects)
+	// Backend returns RAW NormalizedFlight[], frontend adapters convert to NormalizedDirection[]
 	const flights = $derived(pageData.flights || []);
 
-	// Hybrid Enrichment только для DirectFlights и Airports
+	// Hybrid Enrichment для DirectFlights и Airports (в компоненте)
 	const adaptedDirectFlights = $derived(
 		pageData.directFlightsToCountry && pageData._refs
 			? adaptDirectFlightsToTickets(
@@ -39,6 +43,12 @@
 					pageData._refs,
 					pageData.meta?.currency || 'RUB'
 				)
+			: []
+	);
+
+	const adaptedDirectRoutes = $derived(
+		pageData.directFlightsToCountry && pageData._refs
+			? adaptDirectFlightsToRoutes(pageData.directFlightsToCountry, pageData._refs)
 			: []
 	);
 
@@ -138,56 +148,57 @@
 		{/if}
 
 		<!-- Рейсы с группировкой по дням недели -->
-		<Sections.FlightsSchedule
-			flights={data.flights}
-			sectionId="flight-schedule"
-			title={`Расписание самолётов в ${capitalCity?.name || country?.name || ''} на сегодня и завтра`}
-			subtitle={`Здесь представлено актуальное расписание рейсов в ${capitalCity?.name || country?.name || ''}. Вы также можете выбрать любую другую дату, чтобы заранее спланировать поездку. В расписании указано точное время вылета и прибытия, а также авиакомпании, выполняющие рейсы в ${capitalCity?.name || country?.name || ''} в ближайшие дни. Все данные обновляются автоматически и отражают текущее состояние рейсов, включая изменения, задержки и отмены.`}
-		/>
+		<!-- TODO: Implement client-side aggregation via $derived -->
+		<!-- Backend no longer returns aggregatedFlightsByDayOfWeek -->
+		{#if false}
+			<Sections.FlightsSchedule
+				flights={[]}
+				sectionId="flight-schedule"
+				title={`Расписание самолётов в ${capitalCity?.name || country?.name || ''} на сегодня и завтра`}
+				subtitle={`Здесь представлено актуальное расписание рейсов в ${capitalCity?.name || country?.name || ''}. Вы также можете выбрать любую другую дату, чтобы заранее спланировать поездку. В расписании указано точное время вылета и прибытия, а также авиакомпании, выполняющие рейсы в ${capitalCity?.name || country?.name || ''} в ближайшие дни. Все данные обновляются автоматически и отражают текущее состояние рейсов, включая изменения, задержки и отмены.`}
+			/>
+		{/if}
 
 		<CondensedSectionGrid>
 			<!-- Факты о стране -->
-			{#if facts}
-				<Sections.Facts
-					sectionId="facts"
-					title={`Дешевые авиабилеты в ${country?.name || ''}`}
-					items={[
-						{
-							Icon: Icons.IconAirplane45,
-							title: `${facts.directFlightsCount || 0}`,
-							subtitle: `Кол-во прямых рейсов в ${country?.name || ''}`
-						},
-						{
-							Icon: Icons.IconRouteAndPoints,
-							title: `${facts.airlinesCount || 0}`,
-							subtitle: `Кол-во авиакомпаний летающих в ${country?.name || ''}`
-						},
-						{
-							Icon: Icons.IconClocks45,
-							title: `${facts.airportsCount || 0}`,
-							subtitle: `Количество аэропортов ${country?.name || ''}`
-						}
-					]}
-				/>
-			{/if}
+			<Sections.Facts
+				sectionId="facts"
+				title={`Дешевые авиабилеты в ${country?.name || ''}`}
+				items={[
+					{
+						Icon: Icons.IconAirplane45,
+						title: `${facts.directFlightsCount || 0}`,
+						subtitle: `Кол-во прямых рейсов в ${country?.name || ''}`
+					},
+					{
+						Icon: Icons.IconRouteAndPoints,
+						title: `${facts.airlinesCount || 0}`,
+						subtitle: `Кол-во авиакомпаний летающих в ${country?.name || ''}`
+					},
+					{
+						Icon: Icons.IconClocks45,
+						title: `${facts.airportsCount || 0}`,
+						subtitle: `Количество аэропортов ${country?.name || ''}`
+					}
+				]}
+			/>
 
 			<!-- Список прямых рейсов в страну (из разных стран) -->
-			{#if adaptedDirectFlights.length > 0}
+			{#if adaptedDirectRoutes.length > 0}
 				<Sections.CitiesList
-					title={`Прямые рейсы в ${country?.name || ''} летают из ${adaptedDirectFlights.length} городов.`}
+					title={`Прямые рейсы в ${country?.name || ''} летают из ${adaptedDirectRoutes.length} городов.`}
 					subtitle="Направления с прямыми рейсами"
-					cities={adaptedDirectFlights}
+					cities={adaptedDirectRoutes}
 				/>
 			{/if}
 
 			<!-- Список авиакомпаний летающих в страну -->
-			{#if pageData.airlines && pageData.airlines.length > 0}
-				<Sections.AirlinesList
-					sectionId="airlines"
-					title={`Авиакомпании летающие в ${country?.name || ''}`}
-					airlines={pageData.airlines}
-				/>
-			{/if}
+			<Sections.AirlinesList
+				sectionId="airlines"
+				title={`Авиакомпании летающие в ${country?.name || ''}`}
+				airlines={pageData.airlines}
+			/>
+
 			<!-- Список аэропортов страны с ценами -->
 			<Sections.AirportsList
 				sectionId="airports"
@@ -197,21 +208,22 @@
 		</CondensedSectionGrid>
 
 		<!-- SEO блок для страны -->
-		{#if pageData.country?.about}
-			<Section.Root>
-				<PictureSeoBlock
-					layout="image-top"
-					title={pageData.country.about?.title || ''}
-					content={pageData.countryDescriptionHtml || ''}
-					imgUrl={'https://www.sourcesplash.com/i/random?q=country'}
-					imgAlt={`Авиабилеты в ${country?.name || ''}`}
-				></PictureSeoBlock>
-			</Section.Root>
-		{/if}
+		<Section.Root>
+			<PictureSeoBlock
+				layout="image-top"
+				title={pageData.country.about?.title || ''}
+				content={pageData.countryDescriptionHtml || ''}
+				imgUrl={'https://www.sourcesplash.com/i/random?q=country'}
+				imgAlt={`Авиабилеты в ${country?.name || ''}`}
+			></PictureSeoBlock>
+		</Section.Root>
 
+		<!-- Блок навигации популярных направлений -->
 		<Section.Root>
 			<FlightsNavigationBlock navigationData={page.data.flightNavigation} />
 		</Section.Root>
+		
+		<!-- Хлебные крошки -->
 		<Section.Root className="mb-6.75">
 			<Breadcrumbs
 				items={[

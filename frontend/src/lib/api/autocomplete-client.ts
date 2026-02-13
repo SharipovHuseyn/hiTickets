@@ -4,7 +4,7 @@
 import { createCache } from '$lib/utils/cache.svelte';
 
 export interface AutocompleteResult {
-	code: string;
+	iataCode: string;
 	name: string;
 	type: 'city' | 'airport' | 'country';
 	country_name: string;
@@ -19,9 +19,26 @@ export interface AutocompleteResult {
 	index_strings?: string[];
 	weight?: number;
 	airports?: Array<{
-		code: string; // IATA код аэропорта
+		iataCode: string; // IATA код аэропорта
 		name: string; // Название аэропорта
 	}>;
+}
+
+interface RawAutocompleteResult {
+	code: string;
+	name: string;
+	type: 'city' | 'airport' | 'country';
+	country_name: string;
+	country_code: string;
+	coordinates: {
+		lat: number;
+		lon: number;
+	};
+	main_airport_name?: string | null;
+	state_code?: string | null;
+	cases?: Record<string, string>;
+	index_strings?: string[];
+	weight?: number;
 }
 
 export interface AutocompleteParams {
@@ -74,8 +91,20 @@ async function fetchAutocompleteInternal(
 			throw new Error(`Autocomplete API error: ${response.statusText}`);
 		}
 
-		const data: AutocompleteResult[] = await response.json();
-		return data || [];
+		const data: RawAutocompleteResult[] = await response.json();
+		return (data || []).map((item) => ({
+			iataCode: item.code,
+			name: item.name,
+			type: item.type,
+			country_name: item.country_name,
+			country_code: item.country_code,
+			coordinates: item.coordinates,
+			main_airport_name: item.main_airport_name,
+			state_code: item.state_code,
+			cases: item.cases,
+			index_strings: item.index_strings,
+			weight: item.weight
+		}));
 	} catch (error) {
 		console.error('[AUTOCOMPLETE] Fetch error:', error);
 		throw error;
@@ -159,7 +188,7 @@ export function getTypeLabel(type: string): string {
  */
 export async function fetchCityAirports(
 	cityCode: string
-): Promise<Array<{ code: string; name: string }>> {
+): Promise<Array<{ iataCode: string; name: string }>> {
 	try {
 		// Используем SvelteKit API вместо прямого доступа к CMS
 		const url = `/api/cities/${cityCode.toUpperCase()}/airports`;
@@ -171,7 +200,7 @@ export async function fetchCityAirports(
 			return [];
 		}
 
-		const result: { success: boolean; data?: Array<{ code: string; name: string }> } =
+		const result: { success: boolean; data?: Array<{ iataCode: string; name: string }> } =
 			await response.json();
 
 		return result.success && result.data ? result.data : [];
@@ -195,7 +224,7 @@ export async function groupCitiesWithAirports(
 	// Для каждого города загружаем список аэропортов
 	const enrichedCities = await Promise.all(
 		cities.map(async (city) => {
-			const airports = await fetchCityAirports(city.code);
+			const airports = await fetchCityAirports(city.iataCode);
 			return {
 				...city,
 				airports
