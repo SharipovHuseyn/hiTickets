@@ -13,14 +13,14 @@ export function extractAirlines(flights: EnrichedFlight[]): AirlineInfo[] {
 	const airlinesMap = new Map<string, string>()
 	
 	for (const flight of flights) {
-		if (flight.airline?.code) {
-			airlinesMap.set(flight.airline.code, flight.airline.name || flight.airline.code)
+		if (flight.airline?.iataCode) {
+			airlinesMap.set(flight.airline.iataCode, flight.airline.name || flight.airline.iataCode)
 		}
 	}
 	
 	const result: AirlineInfo[] = Array.from(airlinesMap.entries())
-		.map(([code, name]) => ({
-			code,
+		.map(([iataCode, name]) => ({
+			iataCode,
 			name,
 		}))
 		.sort((a, b) => a.name.localeCompare(b.name))

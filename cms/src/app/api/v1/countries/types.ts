@@ -34,7 +34,7 @@ export interface CountryAirportInfo {
  * Данные авиакомпании
  */
 export interface AirlineInfo {
-	code: string
+	iataCode: string
 	name: string
 }
 
@@ -58,6 +58,7 @@ export interface AggregatedFlightByWeekday {
  */
 export interface CountryPageRefs {
 	countries: Record<string, string> // isoCode -> name
+	cities: Record<string, string>    // iataCode -> name
 	airports: Record<string, string>  // iataCode -> name
 	airlines: Record<string, string>  // iataCode -> name
 }

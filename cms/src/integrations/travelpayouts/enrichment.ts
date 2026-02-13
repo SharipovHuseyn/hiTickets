@@ -7,7 +7,7 @@ import type { NormalizedFlight, NormalizedDirection } from './providers/aviasale
  * Обогащённая информация об аэропорте
  */
 export interface EnrichedAirport {
-  code: string
+  iataCode: string
   name: string | null
 }
 
@@ -15,7 +15,7 @@ export interface EnrichedAirport {
  * Обогащённая информация о городе
  */
 export interface EnrichedCity {
-  code: string
+  iataCode: string
   name: string | null
 }
 
@@ -23,7 +23,7 @@ export interface EnrichedCity {
  * Обогащённая информация об авиакомпании
  */
 export interface EnrichedAirline {
-  code: string
+  iataCode: string
   name: string | null
 }
 
@@ -52,7 +52,7 @@ export interface EnrichedDirection extends Omit<NormalizedDirection, 'origin' | 
  * Обогащённая информация о стране
  */
 export interface EnrichedCountry {
-  code: string
+  iataCode: string
   name: string | null
 }
 
@@ -307,33 +307,33 @@ export async function enrichFlights(
       const enriched: any = {
         ...flight,
         origin: {
-          code: flight.origin,
+          iataCode: flight.origin,
           name: await getCityName(payload, flight.origin, cache),
         },
         origin_country_code: getCityCountryCode(flight.origin, cache),
         destination: {
-          code: flight.destination,
+          iataCode: flight.destination,
           name: await getCityName(payload, flight.destination, cache),
         },
       }
 
       if (flight.originAirport) {
         enriched.originAirport = {
-          code: flight.originAirport,
+          iataCode: flight.originAirport,
           name: await getAirportName(payload, flight.originAirport, cache),
         }
       }
 
       if (flight.destinationAirport) {
         enriched.destinationAirport = {
-          code: flight.destinationAirport,
+          iataCode: flight.destinationAirport,
           name: await getAirportName(payload, flight.destinationAirport, cache),
         }
       }
 
       if (flight.airline) {
         enriched.airline = {
-          code: flight.airline,
+          iataCode: flight.airline,
           name: await getAirlineName(payload, flight.airline, cache),
         }
       }
@@ -405,18 +405,18 @@ export async function enrichDirections(
       const enriched: any = {
         ...dir,
         origin: {
-          code: dir.origin,
+          iataCode: dir.origin,
           name: await getCityName(payload, dir.origin, cache),
         },
         destination: {
-          code: dir.destination,
+          iataCode: dir.destination,
           name: await getCityName(payload, dir.destination, cache),
         },
       }
 
       if (dir.airline) {
         enriched.airline = {
-          code: dir.airline,
+          iataCode: dir.airline,
           name: await getAirlineName(payload, dir.airline, cache),
         }
       }

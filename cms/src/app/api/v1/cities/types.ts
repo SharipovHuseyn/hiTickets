@@ -13,29 +13,43 @@ export interface CityFacts {
 }
 
 /**
- * Город с минимальной ценой для списка прямых рейсов
+ * Город с минимальной ценой для списка прямых рейсов (RAW - без названия)
  */
 export interface DirectFlightCity {
-	cityName: string
 	iataCode: string
 	minPrice: number
 }
 
 /**
- * Аэропорт с минимальной ценой
+ * Аэропорт с минимальной ценой (RAW - без названия)
  */
-export interface AirportInfo {
-	name: string
+export interface AirportWithPrice {
 	iataCode: string
-	minPrice: number
+	minPrice: number | null
 }
 
 /**
- * Вторичные данные (зависят от locale + currency)
+ * Данные авиакомпании (RAW - только код)
+ */
+export interface AirlineData {
+	iataCode: string
+}
+
+/**
+ * Справочные данные для client-side enrichment
+ */
+export interface RefsData {
+	cities: Record<string, string>
+	airports: Record<string, string>
+	airlines: Record<string, string>
+}
+
+/**
+ * Вторичные данные (зависят от locale + currency, RAW - без enrichment)
  */
 export interface SecondaryData {
 	directFlightsToCity: DirectFlightCity[]
-	airports: AirportInfo[]
+	airports: AirportWithPrice[]
 }
 
 /**
@@ -43,25 +57,25 @@ export interface SecondaryData {
  */
 export interface AggregatedFlight {
 	origin: {
-		code: string
+		iataCode: string
 		name: string | null
 	}
 	departTime?: string
 	originAirport?: {
-		code: string
+		iataCode: string
 		name: string | null
 	}
 	destination: {
-		code: string
+		iataCode: string
 		name: string | null
 	}
 	arrivalTime?: string
 	destinationAirport?: {
-		code: string
+		iataCode: string
 		name: string | null
 	}
 	airline?: {
-		code: string
+		iataCode: string
 		name: string | null
 	}
 	price: number

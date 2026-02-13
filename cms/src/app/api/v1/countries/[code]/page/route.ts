@@ -4,7 +4,6 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getPayload } from 'payload';
 import config from '@payload-config';
 import { aviasalesProvider } from '@/integrations/travelpayouts/providers/aviasales';
-import { enrichFlights } from '@/integrations/travelpayouts/enrichment';
 import { cacheManager } from '@/integrations/travelpayouts/core/cache-manager';
 import { errorResponse, HTTP_CACHE_TTL } from '../../../travelpayouts/utils';
 import { getValidCurrencies, isValidCurrency } from '../../../currencies';
@@ -325,8 +324,8 @@ export async function GET(request: NextRequest, context: CountryPageContext) {
 		let flightsData: any = null;
 		let airlines: any = null;
 		let directFlightsToCountry: any = null;
-		let airports: any = null;
-
+		let airports: any = null;	let _refs: any = null;
+	let citiesCountryMap: Map<string, string> = new Map();
 		if (origin) {
 			const flightsCacheKey = `country-flights:${countryCode}:${origin}:${locale}:${currency}`;
 			const flightsCached = await cacheManager.get<{
@@ -395,33 +394,17 @@ export async function GET(request: NextRequest, context: CountryPageContext) {
 					console.log(`[country-page] Filtered to ${filteredFlights.length} flights within next 7 days`);
 
 					if (filteredFlights.length > 0) {
-						// Extract airlines BEFORE enrichment
-						const airlinesCodes = Array.from(new Set(filteredFlights.map(f => f.airline).filter(Boolean)));
-						const airlinesData = await payload.find({
-							collection: 'airlines',
-							where: { iataCode: { in: airlinesCodes } },
-							limit: 100,
-							locale: locale as 'ru' | 'en',
-						});
-
-						const extractedAirlines = airlinesData.docs.map(doc => ({
-							iataCode: doc.iataCode,
-							name: doc.name,
-						}));
-
-						// Enrich flights
-						const enrichedFlights = await enrichFlights(payload, filteredFlights, locale);
-
+						// Save RAW flights (no enrichment)
 						const newCachedFlights = {
-							flights: enrichedFlights,
-							airlines: extractedAirlines,
+							flights: filteredFlights,
+							airlines: [], // Will be populated via _refs
 						};
 						cachedFlights = newCachedFlights;
 
 						// Cache
 						await cacheManager.set({ key: flightsCacheKey, ttl: CACHE_TTL.FLIGHTS }, newCachedFlights);
 
-						console.log(`[country-page] Cached ${enrichedFlights.length} flights, ${extractedAirlines.length} airlines`);
+						console.log(`[country-page] Cached ${filteredFlights.length} RAW flights (no enrichment)`);
 					}
 				}
 			}
@@ -430,23 +413,30 @@ export async function GET(request: NextRequest, context: CountryPageContext) {
 				flightsData = cachedFlights.flights;
 				airlines = cachedFlights.airlines;
 
-				// ============================================
-				// 4. DIRECT FLIGHTS TO COUNTRY (24h) - derived from Flights
-				// ============================================
-				const directFlightsCacheKey = `country-direct-flights:${countryCode}:${locale}:${currency}`;
-				const directFlightsCached = await cacheManager.get<any>({
-					key: directFlightsCacheKey,
-					ttl: CACHE_TTL.DIRECT_FLIGHTS,
-				});
-				directFlightsToCountry = directFlightsCached?.data || null;
+			// Build _refs for Hybrid Enrichment (extract codes from flights)
+			// This provides both references for response AND citiesCountryMap for aggregations
+			const refsResult = await buildRefs(
+				payload,
+				locale,
+				flightsData,
+				countryCode
+			);
+			_refs = refsResult.refs;
+			citiesCountryMap = refsResult.citiesCountryMap;
 
-				if (!directFlightsToCountry && flightsData && flightsData.length > 0) {
-					console.log('[country-page] Aggregating direct flights from cached flights');
-					directFlightsToCountry = aggregateDirectFlights(flightsData);
-					
-					// Cache
-					await cacheManager.set(
-						{ key: directFlightsCacheKey, ttl: CACHE_TTL.DIRECT_FLIGHTS },
+			// ============================================
+			// 4. DIRECT FLIGHTS TO COUNTRY (24h) - derived from Flights
+			// ============================================
+			const directFlightsCacheKey = `country-direct-flights:${countryCode}:${locale}:${currency}`;
+			const directFlightsCached = await cacheManager.get<any>({
+				key: directFlightsCacheKey,
+				ttl: CACHE_TTL.DIRECT_FLIGHTS,
+			});
+			directFlightsToCountry = directFlightsCached?.data || null;
+
+			if (!directFlightsToCountry && flightsData && flightsData.length > 0) {
+				console.log('[country-page] Aggregating direct flights from cached flights');
+				directFlightsToCountry = aggregateDirectFlights(flightsData, citiesCountryMap);
 						directFlightsToCountry
 					);
 				}
@@ -549,16 +539,16 @@ export async function GET(request: NextRequest, context: CountryPageContext) {
 		// RESPONSE
 		// ============================================
 		
-		// Build _refs for Hybrid Enrichment (client-side enrichment)
-		const countryCodes = directFlightsToCountry ? directFlightsToCountry.map((c: any) => c.iataCode) : [];
-		const airportCodes = airports ? airports.map((a: any) => a.iataCode) : [];
-		const airlineCodes = airlines ? airlines.map((a: any) => a.iataCode) : [];
-		
-		const _refs = await buildRefs(payload, locale, {
-			countryCodes,
-			airportCodes,
-			airlineCodes,
-		});
+		// Build _refs if not already built (no flights case)
+		if (!_refs) {
+			const refsResult = await buildRefs(
+				payload,
+				locale,
+				[],
+				countryCode
+			);
+			_refs = refsResult.refs;
+		}
 		
 		const cacheStatus = [
 			'static:' + (staticData ? 'HIT' : 'MISS'),

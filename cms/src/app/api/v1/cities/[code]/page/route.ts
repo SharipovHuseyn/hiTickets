@@ -4,16 +4,15 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getPayload } from 'payload';
 import config from '@payload-config';
 import { aviasalesProvider } from '@/integrations/travelpayouts/providers/aviasales';
-import { enrichFlights } from '@/integrations/travelpayouts/enrichment';
 import { cacheManager } from '@/integrations/travelpayouts/core/cache-manager';
-import { errorResponse, cachedResponse, HTTP_CACHE_TTL } from '../../../travelpayouts/utils';
+import { errorResponse, HTTP_CACHE_TTL } from '../../../travelpayouts/utils';
 import { getValidCurrencies, isValidCurrency } from '../../../currencies';
 import {
 	aggregateFacts,
 	aggregateSecondary,
-	aggregateByWeekday,
 	extractAirlines,
 } from '../../utils';
+import { buildRefs } from '../../utils/build-refs';
 import type { CityFacts, SecondaryData } from '../../types';
 import type { NormalizedFlight } from '@/integrations/travelpayouts/providers/aviasales/types';
 
@@ -279,9 +278,8 @@ export async function GET(request: NextRequest, context: CityPageContext) {
 					locale: locale as 'ru' | 'en',
 				});
 
-				// Enrich flights with requested locale BEFORE aggregating
-				const enrichedFlights = await enrichFlights(payload, factsFlights, locale);
-				secondary = aggregateSecondary(enrichedFlights, airportsResult.docs);
+				// Pass raw flights (NormalizedFlight[]) to aggregateSecondary
+				secondary = aggregateSecondary(factsFlights, airportsResult.docs);
 
 				console.log(`[city-page] Aggregated secondary: ${secondary.directFlightsToCity.length} cities, ${secondary.airports.length} airports`);
 
@@ -294,14 +292,12 @@ export async function GET(request: NextRequest, context: CityPageContext) {
 	// 4. FLIGHTS DATA (24h, if origin provided)
 	// ============================================
 	let flightsData: any = null;
-	let aggregatedFlightsByDayOfWeek: any = null;
 	let airlines: any = null;
 
 	if (origin) {
 			const flightsCacheKey = `city-flights:${cityCode}:${origin}:${locale}:${currency}`;
 			const flightsCached = await cacheManager.get<{
 			flights: any;
-			aggregated: any;
 			airlines: any;
 		}>({
 			key: flightsCacheKey,
@@ -347,25 +343,17 @@ export async function GET(request: NextRequest, context: CityPageContext) {
 
 				console.log(`[city-page] Filtered to ${filteredFlights.length} flights within next 7 days (${todayStr} to ${sevenDaysLaterStr})`);
 
-				// Extract airlines BEFORE enrichment (needs NormalizedFlight[])
-				const extractedAirlines = await extractAirlines(payload, filteredFlights, locale);
+				// Extract airlines (now synchronous, no CMS query)
+				const extractedAirlines = extractAirlines(filteredFlights);
 				console.log(`[city-page] Extracted ${extractedAirlines.length} unique airlines`);
 
-				// Enrich AFTER extracting airlines
-				const enrichedFlights = await enrichFlights(payload, filteredFlights, locale);
-
-				const aggregated = aggregateByWeekday(enrichedFlights, locale);
-
-				console.log(`[city-page] Enriched ${enrichedFlights.length} flights for client-side filtering`);
-				console.log(`[city-page] Aggregated by weekday: ${aggregated.length} unique routes`);
+				// Return raw flights (NormalizedFlight[]) for client-side enrichment
+				console.log(`[city-page] Returning ${filteredFlights.length} raw flights for client-side filtering`);
 
 				const newCachedFlights = {
-					flights: enrichedFlights,
-				aggregated,
-				airlines: extractedAirlines,
-			};
-			cachedFlights = newCachedFlights;
-
+					flights: filteredFlights,
+					airlines: extractedAirlines,
+				};
 			// Cache
 			await cacheManager.set({ key: flightsCacheKey, ttl: CACHE_TTL.FLIGHTS }, newCachedFlights);
 		}
@@ -373,7 +361,6 @@ export async function GET(request: NextRequest, context: CityPageContext) {
 
 	if (cachedFlights) {
 		flightsData = cachedFlights.flights;
-		aggregatedFlightsByDayOfWeek = cachedFlights.aggregated;
 		airlines = cachedFlights.airlines;
 	}
 }
@@ -457,6 +444,26 @@ export async function GET(request: NextRequest, context: CityPageContext) {
 	}
 
 	// ============================================
+	// BUILD REFS FOR CLIENT-SIDE ENRICHMENT
+	// ============================================
+	let refs = null;
+	
+	if (origin && (flightsData || secondary)) {
+		console.log('[city-page] Building _refs for client-side enrichment');
+		refs = await buildRefs(
+			payload,
+			flightsData,
+			secondary?.directFlightsToCity || [],
+			secondary?.airports || [],
+			airlines || [],
+			locale,
+		);
+	} else {
+		// No origin - empty refs
+		refs = { cities: {}, airports: {}, airlines: {} };
+	}
+
+	// ============================================
 	// RESPONSE
 	// ============================================
 	const cacheStatus = [
@@ -479,8 +486,8 @@ export async function GET(request: NextRequest, context: CityPageContext) {
 		directFlightsToCity: secondary?.directFlightsToCity || [],
 		airports: secondary?.airports || [],
 		flights: flightsData,
-		aggregatedFlightsByDayOfWeek,
 		airlines,
+		_refs: refs,
 		calendar,
 		userGeo: origin
 			? { success: true, origin }

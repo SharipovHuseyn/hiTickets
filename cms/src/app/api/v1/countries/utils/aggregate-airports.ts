@@ -19,7 +19,7 @@ export function aggregateAirports(
 	const airportsMap = new Map<string, number>()
 	
 	for (const flight of flights) {
-		const airportCode = flight.destinationAirport?.code
+		const airportCode = flight.destinationAirport?.iataCode
 		
 		if (!airportCode) continue
 		

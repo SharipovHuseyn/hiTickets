@@ -35,7 +35,7 @@ export function aggregateByWeekday(
 	>()
 
 	for (const flight of flights) {
-		const key = `${flight.origin.code}-${flight.destination.code}-${flight.price}`
+		const key = `${flight.origin.iataCode}-${flight.destination.iataCode}-${flight.price}`
 
 		if (!grouped.has(key)) {
 			grouped.set(key, {
@@ -53,30 +53,30 @@ export function aggregateByWeekday(
 	// Convert to array and translate days
 	return Array.from(grouped.values()).map(({ flight, days }) => ({
 		origin: {
-			code: flight.origin.code,
+			iataCode: flight.origin.iataCode,
 			name: flight.origin.name,
 		},
 		departTime: extractApiTime(flight.departDate),
 		originAirport: flight.originAirport
 			? {
-					code: flight.originAirport.code,
+					iataCode: flight.originAirport.iataCode,
 					name: flight.originAirport.name,
 				}
 			: undefined,
 		destination: {
-			code: flight.destination.code,
+			iataCode: flight.destination.iataCode,
 			name: flight.destination.name,
 		},
 		arrivalTime: extractApiTime(flight.arrivalDate),
 		destinationAirport: flight.destinationAirport
 			? {
-					code: flight.destinationAirport.code,
+					iataCode: flight.destinationAirport.iataCode,
 					name: flight.destinationAirport.name,
 				}
 			: undefined,
 		airline: flight.airline
 			? {
-					code: flight.airline.code,
+					iataCode: flight.airline.iataCode,
 					name: flight.airline.name,
 				}
 			: undefined,
