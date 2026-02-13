@@ -423,8 +423,8 @@ export class CacheManager {
   }
 
   /**
-   * Получить несколько ключей параллельно (bulk GET для pipeline оптимизации)
-   * Использует Promise.all для параллельных запросов
+   * Получить несколько ключей параллельно (bulk GET)
+   * Использует Redis Pipeline для минимизации network roundtrips
    * 
    * @param requests - Массив запросов с ключами и опциями
    * @returns Массив результатов в том же порядке
@@ -438,7 +438,65 @@ export class CacheManager {
 
     console.log(`[CacheManager] Bulk GET: ${requests.length} keys`);
     
-    // Параллельное выполнение всех GET операций
+    // Use Redis Pipeline if available (one network roundtrip)
+    if (this.redisAvailable) {
+      const keys = requests.map(r => r.key);
+      const entries = await redisCache.bulkGetPipeline<T>(keys);
+      
+      const results: Array<CachedResponse<T> | null> = [];
+      const now = new Date();
+      
+      for (let i = 0; i < entries.length; i++) {
+        const entry = entries[i];
+        const req = requests[i];
+        
+        if (!entry) {
+          // Cache miss - check memory fallback
+          const memResult = this.memoryCache.get(req.key);
+          if (memResult && new Date() < memResult.expiresAt) {
+            results.push({
+              data: memResult.data,
+              fromCache: true,
+              cachedAt: memResult.cachedAt,
+              expiresAt: memResult.expiresAt,
+              isStale: false,
+            });
+          } else {
+            results.push(null);
+          }
+          continue;
+        }
+        
+        const cachedAt = new Date(entry.cachedAt);
+        const expiresAt = new Date(entry.expiresAt);
+        const isExpired = now > expiresAt;
+        
+        if (!isExpired) {
+          results.push({
+            data: entry.data,
+            fromCache: true,
+            cachedAt,
+            expiresAt,
+            isStale: false,
+          });
+        } else if (req.staleWhileRevalidate) {
+          results.push({
+            data: entry.data,
+            fromCache: true,
+            cachedAt,
+            expiresAt,
+            isStale: true,
+          });
+        } else {
+          results.push(null);
+        }
+      }
+      
+      console.log(`[CacheManager] Pipeline GET: ${results.filter(r => r !== null).length}/${requests.length} hits`);
+      return results;
+    }
+    
+    // Fallback: parallel requests without pipeline
     const results = await Promise.all(
       requests.map((req) =>
         this.get<T>({
@@ -453,8 +511,8 @@ export class CacheManager {
   }
 
   /**
-   * Сохранить несколько ключей параллельно (bulk SET для pipeline оптимизации)
-   * Использует Promise.all для параллельных запросов
+   * Сохранить несколько ключей параллельно (bulk SET)
+   * Использует Redis Pipeline для минимизации network roundtrips
    * 
    * @param requests - Массив запросов с ключами, данными и TTL
    */
@@ -467,7 +525,14 @@ export class CacheManager {
 
     console.log(`[CacheManager] Bulk SET: ${requests.length} keys`);
     
-    // Параллельное выполнение всех SET операций
+    // Use Redis Pipeline if available (one network roundtrip)
+    if (this.redisAvailable) {
+      await redisCache.bulkSetPipeline(requests);
+      console.log(`[CacheManager] Pipeline SET: ${requests.length} keys saved`);
+      return;
+    }
+    
+    // Fallback: parallel requests without pipeline
     await Promise.all(
       requests.map((req) =>
         this.set<T>(

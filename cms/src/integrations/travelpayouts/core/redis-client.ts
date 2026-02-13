@@ -198,12 +198,103 @@ class RedisCache {
   }
 
   /**
-   * Добавить префикс к ключу для namespace isolation
-   */
-  private prefixKey(key: string): string {
-    return `travelpayouts:${key}`;
-  }
+	 * Bulk GET using Redis pipeline (one network roundtrip)
+	 * Значительно эффективнее чем N отдельных GET запросов
+	 * 
+	 * @param keys - Массив ключей для получения
+	 * @returns Массив результатов (null если ключ не найден)
+	 */
+	async bulkGetPipeline<T>(keys: string[]): Promise<Array<CacheEntry<T> | null>> {
+		if (!this.isAvailable()) {
+			const connected = await this.connect();
+			if (!connected) return keys.map(() => null);
+		}
+
+		if (keys.length === 0) return [];
+
+		try {
+			// Создать pipeline (batch) с префиксами
+			const prefixedKeys = keys.map(k => this.prefixKey(k));
+			
+			// Использовать mGet для batch операции
+			const results = await this.client!.mGet(prefixedKeys);
+			
+			// Parse results
+			return results.map((raw) => {
+				if (!raw) return null;
+				
+				try {
+					const entry = JSON.parse(raw) as CacheEntry<T>;
+					
+					// Check expiration
+					if (new Date(entry.expiresAt) < new Date()) {
+						return null;
+					}
+					
+					return entry;
+				} catch {
+					return null;
+				}
+			});
+		} catch (error) {
+			console.error('[RedisCache] BulkGetPipeline error:', error);
+			return keys.map(() => null);
+		}
+	}
+
+	/**
+	 * Bulk SET using Redis pipeline (one network roundtrip)
+	 * Эффективнее чем N отдельных SET запросов
+	 * 
+	 * @param items - Массив {key, data, ttl} для сохранения
+	 */
+	async bulkSetPipeline<T>(
+		items: Array<{ key: string; data: T; ttl: number }>
+	): Promise<void> {
+		if (!this.isAvailable()) {
+			const connected = await this.connect();
+			if (!connected) return;
+		}
+
+		if (items.length === 0) return;
+
+		try {
+			// Использовать multi() для batch операций
+			const multi = this.client!.multi();
+			
+			for (const { key, data, ttl } of items) {
+				const now = new Date();
+				const expiresAt = new Date(now.getTime() + ttl * 1000);
+				
+				const entry: CacheEntry<T> = {
+					data,
+					cachedAt: now.toISOString(),
+					expiresAt: expiresAt.toISOString(),
+				};
+				
+				const prefixedKey = this.prefixKey(key);
+				
+				// Добавить SET + EXPIRE в pipeline
+				multi.set(prefixedKey, JSON.stringify(entry));
+				multi.expire(prefixedKey, ttl);
+			}
+			
+			// Выполнить все операции одним roundtrip
+			await multi.exec();
+		} catch (error) {
+			console.error('[RedisCache] BulkSetPipeline error:', error);
+		}
+	}
+
+	/**
+	 * Добавить префикс к ключу для namespace isolation
+	 */
+	private prefixKey(key: string): string {
+		return `travelpayouts:${key}`;
+	}
 }
 
-// Синглтон
+/**
+ * Singleton instance для использования в приложении
+ */
 export const redisCache = new RedisCache();
