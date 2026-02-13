@@ -137,4 +137,7 @@ export const HTTP_CACHE_TTL = {
 
   // City page endpoint
   CITY_PAGE: 86400,           // 24 часа
+  
+  // Route page endpoint
+  ROUTE_PAGE: 86400,          // 24 часа
 } as const;

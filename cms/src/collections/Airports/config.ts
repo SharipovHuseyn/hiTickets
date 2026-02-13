@@ -206,6 +206,14 @@ export const Airports: CollectionConfig = {
 			defaultValue: true,
 		},
 		{
+			name: 'distanceToCityCenter',
+			type: 'number',
+			label: 'Расстояние до центра города (км)',
+			admin: {
+				description: 'Расстояние от аэропорта до центра города в километрах',
+			},
+		},
+		{
 			name: 'yandexCode',
 			type: 'text',
 			label: 'Яндекс код станции',

@@ -687,6 +687,10 @@ export interface Airport {
   };
   flightable?: boolean | null;
   /**
+   * Расстояние от аэропорта до центра города в километрах
+   */
+  distanceToCityCenter?: number | null;
+  /**
    * Внутренний код станции в Яндекс.Расписаниях. Автоматически запрашивается при первом обращении к аэропорту через API.
    */
   yandexCode?: string | null;
@@ -1248,6 +1252,7 @@ export interface AirportsSelect<T extends boolean = true> {
         lon?: T;
       };
   flightable?: T;
+  distanceToCityCenter?: T;
   yandexCode?: T;
   statistics?:
     | T

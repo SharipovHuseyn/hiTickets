@@ -14,18 +14,19 @@ GET /api/v1/countries/[code]/page?origin={origin}&locale={locale}&currency={curr
 
 ### Calendar
 
-- календарь цен рейсов (origin=user-geo, unique=false, direct=false, destination=Countries.airports или destination=Countries.capital) на месяц
+- [updated] календарь цен рейсов (origin=user-geo, destination=Country.isocode, group_by=departure_at, departure_at=YYYY-MM) на месяц, пример запроса <https://api.travelpayouts.com/aviasales/v3/grouped_prices?origin=MOW&destination=TR&currency=rub&departure_at=2026-02&group_by=departure_at>
   - источник данных для календаря цен — API Travelpayouts /aviasales/v3/grouped_prices (по аналогии с endpoint cms/src/app/api/v1/travelpayouts/flights/calendar/route.ts)
-  - календарь цен страны формируется из рейсов полученных для аэропортов отслеживания, список которых находится в поле Countries.airports
-  - если поле airports пустое, проверяется поле Countries.capital
-  - если поле capital есть, то календарь формируется на базе рейсов в столицу
-  - если оба поля пустые, то возвращается пустой массив рейсов
-  - максимальное количество аэропортов для отслеживания = 5, если длина массива больше, взять первые 5 аэропортов
-  - все цены агрегируются в один массив рейсов страны, с указанием стат данных minPrice, maxPrice, avgPrice, daysWithPrices для отображения в календаре цен на странице страны
-  - логика агрегированния: если на дату приходится несколько рейсов из разных аэропортов, то для календаря страны выбирается рейс с минимальной ценой
-  - календарь цен кешируется на 24 часа
+  - [updated] механика получения рейсов для аэропортов отслеживания более не релевантна, так как API поддерживает запрос по коду страны и сам возвращает нужные рейсы для аэропортов страны
+  - [updated] календарь цен кешируется на 48 часов
+  - [deprecated] календарь цен страны формируется из рейсов полученных для аэропортов отслеживания, список которых находится в поле Countries.airports
+  - [deprecated] если поле airports пустое, проверяется поле Countries.capital
+  - [deprecated] если поле capital есть, то календарь формируется на базе рейсов в столицу
+  - [deprecated] если оба поля пустые, то возвращается пустой массив рейсов
+  - [deprecated] максимальное количество аэропортов для отслеживания = 5, если длина массива больше, взять первые 5 аэропортов
+  - [deprecated] все цены агрегируются в один массив рейсов страны, с указанием стат данных minPrice, maxPrice, avgPrice, daysWithPrices для отображения в календаре цен на странице страны
+  - [deprecated] логика агрегированния: если на дату приходится несколько рейсов из разных аэропортов, то для календаря страны выбирается рейс с минимальной ценой
 
-### Flights
+### Flights v1 [deprecated]
 
 - массив рейсов из гео пользователя в эту страну на ближайшие 7 дней (origin=user-geo, destination=city)
   - источник данных API Travelpayouts: aviasalesProvider.getPricesForDates
@@ -40,7 +41,30 @@ GET /api/v1/countries/[code]/page?origin={origin}&locale={locale}&currency={curr
     - `transfers` — с пересадкой (фильтр: transfers > 0, сортировка по цене)
     - `direct` — прямые рейсы (фильтр: transfers === 0, сортировка по цене)
 
-### Aggregated Flights By Day Of Week
+### Flights v2 [updated]
+
+- массив рейсов из гео пользователя в страну формируется на базе запроса календаря цен рейсов (origin=user-geo, destination=Country.isocode, group_by=departure_at, departure_at=YYYY-MM) на месяц, пример запроса <https://api.travelpayouts.com/aviasales/v3/grouped_prices?origin=MOW&destination=TR&currency=rub&departure_at=2026-02&group_by=departure_at>
+  - по сути дублировать не надо, возвращаем один раз Flights и они же используются для всех остальных разделов страницы Страны
+  - билеты **в один конец** (`one_way: true`), без указания обратного рейса
+  - если рейсов нет, пустой массив
+  - возвращается **сырой массив** без обогащения
+  - **классификация выполняется на клиенте** (фронтенд) в зависимости от режима фильтрации:
+    - `upcoming` — на ближайшие даты (фильтр: сегодня/завтра, сортировка по дате)
+    - `cheapest` — самые дешевые (сортировка по цене)
+    - `transfers` — с пересадкой (фильтр: transfers > 0, сортировка по цене)
+    - `direct` — прямые рейсы (фильтр: transfers === 0, сортировка по цене)
+
+### Enrichment данных [new]
+
+- для оптимизации размера ответа и скорости обработки на клиенте, данные для Flights, DirectFlights, Airports и Airlines возвращаются с IATA кодами без обогащения, а названия стран, городов, аэропортов и авиалиний возвращаются в виде справочных данных самостоятельным объектом `_refs` на языке запроса пользователя
+- **Источники IATA кодов для `_refs`:**
+  - `cities` — извлекаются из `flights[].origin` и `flights[].destination`
+  - `airports` — извлекаются из `flights[].originAirport` и `flights[].destinationAirport`
+  - `airlines` — извлекаются из `flights[].airline`
+  - `countries` — извлекаются из `cities.docs[].country.isoCode` (после получения городов) + текущая страна страницы
+- **Оптимизация:** countryIds формируются из уже полученных cities, устраняя двойной lookup в коллекцию Cities
+
+### Aggregated Flights By Day Of Week [deprecated] ИСКЛЮЧИТЬ ИЗ ВОЗВРАЩАЕМЫХ ДАННЫХ
 
 - массив рейсов агрегированный по дням недели (пт,вт, ср, чт, пт, сб, вс) для отображения в виде списка уникальных рейсов с пометкой дня недели в которые он летает
   - массив формируется на базе рейсов для ближайших 7 дней (Flights)
@@ -60,24 +84,26 @@ GET /api/v1/countries/[code]/page?origin={origin}&locale={locale}&currency={curr
 ### Direct Flights To Country
 
 - массив прямых рейсов В страну из других стран, формируется на базе запроса Flights
-  - данные кешируются на странице страны на 24 часа
-  - по истечению срока кеширования, данные удаляются из кеша и обновляются на базе новых рейсов (Flights) для ближайших 7 дней
-  - формат возвращаемых данных должен содержат название страны, iata код страны и минимальную стоимость билета в страну
+  - данные кешируются на странице страны на тот же период, что и Flights
+  - по истечению срока кеширования, данные удаляются из кеша и обновляются на базе новых рейсов (Flights)
+  - формат возвращаемых данных должен содержать iata код страны и минимальную стоимость билета в страну, названия возвращаются через `_refs`
 
 ### Airlines
 
 - список авиакомпаний летающих из гео пользователя в страну
-  - первично список формируется на базе массива рейсов на ближайшие 7 дней (Flights)
-  - список кешируется на тоже время, что и рейсы на ближайшие 7 дней (Flights)
+  - первично список формируется на базе массива рейсов Flights
+  - список кешируется на тоже время, что и рейсы Flights
   - важно учесть, что гео пользователя меняется и кешировать надо для каждого гео пользователя отдельно, то есть при запросе данных для страны, если гео пользователя не совпадает с гео для которого они кешированы, то формируются новые данные
+  - формат возвращаемых данных содержит `iataCode`, названия возвращаются через `_refs`
 
 ### Airports
 
-- массив аэропортов страны с указанием названия аэропорта, iata кода и минимальной стоимости билета в него
+- массив аэропортов страны с указанием iata кода и минимальной стоимости билета в него
   - массив рейсов для каждого аэропорта фильтруется из массива рейсов Flights
   - массив аэропортов и стоимости билетов к ним, кешируется на странице страны на 24 часа
   - по истечению 24 часов, данные удаляются из кеша и при следующем запросе на странице страны, данные для массива аэропортов и стоимости билетов к ним формируются на базе новых данных для прямых рейсов и кешируются на следующие 24 часа. то есть по сути, данные для аэропортов и стоимости билетов к ним обновляются на основе новых данных для прямых рейсов В страну.
   - если аэропорт есть, но рейсов нет, возвращется null стоимость
+  - формат возвращаемых данных должен содержать iata код и минимальную стоимость, названия возвращаются через `_refs`
 
 ## Гео пользователя для сбора рейсов
 
@@ -87,11 +113,11 @@ GET /api/v1/countries/[code]/page?origin={origin}&locale={locale}&currency={curr
 
 - календарь цен на месяц
 - массив рейсов для отображения на странице страны
-- массив рейсов агрегированный по дням недели
 - факты для отображения на странице страны
 - массив прямых рейсов В страну для отображения на странице страны
 - список авиакомпаний для отображения на странице страны
 - массив аэропортов страны с указанием названия аэропорта и стоимости билета в него для отображения на странице страны
+- справочные данные _refs для client-side enrichment (countries/cities/airports/airlines)
 - сообщение об ошибке при отсутствии гео пользователя для сбора рейсов
 - все данные global коллекции CountriesFlightsPage "как есть" для отображения на странице страны, так как эти данные не зависят от гео пользователя и не требуют дополнительной обработки
 - все данные страницы этой страны из коллекции Countries из CMS (они также включают в себя статистические данные), поэтому можно получить их сразу и проверить стат данные на валидность даты expire
@@ -100,16 +126,16 @@ GET /api/v1/countries/[code]/page?origin={origin}&locale={locale}&currency={curr
 {
     calendar: [...],
     
-    // ✅ Flights — ПОЛНОСТЬЮ ENRICHED, готовы к использованию без маппинга
-    // Содержат все поля: id, origin/destination/airline с названиями, bookingUrl, badges, fetchedAt
+    // ⚡ Flights — RAW, без обогащения
+    // Только коды: origin/destination/airline/airports, client-side enrichment через _refs
     flights: [
         {
             "id": "ist-gnj-2026-02-12-19207",
-            "origin": { "code": "IST", "name": "Стамбул" },
-            "originAirport": { "code": "IST", "name": "Стамбул Новый аэропорт" },
-            "destination": { "code": "GNJ", "name": "Гянджа" },
-            "destinationAirport": { "code": "GNJ", "name": "Гянджа" },
-            "airline": { "code": "DP", "name": "Победа" },
+        "origin": "IST",
+        "originAirport": "IST",
+        "destination": "GNJ",
+        "destinationAirport": "GNJ",
+        "airline": "DP",
             "price": 19207,
             "currency": "RUB",
             "transfers": 1,
@@ -122,38 +148,37 @@ GET /api/v1/countries/[code]/page?origin={origin}&locale={locale}&currency={curr
         }
     ],
     
-    aggregatedFlightsByDayOfWeek: [...],
-    
     facts: {
       directFlightsCount: 0,
         airlinesCount: 0,
         airportsCount: 0
     },
     
-    // ✅ Airlines — ПОЛНОСТЬЮ ENRICHED с названиями
+    // ⚡ Airlines — RAW (iataCode), обогащение через _refs
     airlines: [
-        { "iataCode": "SU", "name": "Аэрофлот" },
-        { "iataCode": "S7", "name": "S7 Airlines" }
+      { "iataCode": "SU" },
+      { "iataCode": "S7" }
     ],
     
-    // ⚡ DirectFlights — HYBRID ENRICHMENT (только IATA коды, названия в _refs)
+    // ⚡ DirectFlights — RAW (только IATA коды, названия в _refs)
     directFlightsToCountry: [
         { "iataCode": "RU", "minPrice": 3500 },
         { "iataCode": "TR", "minPrice": 4200 }
     ],
     
-    // ⚡ Airports — HYBRID ENRICHMENT (только IATA коды, названия в _refs)
+    // ⚡ Airports — RAW (только IATA коды, названия в _refs)
     airports: [
         { "iataCode": "IST", "minPrice": 3500 },
         { "iataCode": "SAW", "minPrice": 4100 },
         { "iataCode": "AYT", "minPrice": null }
     ],
     
-    // Справочные данные для client-side enrichment DirectFlights и Airports
+    // Справочные данные для client-side enrichment (flights/directFlights/airports/airlines)
     _refs: {
-        countries: { "RU": "Россия", "TR": "Турция" },
-        airports: { "IST": "Стамбул Новый", "SAW": "Сабиха Гёкчен", "AYT": "Анталья" },
-        airlines: { "TK": "Turkish Airlines", "PC": "Pegasus" }
+      countries: { "RU": "Россия", "TR": "Турция" },
+      cities: { "IST": "Стамбул", "GNJ": "Гянджа" },
+      airports: { "IST": "Стамбул Новый", "SAW": "Сабиха Гёкчен", "AYT": "Анталья" },
+      airlines: { "TK": "Turkish Airlines", "PC": "Pegasus" }
     },
     
     pageData: {...}, //Countries collection item data
@@ -274,22 +299,21 @@ Redis L1 (7д) → CMS при miss
 **Источник:**
 
 - Формируется из массива рейсов слоя Flights (ближайшие 7 дней)
-- Enrichment через Payload (добавление названий стран на locale)
+- Названия стран возвращаются через `_refs` (enrichment на клиенте)
 
 **Данные:**
 
-- `directFlightsToCountry[]` — страны с прямыми рейсами (название страны, IATA код, минимальная цена)
+- `directFlightsToCountry[]` — страны с прямыми рейсами (IATA код, минимальная цена)
 
 **Кеш-стратегия:**
 
 ```text
-1. Redis L1 (24ч) → HIT? return (названия уже в кеше)
+1. Redis L1 (24ч) → HIT? return
 2. Redis MISS → Агрегация из Flights слоя
-3. Enrichment (добавить названия стран на locale)
-4. Set Redis (с названиями) → return
+3. Set Redis (raw) → return
 ```
 
-**Обоснование:** Данные формируются на базе Flights, TTL синхронизирован с источником (24ч) для консистентности. Названия стран зависят от locale, цены — от currency.
+**Обоснование:** Данные формируются на базе Flights, TTL синхронизирован с источником (24ч) для консистентности. Названия возвращаются через `_refs` и зависят от locale, цены — от currency.
 
 ---
 
@@ -303,26 +327,25 @@ Redis L1 (7д) → CMS при miss
 **Источник:**
 
 - Фильтруется из массива рейсов слоя Flights
-- Enrichment через Payload (добавление названий аэропортов на locale)
+- Названия аэропортов возвращаются через `_refs` (enrichment на клиенте)
 
 **Данные:**
 
-- `airports[]` — аэропорты страны (название, IATA, минимальная цена или null)
+- `airports[]` — аэропорты страны (IATA, минимальная цена или null)
 
 **Кеш-стратегия:**
 
 ```text
-1. Redis L1 (24ч) → HIT? return (названия уже в кеше)
+1. Redis L1 (24ч) → HIT? return
 2. Redis MISS → Фильтрация из Flights слоя
-3. Enrichment (добавить названия аэропортов на locale)
-4. Set Redis (с названиями) → return
+3. Set Redis (raw) → return
 ```
 
-**Обоснование:** Данные формируются из Flights, TTL синхронизирован с источником (24ч) для консистентности. Если аэропорт есть в стране, но рейсов нет — возвращается null для цены.
+**Обоснование:** Данные формируются из Flights, TTL синхронизирован с источником (24ч) для консистентности. Если аэропорт есть в стране, но рейсов нет — возвращается null для цены. Названия возвращаются через `_refs`.
 
 ---
 
-#### 5. Flights Data (flights + airlines + aggregatedByWeekday)
+#### 5. Flights Data (flights + airlines)
 
 **Redis Key:** `country-flights:${countryCode}:${origin}:${locale}:${currency}`  
 **TTL:** 24 часа (86400s)  
@@ -363,16 +386,18 @@ filteredFlights = apiFlights.filter(f =>
 )
 ```
 
-4. **ПОЛНОЕ ENRICHMENT** (добавление всех названий городов/аэропортов/авиакомпаний на locale)
-5. Возврат **полностью обогащенного массива** `EnrichedFlight[]` с полями:
-   - ✅ `id` — уникальный идентификатор рейса
-   - ✅ `origin/destination/airline` — объекты с `{code, name}` (названия уже на locale)
-   - ✅ `bookingUrl` — прямая ссылка на бронирование
-   - ✅ `badges` — массив меток (пустой или заполненный)
-   - ✅ `fetchedAt` — timestamp получения данных
-   - ✅ Все остальные поля (price, currency, transfers, departDate, duration, etc.)
+1. **RAW DATA** (без обогащения)
+2. Возврат **сырого массива** `Flight[]` с полями:
 
-**ВАЖНО:** После получения flights **НИКАКОГО маппинга на фронтенде НЕ ТРЕБУЕТСЯ**. Данные используются "as is".
+- ✅ `id` — уникальный идентификатор рейса
+- ✅ `origin/destination/airline` — IATA коды (строки)
+- ✅ `originAirport/destinationAirport` — IATA коды (строки)
+- ✅ `bookingUrl` — прямая ссылка на бронирование
+- ✅ `badges` — массив меток (пустой или заполненный)
+- ✅ `fetchedAt` — timestamp получения данных
+- ✅ Все остальные поля (price, currency, transfers, departDate, duration, etc.)
+
+**ВАЖНО:** После получения flights фронтенд обогащает данные через `_refs` и использует их в UI.
 
 **Фильтрация/сортировка на клиенте (фронтенд):**
 Классификация через `$derived` в зависимости от режима `currentMode`:
@@ -391,9 +416,8 @@ const filteredFlights = $derived.by(() => {
 
 **Данные:**
 
-- `flights[]` — **полностью enriched массив** EnrichedFlight[] (готов к использованию без маппинга)
-- `aggregatedFlightsByDayOfWeek[]` — уникальные рейсы по дням недели
-- `airlines[]` — объекты с полями `iataCode` и `name` (из CMS, полностью enriched)
+- `flights[]` — **сырой массив** Flight[] (IATA коды без названий)
+- `airlines[]` — список `{ iataCode }` без названий
 
 **Кеш-стратегия:**
 
@@ -404,8 +428,10 @@ Redis L1 (24ч) → API при miss
 **Обоснование:** Персонализированные данные (зависят от origin), часто обновляются. Запрос месяца с фильтрацией эффективнее 7 отдельных запросов. Клиентская фильтрация позволяет мгновенно переключаться между режимами без повторных запросов к API.
 
 **Enrichment Strategy:**
-- ✅ **Flights** — FULL ENRICHMENT на бэкенде (все названия уже в ответе)
-- ⚡ **DirectFlights, Airports** — HYBRID ENRICHMENT (только IATA коды + _refs для client-side enrichment)
+
+- ⚡ **Flights, DirectFlights, Airports, Airlines** — RAW (только IATA коды)
+- ✅ **Refs** — бэкенд формирует `_refs` для стран/городов/аэропортов/авиалиний на текущем `locale`
+- 📊 **Источники для _refs:** cities/airports/airlines извлекаются из `flights[]`, countries — из `cities.docs[].country` (один lookup вместо двух)
 
 ---
 
@@ -517,31 +543,29 @@ Redis L1 (24ч) → API при miss
     "airportsCount": 4
   },
   "directFlightsToCountry": [
-    { "name": "Россия", "iataCode": "RU", "minPrice": 3500 },
-    { "name": "Турция", "iataCode": "TR", "minPrice": 4200 }
+    { "iataCode": "RU", "minPrice": 3500 },
+    { "iataCode": "TR", "minPrice": 4200 }
   ],
   "airports": [
-    { "name": "Ататюрк", "iataCode": "IST", "minPrice": 3500 },
-    { "name": "Сабиха Гёкчен", "iataCode": "SAW", "minPrice": 4100 },
-    { "name": "Анталья", "iataCode": "AYT", "minPrice": null }
+    { "iataCode": "IST", "minPrice": 3500 },
+    { "iataCode": "SAW", "minPrice": 4100 },
+    { "iataCode": "AYT", "minPrice": null }
   ],
   "flights": [
-    /* Массив EnrichedFlight[] - все рейсы за 7 дней во все аэропорты страны */
-    /* Клиент фильтрует/сортирует в зависимости от режима */
-  ],
-  "aggregatedFlightsByDayOfWeek": [
-    {
-      "route": "LED → IST",
-      "airline": "TK",
-      "days": ["пн", "ср", "пт"],
-      "minPrice": 3500
-    }
+    /* Массив Flight[] с IATA кодами - все рейсы за 7 дней во все аэропорты страны */
+    /* Клиент обогащает через _refs и фильтрует/сортирует в зависимости от режима */
   ],
   "airlines": [
-    { "iataCode": "TK", "name": "Turkish Airlines" },
-    { "iataCode": "SU", "name": "Аэрофлот" },
-    { "iataCode": "PC", "name": "Pegasus Airlines" }
+    { "iataCode": "TK" },
+    { "iataCode": "SU" },
+    { "iataCode": "PC" }
   ],
+  "_refs": {
+    "countries": { "RU": "Россия", "TR": "Турция" },
+    "cities": { "IST": "Стамбул", "GNJ": "Гянджа" },
+    "airports": { "IST": "Ататюрк", "SAW": "Сабиха Гёкчен", "AYT": "Анталья" },
+    "airlines": { "TK": "Turkish Airlines", "SU": "Аэрофлот", "PC": "Pegasus Airlines" }
+  },
   "calendar": {
     "data": [
       {
@@ -589,7 +613,7 @@ X-Cache-Status: static:HIT|facts:HIT|directFlights:HIT|airports:MISS|flights:HIT
 ✅ **Множественные destinations** — Countries.airports (до 5) или Countries.capital, агрегация результатов  
 ✅ **Calendar агрегация** — для каждой даты выбирается рейс с минимальной ценой из всех аэропортов  
 ✅ **Flights: месяц + фильтрация** — запрос departure_at="YYYY-MM", one_way=true, фильтрация на бэкенде для 7 дней  
-✅ **Flights FULL ENRICHMENT** — backend возвращает полностью готовые данные (id, названия, bookingUrl, badges, fetchedAt), маппинг НЕ требуется  
+✅ **Flights RAW** — backend возвращает данные с IATA кодами, обогащение выполняется на клиенте через `_refs`  
 ✅ **Классификация на клиенте** — frontend фильтрует/сортирует готовые данные (upcoming/cheapest/transfers/direct) локально  
 ✅ **Мгновенное переключение** — режимы фильтрации без повторных API запросов, без маппинга данных  
 ✅ **Все limits = 200** для Travelpayouts API  
@@ -597,9 +621,10 @@ X-Cache-Status: static:HIT|facts:HIT|directFlights:HIT|airports:MISS|flights:HIT
 ✅ **Единый endpoint** — фронтенд делает один HTTP запрос  
 ✅ **TTL синхронизация зависимых слоев** — все производные слои (DirectFlights, Airports) имеют TTL ≤ TTL источника (Flights) для предотвращения несогласованности данных  
 ✅ **Параллельное выполнение API запросов** — все запросы к множественным destinations (до 5 аэропортов) выполняются параллельно через Promise.all для минимизации времени загрузки  
-✅ **Hybrid Enrichment Strategy** — бэкенд возвращает только IATA коды + справочные данные (_refs на текущем locale), enrichment выполняется на клиенте для минимизации размера ответа  
+✅ **Refs Enrichment Strategy** — бэкенд возвращает только IATA коды + справочные данные (_refs на текущем locale), enrichment выполняется на клиенте для минимизации размера ответа  
 ✅ **Клиентская агрегация по дням недели** — бэкенд возвращает сырой массив flights[], агрегация по дням недели (aggregatedFlightsByDayOfWeek) вычисляется на клиенте через $derived для уменьшения размера ответа и возможности пересчета при фильтрации  
 ✅ **Database Bulk Fetch** — предотвращение N+1 запросов через единичный WHERE IN query вместо циклических findByID, используется универсальный паттерн bulkFetch<T>()  
+✅ **Оптимизация _refs построения** — countryIds извлекаются из cities.docs[].country после получения городов, устраняя двойной lookup в Cities (DirectFlights не участвует в buildRefs)  
 ✅ **Redis Pipeline** — группировка множественных GET/SET операций в один roundtrip через ioredis pipeline(), сокращение сетевых обращений от 12 до 2
 
 **Техническая реализация клиентской агрегации по дням недели:**
@@ -610,7 +635,7 @@ X-Cache-Status: static:HIT|facts:HIT|directFlights:HIT|airports:MISS|flights:HIT
 
 // ❌ НЕПРАВИЛЬНО: бэкенд возвращает готовую агрегацию
 interface CountryPageResponse {
-  flights: EnrichedFlight[];               // Сырые данные
+  flights: Flight[];               // Сырые данные (IATA коды)
   aggregatedFlightsByDayOfWeek: AggregatedFlight[];  // Дублирование логики
   // Проблема: данные дублируются, размер ответа увеличивается
   // Невозможность пересчета при изменении фильтров на клиенте
@@ -618,7 +643,7 @@ interface CountryPageResponse {
 
 // ✅ ПРАВИЛЬНО: бэкенд возвращает только сырые данные
 interface CountryPageResponse {
-  flights: EnrichedFlight[];  // Только сырой массив
+  flights: Flight[];  // Только сырой массив (IATA коды)
   // aggregatedFlightsByDayOfWeek удален из ответа
 }
 
@@ -635,6 +660,7 @@ const aggregatedFlightsByDayOfWeek = $derived.by(() => {
     minPrice: number;
   }>();
 
+  // Предполагается, что flights уже обогащены на клиенте через _refs
   flights.forEach(flight => {
     const key = `${flight.origin}-${flight.destination}-${flight.departureTime}-${flight.airline}`;
     const dayOfWeek = getDayOfWeek(flight.departureAt, locale);  // 'пн', 'вт', ...
@@ -710,11 +736,11 @@ const aggregatedFlightsByDayOfWeek = $derived.by(() => {
 
 ---
 
-**Техническая реализация Hybrid Enrichment Strategy:**
+**Техническая реализация Refs Enrichment Strategy:**
 
 ```typescript
 // Проблема: enrichment на бэкенде увеличивает размер ответа и дублирует данные для разных locale
-// DirectFlights, Airports, Airlines содержат полные названия для каждого запроса
+// Flights, DirectFlights, Airports, Airlines содержат полные названия для каждого запроса
 
 // ❌ НЕПРАВИЛЬНО: enrichment на бэкенде для каждого locale
 interface DirectFlightCountry {
@@ -728,21 +754,17 @@ interface DirectFlightCountry {
 
 // ✅ ПРАВИЛЬНО: бэкенд возвращает IATA коды + справочник
 interface CountryPageResponse {
+  flights: Flight[];           // Только коды
   directFlightsToCountry: {
     iataCode: string;      // Только код
     minPrice: number;
   }[];
   
-  _refs: {                 // Справочные данные для всех locale
-    countries: {
-      [code: string]: {
-        name_ru: string;
-        name_en: string;
-        name_az: string;
-      }
-    };
-    airports: { /* аналогично */ };
-    airlines: { /* аналогично */ };
+  _refs: {                 // Справочные данные для текущего locale
+    countries: { [code: string]: Record<string, string> };
+    cities: { [code: string]: Record<string, string> };
+    airports: { [code: string]: Record<string, string> };
+    airlines: { [code: string]: Record<string, string> };
   }
 }
 
@@ -762,6 +784,10 @@ const enrichedCountries = directFlightsToCountry.map(item => ({
     countries: {
       "RU": "Россия",        // для locale=ru
       "TR": "Турция"
+    },
+    cities: {
+      "IST": "Стамбул",
+      "GNJ": "Гянджа"
     },
     airports: {
       "IST": "Стамбул",
@@ -784,6 +810,10 @@ const enrichedCountries = directFlightsToCountry.map(item => ({
       "RU": "Russia",
       "TR": "Turkey"
     },
+    cities: {
+      "IST": "Istanbul",
+      "GNJ": "Ganja"
+    },
     airports: {
       "IST": "Istanbul",
       "SAW": "Sabiha Gokcen"
@@ -799,11 +829,12 @@ const enrichedCountries = directFlightsToCountry.map(item => ({
 **Эффект:**
 
 - Размер ответа: -40% (IATA коды вместо полных названий)
-- Database queries: 3 запроса вместо 6 (один на коллекцию, а не ru+en)
+- Database queries: 4 запроса вместо 6+ (cities/airports/airlines/countries в одном цикле, countryIds из cities.docs)
 - Кеширование: один Redis ключ на locale (добавлен locale в ключ)
 - Логика: запросил locale=ru → получил данные на русском (принцип единственной истины)
 - Масштабируемость: поддержка любого количества локалей без изменений кода
 - При переключении языка: новый запрос к API с другим locale → новый _refs
+- Оптимизация: countryIds извлекаются из cities.docs[].country (устранён двойной lookup в Cities)
 
 ---
 
@@ -898,99 +929,101 @@ const aggregatedCalendar = aggregateCalendar(calendarResults);
 **Техническая реализация Database Bulk Fetch:**
 
 ```typescript
-// Проблема: N+1 query при обогащении рейсов данными из CMS
-// Для каждого аэропорта/авиакомпании выполняется отдельный запрос к MongoDB
+// Проблема: N+1 query при формировании _refs из IATA кодов
+// Для каждого аэропорта/авиакомпании/города выполняется отдельный запрос к MongoDB
 
 // ❌ НЕПРАВИЛЬНО: N+1 запросов в цикле
-async function enrichFlights(flights: Flight[]) {
-  const enriched = [];
-  
+async function buildRefsSlow(flights: Flight[]) {
+  const refs = { countries: {}, cities: {}, airports: {}, airlines: {} };
+
   for (const flight of flights) {
-    // Запрос 1: получить данные origin аэропорта
-    const originAirport = await payload.findByID({
+    const originAirport = await payload.find({
       collection: 'airports',
-      id: flight.origin
+      where: { iataCode: { equals: flight.originAirport } },
+      limit: 1
     });
-    
-    // Запрос 2: получить данные destination аэропорта
-    const destAirport = await payload.findByID({
+    const destinationAirport = await payload.find({
       collection: 'airports',
-      id: flight.destination  
+      where: { iataCode: { equals: flight.destinationAirport } },
+      limit: 1
     });
-    
-    // Запрос 3: получить данные авиакомпании
-    const airline = await payload.findByID({
+    const airline = await payload.find({
       collection: 'airlines',
-      id: flight.airline
+      where: { iataCode: { equals: flight.airline } },
+      limit: 1
     });
-    
-    enriched.push({
-      ...flight,
-      originName: originAirport.name,
-      destinationName: destAirport.name,
-      airlineName: airline.name
-    });
+
+    refs.airports[flight.originAirport] = originAirport.docs[0]?.name || flight.originAirport;
+    refs.airports[flight.destinationAirport] = destinationAirport.docs[0]?.name || flight.destinationAirport;
+    refs.airlines[flight.airline] = airline.docs[0]?.name || flight.airline;
   }
-  
-  return enriched;
+
+  return refs;
 }
 // Проблема: 200 рейсов × 3 запроса = 600 MongoDB queries!
-// Время выполнения: ~3-5 секунд
 
 // ✅ ПРАВИЛЬНО: Bulk fetch через WHERE IN
-async function enrichFlights(flights: Flight[]) {
-  // Извлечь уникальные ID для каждой коллекции
-  const airportIds = new Set<string>();
-  const airlineIds = new Set<string>();
-  
+async function buildRefs(flights: Flight[], countryIsoCode: string, locale: string) {
+  // 1. Собираем уникальные IATA из flights
+  const airportCodes = new Set<string>();
+  const airlineCodes = new Set<string>();
+  const cityCodes = new Set<string>();
+
   flights.forEach(flight => {
-    airportIds.add(flight.origin);
-    airportIds.add(flight.destination);
-    airlineIds.add(flight.airline);
+    airportCodes.add(flight.originAirport);
+    airportCodes.add(flight.destinationAirport);
+    airlineCodes.add(flight.airline);
+    cityCodes.add(flight.origin);
+    cityCodes.add(flight.destination);
   });
-  
-  // Параллельные bulk запросы
-  const [airportsData, airlinesData] = await Promise.all([
-    // Запрос 1: получить ВСЕ аэропорты одним запросом
+
+  // 2. Bulk fetch cities/airports/airlines (3 параллельных запроса)
+  const [airportsData, airlinesData, citiesData] = await Promise.all([
     payload.find({
       collection: 'airports',
-      where: {
-        iataCode: {
-          in: Array.from(airportIds)
-        }
-      },
-      limit: 1000  // Достаточно для всех аэропортов
+      where: { iataCode: { in: Array.from(airportCodes) } },
+      locale,
+      limit: 1000
     }),
-    // Запрос 2: получить ВСЕ авиакомпании одним запросом
     payload.find({
       collection: 'airlines',
-      where: {
-        iataCode: {
-          in: Array.from(airlineIds)
-        }
-      },
-      limit: 500  // Достаточно для всех авиакомпаний
+      where: { iataCode: { in: Array.from(airlineCodes) } },
+      locale,
+      limit: 500
+    }),
+    payload.find({
+      collection: 'cities',
+      where: { iataCode: { in: Array.from(cityCodes) } },
+      locale,
+      limit: 2000
     })
   ]);
-  
-  // Создать Map для O(1) доступа
-  const airportsMap = new Map(
-    airportsData.docs.map(a => [a.iataCode, a])
-  );
-  const airlinesMap = new Map(
-    airlinesData.docs.map(a => [a.iataCode, a])
-  );
-  
-  // Обогащение через Map lookup (O(1) вместо O(n))
-  return flights.map(flight => ({
-    ...flight,
-    originName: airportsMap.get(flight.origin)?.name || flight.origin,
-    destinationName: airportsMap.get(flight.destination)?.name || flight.destination,
-    airlineName: airlinesMap.get(flight.airline)?.name || flight.airline
-  }));
+
+  // 3. Извлекаем страны ИЗ CITIES (не из DirectFlights!)
+  const countryIds = new Set<string>();
+  countryIds.add(countryIsoCode);  // Текущая страна страницы
+  citiesData.docs.forEach(city => {
+    if (city.country) countryIds.add(city.country.isoCode);
+  });
+
+  // 4. Fetch countries (4-й запрос)
+  const countriesData = await payload.find({
+    collection: 'countries',
+    where: { isoCode: { in: Array.from(countryIds) } },
+    locale,
+    limit: 500
+  });
+
+  return {
+    airports: Object.fromEntries(airportsData.docs.map(a => [a.iataCode, a.name])),
+    airlines: Object.fromEntries(airlinesData.docs.map(a => [a.iataCode, a.name])),
+    cities: Object.fromEntries(citiesData.docs.map(c => [c.iataCode, c.name])),
+    countries: Object.fromEntries(countriesData.docs.map(c => [c.isoCode, c.name]))
+  };
 }
-// Результат: 600 запросов → 2 запроса (300x улучшение!)
-// Время выполнения: ~50-100ms
+// Результат: 600 запросов → 4 запроса (150x улучшение!)
+// Ключевое отличие: countryIds извлекаются из cities.docs[].country,
+// а НЕ из directFlights (избегаем двойного lookup в Cities)
 ```
 
 **Универсальный паттерн bulkFetch:**
@@ -1018,236 +1051,143 @@ async function bulkFetch<T>(
 // Использование:
 const airportsMap = await bulkFetch<Airport>('airports', Array.from(airportIds));
 const airlinesMap = await bulkFetch<Airline>('airlines', Array.from(airlineIds));
-const countriesMap = await bulkFetch<Country>('countries', countryCodes, 'isoCode');
+
+// Страны извлекаются из cities.docs[].country после получения городов:
+const countryIds = new Set<string>([countryIsoCode]);
+citiesData.docs.forEach(city => {
+  if (city.country) countryIds.add(city.country.isoCode);
+});
+const countriesMap = await bulkFetch<Country>('countries', Array.from(countryIds), 'isoCode');
 ```
 
 **Эффект:**
 
-- MongoDB queries: 400-600 → 3-5 (100x улучшение)
+- MongoDB queries: 400-600 → 4 (100x улучшение)
 - Время enrichment: 3-5s → 50-100ms (50x улучшение)
 - Нагрузка на БД: критически снижена
+- Устранён двойной lookup в Cities: countryIds извлекаются из уже полученных cities.docs
+- DirectFlights больше не участвует в buildRefs (формируется независимо на бэкенде/клиенте)
 - Применимо для всех endpoints с enrichment
 
 ---
 
 **Техническая реализация Redis Pipeline:**
 
-```typescript
-// Проблема: множественные Redis операции выполняются последовательно
-// Каждая команда = отдельный network roundtrip
+**Проблема:** При загрузке данных страницы страны выполняется 6 независимых GET операций к Redis (static, facts, flights, calendar, directFlights, airports) последовательно. Каждая команда требует отдельного network roundtrip — при latency ~1ms общее время составляет 6-12ms, а при высокой нагрузке может достигать 12-20ms.
 
-// ❌ НЕПРАВИЛЬНО: последовательные Redis команды
-async function getCachedData(countryCode: string, origin: string) {
-  // Roundtrip 1
-  const staticData = await redis.get(`country-page-static:${countryCode}`);
-  // Roundtrip 2
-  const factsData = await redis.get(`country-facts:${countryCode}`);
-  // Roundtrip 3
-  const flightsData = await redis.get(`country-flights:${countryCode}:${origin}`);
-  // Roundtrip 4
-  const calendarData = await redis.get(`country-calendar:${countryCode}:${origin}`);
-  // Roundtrip 5
-  const directFlightsData = await redis.get(`country-direct-flights:${countryCode}`);
-  // Roundtrip 6
-  const airportsData = await redis.get(`country-airports:${countryCode}:${origin}`);
-  
-  return {
-    static: staticData ? JSON.parse(staticData) : null,
-    facts: factsData ? JSON.parse(factsData) : null,
-    flights: flightsData ? JSON.parse(flightsData) : null,
-    calendar: calendarData ? JSON.parse(calendarData) : null,
-    directFlights: directFlightsData ? JSON.parse(directFlightsData) : null,
-    airports: airportsData ? JSON.parse(airportsData) : null
-  };
-}
-// Проблема: 6 команд × ~1ms latency = 6ms только на сетевые roundtrips
-// При высокой нагрузке может достигать 12-20ms
+**Решение:** Использовать `redis.pipeline()` из библиотеки `ioredis` для группировки множественных команд в один roundtrip.
 
-// ✅ ПРАВИЛЬНО: Redis Pipeline (ioredis)
-import Redis from 'ioredis';
+**Ключевые рекомендации:**
 
-async function getCachedData(countryCode: string, origin: string) {
-  const pipeline = redis.pipeline();
-  
-  // Все команды добавляются в очередь (НЕ выполняются)
-  pipeline.get(`country-page-static:${countryCode}`);
-  pipeline.get(`country-facts:${countryCode}`);
-  pipeline.get(`country-flights:${countryCode}:${origin}`);
-  pipeline.get(`country-calendar:${countryCode}:${origin}`);
-  pipeline.get(`country-direct-flights:${countryCode}`);
-  pipeline.get(`country-airports:${countryCode}:${origin}`);
-  
-  // Выполнить все команды одним roundtrip
-  const results = await pipeline.exec();
-  
-  // results = [[null, value1], [null, value2], ...]
-  // [0] = error, [1] = result
-  const [staticData, factsData, flightsData, calendarData, directFlightsData, airportsData] = 
-    results.map(([err, result]) => result ? JSON.parse(result) : null);
-  
-  return {
-    static: staticData,
-    facts: factsData,
-    flights: flightsData,
-    calendar: calendarData,
-    directFlights: directFlightsData,
-    airports: airportsData
-  };
-}
-// Результат: 6 roundtrips → 1 roundtrip
-// Время выполнения: 6-12ms → 1-2ms (6x улучшение)
-```
-
-**Pipeline для SET операций:**
-
-```typescript
-// ❌ НЕПРАВИЛЬНО: последовательные SET
-async function setCachedData(data: CountryPageData) {
-  await redis.setex(`country-page-static:${data.code}`, 604800, JSON.stringify(data.static));
-  await redis.setex(`country-facts:${data.code}`, 2592000, JSON.stringify(data.facts));
-  await redis.setex(`country-flights:${data.code}:${data.origin}`, 86400, JSON.stringify(data.flights));
-  await redis.setex(`country-calendar:${data.code}:${data.origin}`, 86400, JSON.stringify(data.calendar));
-  await redis.setex(`country-direct-flights:${data.code}`, 86400, JSON.stringify(data.directFlights));
-  await redis.setex(`country-airports:${data.code}:${data.origin}`, 86400, JSON.stringify(data.airports));
-}
-// 6 roundtrips для записи
-
-// ✅ ПРАВИЛЬНО: Pipeline для SET
-async function setCachedData(data: CountryPageData) {
-  const pipeline = redis.pipeline();
-  
-  pipeline.setex(`country-page-static:${data.code}`, 604800, JSON.stringify(data.static));
-  pipeline.setex(`country-facts:${data.code}`, 2592000, JSON.stringify(data.facts));
-  pipeline.setex(`country-flights:${data.code}:${data.origin}`, 86400, JSON.stringify(data.flights));
-  pipeline.setex(`country-calendar:${data.code}:${data.origin}`, 86400, JSON.stringify(data.calendar));
-  pipeline.setex(`country-direct-flights:${data.code}`, 86400, JSON.stringify(data.directFlights));
-  pipeline.setex(`country-airports:${data.code}:${data.origin}`, 86400, JSON.stringify(data.airports));
-  
-  await pipeline.exec();
-}
-// 1 roundtrip для записи
-```
-
-**Обработка ошибок в pipeline:**
-
-```typescript
-const results = await pipeline.exec();
-
-results.forEach(([err, result], index) => {
-  if (err) {
-    console.error(`Pipeline command ${index} failed:`, err);
-    // Обработка ошибки для конкретной команды
-  }
-});
-```
+1. **GET операции:** Группировать все `redis.get()` через `pipeline.get()`, выполнять `pipeline.exec()`, обрабатывать результаты `results.map(([err, result]) => ...)`
+2. **SET операции:** Аналогично группировать все `redis.setex()` для записи кеша в один roundtrip
+3. **Обработка ошибок:** Результат `pipeline.exec()` возвращает массив `[err, result]` для каждой команды — проверять `err` для индивидуальной обработки
+4. **Применимость:** Использовать для всех endpoints с множественными Redis операциями (country-page, city-page, airport-page)
 
 **Эффект:**
 
 - Network roundtrips: 12 (6 GET + 6 SET) → 2 (1 GET pipeline + 1 SET pipeline)
 - Latency при cache miss: -10-15ms  
 - Пропускная способность: +6x для операций кеширования
-- Применимо для всех multi-key Redis операций
+- При масштабировании критически важно для снижения нагрузки на Redis cluster
 
 ---
 
 ### Рекомендуемые улучшения архитектуры
 
-#### 1. **Background Jobs для популярных маршрутов**
+#### 1. **Background Cache Warming для популярных маршрутов**
 
-```typescript
-// Cron job: каждые 6 часов
-async function warmupPopularCountries() {
-  const popularCountries = await getTop20Countries(); // По трафику
-  const popularOrigins = ['MOW', 'LED', 'SVX', 'BAK']; // Top cities
-  
-  for (const country of popularCountries) {
-    for (const origin of popularOrigins) {
-      // Предзагрузка в кеш
-      await fetchCountryPageData(country.code, origin, 'ru', 'RUB');
-      await sleep(500); // Rate limiting
-    }
-  }
-}
-```
+**Проблема:** При первом запросе пользователя endpoint выполняет множественные API запросы к Travelpayouts (до 10 запросов для Flights+Calendar), что приводит к задержке 3-5 секунд для холодного кеша.
 
-**Эффект:** 80% пользователей получают данные из горячего кеша (TTL 24ч)
+**Решение:** Реализовать фоновый процесс (cron job), который периодически (каждые 6-12 часов) запрашивает данные для топ-20 популярных стран из топ-10 городов-источников, предварительно заполняя Redis кеш.
+
+**Обоснование:**
+
+- 80-90% трафика приходится на популярные направления (анализ по метрикам)
+- TTL кеша 24ч означает, что предзагрузка действует на протяжении дня
+- Rate limiting между запросами предотвращает перегрузку Travelpayouts API
+
+**Критерии приоритизации:**
+
+- Статистика посещаемости страниц стран (Countries.visitCount)
+- Количество поисковых запросов по городу-источнику
+- Коммерческая важность направления (партнерские соглашения)
+
+**Эффект:** 80-90% пользователей получают мгновенный ответ из горячего кеша вместо ожидания 3-5 секунд.
 
 ---
 
-#### 2. **Incremental Static Regeneration (ISR) для фронтенда**
+#### 2. **Incremental Static Regeneration (ISR) на фронтенде**
 
-```typescript
-// frontend/src/routes/countries/[slug]/flights/+page.server.ts
+**Проблема:** SSR для каждого запроса нагружает CMS endpoint и требует полной генерации HTML, даже для страниц с редко меняющимися данными (static, facts). CDN не может полноценно кешировать динамический контент с учетом personalization (origin, locale).
 
-export const config = {
-  isr: {
-    expiration: 3600,  // 1 час
-    bypassToken: process.env.ISR_BYPASS_TOKEN
-  }
-};
+**Решение:** Использовать ISR паттерн (SvelteKit Adapter, Next.js, или аналогичный механизм) для pre-rendering популярных страниц с автоматической фоновой регенерацией при истечении TTL.
 
-export async function load({ params, url, setHeaders }) {
-  const data = await fetchCountryPage(params.slug, ...);
-  
-  // HTTP кеш для CDN
-  setHeaders({
-    'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400',
-    'CDN-Cache-Control': 'max-age=3600',
-    'Vary': 'Accept-Language, X-User-Geo'
-  });
-  
-  return data;
-}
-```
+**Механизм работы:**
+
+- **Популярные страницы:** Pre-rendered в билд-тайм или при первом запросе, кешируются на CDN с TTL 1-6 часов
+- **Редкие страницы:** Генерируются по требованию (SSR), затем кешируются
+- **stale-while-revalidate:** Пользователь получает устаревший контент мгновенно, фоновая регенерация обновляет кеш
+
+**Конфигурация HTTP кеша:**
+
+- `s-maxage` для CDN — 1-6 часов (зависит от частоты обновления данных)
+- `stale-while-revalidate` — 24-48 часов (допустимо отдавать устаревший контент при регенерации)
+- `Vary: Accept-Language, X-User-Geo` — сегментация кеша по locale и origin
 
 **Эффект:**
 
-- Статические страны: pre-rendered, мгновенная загрузка
-- Редкие страны: first request = SSR, затем кеш
-- Обновление: фоновая регенерация (stale-while-revalidate)
+- Популярные страницы: мгновенная загрузка (TTFB < 50ms) из CDN edge
+- Редкие страницы: первый запрос = SSR (~500-1000ms), последующие из кеша
+- Снижение нагрузки на CMS API на 70-90%
 
 ---
 
-#### 4. **Database Query Optimization**
+#### 3. **Versioned Static Cache с immutable Cache-Control**
 
-```typescript
-// ❌ N+1 query problem
-for (const airport of airports) {
-  const airportData = await payload.findByID('airports', airport.id);
-}
+**Проблема:** Статические данные (pageData, pageGlobalData из CMS) имеют TTL 7 дней, но при обновлении контента через Payload Admin пользователи продолжают видеть устаревшую версию до истечения кеша.
 
-// ✅ Bulk fetch
-const airportIds = airports.map(a => a.id);
-const airportsData = await payload.find({
-  collection: 'airports',
-  where: { id: { in: airportIds } },
-  limit: 100
-});
-```
+**Решение:** При изменении контента в CMS генерировать новый cache key с включением версии/хеша контента, позволяя браузерам и CDN кешировать с `immutable` директивой.
 
----
+**Механизм:**
 
-#### 5. **Redis Pipeline для множественных операций**
+- Payload CMS при сохранении Countries/CountriesFlightsPage инкрементирует `contentVersion` или вычисляет hash от JSON
+- Redis key включает версию: `country-page-static:${code}:${locale}:v${version}`
+- HTTP заголовок: `Cache-Control: public, max-age=31536000, immutable`
+- Invalidation: при публикации новой версии CMS отправляет webhook для очистки CDN кеша (по URL pattern)
 
-```typescript
-// ❌ Множественные команды
-await redis.get(key1);
-await redis.get(key2);
-await redis.get(key3);
+**Преимущества:**
 
-// ✅ Pipeline
-const pipeline = redis.pipeline();
-pipeline.get(key1);
-pipeline.get(key2);
-pipeline.get(key3);
-const results = await pipeline.exec();
-```
+- Agressive caching без риска устаревших данных
+- Мгновенное обновление после публикации (webhook → CDN purge)
+- Снижение нагрузки на сеть (браузеры не делают revalidation запросы)
+
+**Эффект:** Static данные кешируются бесконечно долго, обновление происходит атомарно через смену версии.
 
 ---
 
-### Рекомендации по дальнейшим улучшениям
+#### 4. **HTTP/2 Server Push для критических ресурсов**
 
-**Phase 3 (Желательно — следующий спринт):**
-8. ⏳ Background warmup jobs для популярных маршрутов
-9. ⏳ Versioned static cache с immutable Cache-Control
-10. ⏳ ISR для фронтенда с stale-while-revalidate
+**Проблема:** После получения HTML страницы страны браузер последовательно запрашивает критические ресурсы (CSS, JS, шрифты), что добавляет 2-4 roundtrip'а к времени загрузки.
+
+**Решение:** Использовать HTTP/2 Server Push для pre-loading критических ресурсов параллельно с HTML ответом.
+
+**Критические ресурсы для push:**
+
+- `app.css` — стили для первого рендера
+- `entry.js` — бандл для гидратации SvelteKit
+- WOFF2 шрифты для основного текста (variable fonts)
+- Sprite с иконками (если используется)
+
+**Альтернативы:**
+
+- `<link rel="preload">` в `<head>` для браузерной приоритизации
+- `103 Early Hints` для ранней передачи заголовков (если CDN поддерживает)
+
+**Ограничения:**
+
+- Push актуален только для некешированных ресурсов (cold cache)
+- CDN должен поддерживать HTTP/2 Push или Early Hints
+- Необходим мониторинг для предотвращения over-pushing (waste bandwidth)
+
+**Эффект:** Сокращение времени до First Contentful Paint (FCP) на 200-500ms для холодного кеша.

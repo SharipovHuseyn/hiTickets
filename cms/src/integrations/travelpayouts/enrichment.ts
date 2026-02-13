@@ -25,6 +25,7 @@ export interface EnrichedCity {
 export interface EnrichedAirline {
   iataCode: string
   name: string | null
+  slug: string | null
 }
 
 /**
@@ -107,7 +108,7 @@ export interface FlightNavigationData {
 interface EnrichmentCache {
   airports: Map<string, string | null>
   cities: Map<string, string | null>
-  airlines: Map<string, string | null>
+  airlines: Map<string, { name: string | null; slug: string | null } | null>
 }
 
 /**
@@ -190,13 +191,13 @@ async function getAirportName(
 }
 
 /**
- * Получить название авиакомпании по IATA-коду
+ * Получить название и slug авиакомпании по IATA-коду
  */
-async function getAirlineName(
+async function getAirlineData(
   payload: Payload,
   iataCode: string,
   cache: EnrichmentCache,
-): Promise<string | null> {
+): Promise<{ name: string | null; slug: string | null } | null> {
   if (cache.airlines.has(iataCode)) {
     return cache.airlines.get(iataCode)!
   }
@@ -209,9 +210,12 @@ async function getAirlineName(
       locale: 'ru',
     })
 
-    const name = result.docs[0]?.name || null
-    cache.airlines.set(iataCode, name)
-    return name
+    const data = {
+      name: result.docs[0]?.name || null,
+      slug: result.docs[0]?.slug || null,
+    }
+    cache.airlines.set(iataCode, data)
+    return data
   } catch (error) {
     console.error(`Error fetching airline ${iataCode}:`, error)
     cache.airlines.set(iataCode, null)
@@ -295,7 +299,10 @@ export async function enrichFlights(
     })
     airlinesResult.docs.forEach((airline) => {
       if (airline.iataCode) {
-        cache.airlines.set(airline.iataCode, airline.name)
+        cache.airlines.set(airline.iataCode, {
+          name: airline.name,
+          slug: airline.slug,
+        })
       }
     })
   }
@@ -332,9 +339,11 @@ export async function enrichFlights(
       }
 
       if (flight.airline) {
+        const airlineData = await getAirlineData(payload, flight.airline, cache)
         enriched.airline = {
           iataCode: flight.airline,
-          name: await getAirlineName(payload, flight.airline, cache),
+          name: airlineData?.name || null,
+          slug: airlineData?.slug || null,
         }
       }
 
