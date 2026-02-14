@@ -13,6 +13,7 @@ import {
 	buildAirlinePageData,
 	findAirlineByCode,
 	findPageGlobal,
+	getOrBuildStaticData,
 } from '../../../page-static';
 import {
 	aggregateDestinations,
@@ -74,33 +75,30 @@ export async function GET(request: NextRequest, context: AirlinePageContext) {
 		// 1. STATIC DATA (7d) - Airline + AirlinesFlightsPage
 		// ============================================
 		const staticCacheKey = `airline-page-static:${airlineCode}:${locale}`;
-		const staticCached = await cacheManager.get<{
+		const staticData = await getOrBuildStaticData<{
 			airlineData: any;
 			pageGlobalData: any;
 		}>({
-			key: staticCacheKey,
+			cacheManager,
+			cacheKey: staticCacheKey,
 			ttl: CACHE_TTL.STATIC,
+			logLabel: 'airline-page',
+			build: async () => {
+				const airlineDoc = await findAirlineByCode(payload, airlineCode, locale);
+
+				if (!airlineDoc) {
+					return null;
+				}
+
+				const pageGlobal = await findPageGlobal(payload, 'airlines-flights-page', locale);
+				const airlineData = buildAirlinePageData(airlineDoc);
+
+				return { airlineData, pageGlobalData: pageGlobal };
+			},
 		});
-		let staticData = staticCached?.data || null;
 
 		if (!staticData) {
-			console.log('[airline-page] Fetching static data from CMS');
-
-			const airlineDoc = await findAirlineByCode(payload, airlineCode, locale);
-
-			if (!airlineDoc) {
-				return errorResponse('INVALID_PARAMS', `Airline ${airlineCode} not found`, 404);
-			}
-
-			const pageGlobal = await findPageGlobal(payload, 'airlines-flights-page', locale);
-
-			const airlineData = buildAirlinePageData(airlineDoc);
-
-			const newStaticData = { airlineData, pageGlobalData: pageGlobal };
-			staticData = newStaticData;
-
-			// Cache static data
-			await cacheManager.set({ key: staticCacheKey, ttl: CACHE_TTL.STATIC }, newStaticData);
+			return errorResponse('INVALID_PARAMS', `Airline ${airlineCode} not found`, 404);
 		}
 
 		// ============================================

@@ -1,5 +1,41 @@
 type PayloadClient = any;
 
+interface StaticLayerOptions<T> {
+	cacheManager: any;
+	cacheKey: string;
+	ttl: number;
+	logLabel: string;
+	build: () => Promise<T | null>;
+}
+
+export async function getOrBuildStaticData<T>(
+	options: StaticLayerOptions<T>,
+): Promise<T | null> {
+	const cached = await options.cacheManager.get<T>({
+		key: options.cacheKey,
+		ttl: options.ttl,
+	});
+	const cachedData = cached?.data || null;
+
+	if (cachedData) {
+		return cachedData;
+	}
+
+	console.log(`[${options.logLabel}] Fetching static data from CMS`);
+
+	const builtData = await options.build();
+	if (!builtData) {
+		return null;
+	}
+
+	await options.cacheManager.set(
+		{ key: options.cacheKey, ttl: options.ttl },
+		builtData,
+	);
+
+	return builtData;
+}
+
 export function buildAirlinePageData(airlineDoc: any) {
 	return {
 		name: airlineDoc.name,

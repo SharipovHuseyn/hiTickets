@@ -13,6 +13,7 @@ import {
 	buildCityPageData,
 	findCityByCode,
 	findPageGlobal,
+	getOrBuildStaticData,
 } from '../../../page-static';
 import {
 	aggregateFacts,
@@ -86,33 +87,30 @@ export async function GET(request: NextRequest, context: CityPageContext) {
 		// 1. STATIC DATA (7d) - City + CitiesFlightsPage
 		// ============================================
 		const staticCacheKey = `city-page-static:${cityCode}:${locale}`;
-		const staticCached = await cacheManager.get<{
+		const staticData = await getOrBuildStaticData<{
 			pageData: any;
 			pageGlobalData: any;
 		}>({
-			key: staticCacheKey,
+			cacheManager,
+			cacheKey: staticCacheKey,
 			ttl: CACHE_TTL.STATIC,
+			logLabel: 'city-page',
+			build: async () => {
+				const cityDoc = await findCityByCode(payload, cityCode, locale);
+
+				if (!cityDoc) {
+					return null;
+				}
+
+				const pageGlobal = await findPageGlobal(payload, 'cities-flights-page', locale);
+				const pageData = buildCityPageData(cityDoc);
+
+				return { pageData, pageGlobalData: pageGlobal };
+			},
 		});
-		let staticData = staticCached?.data || null;
 
 		if (!staticData) {
-			console.log('[city-page] Fetching static data from CMS');
-
-			const cityDoc = await findCityByCode(payload, cityCode, locale);
-
-			if (!cityDoc) {
-				return errorResponse('INVALID_PARAMS', `City ${cityCode} not found`, 404);
-			}
-
-			const pageGlobal = await findPageGlobal(payload, 'cities-flights-page', locale);
-
-			const pageData = buildCityPageData(cityDoc);
-
-			const newStaticData = { pageData, pageGlobalData: pageGlobal };
-			staticData = newStaticData;
-
-			// Cache static data
-			await cacheManager.set({ key: staticCacheKey, ttl: CACHE_TTL.STATIC }, newStaticData);
+			return errorResponse('INVALID_PARAMS', `City ${cityCode} not found`, 404);
 		}
 
 		// ============================================
