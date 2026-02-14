@@ -10,8 +10,10 @@ import { parseAndValidatePageRequest } from '../../../page-request';
 import { pageSuccessResponse } from '../../../page-response';
 import { buildCacheStatus } from '../../../cache-status';
 import {
+	buildCountryPageData,
 	findCountryByCode,
 	findPageGlobal,
+	getDefaultCountryPageData,
 	getCountryAirportIataCodes,
 } from '../../../page-static';
 import {
@@ -90,25 +92,11 @@ export async function GET(request: NextRequest, context: CountryPageContext) {
 			if (!countryDoc) {
 				return errorResponse('INVALID_PARAMS', `Country ${countryCode} not found`, 404);
 			}
-			
-			// Extract capital IATA code from relationship
-			const capitalCity = countryDoc.geography?.capital;
-			const capitalIataCode = typeof capitalCity === 'object' && capitalCity !== null 
-				? (capitalCity as any).iataCode 
-				: null;
-
 			const airportIataCodes = await getCountryAirportIataCodes(payload, countryDoc, locale);
 
 			const pageGlobal = await findPageGlobal(payload, 'countries-flights-page', locale);
 
-			const pageData = {
-				name: countryDoc.name,
-				isoCode: countryDoc.isoCode,
-				slug: countryDoc.slug,
-				capital: capitalIataCode,
-				airports: airportIataCodes,
-				airportsCount: airportIataCodes.length,
-			};
+			const pageData = buildCountryPageData(countryDoc, airportIataCodes);
 
 			const newStaticData = { pageData, pageGlobalData: pageGlobal };
 			staticData = newStaticData;
@@ -117,14 +105,7 @@ export async function GET(request: NextRequest, context: CountryPageContext) {
 			await cacheManager.set({ key: staticCacheKey, ttl: CACHE_TTL.STATIC }, newStaticData);
 		}
 
-		const pageData = staticData?.pageData || {
-			name: '',
-			isoCode: countryCode,
-			slug: countryCode.toLowerCase(),
-			capital: null,
-			airports: [],
-			airportsCount: 0,
-		};
+		const pageData = staticData?.pageData || getDefaultCountryPageData(countryCode);
 		const pageGlobalData = staticData?.pageGlobalData || null;
 
 		const countryCapital = pageData.capital || null;

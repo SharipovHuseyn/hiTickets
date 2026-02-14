@@ -9,7 +9,11 @@ import { errorResponse, HTTP_CACHE_TTL } from '../../../travelpayouts/utils';
 import { parseAndValidatePageRequest } from '../../../page-request';
 import { pageSuccessResponse } from '../../../page-response';
 import { buildCacheStatus } from '../../../cache-status';
-import { findCityByCode, findPageGlobal } from '../../../page-static';
+import {
+	buildCityPageData,
+	findCityByCode,
+	findPageGlobal,
+} from '../../../page-static';
 import {
 	aggregateFacts,
 	aggregateSecondary,
@@ -102,13 +106,7 @@ export async function GET(request: NextRequest, context: CityPageContext) {
 
 			const pageGlobal = await findPageGlobal(payload, 'cities-flights-page', locale);
 
-			const pageData = {
-				name: cityDoc.name,
-				iataCode: cityDoc.iataCode,
-				slug: cityDoc.slug,
-				countryCode: cityDoc.countryCode,
-				coordinates: cityDoc.coordinates,
-			};
+			const pageData = buildCityPageData(cityDoc);
 
 			const newStaticData = { pageData, pageGlobalData: pageGlobal };
 			staticData = newStaticData;

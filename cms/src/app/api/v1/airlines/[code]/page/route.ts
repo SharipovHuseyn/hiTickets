@@ -9,7 +9,11 @@ import { errorResponse, HTTP_CACHE_TTL } from '../../../travelpayouts/utils';
 import { parseAndValidatePageRequest } from '../../../page-request';
 import { pageSuccessResponse } from '../../../page-response';
 import { buildCacheStatus } from '../../../cache-status';
-import { findAirlineByCode, findPageGlobal } from '../../../page-static';
+import {
+	buildAirlinePageData,
+	findAirlineByCode,
+	findPageGlobal,
+} from '../../../page-static';
 import {
 	aggregateDestinations,
 	aggregatePopularRoutes,
@@ -90,16 +94,7 @@ export async function GET(request: NextRequest, context: AirlinePageContext) {
 
 			const pageGlobal = await findPageGlobal(payload, 'airlines-flights-page', locale);
 
-			const airlineData = {
-				name: airlineDoc.name,
-				iataCode: airlineDoc.iataCode,
-				slug: airlineDoc.slug,
-				isLowcost: airlineDoc.isLowcost,
-				icaoCode: airlineDoc.icaoCode,
-				facts: airlineDoc.facts,
-				airlineLuggageRules: airlineDoc.airlineLuggageRules,
-				airlineDetails: airlineDoc.airlineDetails,
-			};
+			const airlineData = buildAirlinePageData(airlineDoc);
 
 			const newStaticData = { airlineData, pageGlobalData: pageGlobal };
 			staticData = newStaticData;

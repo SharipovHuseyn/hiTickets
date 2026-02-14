@@ -1,5 +1,54 @@
 type PayloadClient = any;
 
+export function buildAirlinePageData(airlineDoc: any) {
+	return {
+		name: airlineDoc.name,
+		iataCode: airlineDoc.iataCode,
+		slug: airlineDoc.slug,
+		isLowcost: airlineDoc.isLowcost,
+		icaoCode: airlineDoc.icaoCode,
+		facts: airlineDoc.facts,
+		airlineLuggageRules: airlineDoc.airlineLuggageRules,
+		airlineDetails: airlineDoc.airlineDetails,
+	};
+}
+
+export function buildCityPageData(cityDoc: any) {
+	return {
+		name: cityDoc.name,
+		iataCode: cityDoc.iataCode,
+		slug: cityDoc.slug,
+		countryCode: cityDoc.countryCode,
+		coordinates: cityDoc.coordinates,
+	};
+}
+
+export function buildCountryPageData(countryDoc: any, airportIataCodes: string[]) {
+	const capitalCity = countryDoc.geography?.capital;
+	const capitalIataCode =
+		typeof capitalCity === 'object' && capitalCity !== null ? (capitalCity as any).iataCode : null;
+
+	return {
+		name: countryDoc.name,
+		isoCode: countryDoc.isoCode,
+		slug: countryDoc.slug,
+		capital: capitalIataCode,
+		airports: airportIataCodes,
+		airportsCount: airportIataCodes.length,
+	};
+}
+
+export function getDefaultCountryPageData(countryCode: string) {
+	return {
+		name: '',
+		isoCode: countryCode,
+		slug: countryCode.toLowerCase(),
+		capital: null,
+		airports: [],
+		airportsCount: 0,
+	};
+}
+
 export async function findAirlineByCode(
 	payload: PayloadClient,
 	airlineCode: string,
