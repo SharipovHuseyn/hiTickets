@@ -1,14 +1,16 @@
 // cms/src/app/api/v1/routes/flights/page/route.ts
 
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest } from 'next/server';
 import { getPayload } from 'payload';
 import config from '@payload-config';
 import { aviasalesProvider } from '@/integrations/travelpayouts/providers/aviasales';
 import { cacheManager } from '@/integrations/travelpayouts/core/cache-manager';
 import { enrichFlights } from '@/integrations/travelpayouts/enrichment';
 import { errorResponse, HTTP_CACHE_TTL } from '../../../travelpayouts/utils';
-import { getValidCurrencies, isValidCurrency } from '../../../currencies';
-import type { NormalizedFlight, NormalizedCalendarPrice, NormalizedDirection } from '@/integrations/travelpayouts/providers/aviasales/types';
+import { parseAndValidatePageRequest } from '../../../page-request';
+import { pageSuccessResponse } from '../../../page-response';
+import { buildCacheStatus } from '../../../cache-status';
+import type { NormalizedCalendarPrice } from '@/integrations/travelpayouts/providers/aviasales/types';
 import type { EnrichedFlight } from '@/integrations/travelpayouts/enrichment';
 
 export const dynamic = 'force-dynamic';
@@ -63,6 +65,88 @@ interface RouteFacts {
 	latestDeparture?: string;
 }
 
+interface CacheLayerResult<T> {
+	data: T;
+	hit: boolean;
+}
+
+interface CacheAsideOptions<T> {
+	key: string;
+	ttl: number;
+	onMiss: () => Promise<T>;
+}
+
+async function getCachedOrBuild<T>(options: CacheAsideOptions<T>): Promise<CacheLayerResult<T>> {
+	const cached = await cacheManager.get<T>({
+		key: options.key,
+		ttl: options.ttl,
+	});
+
+	if (cached?.data) {
+		return {
+			data: cached.data,
+			hit: true,
+		};
+	}
+
+	const data = await options.onMiss();
+	await cacheManager.set({ key: options.key, ttl: options.ttl }, data);
+
+	return {
+		data,
+		hit: false,
+	};
+}
+
+function calculateFacts(flights: EnrichedFlight[]): RouteFacts {
+	if (flights.length === 0) {
+		return {};
+	}
+
+	const prices = flights.map((flight) => flight.price);
+	const durations = flights
+		.map((flight) => flight.duration)
+		.filter((duration): duration is number => duration !== undefined);
+	const departureTimes = flights
+		.map((flight) => flight.departDate)
+		.filter((departDate): departDate is string => departDate !== undefined)
+		.sort();
+
+	const weekMap = new Map<string, number>();
+	for (const flight of flights) {
+		if (!flight.departDate) {
+			continue;
+		}
+
+		const date = new Date(flight.departDate);
+		const weekKey = `${date.getFullYear()}-W${Math.ceil(date.getDate() / 7)}`;
+		weekMap.set(weekKey, (weekMap.get(weekKey) || 0) + 1);
+	}
+
+	return {
+		avgFlightTime:
+			durations.length > 0
+				? Math.round(durations.reduce((total, current) => total + current, 0) / durations.length)
+				: undefined,
+		distance: undefined,
+		timeDifference: undefined,
+		flightsPerWeek:
+			weekMap.size > 0
+				? Math.round(
+						Array.from(weekMap.values()).reduce((total, current) => total + current, 0) /
+							weekMap.size,
+			  )
+				: undefined,
+		minPrice: prices.length > 0 ? Math.min(...prices) : undefined,
+		avgPrice:
+			prices.length > 0
+				? Math.round(prices.reduce((total, current) => total + current, 0) / prices.length)
+				: undefined,
+		earliestDeparture: departureTimes.length > 0 ? departureTimes[0] : undefined,
+		latestDeparture: departureTimes.length > 0 ? departureTimes[departureTimes.length - 1] : undefined,
+	};
+}
+
 /**
  * GET /api/v1/routes/flights/page
  *
@@ -75,56 +159,28 @@ interface RouteFacts {
 export async function GET(request: NextRequest) {
 	const { searchParams } = new URL(request.url);
 
-	// Parse and validate parameters
-	const origin = searchParams.get('origin')?.toUpperCase();
-	const destination = searchParams.get('destination')?.toUpperCase();
-	const locale = searchParams.get('locale')?.toLowerCase() || 'ru';
-	const currency = searchParams.get('currency')?.toUpperCase() || 'RUB';
-
-	// Validate required params
-	if (!origin || !destination) {
-		return errorResponse(
-			'INVALID_PARAMS',
-			'Both origin and destination are required',
-			400,
-		);
-	}
-
-	console.log(
-		`[route-page] Request for ${origin} -> ${destination}, locale=${locale}, currency=${currency}`,
-	);
-
 	try {
 		const payload = await getPayload({ config });
 
-		// Get valid locales from Payload config
-		const payloadConfig = payload.config;
-		const validLocales = payloadConfig.localization
-			? payloadConfig.localization.locales.map((loc) =>
-					typeof loc === 'string' ? loc : loc.code,
-			  )
-			: ['ru'];
+		const parsedRequest = parseAndValidatePageRequest(searchParams, payload.config);
+		if (parsedRequest.error) {
+			return parsedRequest.error;
+		}
 
-		// Get valid currencies from shared module
-		const validCurrencies = getValidCurrencies();
+		const { origin, locale, currency } = parsedRequest.params!;
+		const destination = searchParams.get('destination')?.toUpperCase();
 
-		// Validate locale
-		if (!validLocales.includes(locale)) {
+		if (!origin || !destination) {
 			return errorResponse(
 				'INVALID_PARAMS',
-				`Invalid locale. Allowed: ${validLocales.join(', ')}`,
+				'Both origin and destination are required',
 				400,
 			);
 		}
 
-		// Validate currency
-		if (!isValidCurrency(currency)) {
-			return errorResponse(
-				'INVALID_PARAMS',
-				`Invalid currency. Allowed: ${validCurrencies.join(', ')}`,
-				400,
-			);
-		}
+		console.log(
+			`[route-page] Request for ${origin} -> ${destination}, locale=${locale}, currency=${currency}`,
+		);
 
 		// Get current month for departure_at
 		const today = new Date();
@@ -133,84 +189,76 @@ export async function GET(request: NextRequest) {
 		// ============================================
 		// 1. CALENDAR DATA (48h)
 		// ============================================
-		const calendarCacheKey = `route-calendar:${origin}:${destination}:${locale}:${currency}`;
-		const calendarCached = await cacheManager.get<NormalizedCalendarPrice[]>({
-			key: calendarCacheKey,
+		const calendarLayer = await getCachedOrBuild<NormalizedCalendarPrice[]>({
+			key: `route-calendar:${origin}:${destination}:${locale}:${currency}`,
 			ttl: CACHE_TTL.CALENDAR,
-		});
-		let calendar: NormalizedCalendarPrice[] = calendarCached?.data || [];
+			onMiss: async () => {
+				console.log('[route-page] Fetching calendar from API');
 
-		if (!calendarCached?.data) {
-			console.log('[route-page] Fetching calendar from API');
+				const calendarResult = await aviasalesProvider.getGroupedPrices({
+					origin,
+					destination,
+					departure_at: departureMonth,
+					group_by: 'departure_at',
+					currency,
+					market: locale,
+				});
 
-			const calendarResult = await aviasalesProvider.getGroupedPrices({
-				origin,
-				destination,
-				departure_at: departureMonth,
-				group_by: 'departure_at',
-				currency: currency,
-				market: locale,
-			});
+				if (calendarResult.success && calendarResult.data) {
+					return calendarResult.data;
+				}
 
-			if (calendarResult.success && calendarResult.data) {
-				calendar = calendarResult.data;
-				await cacheManager.set({ key: calendarCacheKey, ttl: CACHE_TTL.CALENDAR }, calendar);
-			} else {
 				console.warn('[route-page] Calendar API error:', calendarResult.error);
-			}
-		}
+				return [];
+			},
+		});
+		const calendar = calendarLayer.data;
 
 		// ============================================
 		// 2. FLIGHTS DATA (48h) - With enrichment
 		// ============================================
-		const flightsCacheKey = `route-flights:${origin}:${destination}:${locale}:${currency}`;
-		const flightsCached = await cacheManager.get<EnrichedFlight[]>({
-			key: flightsCacheKey,
+		const flightsLayer = await getCachedOrBuild<EnrichedFlight[]>({
+			key: `route-flights:${origin}:${destination}:${locale}:${currency}`,
 			ttl: CACHE_TTL.FLIGHTS,
-		});
-		let flights: EnrichedFlight[] = flightsCached?.data || [];
+			onMiss: async () => {
+				console.log('[route-page] Fetching flights from API');
 
-		if (!flightsCached?.data) {
-			console.log('[route-page] Fetching flights from API');
+				const flightsResult = await aviasalesProvider.getPricesForDates({
+					origin,
+					destination,
+					departure_at: departureMonth,
+					one_way: true,
+					direct: false,
+					limit: 30,
+					sorting: 'price',
+					unique: false,
+					market: locale,
+					currency,
+				});
 
-			const flightsResult = await aviasalesProvider.getPricesForDates({
-				origin,
-				destination,
-				departure_at: departureMonth,
-				one_way: true,
-				direct: false,
-				limit: 30,
-				sorting: 'price',
-				unique: false,
-				market: locale,
-				currency: currency,
-			});
+				if (!flightsResult.success || !flightsResult.data) {
+					console.warn('[route-page] Flights API error:', flightsResult.error);
+					return [];
+				}
 
-			if (!flightsResult.success || !flightsResult.data) {
-				console.warn('[route-page] Flights API error:', flightsResult.error);
-				flights = [];
-			} else {
 				console.log(`[route-page] API returned ${flightsResult.data.length} flights`);
 
-				// Filter by departDate month (в случае если API вернул лишние данные)
 				const filteredFlights = flightsResult.data.filter((flight) => {
 					return flight.departDate?.startsWith(departureMonth);
 				});
 
 				console.log(`[route-page] Filtered to ${filteredFlights.length} flights for month ${departureMonth}`);
 
-				// Enrich flights with city/airport/airline names
-				if (filteredFlights.length > 0) {
-					flights = await enrichFlights(payload, filteredFlights, locale);
-					console.log(`[route-page] Enriched ${flights.length} flights`);
-				} else {
-					flights = [];
+				if (filteredFlights.length === 0) {
+					return [];
 				}
 
-				// Cache enriched flights
-				await cacheManager.set({ key: flightsCacheKey, ttl: CACHE_TTL.FLIGHTS }, flights);
-			}
-		}
+				const enrichedFlights = await enrichFlights(payload, filteredFlights, locale);
+				console.log(`[route-page] Enriched ${enrichedFlights.length} flights`);
+				return enrichedFlights;
+			},
+		});
+		const flights = flightsLayer.data;
 
 		const hasFlights = flights && flights.length > 0;
 
@@ -222,40 +270,12 @@ export async function GET(request: NextRequest) {
 			key: factsCacheKey,
 			ttl: CACHE_TTL.FACTS,
 		});
+		let factsCacheHit = Boolean(factsCached?.data);
 		let facts: RouteFacts = factsCached?.data || {};
 
-		if (!factsCached?.data && hasFlights) {
+		if (!factsCacheHit && hasFlights) {
 			console.log('[route-page] Calculating facts from flights');
-
-			// Calculate facts from flights
-			const prices = flights.map((f) => f.price);
-			const durations = flights.map((f) => f.duration).filter((d): d is number => d !== undefined);
-			const departureTimes = flights
-				.map((f) => f.departDate)
-				.filter((d): d is string => d !== undefined)
-				.sort();
-
-			// Group flights by week
-			const weekMap = new Map<string, number>();
-			flights.forEach((flight) => {
-				if (flight.departDate) {
-					const date = new Date(flight.departDate);
-					const weekKey = `${date.getFullYear()}-W${Math.ceil(date.getDate() / 7)}`;
-					weekMap.set(weekKey, (weekMap.get(weekKey) || 0) + 1);
-				}
-			});
-
-			facts = {
-				avgFlightTime: durations.length > 0 ? Math.round(durations.reduce((a, b) => a + b, 0) / durations.length) : undefined,
-				distance: undefined, // Можно добавить расчет дистанции если нужно
-				timeDifference: undefined, // Можно добавить расчет разницы во времени
-				flightsPerWeek: weekMap.size > 0 ? Math.round(Array.from(weekMap.values()).reduce((a, b) => a + b, 0) / weekMap.size) : undefined,
-				minPrice: prices.length > 0 ? Math.min(...prices) : undefined,
-				avgPrice: prices.length > 0 ? Math.round(prices.reduce((a, b) => a + b, 0) / prices.length) : undefined,
-				earliestDeparture: departureTimes.length > 0 ? departureTimes[0] : undefined,
-				latestDeparture: departureTimes.length > 0 ? departureTimes[departureTimes.length - 1] : undefined,
-			};
-
+			facts = calculateFacts(flights);
 			await cacheManager.set({ key: factsCacheKey, ttl: CACHE_TTL.FACTS }, facts);
 		}
 
@@ -267,9 +287,10 @@ export async function GET(request: NextRequest) {
 			key: airlinesCacheKey,
 			ttl: CACHE_TTL.AIRLINES,
 		});
+		let airlinesCacheHit = Boolean(airlinesCached?.data);
 		let airlines: RouteAirline[] = airlinesCached?.data || [];
 
-		if (!airlinesCached?.data && hasFlights) {
+		if (!airlinesCacheHit && hasFlights) {
 			console.log('[route-page] Aggregating airlines from flights');
 
 			// Extract unique airlines from flights
@@ -310,6 +331,7 @@ export async function GET(request: NextRequest) {
 
 			console.log(`[route-page] Aggregated ${airlines.length} airlines`);
 			await cacheManager.set({ key: airlinesCacheKey, ttl: CACHE_TTL.AIRLINES }, airlines);
+			airlinesCacheHit = false;
 		}
 
 		// ============================================
@@ -320,9 +342,10 @@ export async function GET(request: NextRequest) {
 			key: airportsCacheKey,
 			ttl: CACHE_TTL.AIRPORTS,
 		});
+		let airportsCacheHit = Boolean(airportsCached?.data);
 		let airports: RouteAirport[] = airportsCached?.data || [];
 
-		if (!airportsCached?.data && hasFlights) {
+		if (!airportsCacheHit && hasFlights) {
 			console.log('[route-page] Aggregating airports from flights');
 
 			// Extract unique airports from flights (origin and destination airports)
@@ -356,7 +379,7 @@ export async function GET(request: NextRequest) {
 							name: doc.name,
 							iataCode: doc.iataCode,
 							slug: doc.slug || doc.iataCode?.toLowerCase() || '',
-							distanceToCityCenter: doc.distanceToCityCenter,
+							distanceToCityCenter: doc.distanceToCityCenter ?? undefined,
 							city: {
 								name: city.name || '',
 								iataCode: city.iataCode || '',
@@ -368,37 +391,36 @@ export async function GET(request: NextRequest) {
 
 			console.log(`[route-page] Aggregated ${airports.length} airports`);
 			await cacheManager.set({ key: airportsCacheKey, ttl: CACHE_TTL.AIRPORTS }, airports);
+			airportsCacheHit = false;
 		}
 
 		// ============================================
 		// 6. POPULAR ROUTES FROM ORIGIN (48h)
 		// ============================================
-		const popularRoutesCacheKey = `route-popular-routes:${origin}:${locale}:${currency}`;
-		const popularRoutesCached = await cacheManager.get<RoutePopularDestination[]>({
-			key: popularRoutesCacheKey,
+		const popularRoutesLayer = await getCachedOrBuild<RoutePopularDestination[]>({
+			key: `route-popular-routes:${origin}:${locale}:${currency}`,
 			ttl: CACHE_TTL.POPULAR_ROUTES,
-		});
-		let popularRoutes: RoutePopularDestination[] = popularRoutesCached?.data || [];
+			onMiss: async () => {
+				console.log('[route-page] Fetching popular routes from API');
 
-		if (!popularRoutesCached?.data) {
-			console.log('[route-page] Fetching popular routes from API');
+				const popularRoutesResult = await aviasalesProvider.getPopularDirectionsTo({
+					destination: origin,
+					locale,
+					currency,
+					limit: 20,
+					page: 1,
+				});
 
-			const popularRoutesResult = await aviasalesProvider.getPopularDirectionsTo({
-				destination: origin, // API parameter is "destination" but means "from where"
-				locale: locale,
-				currency: currency,
-				limit: 20,
-				page: 1,
-			});
+				if (!popularRoutesResult.success || !popularRoutesResult.data) {
+					console.warn('[route-page] Popular routes API error:', popularRoutesResult.error);
+					return [];
+				}
 
-			if (popularRoutesResult.success && popularRoutesResult.data) {
 				const directions = popularRoutesResult.data;
-
-				// Extract unique city codes to fetch slugs and names
 				const cityCodes = directions
-					.map((d) => d.origin)
-					.filter((code): code is string => !!code && code.length > 0);
-					
+					.map((direction) => direction.origin)
+					.filter((code): code is string => Boolean(code) && code.length > 0);
+
 				const citiesResult = await payload.find({
 					collection: 'cities',
 					where: {
@@ -408,51 +430,48 @@ export async function GET(request: NextRequest) {
 					locale: locale as 'ru' | 'en',
 				});
 
-				// Create a map of city code to city data
 				const cityDataMap = new Map<string, { name: string; slug: string }>();
-				citiesResult.docs.forEach((city) => {
-					if (city.iataCode) {
-						cityDataMap.set(city.iataCode, {
-							name: city.name || '',
-							slug: city.slug || city.iataCode?.toLowerCase() || '',
-						});
+				for (const city of citiesResult.docs) {
+					if (!city.iataCode) {
+						continue;
 					}
-				});
 
-				popularRoutes = directions.map((dir) => {
-					const cityData = cityDataMap.get(dir.origin) || { name: '', slug: '' };
+					cityDataMap.set(city.iataCode, {
+						name: city.name || '',
+						slug: city.slug || city.iataCode.toLowerCase() || '',
+					});
+				}
+
+				const popularRoutes = directions.map((direction) => {
+					const cityData = cityDataMap.get(direction.origin) || { name: '', slug: '' };
 					return {
 						city: {
 							name: cityData.name,
-							iataCode: dir.origin,
+							iataCode: direction.origin,
 							slug: cityData.slug,
 						},
-						minPrice: dir.price || 0,
-						currency: dir.currency || currency,
+						minPrice: direction.price || 0,
+						currency: direction.currency || currency,
 					};
 				});
-			} else {
-				console.warn('[route-page] Popular routes API error:', popularRoutesResult.error);
-			}
 
-			console.log(`[route-page] Fetched ${popularRoutes.length} popular routes`);
-			await cacheManager.set(
-				{ key: popularRoutesCacheKey, ttl: CACHE_TTL.POPULAR_ROUTES },
-				popularRoutes,
-			);
-		}
+				console.log(`[route-page] Fetched ${popularRoutes.length} popular routes`);
+				return popularRoutes;
+			},
+		});
+		const popularRoutes = popularRoutesLayer.data;
 
 		// ============================================
 		// RESPONSE
 		// ============================================
-		const cacheStatus = [
-			calendarCached?.data ? 'calendar:hit' : 'calendar:miss',
-			flightsCached?.data ? 'flights:hit' : 'flights:miss',
-			factsCached?.data ? 'facts:hit' : 'facts:miss',
-			airlinesCached?.data ? 'airlines:hit' : 'airlines:miss',
-			airportsCached?.data ? 'airports:hit' : 'airports:miss',
-			popularRoutesCached?.data ? 'routes:hit' : 'routes:miss',
-		].join(',');
+		const cacheStatus = buildCacheStatus([
+			{ key: 'calendar', value: calendarLayer.hit ? 'hit' : 'miss' },
+			{ key: 'flights', value: flightsLayer.hit ? 'hit' : 'miss' },
+			{ key: 'facts', value: hasFlights ? (factsCacheHit ? 'hit' : 'miss') : 'n/a' },
+			{ key: 'airlines', value: hasFlights ? (airlinesCacheHit ? 'hit' : 'miss') : 'n/a' },
+			{ key: 'airports', value: hasFlights ? (airportsCacheHit ? 'hit' : 'miss') : 'n/a' },
+			{ key: 'routes', value: popularRoutesLayer.hit ? 'hit' : 'miss' },
+		]);
 
 		const response = {
 			meta: {
@@ -470,18 +489,10 @@ export async function GET(request: NextRequest) {
 			popularRoutes,
 		};
 
-		return NextResponse.json(
-			{
-				success: true,
-				data: response,
-			},
-			{
-				headers: {
-					'Cache-Control': `public, s-maxage=${HTTP_CACHE_TTL.ROUTE_PAGE}, stale-while-revalidate=${HTTP_CACHE_TTL.ROUTE_PAGE * 2}`,
-					'X-Cache-Status': cacheStatus,
-				},
-			},
-		);
+		return pageSuccessResponse(response, {
+			ttlSeconds: HTTP_CACHE_TTL.ROUTE_PAGE,
+			cacheStatus,
+		});
 	} catch (error) {
 		console.error('[route-page] Internal error:', error);
 		return errorResponse(
