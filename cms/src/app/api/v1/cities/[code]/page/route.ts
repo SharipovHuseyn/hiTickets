@@ -1,12 +1,13 @@
 // cms/src/app/api/v1/cities/[code]/page/route.ts
 
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest } from 'next/server';
 import { getPayload } from 'payload';
 import config from '@payload-config';
 import { aviasalesProvider } from '@/integrations/travelpayouts/providers/aviasales';
 import { cacheManager } from '@/integrations/travelpayouts/core/cache-manager';
 import { errorResponse, HTTP_CACHE_TTL } from '../../../travelpayouts/utils';
 import { parseAndValidatePageRequest } from '../../../page-request';
+import { pageSuccessResponse } from '../../../page-response';
 import {
 	aggregateFacts,
 	aggregateSecondary,
@@ -69,6 +70,7 @@ export async function GET(request: NextRequest, context: CityPageContext) {
 		}
 
 		const { origin, locale, currency } = parsedRequest.params!;
+		const isSameRoute = Boolean(origin && origin === cityCode);
 
 		console.log(
 			`[city-page] Request for ${cityCode}, origin=${origin || 'none'}, locale=${locale}, currency=${currency}`,
@@ -261,160 +263,165 @@ export async function GET(request: NextRequest, context: CityPageContext) {
 			}
 		}
 
-	// ============================================
-	// 4. FLIGHTS DATA (24h, if origin provided)
-	// ============================================
-	let flightsData: any = null;
-	let airlines: any = null;
+		// ============================================
+		// 4. FLIGHTS DATA (24h, if origin provided)
+		// ============================================
+		let flightsData: any = null;
+		let airlines: any = null;
 
-	if (origin) {
-			const flightsCacheKey = `city-flights:${cityCode}:${origin}:${locale}:${currency}`;
-			const flightsCached = await cacheManager.get<{
-			flights: any;
-			airlines: any;
-		}>({
-			key: flightsCacheKey,
-			ttl: CACHE_TTL.FLIGHTS,
-		});
-		let cachedFlights = flightsCached?.data || null;
-			if (!cachedFlights) {
-				console.log('[city-page] Fetching flights from API');
-
-				const today = new Date();
-				const sevenDaysLater = new Date(today);
-				sevenDaysLater.setDate(today.getDate() + 7);
-
-			// Request entire month to get flights for next 7 days
-			const departureMonth = today.toISOString().substring(0, 7); // "2026-02"
-
-			const flightsResult = await aviasalesProvider.getPricesForDates({
-				origin,
-				destination: cityCode,
-				departure_at: departureMonth, // Request month, not specific date
-				one_way: true, // One-way flights
-				direct: false,
-				limit: 200,
-				sorting: 'price',
-				unique: false,
-				market: locale,
-				currency: currency,
-			});
-
-			if (!flightsResult.success || !flightsResult.data) {
-				console.warn('[city-page] Flights API error:', flightsResult.error);
-				// Continue without flights data
-			} else {
-				console.log(`[city-page] Flights API returned ${flightsResult.data.length} flights from ${origin} to ${cityCode}`);
-
-				// Filter flights for next 7 days only
-				const todayStr = today.toISOString().split('T')[0];
-				const sevenDaysLaterStr = sevenDaysLater.toISOString().split('T')[0];
-				
-				const filteredFlights = flightsResult.data.filter((flight) => {
-					return flight.departDate >= todayStr && flight.departDate <= sevenDaysLaterStr;
-				});
-
-				console.log(`[city-page] Filtered to ${filteredFlights.length} flights within next 7 days (${todayStr} to ${sevenDaysLaterStr})`);
-
-				// Extract airlines (now synchronous, no CMS query)
-				const extractedAirlines = extractAirlines(filteredFlights);
-				console.log(`[city-page] Extracted ${extractedAirlines.length} unique airlines`);
-
-				// Return raw flights (NormalizedFlight[]) for client-side enrichment
-				console.log(`[city-page] Returning ${filteredFlights.length} raw flights for client-side filtering`);
-
-				const newCachedFlights = {
-					flights: filteredFlights,
-					airlines: extractedAirlines,
-				};
-			// Cache
-			await cacheManager.set({ key: flightsCacheKey, ttl: CACHE_TTL.FLIGHTS }, newCachedFlights);
-		}
-	}
-
-	if (cachedFlights) {
-		flightsData = cachedFlights.flights;
-		airlines = cachedFlights.airlines;
-	}
-}
-	let calendar: any = null;
-
-	if (origin) {
-		// Build cache key with all parameters (matching calendar endpoint logic)
-		const calendarCacheKey = `city-calendar:${cityCode}:${origin}:${locale}:${currency}:${calendarDirect}:${minTripDuration || 'none'}:${maxTripDuration || 'none'}`;
-		const calendarCached = await cacheManager.get<any>({
-			key: calendarCacheKey,
-			ttl: CACHE_TTL.CALENDAR,
-		});
-		let cachedCalendar = calendarCached?.data || null;
-
-		if (!cachedCalendar) {
-			console.log('[city-page] Fetching calendar from API');
-
-			// Use query param or default to current month (matching calendar endpoint)
-			// departure_at should be in YYYY-MM format for monthly data
-			let departureAt = searchParams.get('departure_at') || searchParams.get('month');
-			
-			if (!departureAt) {
-				// Default to current month in YYYY-MM format
-				const today = new Date();
-				departureAt = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`;
-			} else if (departureAt.length > 7) {
-				// If full date provided (YYYY-MM-DD), extract only year-month
-				departureAt = departureAt.substring(0, 7);
-			}
-
-			// Build params matching calendar endpoint format
-			const calendarParams = {
-				origin,
-				destination: cityCode,
-				departure_at: departureAt,
-				group_by: 'departure_at' as const,
-				min_trip_duration: minTripDuration,
-				max_trip_duration: maxTripDuration,
-				currency: currency,
-				market: locale,
-				direct: calendarDirect,
-			};
-
-			console.log(`[city-page] Calendar request: ${origin} → ${cityCode}`);
-			console.log(`[city-page] Calendar params:`, JSON.stringify(calendarParams, null, 2));
-			
-			const calendarResult = await aviasalesProvider.getGroupedPrices(calendarParams);
-
-			if (!calendarResult.success || !calendarResult.data) {
-				console.warn('[city-page] Calendar API error:', calendarResult.error);
-				// Continue without calendar data
-			} else {
-				const prices = calendarResult.data;
-				
-				// Calculate stats (matching calendar endpoint logic)
-				const stats = {
-					minPrice: prices.length > 0 ? Math.min(...prices.map((p) => p.price)) : null,
-					maxPrice: prices.length > 0 ? Math.max(...prices.map((p) => p.price)) : null,
-					avgPrice: prices.length > 0 
-						? Math.round(prices.reduce((sum, p) => sum + p.price, 0) / prices.length)
-						: null,
-					daysWithPrices: prices.length,
-					groupBy: 'departure_at',
-				};
-
-				// Format calendar response (matching calendar endpoint structure)
-				cachedCalendar = {
-					data: prices,
-					stats,
-				};
-
-				// Cache
-				await cacheManager.set(
-					{ key: calendarCacheKey, ttl: CACHE_TTL.CALENDAR },
-					cachedCalendar,
+		if (origin) {
+			if (isSameRoute) {
+				flightsData = [];
+				airlines = [];
+				console.log(
+					`[city-page] Skipping flights API: origin (${origin}) equals destination (${cityCode})`,
 				);
+			} else {
+				const flightsCacheKey = `city-flights:${cityCode}:${origin}:${locale}:${currency}`;
+				const flightsCached = await cacheManager.get<{
+					flights: any;
+					airlines: any;
+				}>({
+					key: flightsCacheKey,
+					ttl: CACHE_TTL.FLIGHTS,
+				});
+				let cachedFlights = flightsCached?.data || null;
+
+				if (!cachedFlights) {
+					console.log('[city-page] Fetching flights from API');
+
+					const today = new Date();
+					const sevenDaysLater = new Date(today);
+					sevenDaysLater.setDate(today.getDate() + 7);
+
+					const departureMonth = today.toISOString().substring(0, 7);
+
+					const flightsResult = await aviasalesProvider.getPricesForDates({
+						origin,
+						destination: cityCode,
+						departure_at: departureMonth,
+						one_way: true,
+						direct: false,
+						limit: 200,
+						sorting: 'price',
+						unique: false,
+						market: locale,
+						currency,
+					});
+
+					if (!flightsResult.success || !flightsResult.data) {
+						console.warn('[city-page] Flights API error:', flightsResult.error);
+					} else {
+						console.log(
+							`[city-page] Flights API returned ${flightsResult.data.length} flights from ${origin} to ${cityCode}`,
+						);
+
+						const todayStr = today.toISOString().split('T')[0];
+						const sevenDaysLaterStr = sevenDaysLater.toISOString().split('T')[0];
+
+						const filteredFlights = flightsResult.data.filter((flight) => {
+							return flight.departDate >= todayStr && flight.departDate <= sevenDaysLaterStr;
+						});
+
+						console.log(
+							`[city-page] Filtered to ${filteredFlights.length} flights within next 7 days (${todayStr} to ${sevenDaysLaterStr})`,
+						);
+
+						const extractedAirlines = extractAirlines(filteredFlights);
+						console.log(`[city-page] Extracted ${extractedAirlines.length} unique airlines`);
+
+						const newCachedFlights = {
+							flights: filteredFlights,
+							airlines: extractedAirlines,
+						};
+
+						await cacheManager.set({ key: flightsCacheKey, ttl: CACHE_TTL.FLIGHTS }, newCachedFlights);
+						cachedFlights = newCachedFlights;
+					}
+				}
+
+				if (cachedFlights) {
+					flightsData = cachedFlights.flights;
+					airlines = cachedFlights.airlines;
+				}
 			}
 		}
 
-		calendar = cachedCalendar;
-	}
+		let calendar: any = null;
+
+		if (origin) {
+			if (isSameRoute) {
+				console.log(
+					`[city-page] Skipping calendar API: origin (${origin}) equals destination (${cityCode})`,
+				);
+			} else {
+				const calendarCacheKey = `city-calendar:${cityCode}:${origin}:${locale}:${currency}:${calendarDirect}:${minTripDuration || 'none'}:${maxTripDuration || 'none'}`;
+				const calendarCached = await cacheManager.get<any>({
+					key: calendarCacheKey,
+					ttl: CACHE_TTL.CALENDAR,
+				});
+				let cachedCalendar = calendarCached?.data || null;
+
+				if (!cachedCalendar) {
+					console.log('[city-page] Fetching calendar from API');
+
+					let departureAt = searchParams.get('departure_at') || searchParams.get('month');
+
+					if (!departureAt) {
+						const today = new Date();
+						departureAt = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`;
+					} else if (departureAt.length > 7) {
+						departureAt = departureAt.substring(0, 7);
+					}
+
+					const calendarParams = {
+						origin,
+						destination: cityCode,
+						departure_at: departureAt,
+						group_by: 'departure_at' as const,
+						min_trip_duration: minTripDuration,
+						max_trip_duration: maxTripDuration,
+						currency,
+						market: locale,
+						direct: calendarDirect,
+					};
+
+					console.log(`[city-page] Calendar request: ${origin} → ${cityCode}`);
+					console.log(`[city-page] Calendar params:`, JSON.stringify(calendarParams, null, 2));
+
+					const calendarResult = await aviasalesProvider.getGroupedPrices(calendarParams);
+
+					if (!calendarResult.success || !calendarResult.data) {
+						console.warn('[city-page] Calendar API error:', calendarResult.error);
+					} else {
+						const prices = calendarResult.data;
+
+						const stats = {
+							minPrice: prices.length > 0 ? Math.min(...prices.map((p) => p.price)) : null,
+							maxPrice: prices.length > 0 ? Math.max(...prices.map((p) => p.price)) : null,
+							avgPrice:
+								prices.length > 0
+									? Math.round(prices.reduce((sum, p) => sum + p.price, 0) / prices.length)
+									: null,
+							daysWithPrices: prices.length,
+							groupBy: 'departure_at',
+						};
+
+						cachedCalendar = {
+							data: prices,
+							stats,
+						};
+
+						await cacheManager.set(
+							{ key: calendarCacheKey, ttl: CACHE_TTL.CALENDAR },
+							cachedCalendar,
+						);
+					}
+				}
+
+				calendar = cachedCalendar;
+			}
+		}
 
 	// ============================================
 	// BUILD REFS FOR CLIENT-SIDE ENRICHMENT
@@ -467,18 +474,10 @@ export async function GET(request: NextRequest, context: CityPageContext) {
 			: { success: false, message: 'No origin provided' },
 	};
 
-	return NextResponse.json(
-		{
-			success: true,
-			data: response,
-		},
-		{
-			headers: {
-				'Cache-Control': `public, s-maxage=${HTTP_CACHE_TTL.CITY_PAGE}, stale-while-revalidate=${HTTP_CACHE_TTL.CITY_PAGE * 2}`,
-				'X-Cache-Status': cacheStatus,
-			},
-		},
-	);
+	return pageSuccessResponse(response, {
+		ttlSeconds: HTTP_CACHE_TTL.CITY_PAGE,
+		cacheStatus,
+	});
 	} catch (error) {
 		console.error('[city-page] Internal error:', error);
 		return errorResponse('INTERNAL_ERROR', error instanceof Error ? error.message : 'Unknown error', 500);

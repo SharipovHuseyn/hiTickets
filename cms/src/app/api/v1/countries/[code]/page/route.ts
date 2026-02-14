@@ -1,12 +1,13 @@
 // cms/src/app/api/v1/countries/[code]/page/route.ts
 
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest } from 'next/server';
 import { getPayload } from 'payload';
 import config from '@payload-config';
 import { aviasalesProvider } from '@/integrations/travelpayouts/providers/aviasales';
 import { cacheManager } from '@/integrations/travelpayouts/core/cache-manager';
 import { errorResponse, HTTP_CACHE_TTL } from '../../../travelpayouts/utils';
 import { parseAndValidatePageRequest } from '../../../page-request';
+import { pageSuccessResponse } from '../../../page-response';
 import {
 	aggregateFacts,
 	aggregateDirectFlights,
@@ -560,19 +561,11 @@ export async function GET(request: NextRequest, context: CountryPageContext) {
 			_refs,
 		};
 
-		return NextResponse.json(
-			{
-				success: true,
-				data: response,
-			},
-			{
-			headers: {
-				'Cache-Control': `public, s-maxage=${CACHE_TTL.FLIGHTS}, stale-while-revalidate=${CACHE_TTL.FLIGHTS * 2}`,
-				'Vary': 'Accept-Language, X-User-Geo',
-				'X-Cache-Status': cacheStatus,
-			},
-			},
-		);
+		return pageSuccessResponse(response, {
+			ttlSeconds: CACHE_TTL.FLIGHTS,
+			cacheStatus,
+			vary: 'Accept-Language, X-User-Geo',
+		});
 	} catch (error) {
 		console.error('[country-page] Internal error:', error);
 		return errorResponse('INTERNAL_ERROR', error instanceof Error ? error.message : 'Unknown error', 500);

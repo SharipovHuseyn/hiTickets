@@ -1,12 +1,13 @@
 // cms/src/app/api/v1/airlines/[code]/page/route.ts
 
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest } from 'next/server';
 import { getPayload } from 'payload';
 import config from '@payload-config';
 import { aviasalesProvider } from '@/integrations/travelpayouts/providers/aviasales';
 import { cacheManager } from '@/integrations/travelpayouts/core/cache-manager';
 import { errorResponse, HTTP_CACHE_TTL } from '../../../travelpayouts/utils';
 import { parseAndValidatePageRequest } from '../../../page-request';
+import { pageSuccessResponse } from '../../../page-response';
 import {
 	aggregateDestinations,
 	aggregatePopularRoutes,
@@ -308,18 +309,10 @@ export async function GET(request: NextRequest, context: AirlinePageContext) {
 			airports,
 		};
 
-		return NextResponse.json(
-			{
-				success: true,
-				data: response,
-			},
-			{
-				headers: {
-					'Cache-Control': `public, s-maxage=${HTTP_CACHE_TTL.CITY_PAGE}, stale-while-revalidate=${HTTP_CACHE_TTL.CITY_PAGE * 2}`,
-					'X-Cache-Status': cacheStatus,
-				},
-			},
-		);
+		return pageSuccessResponse(response, {
+			ttlSeconds: HTTP_CACHE_TTL.CITY_PAGE,
+			cacheStatus,
+		});
 	} catch (error) {
 		console.error('[airline-page] Internal error:', error);
 		return errorResponse(
