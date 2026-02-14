@@ -19,24 +19,24 @@ GET /api/v1/airlines/[code]/page?origin={origin}&locale={locale}&currency={curre
 - запросы с клиента могут быть для разных языков и валют (locale, currency)
 - важно учесть оба параметра при кешировании данных и явным образом указать валюту и язык в возвращаемых данных (как глобальный мета параметр ответа)
 - получится так, пользователь запосил город для ru:rub и мы вернем ему данные ru:rub, а если для aze:azn мы вернем ему соответственно на нужном языке и валюте
-- также для всех запросов к cms важно явным образом указывать на каком языке должны быть возвращены данные!
+- также для всех запросов к cms важно явным образом указывать на каком языке должны быть возвращены данные
 - валидация валюты в модуле app/api/v1/currencies.ts
 - валидация языка из модуля языков payload cms
 
 ## Архитектура кеширования (как требует проект)
 
-L1: Redis (hot cache) — 24ч/48ч/7д/30д TTL и т.д., автоматическое истечение
-L2: MongoDB (persistent fallback) — проверка lastUpdated
-HTTP Cache-Control — s-maxage + stale-while-revalidate для CDN
+L1: Redis (hot cache) — 48ч/7д TTL, автоматическое истечение  
+L2: для этого endpoint не используется (данные строятся из Redis + CMS/API при miss)  
+HTTP Cache-Control — s-maxage + stale-while-revalidate
 
-**Важно:** Все зависимые слои имеют синхронизированный TTL 24ч для обеспечения консистентности данных. Зависимыми слоями считаются слои, когда один слой агрегирует свои данные на базе другого слоя. Например, слой Airlines зависит от данных цен рейсов Flights, поэтому их TTL должны быть синхронизированы.
+**Важно:** Все зависимые слои имеют синхронизированный TTL 48ч для обеспечения консистентности данных. Зависимыми слоями считаются слои, когда один слой агрегирует свои данные на базе другого слоя. Например, слой Popular Routes зависит от данных Flights, поэтому их TTL синхронизированы.
 
 ## Гео пользователя для сбора рейсов
 
-- если гео не было передано как параметр, то используется default гео (например, MOW для России)
-- если гео было передано, то использовать его для запроса рейсов
+- если гео не было передано как параметр, используется default гео `MOW`
+- если гео было передано, используется переданный `origin`
 
-## Правила получения данных для страницы страны
+## Правила получения данных для страницы авиалинии
 
 ### Flights
 
@@ -54,7 +54,7 @@ HTTP Cache-Control — s-maxage + stale-while-revalidate для CDN
   - **классификация выполняется на клиенте** (фронтенд) в зависимости от режима фильтрации:
     - `direct` (default) — прямые рейсы (фильтр: transfers === 0, сортировка по цене)
     - `transfers` — с пересадкой (фильтр: transfers > 0, сортировка по цене)
-  - рейсы должны быть обогащены данными:
+  - рейсы обогащаются на бэкенде данными CMS:
     - origin и destination: название города
     - originAirport, destinationAirport: название аэропорта
     - airline: название авиакомпании, slug для ссылки на страницу авиакомпании
@@ -75,7 +75,7 @@ HTTP Cache-Control — s-maxage + stale-while-revalidate для CDN
       "destination": {
         "iataCode": "LED",
         "name": "Санкт-Петербург"
-      },    
+      },
       "minPrice": 123,
       "currency": "RUB",
       "flightsCount": 10
@@ -88,14 +88,14 @@ HTTP Cache-Control — s-maxage + stale-while-revalidate для CDN
   - для каждого города возвращать: slug, код, название, минимальную цену рейса в город, общее количество городов
 
     ```json
-      [
-        {
-          "slug": "sankt-peterburg",
-          "iataCode": "LED",
-          "name": "Санкт-Петербург",
-          "minPrice": 123,
-        }
-      ]
+    [
+      {
+        "slug": "sankt-peterburg",
+        "iataCode": "LED",
+        "name": "Санкт-Петербург",
+        "minPrice": 123
+      }
+    ]
     ```
 
   - данные дожны быть обогащены данными из cms (название страны, slug)
@@ -108,14 +108,14 @@ HTTP Cache-Control — s-maxage + stale-while-revalidate для CDN
   - для каждой страны возвращать: slug, код, название, минимальную цену рейса в страну, общее количество стран
 
     ```json
-      [
-        {
-          "slug": "russia",
-          "iataCode": "RU",
-          "name": "Россия",
-          "minPrice": 123,
-        }
-      ]
+    [
+      {
+        "slug": "russia",
+        "iataCode": "RU",
+        "name": "Россия",
+        "minPrice": 123
+      }
+    ]
     ```
 
   - данные дожны быть обогащены данными из cms (название страны, slug)
@@ -128,14 +128,14 @@ HTTP Cache-Control — s-maxage + stale-while-revalidate для CDN
   - для каждого аэропорта возвращать: slug, код, название, минимальную цену рейса в аэропорт, общее количество аэропортов
 
     ```json
-      [
-        {
-          "slug": "sankt-peterburg-pulkovo",
-          "iataCode": "LED",
-          "name": "Пулково",
-          "minPrice": 123,
-        }
-      ]
+    [
+      {
+        "slug": "sankt-peterburg-pulkovo",
+        "iataCode": "LED",
+        "name": "Пулково",
+        "minPrice": 123
+      }
+    ]
     ```
 
   - данные дожны быть обогащены данными из cms (название аэропорта, slug)
@@ -148,40 +148,60 @@ HTTP Cache-Control — s-maxage + stale-while-revalidate для CDN
 
 ## Ожидаемый результат
 
-Ендпоинт возвращает следующие данные:
+Ендпоинт возвращает унифицированный wrapper `success/data`:
 
 ```json
 {
-  "meta": {
-    "locale": "ru",
-    "currency": "rub",
-    "origin": "MOW",
-    "airline": {"iataCode": "SU", "name": "Аэрофлот", "slug": "aeroflot"}
-  },
-  "flights": [ ... ],
-  "popularRoutes": [ ... ],
-  "cities": [ ... ],
-  "countries": [ ... ],
-  "airports": [ ... ],
-  "airlinePageData": { ... }
+  "success": true,
+  "data": {
+    "meta": {
+      "locale": "ru",
+      "currency": "RUB",
+      "origin": "MOW",
+      "airline": { "iataCode": "SU", "name": "Аэрофлот", "slug": "aeroflot" },
+      "cacheStatus": "static:hit,flights:hit,routes:hit,cities:hit,countries:hit,airports:hit"
+    },
+    "airlinePageData": {},
+    "pageGlobalData": {},
+    "flights": [],
+    "popularRoutes": [],
+    "cities": [],
+    "countries": [],
+    "airports": []
+  }
 }
 ```
 
-## Итоговая таблица кеширования
+## Принятые архитектурные решения
 
-| Слой | Redis Key | TTL | Зависит от | MongoDB L2 | API market | API currency |
-|------|-----------|-----|------------|------------|------------|--------------|
-| Static (Airline Page) | `airline-page-static:{code}:{locale}` | 7д | locale | ✅ | - | - |
-| Flights | `airline-flights:{code}:{origin}:{locale}:{currency}` | 48ч | origin + locale + currency | ❌ | locale | currency |
-| Popular Routes | `airline-routes:{code}:{origin}:{locale}:{currency}` | 48ч | Flights | ❌ | - | - |
-| Cities | `airline-cities:{code}:{origin}:{locale}:{currency}` | 48ч | Flights | ❌ | - | - |
-| Countries | `airline-countries:{code}:{origin}:{locale}:{currency}` | 48ч | Flights | ❌ | - | - |
-| Airports | `airline-airports:{code}:{origin}:{locale}:{currency}` | 48ч | Flights | ❌ | - | - |
+### Единый CMS endpoint и pipeline
+
+- Request parsing/validation через `parseAndValidatePageRequest`
+- Static cache-aside через shared `getOrBuildStaticData`
+- Flights: API → фильтрация по airline → enrichment
+- Popular Routes/Cities/Countries/Airports строятся из flights
+- Ответ формируется через `pageSuccessResponse`
+
+### Структура кеширования (фактическая реализация)
+
+| Слой | Redis Key | TTL | Зависит от | MongoDB L2 |
+|------|-----------|-----|------------|------------|
+| Static (Airline Page) | `airline-page-static:{code}:{locale}` | 7д | locale | ❌ |
+| Flights | `airline-flights:{code}:{origin}:{locale}:{currency}` | 48ч | origin + locale + currency | ❌ |
+| Popular Routes | `airline-routes:{code}:{origin}:{locale}:{currency}` | 48ч | Flights | ❌ |
+| Cities | `airline-cities:{code}:{origin}:{locale}:{currency}` | 48ч | Flights | ❌ |
+| Countries | `airline-countries:{code}:{origin}:{locale}:{currency}` | 48ч | Flights | ❌ |
+| Airports | `airline-airports:{code}:{origin}:{locale}:{currency}` | 48ч | Flights | ❌ |
+
+### HTTP заголовки
+
+- `Cache-Control: public, s-maxage=<ttl>, stale-while-revalidate=<ttl*2>`
+- `X-Cache-Status: static:hit,flights:hit,routes:hit,cities:hit,countries:hit,airports:hit`
 
 **Примечания:**
 
 - `{code}` — IATA код авиакомпании (2-символьный, например: SU, TK, FZ)
-- Popular Routes, Cities, Countries, Airports формируются на основе данных Flights и имеют синхронизированный TTL 48ч
-- Static данные из CMS кешируются на 7 дней с MongoDB L2 fallback
-- Все динамические слои зависят от `origin` (гео пользователя), `locale` и `currency`
-- API market и currency используются только для запроса исходных данных Flights от Travelpayouts
+- Popular Routes, Cities, Countries, Airports формируются из слоя Flights и имеют синхронизированный TTL 48ч
+- Static слой кешируется в Redis на 7 дней, при miss читается напрямую из CMS
+- Все динамические слои зависят от `origin`, `locale` и `currency`
+- API `market` и `currency` используются только для построения Flights слоя

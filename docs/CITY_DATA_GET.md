@@ -24,8 +24,8 @@ GET /api/v1/cities/[code]/page?origin={origin}&locale={locale}&currency={currenc
   - количество рейсов для запроса: limit = 60
   - данные кешируются на 48 часов
   - если рейсов нет, пустой массив
-  - возвращается **сырой массив с IATA кодами** (без enrichment)
-  - **enrichment выполняется на клиенте** через `_refs` после получения данных
+  - возвращается **обогащенный массив** (названия городов/аэропортов/авиакомпаний готовы для UI)
+  - **enrichment выполняется на сервере**
   - **классификация выполняется на клиенте** (фронтенд) в зависимости от режима фильтрации:
     - `upcoming` — ближайшие даты (фильтр: сегодня/завтра, сортировка по дате)
     - `cheapest` — самые дешевые (сортировка по цене)
@@ -50,7 +50,7 @@ GET /api/v1/cities/[code]/page?origin={origin}&locale={locale}&currency={currenc
 
 - массив прямых рейсов В город из других городов, формируется из grouped_prices (origin=none!, desination=City.isocode) пример запроса https://api.travelpayouts.com/aviasales/v3/grouped_prices?destination=IST&currency=rub&departure_at=2026-02&group_by=departure_at&market=ru
   - кешируются на 48 часов
-  - формат возвращаемых данных должен содержать IATA код города и минимальную стоимость билета в город, названия возвращаются через `_refs`
+  - формат возвращаемых данных должен содержать IATA код города, название и минимальную стоимость билета в город
 
 ### Airlines
 
@@ -58,28 +58,27 @@ GET /api/v1/cities/[code]/page?origin={origin}&locale={locale}&currency={currenc
   - первично список формируется на базе массива рейсов Flights
   - список кешируется на тоже время, что и рейсы Flights
   - важно учесть, что гео пользователя меняется и кешировать надо для каждого гео пользователя отдельно, то есть при запросе данных для города, если гео пользователя не совпадает с гео для которого они кешированы, то данные формируются на базе массива рейсов Flights для нового гео пользователя
-  - формат возвращаемых данных содержит только `iataCode`, названия возвращаются через `_refs`
+  - формат возвращаемых данных содержит `iataCode` и `name`
 
 ### Airports
 
 - массив аэропортов города с указанием iatacode аэропорта и минимальной стоимости билета в него
   - массив рейсов для каждого аэропорта фильтруется из массива рейсов Flights
   - массив аэропортов и стоимости билетов к ним кешируется на 48 часов
-  - если аэропорт есть, но рейсов нет, возвращется iatacode аэропорта и null стоимость билета  - формат возвращаемых данных содержит только `iataCode` и цену, названия возвращаются через `_refs`
+  - если аэропорт есть, но рейсов нет, возвращется iatacode аэропорта и null стоимость билета  - формат возвращаемых данных содержит `iataCode`, `name` и цену
 ### Enrichment данных
 
-- для оптимизации размера ответа и скорости обработки на клиенте, данные для Flights, DirectFlightsToCity, Airports и Airlines возвращаются с IATA кодами без обогащения, а названия городов, аэропортов и авиалиний возвращаются в виде справочных данных самостоятельным объектом `_refs` на языке запроса пользователя
-- **Источники IATA кодов для `_refs`:**
-  - `cities` — извлекаются из `flights[].origin`, `flights[].destination` и `directFlightsToCity[].iataCode`
-  - `airports` — извлекаются из `flights[].originAirport`, `flights[].destinationAirport` и `airports[].iataCode`
-  - `airlines` — извлекаются из `flights[].airline`
-- **Оптимизация:** Все данные загружаются одним bulk запросом через WHERE IN для минимизации обращений к БД
+- обогащение выполняется на сервере перед возвратом ответа
+- клиент получает готовые данные для рендера (без обязательного пост-обогащения)
+- оптимизация на сервере: bulk-запросы в CMS (`WHERE IN`) для минимизации количества обращений к БД
 
 ### Гео пользователя для сбора рейсов
 
 - если гео не обнаружено, то во всех блоках, зависящих от гео пользователя показывается ошибка "не удалось определить ваше местопожение для сбора рейсов"
 
 ## Ожидаемый результат
+
+> Ниже описан целевой продуктовый состав данных по категориям. Актуальный технический контракт ответа endpoint (`success/data`, headers, cacheStatus, nullability) зафиксирован в секции **Принятые архитектурные решения** ниже.
 
 Единый endpoint возвращает полную структуру данных для отображения страницы города:
 
@@ -101,10 +100,8 @@ GET /api/v1/cities/[code]/page?origin={origin}&locale={locale}&currency={currenc
 - `directFlightsToCity[]` — города с прямыми рейсами В город (IATA код, минимальная цена)
 - `airports[]` — аэропорты города (IATA код, минимальная цена или null)
 
-### Справочные данные (enrichment на клиенте)
-- `_refs.cities` — названия городов на языке запроса (извлечены из flights и directFlightsToCity)
-- `_refs.airports` — названия аэропортов на языке запроса (извлечены из flights и airports)
-- `_refs.airlines` — названия авиакомпаний на языке запроса (извлечены из flights)
+### Обогащенные данные (server-side enrichment)
+- названия городов/аэропортов/авиакомпаний возвращаются внутри соответствующих массивов
 
 ### Персонализированные данные (TTL: 24 часа)
 - `flights[]` — сырой массив EnrichedFlight[] (рейсы ИЗ гео пользователя в город на 7 дней)
@@ -209,33 +206,18 @@ GET /api/v1/cities/[code]/page?origin={origin}&locale={locale}&currency={currenc
   ],
   "airlines": [
     {
-      "iataCode": "SU"
+      "iataCode": "SU",
+      "name": "Аэрофлот"
     },
     {
-      "iataCode": "S7"
+      "iataCode": "S7",
+      "name": "S7 Airlines"
     },
     {
-      "iataCode": "FV"
+      "iataCode": "FV",
+      "name": "Россия"
     }
   ],
-  "_refs": {
-    "cities": {
-      "LED": "Санкт-Петербург",
-      "MOW": "Москва",
-      "KZN": "Казань"
-    },
-    "airports": {
-      "LED": "Пулково",
-      "DME": "Домодедово",
-      "VKO": "Внуково",
-      "ZIA": "Жуковский"
-    },
-    "airlines": {
-      "SU": "Аэрофлот",
-      "S7": "S7 Airlines",
-      "FV": "Россия"
-    }
-  },
   "calendar": {
     "data": [
       {
@@ -290,11 +272,6 @@ GET /api/v1/cities/[code]/page?origin={origin}&locale={locale}&currency={currenc
   "flights": [],
   "aggregatedFlightsByDayOfWeek": [],
   "airlines": [],
-  "_refs": {
-    "cities": {},
-    "airports": {},
-    "airlines": {}
-  },
   "calendar": {
     "data": [],
     "stats": {
@@ -329,17 +306,17 @@ HTTP Cache-Control — s-maxage + stale-while-revalidate для CDN
 
 ---
 
-## Принятые архитектурные решения
+## Унифицированные архитектурные решения
 
-### Единый CMS Endpoint
+### Единый CMS endpoint и pipeline
 
 **Endpoint:** `GET /api/v1/cities/[code]/page`
 
 **Query параметры:**
 
 - `origin` — IATA код города пользователя (опционально)
-- `locale` — язык интерфейса (ru, en, az) — обязательно
-- `currency` — валюта для цен (RUB, USD, EUR, AZN) — обязательно
+- `locale` — язык интерфейса (валидация по `payload.config.localization`)
+- `currency` — валюта (валидация через `app/api/v1/currencies.ts`)
 
 **Пример запроса:**
 
@@ -347,386 +324,70 @@ HTTP Cache-Control — s-maxage + stale-while-revalidate для CDN
 GET /api/v1/cities/MOW/page?origin=LED&locale=ru&currency=RUB
 ```
 
-### Структура кеширования (5 независимых слоев)
-
-#### 1. Static Data (pageData + pageGlobalData)
-
-**Redis Key:** `city-page-static:${cityCode}:${locale}`  
-**TTL:** 7 дней (604800s)  
-**Зависит от:** locale  
-**MongoDB L2:** Нет
-
-**Источник:**
-
-- Payload CMS: Cities collection + CitiesFlightsPage global
-- Запрос с явным `locale: locale`
-
-**Кеш-стратегия:**
-
-```text
-Redis L1 (7д) → CMS при miss
-```
-
----
-
-#### 2. Facts Data (агрегированные числа)
-
-**Redis Key:** `city-facts:${cityCode}`  
-**TTL:** 30 дней (2592000s)  
-**Зависит от:** НЕТ (универсальные числа)  
-**MongoDB L2:** ✅ City.statistics (factsLastUpdated)
-
-**Источник:**
-
-- Travelpayouts API: `getPricesForDates()`
-
-```javascript
-{
-  destination: cityCode,
-  unique: true,
-  direct: true,
-  limit: 200,
-  sorting: 'price',
-  market: 'ru',      // Дефолтный рынок для подсчета фактов
-  currency: 'RUB'    // Дефолтная валюта (не влияет на COUNT)
-}
-```
-
-**Данные:**
-
-- `directFlightsToCity` (number) — количество прямых рейсов
-- `citiesToCity` (number) — количество городов с прямыми рейсами
-- `airportsCount` (number) — количество аэропортов в городе
-
-**Кеш-стратегия:**
-
-```text
-1. Redis L1 (30д) → HIT? return
-2. MongoDB L2: City.statistics.factsLastUpdated
-   - Fresh (< 30 дней)? → Restore to Redis → return
-   - Stale/empty? → API
-3. API → Aggregate COUNT → Update City.statistics + Redis → return
-```
-
-**Обоснование:** Факты — это числа (счетчики), не зависят от locale/currency. Одинаковы для всех рынков.
-
----
-
-#### 3. Secondary Data (directFlightsToCity + airports с ценами)
-
-**Redis Key:** `city-secondary:${cityCode}:${locale}:${currency}`  
-**TTL:** 14 дней (1209600s)  
-**Зависит от:** locale + currency  
-**MongoDB L2:** Нет
-
-**Источник:**
-
-- Travelpayouts API: `getPricesForDates()` (тот же запрос что для facts)
-
-```javascript
-{
-  destination: cityCode,
-  unique: true,
-  direct: true,
-  limit: 200,
-  sorting: 'price',
-  market: locale,      // Из запроса (влияет на результаты)
-  currency: currency   // Из запроса (влияет на цены)
-}
-```
-
-**Данные:**
-
-- `directFlightsToCity[]` — города с прямыми рейсами (IATA код, минимальная цена)
-- `airports[]` — аэропорты города (IATA код, минимальная цена или null)
-
-**Кеш-стратегия:**
-
-```text
-1. Redis L1 (14д) → HIT? return (IATA коды без названий)
-2. Redis MISS → API (market=locale, currency=currency)
-3. Агрегация без enrichment (только IATA коды + цены)
-4. Set Redis → return
-```
-
-**Оптимизация:** Если facts тоже MISS, используется **ОДИН API запрос** для обоих слоев.
-
-**Обоснование:** Названия городов/аэропортов зависят от locale, цены — от currency. Enrichment выполняется на клиенте через `_refs`, что сокращает размер ответа на 40% и упрощает кеширование.
-
----
-
-#### 4. Flights Data (flights + airlines + aggregatedByWeekday)
-
-**Redis Key:** `city-flights:${cityCode}:${origin}:${locale}:${currency}`  
-**TTL:** 24 часа (86400s)  
-**Зависит от:** origin, locale, currency  
-**MongoDB L2:** Нет
-
-**Источник:**
-
-- Travelpayouts API: `getPricesForDates()`
-
-```javascript
-{
-  origin: userGeo,
-  destination: cityCode,
-  departure_at: "YYYY-MM",  // Весь месяц для эффективности (один запрос)
-  one_way: true,             // В один конец
-  direct: false,             // Включаем прямые и с пересадками
-  limit: 200,
-  sorting: 'price',
-  unique: false,
-  market: locale,            // Из запроса
-  currency: currency         // Из запроса
-}
-```
-
-**Обработка на бэкенде:**
-
-1. Запрос месяца от API
-2. Фильтрация рейсов для ближайших 7 дней:
-
-```javascript
-filteredFlights = apiFlights.filter(f => 
-  f.departDate >= today && f.departDate <= today+7d
-)
-```
-
-3. Возврат сырого массива `Flight[]` (только IATA коды, без enrichment)
-
-**Обработка на клиенте (фронтенд):**
-
-1. Enrichment через `_refs`:
-
-```javascript
-const enrichedFlights = flights.map(f => ({
-  ...f,
-  originName: _refs.cities[f.origin],
-  destinationName: _refs.cities[f.destination],
-  airlineName: _refs.airlines[f.airline],
-  // и т.д.
-}))
-```
-
-2. Классификация через `$derived` в зависимости от режима `currentMode`:
-
-```javascript
-switch (currentMode) {
-  case 'upcoming':  // Фильтр сегодня/завтра, сортировка по дате
-  case 'cheapest':  // Сортировка по цене
-  case 'direct':    // Фильтр transfers === 0, сортировка по цене
-}
-```
-
-**Данные:**
-
-- `flights[]` — сырой массив Flight[] (все рейсы за 7 дней, IATA коды)
-- `aggregatedFlightsByDayOfWeek[]` — уникальные рейсы по дням недели
-- `airlines[]` — объекты с полем `iataCode` (без названий)
-- `_refs` — справочник названий (cities, airports, airlines)
-
-**Кеш-стратегия:**
-
-```text
-Redis L1 (24ч) → API при miss
-```
-
-**Обоснование:** Персонализированные данные (зависят от origin), часто обновляются. Запрос месяца с фильтрацией эффективнее 7 отдельных запросов. Клиентская фильтрация позволяет мгновенно переключаться между режимами без повторных запросов к API. Enrichment через `_refs` сокращает размер ответа на 40%.
-
----
-
-#### 5. Calendar Data
-
-**Redis Key:** `city-calendar:${cityCode}:${origin}:${locale}:${currency}:${direct}:${minTripDuration}:${maxTripDuration}`  
-**TTL:** 24 часа (86400s)  #TODO: можно увеличить до 48 часов, так как эти данные не так динамичные, как рейсы, но для начала 24 часа для большей свежести
-**Зависит от:** origin, locale, currency, direct, min_trip_duration, max_trip_duration  
-**MongoDB L2:** Нет
-
-**Источник:**
-
-- Travelpayouts API: `getGroupedPrices()`
-
-```javascript
-{
-  origin: userGeo,
-  destination: cityCode,
-  departure_at: month,  // Из query params или today
-  group_by: 'departure_at',
-  min_trip_duration: minTripDuration,  // Из query params (optional)
-  max_trip_duration: maxTripDuration,  // Из query params (optional)
-  direct: direct,                       // Из query params (default: false)
-  market: locale,                       // Из запроса
-  currency: currency                    // Из запроса
-}
-```
-
-**Query параметры:**
-
-- `departure_at`: YYYY-MM
-- `direct`: true/false (только прямые рейсы, default: false)
-- `min_trip_duration`: число дней (минимальная длительность поездки для RT)
-- `max_trip_duration`: число дней (максимальная длительность поездки для RT)
-
-**Кеш-стратегия:**
-
-```text
-Redis L1 (24ч) → API при miss
-```
-
-**Формат данных:**
-
-```typescript
-{
-  data: CalendarPrice[],      // Массив цен по дням
-  stats: {
-    minPrice: number | null,   // Минимальная цена
-    maxPrice: number | null,   // Максимальная цена
-    avgPrice: number | null,   // Средняя цена
-    daysWithPrices: number,    // Количество дней с ценами
-    groupBy: 'departure_at'    // Тип группировки
-  }
-}
-  stats: {
-    minPrice: number,          // Минимальная цена
-    maxPrice: number,          // Максимальная цена
-    avgPrice: number           // Средняя цена
-  }
-}
-```
-
----
-
-### Итоговая таблица кеширования
-
-| Слой | Redis Key | TTL | Зависит от | MongoDB L2 | API market | API currency |
-|------|-----------|-----|------------|------------|------------|--------------|
-| Static | `city-page-static:{code}:{locale}` | 7д | locale | ❌ | - | - |
-| Facts | `city-facts:{code}` | 30д | ❌ | ✅ | ru (default) | RUB (default) |
-| Secondary | `city-secondary:{code}:{locale}:{currency}` | 14д | locale + currency | ❌ | locale | currency |
-| Flights | `city-flights:{code}:{origin}:{locale}:{currency}` | 24ч | origin + locale + currency | ❌ | locale | currency |
-| Calendar | `city-calendar:{code}:{origin}:{locale}:{currency}:{direct}:{minTrip}:{maxTrip}` | 24ч | origin + locale + currency + filters | ❌ | locale | currency |
-
-### City.statistics Schema (MongoDB L2)
-
-```typescript
-{
-  statistics: {
-    // Только для Facts (универсальные числа)
-    directFlightsToCity: number,
-    citiesToCity: number,
-    airportsCount: number,
-    factsLastUpdated: Date
-  }
-}
-```
-
-### Response Structure
+Pipeline реализации:
+
+1. `parseAndValidatePageRequest` (shared helper)
+2. Static cache-aside через `getOrBuildStaticData`
+3. Facts + Secondary (с MongoDB L2 fallback для facts)
+4. Flights + Airlines (если есть `origin`)
+5. Calendar (если есть `origin`)
+6. Server-side enrichment
+7. Единый ответ через `pageSuccessResponse`
+
+### Структура кеширования (фактическая реализация)
+
+| Слой | Redis Key | TTL | Зависит от | MongoDB L2 |
+|------|-----------|-----|------------|------------|
+| Static | `city-page-static:{code}:{locale}` | 7д | locale | ❌ |
+| Facts | `city-facts:{code}` | 30д | ❌ | ✅ `City.statistics` |
+| Secondary | `city-secondary:{code}:{locale}:{currency}` | 14д | locale + currency | ❌ |
+| Flights | `city-flights:{code}:{origin}:{locale}:{currency}` | 24ч | origin + locale + currency | ❌ |
+| Calendar | `city-calendar:{code}:{origin}:{locale}:{currency}:{direct}:{minTrip}:{maxTrip}` | 24ч | origin + locale + currency + filters | ❌ |
+
+### Унифицированный контракт ответа
+
+Endpoint возвращает wrapper:
 
 ```json
 {
-  "meta": {
-    "locale": "ru",
-    "currency": "RUB",
-    "cacheStatus": "static:HIT|facts:HIT|secondary:MISS|flights:HIT|calendar:HIT"
-  },
-  "pageData": { /* Cities collection */ },
-  "pageGlobalData": { /* CitiesFlightsPage global */ },
-  "facts": {
-    "directFlightsToCity": 45,
-    "citiesToCity": 28,
-    "airportsCount": 4
-  },
-  "directFlightsToCity": [
-    { "iataCode": "LED", "minPrice": 3500 }
-  ],
-  "airports": [
-    { "iataCode": "DME", "minPrice": 3500 },
-    { "iataCode": "VKO", "minPrice": null }
-  ],
-  "flights": [
-    /* Массив Flight[] с IATA кодами - все рейсы за 7 дней */
-    /* Клиент обогащает через _refs и фильтрует/сортирует в зависимости от режима */
-  ],
-  "aggregatedFlightsByDayOfWeek": [
-    {
-      "route": "LED → MOW",
-      "airline": "SU",
-      "days": ["пн", "ср", "пт"],
-      "minPrice": 3500
-    }
-  ],
-  "airlines": [
-    { "iataCode": "SU" },
-    { "iataCode": "S7" },
-    { "iataCode": "FV" }
-  ],
-  "_refs": {
-    "cities": {
-      "LED": "Санкт-Петербург",
-      "MOW": "Москва"
+  "success": true,
+  "data": {
+    "meta": {
+      "locale": "ru",
+      "currency": "RUB",
+      "cacheStatus": "static:hit,facts:hit,secondary:miss,flights:hit,calendar:hit"
     },
-    "airports": {
-      "LED": "Пулково",
-      "DME": "Домодедово",
-      "VKO": "Внуково"
+    "pageData": {},
+    "pageGlobalData": {},
+    "facts": {
+      "directFlightsToCity": 45,
+      "citiesToCity": 28,
+      "airportsCount": 4,
+      "lastUpdated": "2026-02-10T12:00:00Z"
     },
-    "airlines": {
-      "SU": "Аэрофлот",
-      "S7": "S7 Airlines",
-      "FV": "Россия"
+    "directFlightsToCity": [{ "iataCode": "LED", "minPrice": 3500 }],
+    "airports": [{ "iataCode": "DME", "minPrice": 3500 }],
+    "flights": [],
+    "airlines": [],
+    "calendar": null,
+    "userGeo": {
+      "success": false,
+      "message": "No origin provided"
     }
-  },
-  "calendar": {
-    "data": [
-      {
-        "date": "2026-02-10",
-        "price": 3500,
-        "currency": "RUB",
-        "origin": "MOW",
-        "destination": "LED",
-        "airline": "SU",
-        "transfers": 0,
-        "duration": 80,
-        "tripClass": 0,
-        "returnDate": null,
-        "actual": true,
-        "fetchedAt": "2026-02-10T12:00:00Z"
-      }
-    ],
-    "stats": {
-      "minPrice": 3500,
-      "maxPrice": 8900,
-      "avgPrice": 5200,
-      "daysWithPrices": 30,
-      "groupBy": "departure_at"
-    }
-  },
-  "userGeo": { "success": true }
+  }
 }
 ```
 
-### HTTP Cache Headers
+### Важные поведенческие детали реализации
 
-```http
-Cache-Control: public, s-maxage=86400, stale-while-revalidate=172800
-Vary: Accept-Language, X-User-Geo
-X-Cache-Status: static:HIT|facts:HIT|secondary:MISS|flights:HIT|calendar:HIT
-```
+- `origin` отсутствует → `flights`, `airlines`, `calendar` остаются пустыми/`null`, `userGeo.success = false`.
+- `origin === cityCode` → API вызовы Flights/Calendar пропускаются, `flights = []`, `airlines = []`, `calendar = null`.
+- `aggregatedFlightsByDayOfWeek` сервером не возвращается: эта агрегация выполняется на клиенте из `flights`.
+- Secondary слой (`directFlightsToCity` и `airports`) возвращается в готовом для UI формате после server-side enrichment.
 
-**TTL:** Минимальный из всех слоев = 24 часа (flights/calendar)
+### HTTP заголовки
 
-### Ключевые решения
+- `Cache-Control: public, s-maxage=<ttl>, stale-while-revalidate=<ttl*2>`
+- `X-Cache-Status: static:hit,facts:hit,secondary:miss,flights:hit,calendar:hit`
 
-✅ **Facts универсальны** — не зависят от locale/currency, один кеш для всех  
-✅ **MongoDB L2 для facts** — персистентность через City.statistics  
-✅ **Secondary без enrichment** — IATA коды в кеше, enrichment на клиенте через `_refs`  
-✅ **Один API запрос** для facts + secondary при обоих MISS  
-✅ **Flights: месяц + фильтрация** — запрос departure_at="YYYY-MM", one_way=true, фильтрация на бэкенде для 7 дней  
-✅ **Flights RAW** — backend возвращает данные с IATA кодами, обогащение через `_refs` на клиенте  
-✅ **Классификация на клиенте** — backend возвращает сырой массив, frontend фильтрует upcoming/cheapest/direct локально  
-✅ **Мгновенное переключение** — режимы фильтрации без повторных API запросов  
-✅ **Все limits = 200** для Travelpayouts API  
-✅ **market=locale, currency=currency** для всех API (кроме facts: market=ru, currency=RUB)  
-✅ **Единый endpoint** — фронтенд делает один HTTP запрос  
-✅ **Refs Enrichment Strategy** — бэкенд возвращает только IATA коды + справочные данные (_refs на текущем locale), enrichment выполняется на клиенте для минимизации размера ответа на 40%  
-✅ **Database Bulk Fetch** — предотвращение N+1 запросов через единичный WHERE IN query для построения _refs, используется универсальный паттерн bulkFetch<T>()
+(Для city endpoint `Vary` явно не задается в текущей реализации.)

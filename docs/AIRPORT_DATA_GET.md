@@ -1,8 +1,20 @@
-# Load функцияя аэропорта должна получить и передать на страницу следующие данные
+# Load-функция аэропорта: унифицированные правила получения данных
 
 ## Действует для страницы
 
 - airports/[slug]/flights
+
+## Унифицированные архитектурные решения (по аналогии с api/v1/cities, countries, airlines)
+
+- Единый pipeline запроса: parse/validate `origin`, `locale`, `currency` (shared request helper)
+- Единый cache-aside паттерн для static слоя: `get → build → set`
+- Единый ответ endpoint: `{ success: true, data: {...} }` + `meta`
+- Единые заголовки ответа: `Cache-Control`, `X-Cache-Status`, `Vary` (где нужно гео/локаль)
+- Единый подход к кэш-слоям:
+  - L1 Redis для hot-cache (TTL по слоям)
+  - L2 MongoDB (`Airport.statistics`) для долгоживущих фактов
+- Единая стратегия ошибок: валидация параметров → `400`, not found → `404`, upstream/internal → стандартизированная ошибка API
+- KISS/DRY: агрегаторы и маппинг выносить в shared helpers, в route оставлять orchestration
 
 ## Правила получения данных для страницы аэропорта
 
@@ -36,6 +48,36 @@
 
 - если гео не обнаружено, то во всех блоках, зависящих от гео пользователя показывается ошибка "не удалось определить ваше местопожение для сбора рейсов"
 
+## Унификация слоев кэша по паттерну v1 page endpoints
+
+- `static` слой страницы аэропорта (контент + глобальные данные):
+  - TTL: 7 дней
+  - паттерн: `getOrBuildStaticData`
+- `facts` слой:
+  - TTL Redis: 30 дней
+  - fallback: `Airport.statistics` + `lastUpdated`
+- `flights` слой (ближайшие даты / дешевые / прямые):
+  - TTL: 24 часа
+  - строится после определения `origin`
+- `airlines` слой:
+  - TTL: синхронно с flights (24 часа)
+  - источник: агрегирование из flight-массива
+- `directFlightsFromAirport` и `directFlightsToAirport`:
+  - TTL: 24 часа
+  - источник: фактовые API-запросы
+
+## Унификация контракта ответа
+
+- Endpoint возвращает `success/data` wrapper
+- Внутри `data` сохраняются все существующие категории:
+  - `flights` (`nearestDates`, `cheapest`, `direct`)
+  - `airlines`
+  - `facts`
+  - `directFlightsFromAirport`
+  - `directFlightsToAirport`
+  - `userGeo`
+- Дополнительно рекомендуется `meta` с `locale`, `currency`, `cacheStatus`
+
 ## Ожидаемый результат
 
 - массив рейсов для отображения на странице аэропорта
@@ -47,22 +89,33 @@
 
 ```json
 {
-    flights: {
-        nearestDates: [...],
-        cheapest: [...],
-        direct: [...]
+  "success": true,
+  "data": {
+    "meta": {
+      "locale": "ru",
+      "currency": "RUB",
+      "cacheStatus": "static:hit,facts:hit,flights:miss"
     },
-    airlines: [...],
-    facts: {
-        directionsFromAirport: 0,
-        airlinesToAirport: 0,
-        directFlightsFromAirport: 0,
-        directFlightsToAirport: 0,
-        citiesToAirport: 0
+    "flights": {
+      "nearestDates": [],
+      "cheapest": [],
+      "direct": []
     },
-    directFlightsFromAirport: [...],
-    directFlightsToAirport: [...],
-    userGeo: {success: false, message: "не удалось определить ваше местопожение для сбора рейсов"}
+    "airlines": [],
+    "facts": {
+      "directionsFromAirport": 0,
+      "airlinesToAirport": 0,
+      "directFlightsFromAirport": 0,
+      "directFlightsToAirport": 0,
+      "citiesToAirport": 0
+    },
+    "directFlightsFromAirport": [],
+    "directFlightsToAirport": [],
+    "userGeo": {
+      "success": false,
+      "message": "не удалось определить ваше местопожение для сбора рейсов"
+    }
+  }
 }
 ```
 
