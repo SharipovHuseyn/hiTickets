@@ -6,7 +6,7 @@ import config from '@payload-config';
 import { aviasalesProvider } from '@/integrations/travelpayouts/providers/aviasales';
 import { cacheManager } from '@/integrations/travelpayouts/core/cache-manager';
 import { errorResponse, HTTP_CACHE_TTL } from '../../../travelpayouts/utils';
-import { getValidCurrencies, isValidCurrency } from '../../../currencies';
+import { parseAndValidatePageRequest } from '../../../page-request';
 import {
 	aggregateFacts,
 	aggregateSecondary,
@@ -53,11 +53,6 @@ export async function GET(request: NextRequest, context: CityPageContext) {
 	const cityCode = code.toUpperCase(); // IATA codes are stored in uppercase
 	const { searchParams } = new URL(request.url);
 
-	// Parse and validate parameters
-	const origin = searchParams.get('origin')?.toUpperCase();
-	const locale = searchParams.get('locale')?.toLowerCase() || 'ru';
-	const currency = searchParams.get('currency')?.toUpperCase() || 'RUB';
-
 	// Calendar-specific parameters
 	const minTrip = searchParams.get('min_trip_duration');
 	const maxTrip = searchParams.get('max_trip_duration');
@@ -65,41 +60,19 @@ export async function GET(request: NextRequest, context: CityPageContext) {
 	const maxTripDuration = maxTrip ? parseInt(maxTrip, 10) : undefined;
 	const calendarDirect = searchParams.get('direct') === 'true';
 
-	console.log(
-		`[city-page] Request for ${cityCode}, origin=${origin || 'none'}, locale=${locale}, currency=${currency}`,
-	);
-
 	try {
 		const payload = await getPayload({ config });
-		
-		// Get valid locales from Payload config
-		const payloadConfig = payload.config;
-		const validLocales = payloadConfig.localization
-			? payloadConfig.localization.locales.map((loc) =>
-					typeof loc === 'string' ? loc : loc.code,
-			  )
-			: ['ru'];
-		
-		// Get valid currencies from shared module
-		const validCurrencies = getValidCurrencies();
 
-		// Validate locale
-		if (!validLocales.includes(locale)) {
-			return errorResponse(
-				'INVALID_PARAMS',
-				`Invalid locale. Allowed: ${validLocales.join(', ')}`,
-				400,
-			);
+		const parsedRequest = parseAndValidatePageRequest(searchParams, payload.config);
+		if (parsedRequest.error) {
+			return parsedRequest.error;
 		}
 
-		// Validate currency
-		if (!isValidCurrency(currency)) {
-			return errorResponse(
-				'INVALID_PARAMS',
-				`Invalid currency. Allowed: ${validCurrencies.join(', ')}`,
-				400,
-			);
-		}
+		const { origin, locale, currency } = parsedRequest.params!;
+
+		console.log(
+			`[city-page] Request for ${cityCode}, origin=${origin || 'none'}, locale=${locale}, currency=${currency}`,
+		);
 
 		// ============================================
 		// 1. STATIC DATA (7d) - City + CitiesFlightsPage

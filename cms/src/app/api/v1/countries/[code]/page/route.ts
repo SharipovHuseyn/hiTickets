@@ -6,7 +6,7 @@ import config from '@payload-config';
 import { aviasalesProvider } from '@/integrations/travelpayouts/providers/aviasales';
 import { cacheManager } from '@/integrations/travelpayouts/core/cache-manager';
 import { errorResponse, HTTP_CACHE_TTL } from '../../../travelpayouts/utils';
-import { getValidCurrencies, isValidCurrency } from '../../../currencies';
+import { parseAndValidatePageRequest } from '../../../page-request';
 import {
 	aggregateFacts,
 	aggregateDirectFlights,
@@ -48,46 +48,19 @@ export async function GET(request: NextRequest, context: CountryPageContext) {
 	const countryCode = code.toUpperCase();
 	const { searchParams } = new URL(request.url);
 
-	// Parse and validate parameters
-	const origin = searchParams.get('origin')?.toUpperCase();
-	const locale = searchParams.get('locale')?.toLowerCase() || 'ru';
-	const currency = searchParams.get('currency')?.toUpperCase() || 'RUB';
-
-	console.log(
-		`[country-page] Request for ${countryCode}, origin=${origin || 'none'}, locale=${locale}, currency=${currency}`,
-	);
-
 	try {
 		const payload = await getPayload({ config });
-		
-		// Get valid locales from Payload config
-		const payloadConfig = payload.config;
-		const validLocales = payloadConfig.localization
-			? payloadConfig.localization.locales.map((loc) =>
-					typeof loc === 'string' ? loc : loc.code,
-			  )
-			: ['ru'];
-		
-		// Get valid currencies
-		const validCurrencies = getValidCurrencies();
 
-		// Validate locale
-		if (!validLocales.includes(locale)) {
-			return errorResponse(
-				'INVALID_PARAMS',
-				`Invalid locale. Allowed: ${validLocales.join(', ')}`,
-				400,
-			);
+		const parsedRequest = parseAndValidatePageRequest(searchParams, payload.config);
+		if (parsedRequest.error) {
+			return parsedRequest.error;
 		}
 
-		// Validate currency
-		if (!isValidCurrency(currency)) {
-			return errorResponse(
-				'INVALID_PARAMS',
-				`Invalid currency. Allowed: ${validCurrencies.join(', ')}`,
-				400,
-			);
-		}
+		const { origin, locale, currency } = parsedRequest.params!;
+
+		console.log(
+			`[country-page] Request for ${countryCode}, origin=${origin || 'none'}, locale=${locale}, currency=${currency}`,
+		);
 
 		// ============================================
 		// 1. STATIC DATA (7d) - Country + CountriesFlightsPage
@@ -324,8 +297,9 @@ export async function GET(request: NextRequest, context: CountryPageContext) {
 		let flightsData: any = null;
 		let airlines: any = null;
 		let directFlightsToCountry: any = null;
-		let airports: any = null;	let _refs: any = null;
-	let citiesCountryMap: Map<string, string> = new Map();
+		let airports: any = null;
+		let _refs: any = null;
+		let citiesCountryMap: Map<string, string> = new Map();
 		if (origin) {
 			const flightsCacheKey = `country-flights:${countryCode}:${origin}:${locale}:${currency}`;
 			const flightsCached = await cacheManager.get<{
@@ -437,8 +411,11 @@ export async function GET(request: NextRequest, context: CountryPageContext) {
 			if (!directFlightsToCountry && flightsData && flightsData.length > 0) {
 				console.log('[country-page] Aggregating direct flights from cached flights');
 				directFlightsToCountry = aggregateDirectFlights(flightsData, citiesCountryMap);
-						directFlightsToCountry
-					);
+
+				await cacheManager.set(
+					{ key: directFlightsCacheKey, ttl: CACHE_TTL.DIRECT_FLIGHTS },
+					directFlightsToCountry,
+				);
 				}
 
 				// ============================================
@@ -583,13 +560,19 @@ export async function GET(request: NextRequest, context: CountryPageContext) {
 			_refs,
 		};
 
-		return NextResponse.json(response, {
+		return NextResponse.json(
+			{
+				success: true,
+				data: response,
+			},
+			{
 			headers: {
 				'Cache-Control': `public, s-maxage=${CACHE_TTL.FLIGHTS}, stale-while-revalidate=${CACHE_TTL.FLIGHTS * 2}`,
 				'Vary': 'Accept-Language, X-User-Geo',
 				'X-Cache-Status': cacheStatus,
 			},
-		});
+			},
+		);
 	} catch (error) {
 		console.error('[country-page] Internal error:', error);
 		return errorResponse('INTERNAL_ERROR', error instanceof Error ? error.message : 'Unknown error', 500);
