@@ -433,7 +433,7 @@ export async function GET(request: NextRequest, context: CityPageContext) {
 	// RESPONSE
 	// ============================================
 	const cacheStatus = buildCacheStatus([
-		{ key: 'static', value: staticData ? 'hit' : 'miss' },
+		{ key: 'static', value: 'hit' },
 		{ key: 'facts', value: facts ? 'hit' : 'miss' },
 		{ key: 'secondary', value: secondary ? 'hit' : 'miss' },
 		{ key: 'flights', value: origin && flightsData ? 'hit' : origin ? 'miss' : 'n/a' },

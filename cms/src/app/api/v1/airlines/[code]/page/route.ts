@@ -263,7 +263,7 @@ export async function GET(request: NextRequest, context: AirlinePageContext) {
 		// RESPONSE
 		// ============================================
 		const cacheStatus = buildCacheStatus([
-			{ key: 'static', value: staticData ? 'hit' : 'miss' },
+			{ key: 'static', value: 'hit' },
 			{ key: 'flights', value: enrichedFlights ? 'hit' : 'miss' },
 			{ key: 'routes', value: popularRoutes.length > 0 ? 'hit' : 'miss' },
 			{ key: 'cities', value: cities.length > 0 ? 'hit' : 'miss' },

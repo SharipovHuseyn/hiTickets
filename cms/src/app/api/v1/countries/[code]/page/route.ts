@@ -5,7 +5,7 @@ import { getPayload } from 'payload';
 import config from '@payload-config';
 import { aviasalesProvider } from '@/integrations/travelpayouts/providers/aviasales';
 import { cacheManager } from '@/integrations/travelpayouts/core/cache-manager';
-import { errorResponse, HTTP_CACHE_TTL } from '../../../travelpayouts/utils';
+import { errorResponse } from '../../../travelpayouts/utils';
 import { parseAndValidatePageRequest } from '../../../page-request';
 import { pageSuccessResponse } from '../../../page-response';
 import { buildCacheStatus } from '../../../cache-status';
@@ -13,7 +13,6 @@ import {
 	buildCountryPageData,
 	findCountryByCode,
 	findPageGlobal,
-	getDefaultCountryPageData,
 	getCountryAirportIataCodes,
 	getOrBuildStaticData,
 } from '../../../page-static';
@@ -104,8 +103,8 @@ export async function GET(request: NextRequest, context: CountryPageContext) {
 			return errorResponse('INVALID_PARAMS', `Country ${countryCode} not found`, 404);
 		}
 
-		const pageData = staticData?.pageData || getDefaultCountryPageData(countryCode);
-		const pageGlobalData = staticData?.pageGlobalData || null;
+		const pageData = staticData.pageData;
+		const pageGlobalData = staticData.pageGlobalData;
 
 		const countryCapital = pageData.capital || null;
 		const countryAirports = Array.isArray(pageData.airports) ? pageData.airports : [];
@@ -448,7 +447,7 @@ export async function GET(request: NextRequest, context: CountryPageContext) {
 		
 		const cacheStatus = buildCacheStatus(
 			[
-				{ key: 'static', value: staticData ? 'hit' : 'miss' },
+				{ key: 'static', value: 'hit' },
 				{ key: 'facts', value: facts ? 'hit' : 'miss' },
 				{
 					key: 'directFlights',

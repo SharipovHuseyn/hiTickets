@@ -74,17 +74,6 @@ export function buildCountryPageData(countryDoc: any, airportIataCodes: string[]
 	};
 }
 
-export function getDefaultCountryPageData(countryCode: string) {
-	return {
-		name: '',
-		isoCode: countryCode,
-		slug: countryCode.toLowerCase(),
-		capital: null,
-		airports: [],
-		airportsCount: 0,
-	};
-}
-
 export async function findAirlineByCode(
 	payload: PayloadClient,
 	airlineCode: string,

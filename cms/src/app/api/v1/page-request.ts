@@ -12,8 +12,6 @@ export interface PageRequestParams {
 	origin?: string;
 	locale: string;
 	currency: string;
-	validLocales: string[];
-	validCurrencies: string[];
 }
 
 export interface ParsePageRequestResult {
@@ -59,8 +57,6 @@ export function parseAndValidatePageRequest(
 			origin,
 			locale,
 			currency,
-			validLocales,
-			validCurrencies,
 		},
 	};
 }
