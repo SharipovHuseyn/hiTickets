@@ -100,6 +100,24 @@ export class AviasalesProvider extends BaseProvider {
       } as ApiResponse<NormalizedFlight[]>;
     }
 
+    // Валидация структуры ответа
+    if (!response.data.data || !Array.isArray(response.data.data)) {
+      console.error(
+        '[AviasalesProvider] Invalid response structure:',
+        typeof response.data.data,
+        'expected array'
+      );
+      return {
+        success: false,
+        error: {
+          code: 'INVALID_RESPONSE',
+          message: 'API returned invalid data structure',
+          details: { dataType: typeof response.data.data },
+        },
+        meta: response.meta,
+      };
+    }
+
     const transformed = transformPricesForDates(
       response.data.data,
       response.data.currency,

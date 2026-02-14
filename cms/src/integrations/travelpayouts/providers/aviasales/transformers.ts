@@ -93,6 +93,10 @@ export function transformLatestPrices(
   currency: string,
   marker?: string,
 ): NormalizedFlight[] {
+  if (!Array.isArray(raw)) {
+    console.error('[transformLatestPrices] Invalid input: raw is not an array', typeof raw);
+    return [];
+  }
   const flights = raw.map((price) => transformLatestPrice(price, currency, marker));
   // Обогащаем бейджами
   return enrichWithBadges(flights);
@@ -127,6 +131,10 @@ export function transformMonthMatrix(
   raw: RawMonthMatrixPrice[],
   currency: string,
 ): NormalizedCalendarPrice[] {
+  if (!Array.isArray(raw)) {
+    console.error('[transformMonthMatrix] Invalid input: raw is not an array', typeof raw);
+    return [];
+  }
   return raw
     .map((price) => transformMonthMatrixPrice(price, currency))
     .sort((a, b) => a.date.localeCompare(b.date));
@@ -192,6 +200,10 @@ export function transformNearestPlaces(
   currency: string,
   marker?: string,
 ): NormalizedFlight[] {
+  if (!Array.isArray(raw)) {
+    console.error('[transformNearestPlaces] Invalid input: raw is not an array', typeof raw);
+    return [];
+  }
   return raw.map((price) => transformNearestPlace(price, currency, marker));
 }
 
@@ -202,6 +214,10 @@ export function transformWeekMatrix(
   raw: RawWeekMatrixPrice[],
   currency: string,
 ): NormalizedCalendarPrice[] {
+  if (!Array.isArray(raw)) {
+    console.error('[transformWeekMatrix] Invalid input: raw is not an array', typeof raw);
+    return [];
+  }
   return raw
     .map((price) => ({
       date: price.depart_date,
@@ -337,6 +353,10 @@ export function transformCityDirections(
   currency: string,
   _marker?: string,
 ): NormalizedDirection[] {
+  if (!raw || typeof raw !== 'object') {
+    console.error('[transformCityDirections] Invalid input: raw is not an object', typeof raw);
+    return [];
+  }
   const directions = Object.values(raw)
     .map((dir) => transformCityDirection(dir, currency, _marker))
     .sort((a, b) => a.price - b.price);
@@ -382,6 +402,12 @@ export function transformPricesForDates(
   currency: string,
   marker?: string,
 ): NormalizedFlight[] {
+  // Валидация данных
+  if (!Array.isArray(raw)) {
+    console.error('[transformPricesForDates] Invalid input: raw is not an array', typeof raw);
+    return [];
+  }
+
   const now = new Date();
 
   const flights = raw.map((price) => {
@@ -434,6 +460,10 @@ export function transformGroupedPrices(
   raw: Record<string, RawGroupedPrice>,
   currency: string,
 ): NormalizedCalendarPrice[] {
+  if (!raw || typeof raw !== 'object') {
+    console.error('[transformGroupedPrices] Invalid input: raw is not an object', typeof raw);
+    return [];
+  }
   return Object.entries(raw)
     .map(([date, price]) => ({
       date,
@@ -512,6 +542,10 @@ export function transformSpecialOffers(
   currency: string,
   marker?: string,
 ): NormalizedFlight[] {
+  if (!Array.isArray(raw)) {
+    console.error('[transformSpecialOffers] Invalid input: raw is not an array', typeof raw);
+    return [];
+  }
   const now = new Date();
 
   return raw.map((offer) => {
@@ -562,6 +596,10 @@ export function transformPopularDirections(
   currency: string,
   _marker?: string,
 ): NormalizedDirection[] {
+  if (!Array.isArray(raw)) {
+    console.error('[transformPopularDirections] Invalid input: raw is not an array', typeof raw);
+    return [];
+  }
   const now = new Date();
 
   const directions = raw
@@ -611,6 +649,10 @@ export function transformSearchByPriceRange(
   currency: string,
   marker?: string,
 ): NormalizedFlight[] {
+  if (!Array.isArray(raw)) {
+    console.error('[transformSearchByPriceRange] Invalid input: raw is not an array', typeof raw);
+    return [];
+  }
   const now = new Date();
 
   return raw.map((price) => {

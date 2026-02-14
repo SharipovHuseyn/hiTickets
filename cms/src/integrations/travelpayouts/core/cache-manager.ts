@@ -70,7 +70,25 @@ export class CacheManager {
 
         if (result.docs.length > 0) {
           const doc = result.docs[0];
-          const cachedData = doc.data as T;
+          
+          // Обратная совместимость: старые данные сохранены как JSON-строка (двойная сериализация)
+          // Новые данные сохраняются напрямую (Payload автоматически сериализует JSON поля)
+          let cachedData: T;
+          if (typeof doc.data === 'string') {
+            // Старый формат - десериализуем
+            try {
+              cachedData = JSON.parse(doc.data) as T;
+              console.log(`[CacheManager] L2 hit (legacy format): ${options.key}`);
+            } catch (error) {
+              console.error(`[CacheManager] L2 parse error for key ${options.key}:`, error);
+              return null;
+            }
+          } else {
+            // Новый формат - уже объект
+            cachedData = doc.data as T;
+            console.log(`[CacheManager] L2 hit: ${options.key}`);
+          }
+          
           const cachedAt = new Date(doc.createdAt);
           const expiresAt = new Date(doc.expiresAt);
 
@@ -78,7 +96,6 @@ export class CacheManager {
           const remainingTtl = Math.max(0, Math.floor((expiresAt.getTime() - Date.now()) / 1000));
           await this.setToL1(options.key, cachedData, remainingTtl);
 
-          console.log(`[CacheManager] L2 hit: ${options.key}`);
           return {
             data: cachedData,
             fromCache: true,
@@ -127,7 +144,7 @@ export class CacheManager {
             collection: 'travelpayouts-cache',
             id: existing.docs[0].id,
             data: {
-              data: JSON.stringify(data),
+              data: data, // Payload автоматически сериализует JSON-поля
               expiresAt: expiresAt.toISOString(),
               provider,
             },
@@ -138,7 +155,7 @@ export class CacheManager {
             data: {
               key: options.key,
               provider,
-              data: JSON.stringify(data),
+              data: data, // Payload автоматически сериализует JSON-поля
               expiresAt: expiresAt.toISOString(),
             },
           });
