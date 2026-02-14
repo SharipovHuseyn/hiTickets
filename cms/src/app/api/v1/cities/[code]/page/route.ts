@@ -8,6 +8,7 @@ import { cacheManager } from '@/integrations/travelpayouts/core/cache-manager';
 import { errorResponse, HTTP_CACHE_TTL } from '../../../travelpayouts/utils';
 import { parseAndValidatePageRequest } from '../../../page-request';
 import { pageSuccessResponse } from '../../../page-response';
+import { buildCacheStatus } from '../../../cache-status';
 import {
 	aggregateFacts,
 	aggregateSecondary,
@@ -446,13 +447,13 @@ export async function GET(request: NextRequest, context: CityPageContext) {
 	// ============================================
 	// RESPONSE
 	// ============================================
-	const cacheStatus = [
-		staticData ? 'static:hit' : 'static:miss',
-		facts ? 'facts:hit' : 'facts:miss',
-		secondary ? 'secondary:hit' : 'secondary:miss',
-		origin && flightsData ? 'flights:hit' : origin ? 'flights:miss' : 'flights:n/a',
-		origin && calendar ? 'calendar:hit' : origin ? 'calendar:miss' : 'calendar:n/a',
-	].join(',');
+	const cacheStatus = buildCacheStatus([
+		{ key: 'static', value: staticData ? 'hit' : 'miss' },
+		{ key: 'facts', value: facts ? 'hit' : 'miss' },
+		{ key: 'secondary', value: secondary ? 'hit' : 'miss' },
+		{ key: 'flights', value: origin && flightsData ? 'hit' : origin ? 'miss' : 'n/a' },
+		{ key: 'calendar', value: origin && calendar ? 'hit' : origin ? 'miss' : 'n/a' },
+	]);
 
 	const response = {
 		meta: {

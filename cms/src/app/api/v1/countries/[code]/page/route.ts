@@ -8,6 +8,7 @@ import { cacheManager } from '@/integrations/travelpayouts/core/cache-manager';
 import { errorResponse, HTTP_CACHE_TTL } from '../../../travelpayouts/utils';
 import { parseAndValidatePageRequest } from '../../../page-request';
 import { pageSuccessResponse } from '../../../page-response';
+import { buildCacheStatus } from '../../../cache-status';
 import {
 	aggregateFacts,
 	aggregateDirectFlights,
@@ -528,14 +529,20 @@ export async function GET(request: NextRequest, context: CountryPageContext) {
 			_refs = refsResult.refs;
 		}
 		
-		const cacheStatus = [
-			'static:' + (staticData ? 'HIT' : 'MISS'),
-			'facts:' + (facts ? 'HIT' : 'MISS'),
-			'directFlights:' + (directFlightsToCountry ? 'HIT' : origin ? 'MISS' : 'N/A'),
-			'airports:' + (airports ? 'HIT' : origin ? 'MISS' : 'N/A'),
-			'flights:' + (flightsData ? 'HIT' : origin ? 'MISS' : 'N/A'),
-			'calendar:' + (calendar ? 'HIT' : origin ? 'MISS' : 'N/A'),
-		].join('|');
+		const cacheStatus = buildCacheStatus(
+			[
+				{ key: 'static', value: staticData ? 'hit' : 'miss' },
+				{ key: 'facts', value: facts ? 'hit' : 'miss' },
+				{
+					key: 'directFlights',
+					value: directFlightsToCountry ? 'hit' : origin ? 'miss' : 'n/a',
+				},
+				{ key: 'airports', value: airports ? 'hit' : origin ? 'miss' : 'n/a' },
+				{ key: 'flights', value: flightsData ? 'hit' : origin ? 'miss' : 'n/a' },
+				{ key: 'calendar', value: calendar ? 'hit' : origin ? 'miss' : 'n/a' },
+			],
+			{ separator: '|', uppercase: true },
+		);
 
 		const response = {
 			meta: {

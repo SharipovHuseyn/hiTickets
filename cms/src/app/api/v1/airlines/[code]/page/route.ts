@@ -8,6 +8,7 @@ import { cacheManager } from '@/integrations/travelpayouts/core/cache-manager';
 import { errorResponse, HTTP_CACHE_TTL } from '../../../travelpayouts/utils';
 import { parseAndValidatePageRequest } from '../../../page-request';
 import { pageSuccessResponse } from '../../../page-response';
+import { buildCacheStatus } from '../../../cache-status';
 import {
 	aggregateDestinations,
 	aggregatePopularRoutes,
@@ -279,14 +280,14 @@ export async function GET(request: NextRequest, context: AirlinePageContext) {
 		// ============================================
 		// RESPONSE
 		// ============================================
-		const cacheStatus = [
-			staticData ? 'static:hit' : 'static:miss',
-			enrichedFlights ? 'flights:hit' : 'flights:miss',
-			popularRoutes.length > 0 ? 'routes:hit' : 'routes:miss',
-			cities.length > 0 ? 'cities:hit' : 'cities:miss',
-			countries.length > 0 ? 'countries:hit' : 'countries:miss',
-			airports.length > 0 ? 'airports:hit' : 'airports:miss',
-		].join(',');
+		const cacheStatus = buildCacheStatus([
+			{ key: 'static', value: staticData ? 'hit' : 'miss' },
+			{ key: 'flights', value: enrichedFlights ? 'hit' : 'miss' },
+			{ key: 'routes', value: popularRoutes.length > 0 ? 'hit' : 'miss' },
+			{ key: 'cities', value: cities.length > 0 ? 'hit' : 'miss' },
+			{ key: 'countries', value: countries.length > 0 ? 'hit' : 'miss' },
+			{ key: 'airports', value: airports.length > 0 ? 'hit' : 'miss' },
+		]);
 
 		const response = {
 			meta: {
