@@ -10,6 +10,11 @@ import { parseAndValidatePageRequest } from '../../../page-request';
 import { pageSuccessResponse } from '../../../page-response';
 import { buildCacheStatus } from '../../../cache-status';
 import {
+	findCountryByCode,
+	findPageGlobal,
+	getCountryAirportIataCodes,
+} from '../../../page-static';
+import {
 	aggregateFacts,
 	aggregateDirectFlights,
 	aggregateAirports,
@@ -80,89 +85,21 @@ export async function GET(request: NextRequest, context: CountryPageContext) {
 		if (!staticData) {
 			console.log('[country-page] Fetching static data from CMS');
 
-			// Fetch country by slug OR ISO code (supports both /countries/{slug} and /countries/{iso})
-			const countryResult = await payload.find({
-				collection: 'countries',
-				where: {
-					or: [
-						{ slug: { equals: countryCode.toLowerCase() } },
-						{ isoCode: { equals: countryCode } },
-					],
-				},
-				limit: 1,
-				locale: locale as 'ru' | 'en',
-				depth: 2, // Get capital and airports relationships
-			});
+			const countryDoc = await findCountryByCode(payload, countryCode, locale, 2);
 
-			if (countryResult.docs.length === 0) {
+			if (!countryDoc) {
 				return errorResponse('INVALID_PARAMS', `Country ${countryCode} not found`, 404);
 			}
-
-			const countryDoc = countryResult.docs[0];
 			
 			// Extract capital IATA code from relationship
 			const capitalCity = countryDoc.geography?.capital;
 			const capitalIataCode = typeof capitalCity === 'object' && capitalCity !== null 
 				? (capitalCity as any).iataCode 
 				: null;
-			
-			// Extract airport IATA codes from CMS relationship: airports.country -> countries.id
-			const airportsByCountry = await payload.find({
-				collection: 'airports',
-				where: {
-					country: { equals: countryDoc.id },
-				},
-				limit: 1000,
-				depth: 0,
-				locale: locale as 'ru' | 'en',
-			});
 
-			let airportIataCodes = Array.from(
-				new Set(
-					airportsByCountry.docs
-						.map((airport: any) => airport.iataCode)
-						.filter((code: string | null | undefined): code is string => Boolean(code))
-				)
-			);
+			const airportIataCodes = await getCountryAirportIataCodes(payload, countryDoc, locale);
 
-			// Fallback to countries.airports for backward compatibility
-			if (airportIataCodes.length === 0) {
-				const airportsArray = Array.isArray(countryDoc.airports) ? countryDoc.airports : [];
-				const airportIataFromObjects = airportsArray
-					.map((airport) =>
-						typeof airport === 'object' && airport !== null ? (airport as any).iataCode : null
-					)
-					.filter((code): code is string => Boolean(code));
-				const airportIds = airportsArray
-					.filter((airport) => typeof airport === 'string')
-					.map((airport) => airport as string);
-
-				let airportsById: Array<{ iataCode?: string }> = [];
-				if (airportIds.length > 0) {
-					const airportsResult = await payload.find({
-						collection: 'airports',
-						where: {
-							id: { in: airportIds as string[] },
-						},
-						limit: airportIds.length,
-						depth: 0,
-					});
-					airportsById = airportsResult.docs as Array<{ iataCode?: string }>;
-				}
-
-				airportIataCodes = Array.from(
-					new Set(
-						[...airportIataFromObjects, ...airportsById.map((airport) => airport.iataCode)]
-							.filter((code): code is string => Boolean(code))
-					)
-				);
-			}
-
-			// Fetch CountriesFlightsPage global
-			const pageGlobal = await payload.findGlobal({
-				slug: 'countries-flights-page',
-				locale: locale as 'ru' | 'en',
-			});
+			const pageGlobal = await findPageGlobal(payload, 'countries-flights-page', locale);
 
 			const pageData = {
 				name: countryDoc.name,

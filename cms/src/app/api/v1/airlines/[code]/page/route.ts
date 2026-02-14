@@ -9,6 +9,7 @@ import { errorResponse, HTTP_CACHE_TTL } from '../../../travelpayouts/utils';
 import { parseAndValidatePageRequest } from '../../../page-request';
 import { pageSuccessResponse } from '../../../page-response';
 import { buildCacheStatus } from '../../../cache-status';
+import { findAirlineByCode, findPageGlobal } from '../../../page-static';
 import {
 	aggregateDestinations,
 	aggregatePopularRoutes,
@@ -81,25 +82,13 @@ export async function GET(request: NextRequest, context: AirlinePageContext) {
 		if (!staticData) {
 			console.log('[airline-page] Fetching static data from CMS');
 
-			// Fetch airline
-			const airlineResult = await payload.find({
-				collection: 'airlines',
-				where: { iataCode: { equals: airlineCode } },
-				limit: 1,
-				locale: locale as 'ru' | 'en',
-			});
+			const airlineDoc = await findAirlineByCode(payload, airlineCode, locale);
 
-			if (airlineResult.docs.length === 0) {
+			if (!airlineDoc) {
 				return errorResponse('INVALID_PARAMS', `Airline ${airlineCode} not found`, 404);
 			}
 
-			const airlineDoc = airlineResult.docs[0];
-
-			// Fetch AirlinesFlightsPage global
-			const pageGlobal = await payload.findGlobal({
-				slug: 'airlines-flights-page',
-				locale: locale as 'ru' | 'en',
-			});
+			const pageGlobal = await findPageGlobal(payload, 'airlines-flights-page', locale);
 
 			const airlineData = {
 				name: airlineDoc.name,

@@ -9,6 +9,7 @@ import { errorResponse, HTTP_CACHE_TTL } from '../../../travelpayouts/utils';
 import { parseAndValidatePageRequest } from '../../../page-request';
 import { pageSuccessResponse } from '../../../page-response';
 import { buildCacheStatus } from '../../../cache-status';
+import { findCityByCode, findPageGlobal } from '../../../page-static';
 import {
 	aggregateFacts,
 	aggregateSecondary,
@@ -93,25 +94,13 @@ export async function GET(request: NextRequest, context: CityPageContext) {
 		if (!staticData) {
 			console.log('[city-page] Fetching static data from CMS');
 
-			// Fetch city
-			const cityResult = await payload.find({
-				collection: 'cities',
-				where: { iataCode: { equals: cityCode } },
-				limit: 1,
-				locale: locale as 'ru' | 'en',
-			});
+			const cityDoc = await findCityByCode(payload, cityCode, locale);
 
-			if (cityResult.docs.length === 0) {
+			if (!cityDoc) {
 				return errorResponse('INVALID_PARAMS', `City ${cityCode} not found`, 404);
 			}
 
-			const cityDoc = cityResult.docs[0];
-
-			// Fetch CitiesFlightsPage global
-			const pageGlobal = await payload.findGlobal({
-				slug: 'cities-flights-page',
-				locale: locale as 'ru' | 'en',
-			});
+			const pageGlobal = await findPageGlobal(payload, 'cities-flights-page', locale);
 
 			const pageData = {
 				name: cityDoc.name,
