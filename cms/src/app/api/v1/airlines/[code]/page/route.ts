@@ -46,6 +46,7 @@ interface AirlinePageContext {
 export async function GET(request: NextRequest, context: AirlinePageContext) {
 	const { code } = await context.params;
 	const airlineCode = code.toUpperCase(); // IATA codes are uppercase
+	const airlineCodeLower = code.toLowerCase(); // For cache keys (lowercase convention)
 	const { searchParams } = new URL(request.url);
 
 	try {
@@ -60,6 +61,10 @@ export async function GET(request: NextRequest, context: AirlinePageContext) {
 
 		const { origin, locale, currency } = parsedRequest.params!;
 
+		// Normalize params for cache keys (lowercase convention)
+		const originLower = (origin || 'MOW').toLowerCase();
+		const currencyLower = currency.toLowerCase();
+
 		console.log(
 			`[airline-page] Request for ${airlineCode}, origin=${origin}, locale=${locale}, currency=${currency}`,
 		);
@@ -67,7 +72,7 @@ export async function GET(request: NextRequest, context: AirlinePageContext) {
 		// ============================================
 		// 1. STATIC DATA (7d) - Airline + AirlinesFlightsPage
 		// ============================================
-		const staticCacheKey = `airline-page-static:${airlineCode}:${locale}`;
+		const staticCacheKey = `airline-page-static:${airlineCodeLower}:${locale}`;
 		const staticData = await getOrBuildStaticData<{
 			airlineData: any;
 			pageGlobalData: any;
@@ -92,25 +97,27 @@ export async function GET(request: NextRequest, context: AirlinePageContext) {
 
 		if (!staticData) {
 			return pageErrorResponse({
-			code: 'AIRLINE_NOT_FOUND',
-			message: `Airline ${airlineCode} not found`,
-			statusCode: 404,
-			meta: { locale, currency, origin },
-			emptyDataStructure: {
-				airlinePageData: null,
-				pageGlobalData: null,
-				flights: [],
-				popularRoutes: [],
-				cities: [],
-				countries: [],
-				airports: [],
-			},
-		});
+				code: 'AIRLINE_NOT_FOUND',
+				message: `Airline ${airlineCode} not found`,
+				statusCode: 404,
+				meta: { locale, currency, origin },
+				emptyDataStructure: {
+					airlinePageData: null,
+					pageGlobalData: null,
+					flights: [],
+					popularRoutes: [],
+					cities: [],
+					countries: [],
+					airports: [],
+				},
+			});
+		}
+
 		// ============================================
 		// 2. FLIGHTS DATA (48h) - Filtered by airline + Enriched
 		// ============================================
 		const flightsLayer = await getCachedOrBuild(cacheManager, {
-			key: `airline-flights:${airlineCode}:${origin}:${locale}:${currency}`,
+			key: `airline-flights:${airlineCodeLower}:${originLower}:${locale}:${currencyLower}`,
 			ttl: PAGE_CACHE_TTL.FLIGHTS,
 			logLabel: 'airline-page',
 			onMiss: async () => {
@@ -162,7 +169,7 @@ export async function GET(request: NextRequest, context: AirlinePageContext) {
 		// 3. POPULAR ROUTES (48h) - Depends on Flights
 		// ============================================
 		const popularRoutesLayer = await getCachedOrBuild(cacheManager, {
-			key: `airline-routes:${airlineCode}:${origin}:${locale}:${currency}`,
+			key: `airline-routes:${airlineCodeLower}:${originLower}:${locale}:${currencyLower}`,
 			ttl: PAGE_CACHE_TTL.POPULAR_ROUTES,
 			logLabel: 'airline-page',
 			onMiss: async () => {
@@ -180,8 +187,8 @@ export async function GET(request: NextRequest, context: AirlinePageContext) {
 		// 4. DESTINATIONS (48h) - Cities/Countries/Airports
 		// ============================================
 		const destinationsLayer = await getCachedOrBuild(cacheManager, {
-			key: `airline-destinations:${airlineCode}:${origin}:${locale}:${currency}`,
-			ttl: PAGE_CACHE_TTL.FLIGHT_DERIVATIVES, // Same TTL as before
+			key: `airline-destinations:${airlineCodeLower}:${originLower}:${locale}:${currencyLower}`,
+			ttl: PAGE_CACHE_TTL.FLIGHT_DERIVATIVES,
 			logLabel: 'airline-page',
 			onMiss: async () => {
 				if (!hasFlights) {
