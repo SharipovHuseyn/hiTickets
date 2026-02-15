@@ -95,8 +95,8 @@ export async function getCachedOrBuild<T>(
 ): Promise<CacheLayerResult<T>> {
 	const { key, ttl, onMiss, logLabel } = options;
 
-	// Попытка получить из кеша
-	const cached = await cacheManager.get<T>({ key, ttl });
+	// Попытка получить из кеша (только L1 Redis для page endpoints)
+	const cached = await cacheManager.get<T>({ key, ttl, disableL2: true });
 
 	if (cached?.data) {
 		if (logLabel) {
@@ -115,8 +115,8 @@ export async function getCachedOrBuild<T>(
 
 	const data = await onMiss();
 
-	// Сохранить в кеш
-	await cacheManager.set({ key, ttl }, data);
+	// Сохранить в кеш (только L1 Redis для page endpoints)
+	await cacheManager.set({ key, ttl, disableL2: true }, data);
 
 	if (logLabel) {
 		console.log(`[${logLabel}] Data built and cached: ${key}`);

@@ -19,6 +19,7 @@ export interface CacheOptions {
   key: string;
   ttl: number;                    // секунды
   staleWhileRevalidate?: boolean; // использовать устаревшие данные при ошибке
+  disableL2?: boolean;            // отключить L2 (MongoDB) кеш (для page endpoints)
 }
 
 /**

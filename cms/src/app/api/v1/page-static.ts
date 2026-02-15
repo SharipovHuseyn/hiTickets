@@ -1,7 +1,9 @@
+import type { CacheManager } from '@/integrations/travelpayouts/core/cache-manager';
+
 type PayloadClient = any;
 
 interface StaticLayerOptions<T> {
-	cacheManager: any;
+	cacheManager: CacheManager;
 	cacheKey: string;
 	ttl: number;
 	logLabel: string;
@@ -14,6 +16,7 @@ export async function getOrBuildStaticData<T>(
 	const cached = await options.cacheManager.get<T>({
 		key: options.cacheKey,
 		ttl: options.ttl,
+		disableL2: true,
 	});
 	const cachedData = cached?.data || null;
 
@@ -29,7 +32,7 @@ export async function getOrBuildStaticData<T>(
 	}
 
 	await options.cacheManager.set(
-		{ key: options.cacheKey, ttl: options.ttl },
+		{ key: options.cacheKey, ttl: options.ttl, disableL2: true },
 		builtData,
 	);
 

@@ -18,6 +18,9 @@ interface L1Entry<T> {
  * - L2: MongoDB (persistent storage через TravelpayoutsCache collection)
  *
  * При наличии REDIS_URL используется Redis, иначе in-memory Map.
+ * 
+ * Примечание: L2 (MongoDB) используется только для Travelpayouts API данных.
+ * Page endpoints (api/v1/[endpoint]/page) используют только L1 (Redis) через опцию disableL2.
  */
 export class CacheManager {
   private memoryCache: Map<string, L1Entry<unknown>> = new Map();
@@ -56,8 +59,8 @@ export class CacheManager {
       return l1Result;
     }
 
-    // Проверить L2 (MongoDB)
-    if (this.initialized && this.payload) {
+    // Проверить L2 (MongoDB) - пропустить если disableL2=true
+    if (this.initialized && this.payload && !options.disableL2) {
       try {
         const result = await this.payload.find({
           collection: 'travelpayouts-cache',
@@ -127,8 +130,8 @@ export class CacheManager {
     // Сохранить в L1 (Redis или Memory)
     await this.setToL1(options.key, data, options.ttl);
 
-    // Сохранить в L2 (MongoDB)
-    if (this.initialized && this.payload) {
+    // Сохранить в L2 (MongoDB) - пропустить если disableL2=true
+    if (this.initialized && this.payload && !options.disableL2) {
       try {
         // Попытаться обновить существующую запись
         const existing = await this.payload.find({
@@ -165,6 +168,8 @@ export class CacheManager {
       } catch (error) {
         console.error('[CacheManager] L2 save error:', error);
       }
+    } else if (options.disableL2) {
+      console.log(`[CacheManager] Saved to L1 only (L2 disabled): ${options.key}`);
     }
   }
 
