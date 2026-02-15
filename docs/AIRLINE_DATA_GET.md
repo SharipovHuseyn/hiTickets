@@ -20,8 +20,6 @@ GET /api/v1/airlines/[code]/page?origin={origin}&locale={locale}&currency={curre
 - важно учесть оба параметра при кешировании данных и явным образом указать валюту и язык в возвращаемых данных (как глобальный мета параметр ответа)
 - получится так, пользователь запосил город для ru:rub и мы вернем ему данные ru:rub, а если для aze:azn мы вернем ему соответственно на нужном языке и валюте
 - также для всех запросов к cms важно явным образом указывать на каком языке должны быть возвращены данные
-- валидация валюты в модуле app/api/v1/currencies.ts
-- валидация языка из модуля языков payload cms
 
 ## Архитектура кеширования (как требует проект)
 
@@ -153,6 +151,13 @@ HTTP Cache-Control — s-maxage + stale-while-revalidate
 ```json
 {
   "success": true,
+  "meat": {
+    "locale": "ru",
+    "currency": "RUB",
+    "origin": "MOW",
+    "airline": { "iataCode": "SU", "name": "Аэрофлот", "slug": "aeroflot" },
+    "cacheStatus": "static:hit,flights:hit,routes:hit,cities:hit,countries:hit,airports:hit"
+  },
   "data": {
     "meta": {
       "locale": "ru",

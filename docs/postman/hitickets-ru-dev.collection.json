@@ -380,7 +380,7 @@
                 "method": "GET",
                 "header": [{ "key": "Accept", "value": "application/json", "type": "text" }],
                 "url": {
-                  "raw": "{{cms_base_url}}/api/v1/cities/{{city_code}}/page?origin={{origin}}&locale={{locale}}&currency={{currency}}",
+                  "raw": "{{cms_base_url}}/api/v1/cities/{{city_code}}/page?origin={{origin}}&locale={{locale}}&currency={{currency}}&departure_at=2026-02&direct=false&min_trip_duration=3&max_trip_duration=14",
                   "protocol": "http",
                   "host": ["localhost"],
                   "port": "3000",
@@ -388,7 +388,12 @@
                   "query": [
                     { "key": "origin", "value": "{{origin}}" },
                     { "key": "locale", "value": "{{locale}}" },
-                    { "key": "currency", "value": "{{currency}}" }
+                    { "key": "currency", "value": "{{currency}}" },
+                    { "key": "departure_at", "value": "2026-02", "description": "YYYY-MM or YYYY-MM-DD format", "disabled": true },
+                    { "key": "month", "value": "2026-02", "description": "Alias for departure_at (YYYY-MM)", "disabled": true },
+                    { "key": "direct", "value": "false", "description": "Only direct flights in calendar", "disabled": true },
+                    { "key": "min_trip_duration", "value": "3", "description": "Minimum trip duration in days (RT tickets)", "disabled": true },
+                    { "key": "max_trip_duration", "value": "14", "description": "Maximum trip duration in days (RT tickets)", "disabled": true }
                   ]
                 }
               },

@@ -1,33 +1,25 @@
-// cms/src/app/api/v1/airlines/[code]/page/route.ts
-
 import { NextRequest } from 'next/server';
 import { getPayload } from 'payload';
 import config from '@payload-config';
 import { aviasalesProvider } from '@/integrations/travelpayouts/providers/aviasales';
 import { cacheManager } from '@/integrations/travelpayouts/core/cache-manager';
-import { pageErrorResponse } from '../../../page-error-response';
+import { enrichFlights } from '@/integrations/travelpayouts/enrichment';
 import { parseAndValidatePageRequest } from '../../../page-request';
 import { pageSuccessResponse } from '../../../page-response';
+import { pageErrorResponse } from '../../../page-error-response';
 import { buildCacheStatus } from '../../../cache-status';
 import { getCachedOrBuild, PAGE_CACHE_TTL } from '../../../page-cache-utils';
-import { getCurrentMonthString } from '../../../flight-date-utils';
+import { normalizeDepartureMonth } from '../../../flight-date-utils';
 import {
 	buildAirlinePageData,
 	findAirlineByCode,
 	findPageGlobal,
-	getOrBuildStaticData,
 } from '../../../page-static';
-import {
-	aggregateDestinations,
-	aggregatePopularRoutes,
-} from '../../utils';
-import { enrichFlights } from '@/integrations/travelpayouts/enrichment';
+import { aggregatePopularRoutes, aggregateDestinations } from '../../utils';
 import type { NormalizedFlight } from '@/integrations/travelpayouts/providers/aviasales/types';
-import type { EnrichedFlight } from '@/integrations/travelpayouts/enrichment';
-import type { CityWithPrice, CountryWithPrice, AirportWithPrice } from '../../types';
+import type { PopularRoute, CityWithPrice, CountryWithPrice, AirportWithPrice } from '../../types';
 
 export const dynamic = 'force-dynamic';
-
 
 interface AirlinePageContext {
 	params: Promise<{
@@ -35,18 +27,55 @@ interface AirlinePageContext {
 	}>;
 }
 
+interface AirlineMeta {
+	locale: string;
+	currency: string;
+	origin: string;
+	airline: {
+		iataCode: string;
+		name: string;
+		slug: string;
+	};
+	cacheStatus: string;
+}
+
+interface AirlinePageResponseData {
+	meta: AirlineMeta | null;
+	airlinePageData: Record<string, unknown> | null;
+	pageGlobalData: Record<string, unknown> | null;
+	flights: unknown[];
+	popularRoutes: PopularRoute[];
+	cities: CityWithPrice[];
+	countries: CountryWithPrice[];
+	airports: AirportWithPrice[];
+}
+
+function createEmptyDataStructure(): AirlinePageResponseData {
+	return {
+		meta: null,
+		airlinePageData: null,
+		pageGlobalData: null,
+		flights: [],
+		popularRoutes: [],
+		cities: [],
+		countries: [],
+		airports: [],
+	};
+}
+
 /**
  * GET /api/v1/airlines/[code]/page
  *
  * Query params:
- * - origin: IATA код города пользователя (optional, default: MOW)
- * - locale: ru, en, az (default: ru)
- * - currency: RUB, USD, EUR, AZN, KZT, UZS, GEL (default: RUB)
+ * - origin: IATA код гео пользователя (default: MOW)
+ * - locale: ru, en (default: ru)
+ * - currency: RUB, AMD, AZN, KGS, KZT, BYN, UAH, UZS, TRY (default: RUB)
+ * - departure_at/month: YYYY-MM or YYYY-MM-DD (optional, default: current month)
  */
 export async function GET(request: NextRequest, context: AirlinePageContext) {
 	const { code } = await context.params;
-	const airlineCode = code.toUpperCase(); // IATA codes are uppercase
-	const airlineCodeLower = code.toLowerCase(); // For cache keys (lowercase convention)
+	const airlineCode = code.toUpperCase();
+	const airlineCodeLower = code.toLowerCase();
 	const { searchParams } = new URL(request.url);
 
 	try {
@@ -60,201 +89,235 @@ export async function GET(request: NextRequest, context: AirlinePageContext) {
 		}
 
 		const { origin, locale, currency } = parsedRequest.params!;
-
-		// Normalize params for cache keys (lowercase convention)
-		const originLower = (origin || 'MOW').toLowerCase();
+		const safeOrigin = origin || 'MOW';
+		const originLower = safeOrigin.toLowerCase();
 		const currencyLower = currency.toLowerCase();
+		const departureMonth = normalizeDepartureMonth(searchParams);
 
 		console.log(
-			`[airline-page] Request for ${airlineCode}, origin=${origin}, locale=${locale}, currency=${currency}`,
+			`[airline-page] Request for ${airlineCode}, origin=${safeOrigin}, locale=${locale}, currency=${currency}`,
 		);
 
 		// ============================================
 		// 1. STATIC DATA (7d) - Airline + AirlinesFlightsPage
 		// ============================================
 		const staticCacheKey = `airline-page-static:${airlineCodeLower}:${locale}`;
-		const staticData = await getOrBuildStaticData<{
-			airlineData: any;
-			pageGlobalData: any;
+
+		const staticCached = await cacheManager.get<{
+			airlinePageData: Record<string, unknown>;
+			pageGlobalData: Record<string, unknown>;
+			airline: { iataCode: string; name: string; slug: string };
 		}>({
-			cacheManager,
-			cacheKey: staticCacheKey,
+			key: staticCacheKey,
 			ttl: PAGE_CACHE_TTL.STATIC,
-			logLabel: 'airline-page',
-			build: async () => {
-				const airlineDoc = await findAirlineByCode(payload, airlineCode, locale);
-
-				if (!airlineDoc) {
-					return null;
-				}
-
-				const pageGlobal = await findPageGlobal(payload, 'airlines-flights-page', locale);
-				const airlineData = buildAirlinePageData(airlineDoc);
-
-				return { airlineData, pageGlobalData: pageGlobal };
-			},
+			disableL2: true,
 		});
 
+		const staticHit = Boolean(staticCached?.data);
+		let staticData = staticCached?.data || null;
+
 		if (!staticData) {
-			return pageErrorResponse({
-				code: 'AIRLINE_NOT_FOUND',
-				message: `Airline ${airlineCode} not found`,
-				statusCode: 404,
-				meta: { locale, currency, origin },
-				emptyDataStructure: {
-					airlinePageData: null,
-					pageGlobalData: null,
-					flights: [],
-					popularRoutes: [],
-					cities: [],
-					countries: [],
-					airports: [],
-				},
-			});
+			const airlineDoc = await findAirlineByCode(payload, airlineCode, locale);
+
+			if (!airlineDoc) {
+				return pageErrorResponse({
+					code: 'AIRLINE_NOT_FOUND',
+					message: `Airline ${airlineCode} not found`,
+					statusCode: 404,
+					meta: { locale, currency, origin: safeOrigin },
+					emptyDataStructure: createEmptyDataStructure(),
+				});
+			}
+
+			const pageGlobalData = await findPageGlobal(payload, 'airlines-flights-page', locale);
+			const airlinePageData = buildAirlinePageData(airlineDoc) as Record<string, unknown>;
+			const airlineMeta = {
+				iataCode: airlineDoc.iataCode || airlineCode,
+				name: airlineDoc.name || '',
+				slug: airlineDoc.slug || airlineCodeLower,
+			};
+
+			staticData = {
+				airlinePageData,
+				pageGlobalData,
+				airline: airlineMeta,
+			};
+
+			await cacheManager.set(
+				{ key: staticCacheKey, ttl: PAGE_CACHE_TTL.STATIC, disableL2: true },
+				staticData,
+			);
 		}
 
 		// ============================================
-		// 2. FLIGHTS DATA (48h) - Filtered by airline + Enriched
+		// 2. FLIGHTS DATA (48h) - API + filter by airline + enrichment
 		// ============================================
 		const flightsLayer = await getCachedOrBuild(cacheManager, {
 			key: `airline-flights:${airlineCodeLower}:${originLower}:${locale}:${currencyLower}`,
 			ttl: PAGE_CACHE_TTL.FLIGHTS,
 			logLabel: 'airline-page',
 			onMiss: async () => {
-				const departureMonth = getCurrentMonthString();
-
-				// Fetch all flights from origin
 				const flightsResult = await aviasalesProvider.getPricesForDates({
-					origin,
+					origin: safeOrigin,
 					departure_at: departureMonth,
-					one_way: true,
-					direct: false,
-					limit: 200,
-					sorting: 'price',
 					unique: false,
+					sorting: 'price',
+					direct: false,
+					currency,
+					limit: 200,
 					market: locale,
-					currency: currency,
 				});
 
 				if (!flightsResult.success || !flightsResult.data) {
 					console.warn('[airline-page] Flights API error:', flightsResult.error);
-					return [];
+					return {
+						rawFlights: [] as NormalizedFlight[],
+						flights: [] as unknown[],
+					};
 				}
 
-				// Filter by airline
-				const filteredFlights = flightsResult.data.filter(
-					(flight) => flight.airline === airlineCode,
-				);
+				const rawFlights = flightsResult.data
+					.filter((flight) => flight.airline?.toUpperCase() === airlineCode)
+					.sort((left, right) => left.price - right.price);
 
-				// Enrich flights with city/airport/airline names from CMS
-				const enrichedFlights = await enrichFlights(payload, filteredFlights, locale);
-				return enrichedFlights;
+				if (rawFlights.length === 0) {
+					return {
+						rawFlights: [] as NormalizedFlight[],
+						flights: [] as unknown[],
+					};
+				}
+
+				const flights = await enrichFlights(payload, rawFlights, locale);
+
+				return {
+					rawFlights,
+					flights,
+				};
 			},
 		});
 
-		const enrichedFlights = flightsLayer.data;
-		
-		// Convert enriched flights to raw format for aggregation
-		const rawFlights: NormalizedFlight[] = enrichedFlights.map(flight => ({
-			...flight,
-			origin: flight.origin.iataCode,
-			destination: flight.destination.iataCode,
-			originAirport: flight.originAirport?.iataCode,
-			destinationAirport: flight.destinationAirport?.iataCode,
-			airline: flight.airline?.iataCode,
-		}));
+		const rawFlights = flightsLayer.data.rawFlights;
+		const flights = flightsLayer.data.flights;
 
-		const hasFlights = enrichedFlights && enrichedFlights.length > 0;
+		let computedDestinations: {
+			cities: CityWithPrice[];
+			countries: CountryWithPrice[];
+			airports: AirportWithPrice[];
+		} | null = null;
 
-		// 3. POPULAR ROUTES (48h) - Depends on Flights
+		const getDestinations = async () => {
+			if (!computedDestinations) {
+				computedDestinations = await aggregateDestinations(payload, rawFlights, locale);
+			}
+			return computedDestinations;
+		};
+
 		// ============================================
-		const popularRoutesLayer = await getCachedOrBuild(cacheManager, {
+		// 3. POPULAR ROUTES (48h) - derived from flights
+		// ============================================
+		const routesLayer = await getCachedOrBuild(cacheManager, {
 			key: `airline-routes:${airlineCodeLower}:${originLower}:${locale}:${currencyLower}`,
-			ttl: PAGE_CACHE_TTL.POPULAR_ROUTES,
-			logLabel: 'airline-page',
-			onMiss: async () => {
-				if (!hasFlights) {
-					return [];
-				}
-				// Use rawFlights for aggregation (expects NormalizedFlight format)
-				const routes = await aggregatePopularRoutes(payload, rawFlights, locale);
-				return routes;
-			},
-		});
-		const popularRoutes = popularRoutesLayer.data;
-
-		// ============================================
-		// 4. DESTINATIONS (48h) - Cities/Countries/Airports
-		// ============================================
-		const destinationsLayer = await getCachedOrBuild(cacheManager, {
-			key: `airline-destinations:${airlineCodeLower}:${originLower}:${locale}:${currencyLower}`,
 			ttl: PAGE_CACHE_TTL.FLIGHT_DERIVATIVES,
 			logLabel: 'airline-page',
 			onMiss: async () => {
-				if (!hasFlights) {
-					return { cities: [], countries: [], airports: [] };
+				if (rawFlights.length === 0) {
+					return [] as PopularRoute[];
 				}
-				// Use rawFlights for aggregation (expects NormalizedFlight format)
-				const destinations = await aggregateDestinations(payload, rawFlights, locale);
-				return destinations;
+
+				return aggregatePopularRoutes(payload, rawFlights, locale);
 			},
 		});
 
-		const { cities, countries, airports } = destinationsLayer.data;
+		// ============================================
+		// 4. CITIES (48h) - derived from flights
+		// ============================================
+		const citiesLayer = await getCachedOrBuild(cacheManager, {
+			key: `airline-cities:${airlineCodeLower}:${originLower}:${locale}:${currencyLower}`,
+			ttl: PAGE_CACHE_TTL.FLIGHT_DERIVATIVES,
+			logLabel: 'airline-page',
+			onMiss: async () => {
+				if (rawFlights.length === 0) {
+					return [] as CityWithPrice[];
+				}
+				const destinations = await getDestinations();
+				return destinations.cities;
+			},
+		});
 
 		// ============================================
-		// RESPONSE
+		// 5. COUNTRIES (48h) - derived from flights
 		// ============================================
+		const countriesLayer = await getCachedOrBuild(cacheManager, {
+			key: `airline-countries:${airlineCodeLower}:${originLower}:${locale}:${currencyLower}`,
+			ttl: PAGE_CACHE_TTL.FLIGHT_DERIVATIVES,
+			logLabel: 'airline-page',
+			onMiss: async () => {
+				if (rawFlights.length === 0) {
+					return [] as CountryWithPrice[];
+				}
+				const destinations = await getDestinations();
+				return destinations.countries;
+			},
+		});
+
+		// ============================================
+		// 6. AIRPORTS (48h) - derived from flights
+		// ============================================
+		const airportsLayer = await getCachedOrBuild(cacheManager, {
+			key: `airline-airports:${airlineCodeLower}:${originLower}:${locale}:${currencyLower}`,
+			ttl: PAGE_CACHE_TTL.FLIGHT_DERIVATIVES,
+			logLabel: 'airline-page',
+			onMiss: async () => {
+				if (rawFlights.length === 0) {
+					return [] as AirportWithPrice[];
+				}
+				const destinations = await getDestinations();
+				return destinations.airports;
+			},
+		});
+
 		const cacheStatus = buildCacheStatus([
-			{ key: 'static', value: 'hit' },
+			{ key: 'static', value: staticHit ? 'hit' : 'miss' },
 			{ key: 'flights', value: flightsLayer.hit ? 'hit' : 'miss' },
-			{ key: 'routes', value: popularRoutesLayer.hit ? 'hit' : 'miss' },
-			{ key: 'destinations', value: destinationsLayer.hit ? 'hit' : 'miss' },
+			{ key: 'routes', value: routesLayer.hit ? 'hit' : 'miss' },
+			{ key: 'cities', value: citiesLayer.hit ? 'hit' : 'miss' },
+			{ key: 'countries', value: countriesLayer.hit ? 'hit' : 'miss' },
+			{ key: 'airports', value: airportsLayer.hit ? 'hit' : 'miss' },
 		]);
 
-		const meta = {
+		const meta: AirlineMeta = {
 			locale,
 			currency,
-			origin,
-			airline: {
-				iataCode: staticData.airlineData.iataCode,
-				name: staticData.airlineData.name,
-				slug: staticData.airlineData.slug,
-			},
+			origin: safeOrigin,
+			airline: staticData.airline,
 			cacheStatus,
 		};
 
-		const data = {
-			airlinePageData: staticData.airlineData,
+		const data: AirlinePageResponseData = {
+			meta,
+			airlinePageData: staticData.airlinePageData,
 			pageGlobalData: staticData.pageGlobalData,
-			flights: enrichedFlights || [],
-			popularRoutes,
-			cities,
-			countries,
-			airports,
+			flights,
+			popularRoutes: routesLayer.data,
+			cities: citiesLayer.data,
+			countries: countriesLayer.data,
+			airports: airportsLayer.data,
 		};
 
 		return pageSuccessResponse(data, {
 			meta,
-			ttlSeconds: PAGE_CACHE_TTL.STATIC,
+			ttlSeconds: PAGE_CACHE_TTL.FLIGHTS,
 			vary: 'Accept-Language, X-User-Geo',
 		});
 	} catch (error) {
 		console.error('[airline-page] Internal error:', error);
+
 		return pageErrorResponse({
 			code: 'INTERNAL_ERROR',
 			message: error instanceof Error ? error.message : 'Unknown error',
 			statusCode: 500,
 			meta: {},
-			emptyDataStructure: {
-				airlinePageData: null,
-				pageGlobalData: null,
-				flights: [],
-				popularRoutes: [],
-				cities: [],
-				countries: [],
-				airports: [],
-			},
+			emptyDataStructure: createEmptyDataStructure(),
 		});
 	}
 }

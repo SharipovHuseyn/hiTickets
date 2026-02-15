@@ -167,17 +167,17 @@
 				items={[
 					{
 						Icon: Icons.IconAirplane45,
-						title: `${facts.directFlightsCount || 0}`,
+						title: `${facts?.directFlightsCount || 0}`,
 						subtitle: `Кол-во прямых рейсов в ${country?.name || ''}`
 					},
 					{
 						Icon: Icons.IconRouteAndPoints,
-						title: `${facts.airlinesCount || 0}`,
+						title: `${facts?.airlinesCount || 0}`,
 						subtitle: `Кол-во авиакомпаний летающих в ${country?.name || ''}`
 					},
 					{
 						Icon: Icons.IconClocks45,
-						title: `${facts.airportsCount || 0}`,
+						title: `${facts?.airportsCount || 0}`,
 						subtitle: `Количество аэропортов ${country?.name || ''}`
 					}
 				]}
@@ -211,8 +211,8 @@
 		<Section.Root>
 			<PictureSeoBlock
 				layout="image-top"
-				title={pageData.country.about?.title || ''}
-				content={pageData.countryDescriptionHtml || ''}
+				title={pageData?.country?.about?.title || ''}
+				content={pageData?.countryDescriptionHtml || ''}
 				imgUrl={'https://www.sourcesplash.com/i/random?q=country'}
 				imgAlt={`Авиабилеты в ${country?.name || ''}`}
 			></PictureSeoBlock>
@@ -220,7 +220,7 @@
 
 		<!-- Блок навигации популярных направлений -->
 		<Section.Root>
-			<FlightsNavigationBlock navigationData={page.data.flightNavigation} />
+			<FlightsNavigationBlock navigationData={page?.data?.flightNavigation} />
 		</Section.Root>
 		
 		<!-- Хлебные крошки -->

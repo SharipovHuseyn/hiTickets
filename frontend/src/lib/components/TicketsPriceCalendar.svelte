@@ -37,7 +37,7 @@
 	}: Props = $props();
 
 	const ticketDate = $derived(
-		flightsData.data.length > 0 ? flightsData.data[0].date : new Date().toISOString()
+		flightsData?.data?.length > 0 ? flightsData?.data?.[0]?.date : new Date().toISOString()
 	);
 	const days = $derived(getCalendarDays(ticketDate));
 
@@ -45,7 +45,7 @@
 	
 	const flightsByDate = $derived.by(() => {
 		const map = new Map<string, DayPrice & { tag: FlightTag | undefined }>();
-		flightsData.data.forEach((f) => {
+		flightsData?.data?.forEach((f) => {
 			let tag: FlightTag | undefined;
 			if (f.price === flightsData.stats.minPrice) {
 				tag = 'cheapest';

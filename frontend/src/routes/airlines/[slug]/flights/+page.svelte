@@ -5,6 +5,7 @@
 	import CondensedSectionGrid from '$lib/components/CondensedSectionGrid.svelte';
 	import FlightsNavigationBlock from '$lib/components/FlightsNavigationBlock.svelte';
 	import * as Icons from '$lib/components/icons';
+	import IconChevronDown from '$lib/components/icons/IconChevronDown.svelte';
 	import InfoButton from '$lib/components/InfoButton.svelte';
 	import MainPageSeoBlock from '$lib/components/MainPageSeoBlock.svelte';
 	import MainRoot from '$lib/components/MainRoot.svelte';
@@ -14,6 +15,7 @@
 	import { SeoHead } from '$lib/components/seo';
 	import Breadcrumbs from '$lib/components/ui/Breadcrumbs.svelte';
 	import { anchorsButtons, seoDataFlights } from '$lib/placeholder.data';
+	import { cn } from '$lib/utils';
 	import { buildAirlineSchema, buildBreadcrumbSchema } from '$lib/utils/schema-builders';
 	import type { PageData } from './$types';
 
@@ -44,6 +46,8 @@
 	const airlineSchema = $derived(
 		data.airline ? buildAirlineSchema(data.airline, data.userPrefs?.locale || 'ru') : null
 	);
+	let baseTextHeight = $state<number>(230);
+	let expandedTextBlock = $state<Record<string, boolean>>({ rules: false, luggage: false });
 </script>
 
 {#if data.airline}
@@ -127,7 +131,6 @@
 			</div>
 		</Section.Root>
 
-
 		<CondensedSectionGrid>
 			<Sections.Facts
 				sectionId="facts"
@@ -175,11 +178,18 @@
 		</CondensedSectionGrid>
 
 		<Section.Root>
-			<MainPageSeoBlock
-				title={seoDataFlights.title}
-				subTitle={seoDataFlights.subTitle}
-				content={seoDataFlights.content}
-			></MainPageSeoBlock>
+			{@render airlineRules(
+				`Правила провоза багажа и ручной клади в ${data.airline?.name || 'авиакомпании'}`,
+				data.airline?.airlineLuggageRulesHtml,
+				'luggage'
+			)}
+		</Section.Root>
+		<Section.Root>
+			{@render airlineRules(
+				`Подробнее об авиакомпании ${data.airline?.name || 'авиакомпании'}`,
+				data.airline?.airlineDetailsHtml,
+				'rules'
+			)}
 		</Section.Root>
 		<Section.Root>
 			<FlightsNavigationBlock navigationData={data.flightNavigation}></FlightsNavigationBlock>
@@ -194,3 +204,34 @@
 		</Section.Root>
 	</MainRoot>
 </svelte:boundary>
+
+{#snippet airlineRules(title: string, description: any, blockId: string)}
+	<div class="grid grid-cols-1 overflow-hidden rounded-default">
+		<div class="rounded-default bg-white">
+			<div
+				class="grid h-[94px] place-content-center rounded-b-default bg-accent-blue text-center text-[20px] font-medium text-white tablet:h-[102px] tablet:text-23 desktop:text-29"
+			>
+				{title}
+			</div>
+			<div class="px-10 py-8">
+				<div
+					class={cn(
+						'max-h-[230px] overflow-hidden text-sm transition-all [&>p]:mb-2',
+						expandedTextBlock[blockId] && 'max-h-full'
+					)}
+				>
+					{@html description}
+				</div>
+			</div>
+		</div>
+		<div class="mt-2.5 h-12 overflow-hidden rounded-default bg-white">
+			<button
+				class="flex h-full w-full cursor-pointer items-center justify-center gap-2"
+				onclick={() => (expandedTextBlock[blockId] = !expandedTextBlock[blockId])}
+				>Показать ещё <IconChevronDown
+					class={cn('text-accent-blue', expandedTextBlock[blockId] && 'rotate-180')}
+				/>
+			</button>
+		</div>
+	</div>
+{/snippet}

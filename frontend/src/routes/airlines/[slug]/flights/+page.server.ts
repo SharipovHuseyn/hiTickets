@@ -1,167 +1,50 @@
+import { error } from '@sveltejs/kit';
 import { getAirlineBySlug } from '$lib/server/cms/airlines';
-import type { LocaleOption } from '$lib/server/cms/api';
 import { findGlobal } from '$lib/server/cms/api';
-import { getFlightDirections } from '$lib/server/cms/flights';
-import type { NormalizedDirection } from '$lib/server/cms/flights-types';
-import cms from '$lib/server/cms/payload';
+import { getFlightNavigationData } from '$lib/server/cms/flights';
+import type {
+	AirlineLexicalBlock,
+	AirlinePageApiResponse,
+	AirlinePageStaticData,
+	LexicalEditorState,
+} from '$lib/server/cms/airline-page-types';
 import type { PageServerLoad } from './$types';
 
-// ============================================
-// Helper Types
-// ============================================
+const PAYLOAD_API_URL = process.env.PAYLOAD_API_URL || 'http://localhost:3000/api';
 
-interface CityDestination {
-	iataCode: string;
-	name: string | null;
-	minPrice: number;
-}
-
-interface CountryDestination {
-	iataCode: string;
-	name: string | null;
-	minPrice: number;
-}
-
-interface AirportDestination {
-	iataCode: string;
-	name: string | null;
-	minPrice: number;
-}
-
-interface PopularDestination {
-	origin: {
-		iataCode: string;
-		name: string | null;
+type LexicalConverterModule = {
+	lexicalConverter: {
+		convert(input: { editorState: LexicalEditorState }): { html: string };
 	};
-	destination: {
-		iataCode: string;
-		name: string | null;
-	};
-	price: number;
-}
+};
 
-// ============================================
-// Helper Functions
-// ============================================
+let lexicalConverterCache: LexicalConverterModule['lexicalConverter'] | null = null;
 
-/**
- * Aggregates flight data by cities, countries, and airports
- * Extracts unique destinations with minimum prices
- *
- * Note: Flight data already enriched by CMS with city/airport/airline names
- * Countries require additional enrichment via Cities collection
- */
-async function aggregateDestinations(
-	flights: NormalizedDirection[],
-	locale: 'ru' | 'en'
-): Promise<{
-	cities: CityDestination[];
-	countries: CountryDestination[];
-	airports: AirportDestination[];
-}> {
-	const cityMap = new Map<string, CityDestination>();
-	const countryMap = new Map<string, CountryDestination>();
-	const airportMap = new Map<string, AirportDestination>();
-
-	// Collect unique destination codes
-	const destinationCodes = new Set<string>();
-
-	for (const flight of flights) {
-		const destCode = flight.destination.iataCode;
-		const destName = flight.destination.name;
-
-		destinationCodes.add(destCode);
-
-		// Aggregate airports
-		const existingAirport = airportMap.get(destCode);
-		if (!existingAirport || flight.price < existingAirport.minPrice) {
-			airportMap.set(destCode, {
-				iataCode: destCode,
-				name: destName,
-				minPrice: flight.price
-			});
-		}
-
-		// Aggregate cities (destination already enriched with city name)
-		const existingCity = cityMap.get(destCode);
-		if (!existingCity || flight.price < existingCity.minPrice) {
-			cityMap.set(destCode, {
-				iataCode: destCode,
-				name: destName,
-				minPrice: flight.price
-			});
-		}
+async function getLexicalConverter(): Promise<LexicalConverterModule['lexicalConverter']> {
+	if (lexicalConverterCache) {
+		return lexicalConverterCache;
 	}
 
-	// Enrich with country data via Cities collection
-	if (destinationCodes.size > 0) {
-		try {
-			const citiesWithCountries = await cms.find({
-				collection: 'cities',
-				where: {
-					iataCode: {
-						in: Array.from(destinationCodes)
-					}
-				},
-				locale,
-				depth: 2, // Populate country relationship
-				limit: destinationCodes.size
-			});
+	const moduleName = 'lexical-html-converter';
+	const module = (await import(moduleName)) as LexicalConverterModule;
+	lexicalConverterCache = module.lexicalConverter;
 
-			// Extract country data from cities
-			for (const city of citiesWithCountries.docs) {
-				if (!city.country || typeof city.country !== 'object') continue;
-
-				const country = city.country as { isoCode?: string; name?: string };
-				if (!country.isoCode || !country.name) continue;
-
-				// Find minimum price for this country
-				const cityPrice = cityMap.get(city.iataCode)?.minPrice;
-				if (cityPrice === undefined) continue;
-
-				const existingCountry = countryMap.get(country.isoCode);
-				if (!existingCountry || cityPrice < existingCountry.minPrice) {
-					countryMap.set(country.isoCode, {
-						iataCode: country.isoCode,
-						name: country.name,
-						minPrice: cityPrice
-					});
-				}
-			}
-
-			console.log(
-				`[AIRLINE_FLIGHTS] Enriched ${countryMap.size} countries from ${citiesWithCountries.docs.length} cities`
-			);
-		} catch (error) {
-			console.error('[AIRLINE_FLIGHTS] Error enriching countries:', error);
-		}
-	}
-
-	return {
-		cities: Array.from(cityMap.values()).sort((a, b) => a.minPrice - b.minPrice),
-		countries: Array.from(countryMap.values()).sort((a, b) => a.minPrice - b.minPrice),
-		airports: Array.from(airportMap.values()).sort((a, b) => a.minPrice - b.minPrice)
-	};
+	return lexicalConverterCache;
 }
 
-/**
- * Formats flights as popular destinations
- */
-function formatPopularDestinations(
-	flights: NormalizedDirection[],
-	limit: number = 20
-): PopularDestination[] {
-	return flights.slice(0, limit).map((flight) => ({
-		origin: {
-			iataCode: flight.origin.iataCode,
-			name: flight.origin.name
-		},
-		destination: {
-			iataCode: flight.destination.iataCode,
-			name: flight.destination.name
-		},
-		price: flight.price
-	}));
+async function lexicalBlockToHtml(block: AirlineLexicalBlock | null | undefined): Promise<string> {
+	if (!block?.content) {
+		return '';
+	}
+
+	try {
+		const lexicalConverter = await getLexicalConverter();
+		const result = lexicalConverter.convert({ editorState: block.content as LexicalEditorState });
+		return result.html;
+	} catch (conversionError) {
+		console.error('[AIRLINE_PAGE] Failed to convert lexical content to HTML:', conversionError);
+		return '';
+	}
 }
 
 // ============================================
@@ -169,152 +52,94 @@ function formatPopularDestinations(
 // ============================================
 
 export const load: PageServerLoad = async (event) => {
-	const { params, locals } = event;
+	const { params, locals, fetch } = event;
 	const { currency, locale } = locals.userPrefs;
 	const userGeo = locals.userGeo;
+	const requestedLocale = locale === 'en' ? 'en' : 'ru';
+	const requestedCurrency = currency || 'RUB';
 
-	// 1. Load airline data from CMS
-	const airline = await getAirlineBySlug(params.slug, locale as LocaleOption);
+	const airlineBySlug = await getAirlineBySlug(params.slug, requestedLocale);
+	const airlineDoc = airlineBySlug.docs?.[0];
 
-	if (!airline?.docs?.[0]) {
-		return {
-			airline: null,
-			flights: { success: false, data: [] },
-			popularDestinations: [],
-			cities: [],
-			countries: [],
-			airports: [],
-			airlinesPageData: null,
-			userGeo,
-			userPrefs: locals.userPrefs
-		};
+	if (!airlineDoc?.iataCode) {
+		throw error(404, `Airline with slug "${params.slug}" not found`);
 	}
 
-	const airlineData = airline.docs[0];
-
-	// 2. Load global AirlinesFlightsPage data from CMS
-	let airlinesPageData = null;
-	try {
-		airlinesPageData = await cms.findGlobal({
-			slug: 'airlines-flights-page',
-			locale: locale as 'ru' | 'en'
-		});
-	} catch (error) {
-		console.error('[AIRLINE_FLIGHTS] Error loading global page data:', error);
+	const endpointUrl = new URL(`${PAYLOAD_API_URL}/v1/airlines/${airlineDoc.iataCode}/page`);
+	if (userGeo?.iataCode) {
+		endpointUrl.searchParams.set('origin', userGeo.iataCode);
 	}
+	endpointUrl.searchParams.set('locale', requestedLocale);
+	endpointUrl.searchParams.set('currency', requestedCurrency);
 
-	// 3. Calculate next month for better data aggregation
-	const nextMonth = new Date();
-	nextMonth.setMonth(nextMonth.getMonth() + 1);
-	const monthStr = nextMonth.toISOString().slice(0, 7); // "2026-03"
+	const [pageResponse, siteGlobals, navigationResponse] = await Promise.all([
+		fetch(endpointUrl.toString()),
+		findGlobal('site-globals', { locale: requestedLocale }).catch(() => null),
+		getFlightNavigationData({
+			origin: userGeo?.iataCode,
+			currency: requestedCurrency,
+			locale: requestedLocale,
+			limit: 30,
+		}).catch(() => ({ success: false as const, data: null })),
+	]);
 
-	// 4. Fetch flights FROM and TO user's location with this airline
-	// Параллельно запрашиваем рейсы ИЗ и В геолокацию пользователя
-	let flights;
-	let allAirlineFlights: NormalizedDirection[] = [];
-	let directFlights: NormalizedDirection[] = [];
-	let transferFlights: NormalizedDirection[] = [];
-
-	try {
-		const [flightsFrom, flightsTo] = await Promise.all([
-			// Рейсы ИЗ города пользователя
-			getFlightDirections({
-				origin: userGeo.iataCode,
-				direct: false, // All flights (direct and with transfers)
-				departDate: monthStr,
-				currency,
-				locale: locale as 'ru' | 'en',
-				limit: 100
-			}).catch(() => ({ success: false as const, data: undefined })),
-
-			// Рейсы В город пользователя
-			getFlightDirections({
-				destination: userGeo.iataCode,
-				direct: false, // All flights
-				departDate: monthStr,
-				currency,
-				locale: locale as 'ru' | 'en',
-				limit: 100
-			}).catch(() => ({ success: false as const, data: undefined }))
-		]);
-
-		// Объединяем рейсы из обоих направлений
-		const combinedFlights: NormalizedDirection[] = [];
-		if (flightsFrom.success && flightsFrom.data) {
-			combinedFlights.push(...flightsFrom.data);
-		}
-		if (flightsTo.success && flightsTo.data) {
-			combinedFlights.push(...flightsTo.data);
+	if (!pageResponse.ok) {
+		if (pageResponse.status === 404) {
+			throw error(404, `Airline ${airlineDoc.iataCode} not found`);
 		}
 
-		// Фильтруем по авиакомпании
-		allAirlineFlights = combinedFlights.filter(
-			(flight) => flight.airline?.iataCode === airlineData.iataCode
-		);
-
-		// Разделяем на прямые и с пересадками
-		directFlights = allAirlineFlights.filter((flight) => flight.transfers === 0);
-		transferFlights = allAirlineFlights.filter((flight) => flight.transfers > 0);
-
-		flights = {
-			success: true,
-			data: allAirlineFlights
-		};
-
-		console.log(`[AIRLINE_FLIGHTS] Loaded flights for ${airlineData.iataCode}:`, {
-			fromUser: flightsFrom.success ? flightsFrom.data?.length : 0,
-			toUser: flightsTo.success ? flightsTo.data?.length : 0,
-			totalAirline: allAirlineFlights.length,
-			direct: directFlights.length,
-			withTransfers: transferFlights.length
-		});
-	} catch (error) {
-		console.error('[AIRLINE_FLIGHTS] Error loading flights:', error);
-		flights = { success: false, error: { message: 'Не удалось загрузить рейсы' } };
+		console.error('[AIRLINE_PAGE] API error:', pageResponse.status, pageResponse.statusText);
+		throw error(500, 'Failed to load airline page data');
 	}
 
-	// 5. Aggregate destinations by cities, countries, airports
-	const destinations = await aggregateDestinations(allAirlineFlights, locale as 'ru' | 'en');
+	const endpointPayload = (await pageResponse.json()) as AirlinePageApiResponse;
 
-	// 6. Format popular destinations
-	const popularDestinations = formatPopularDestinations(allAirlineFlights);
+	if (!endpointPayload.success) {
+		if (endpointPayload.error?.statusCode === 404) {
+			throw error(404, endpointPayload.error.message || 'Airline not found');
+		}
 
-	// 7. Загрузить данные страницы airlines-flights-page
-	let pageData = null;
-	try {
-		const validLocale = (locals.userPrefs?.locale || 'ru') as 'ru' | 'en';
-		pageData = await findGlobal('airlines-flights-page', {
-			locale: validLocale
-		});
-		console.log('[airlines/[slug]/flights] Airlines flights page data loaded');
-	} catch (error) {
-		console.error('[airlines/[slug]/flights] Error loading page data:', error);
+		console.error('[AIRLINE_PAGE] Endpoint error:', endpointPayload.error);
+		throw error(500, endpointPayload.error?.message || 'Failed to load airline page data');
 	}
 
-	// 8. Return all data
+	const pageData = endpointPayload.data;
+	const airlinePageData = pageData.airlinePageData;
+	const [airlineLuggageRulesHtml, airlineDetailsHtml] = await Promise.all([
+		lexicalBlockToHtml(airlinePageData?.airlineLuggageRules),
+		lexicalBlockToHtml(airlinePageData?.airlineDetails),
+	]);
+	const airlineWithHtml: AirlinePageStaticData | null = airlinePageData
+		? {
+				...airlinePageData,
+				airlineLuggageRulesHtml,
+				airlineDetailsHtml,
+		  }
+		: null;
+	const flights = pageData.flights || [];
+	const stats = {
+		totalFlightsCount: flights.length,
+		directFlightsCount: flights.filter((flight) => flight.transfers === 0).length,
+		transferFlightsCount: flights.filter((flight) => flight.transfers > 0).length,
+		airportsCount: pageData.airports.length,
+	};
+
+	const flightNavigation = navigationResponse.success ? (navigationResponse.data ?? null) : null;
+
 	return {
-		airline: airlineData,
-		flights: {
-			...flights,
-			data: allAirlineFlights // All airline flights (direct + transfers)
-		},
-		directFlights, // Рейсы без пересадок
-		transferFlights, // Рейсы с пересадками
-		popularDestinations,
-		cities: destinations.cities,
-		countries: destinations.countries,
-		airports: destinations.airports,
-		stats: {
-			citiesCount: destinations.cities.length,
-			countriesCount: destinations.countries.length,
-			airportsCount: destinations.airports.length,
-			directFlightsCount: directFlights.length,
-			transferFlightsCount: transferFlights.length,
-			totalFlightsCount: allAirlineFlights.length
-		},
-		airlinesPageData,
-		pageData,
+		slug: params.slug,
+		airline: airlineWithHtml,
+		pageData: pageData.pageGlobalData,
+		flights,
+		popularRoutes: pageData.popularRoutes,
+		cities: pageData.cities,
+		countries: pageData.countries,
+		airports: pageData.airports,
+		stats,
+		meta: pageData.meta,
+		flightNavigation,
+		siteGlobals,
 		userGeo,
-		userPrefs: locals.userPrefs
+		userPrefs: locals.userPrefs,
 	};
 };

@@ -81,7 +81,7 @@
 		if (
 			isInitialRender &&
 			calendarPrices?.data &&
-			calendarPrices.data.length > 0 &&
+			calendarPrices?.data?.length > 0 &&
 			!forceRefresh
 		) {
 			isInitialRender = false;
