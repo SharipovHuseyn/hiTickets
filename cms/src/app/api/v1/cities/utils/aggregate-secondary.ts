@@ -1,21 +1,25 @@
 // cms/src/app/api/v1/cities/utils/aggregate-secondary.ts
 
+import type { Payload } from 'payload';
 import type { NormalizedFlight } from '@/integrations/travelpayouts/providers/aviasales/types';
-import type { Airport } from '@/payload-types';
 import type { SecondaryData, DirectFlightCity, AirportWithPrice } from '../types';
 
 /**
- * Aggregate secondary data: IATA codes + prices (RAW - without enrichment)
- * Depends on locale + currency
+ * Aggregate secondary data with CMS enrichment (server-side)
+ * Returns FULLY ENRICHED cities and airports with names and slugs
  * 
+ * @param payload - Payload instance for CMS queries
  * @param flights - Raw flights with IATA codes
- * @param cityAirports - Airport documents from CMS (to include airports without flights)
- * @returns Secondary data with cities and airports (only codes + prices)
+ * @param destinationCityCode - IATA code of destination city
+ * @param locale - Locale for CMS queries
+ * @returns Secondary data with enriched cities and airports
  */
-export function aggregateSecondary(
+export async function aggregateSecondary(
+	payload: Payload,
 	flights: NormalizedFlight[],
-	cityAirports: Airport[],
-): SecondaryData {
+	destinationCityCode: string,
+	locale: string,
+): Promise<SecondaryData> {
 	// Filter direct flights only
 	const directFlights = flights.filter((f) => f.transfers === 0);
 
@@ -45,19 +49,51 @@ export function aggregateSecondary(
 		}
 	}
 
-	// Convert cities to arrays
-	const directFlightsToCity: DirectFlightCity[] = Array.from(citiesMap.entries())
-		.map(([code, minPrice]) => ({
-			iataCode: code,
-			minPrice,
-		}))
-		.sort((a, b) => a.minPrice - b.minPrice); // Sort by price ascending
+	// Fetch cities from CMS for enrichment
+	const cityCodesArray = Array.from(citiesMap.keys());
+	const citiesResult = cityCodesArray.length > 0
+		? await payload.find({
+				collection: 'cities',
+				where: {
+					iataCode: {
+						in: cityCodesArray,
+					},
+				},
+				limit: cityCodesArray.length,
+				locale: locale as 'ru' | 'en',
+		  })
+		: { docs: [] };
 
-	// Convert airports to arrays, include city airports without flights
-	const airportsList: AirportWithPrice[] = cityAirports.map((airport) => {
+	// Build enriched cities array
+	const directFlightsToCity: DirectFlightCity[] = [];
+	for (const cityDoc of citiesResult.docs) {
+		const minPrice = citiesMap.get(cityDoc.iataCode);
+		if (minPrice !== undefined) {
+			directFlightsToCity.push({
+				iataCode: cityDoc.iataCode,
+				name: cityDoc.name,
+				slug: cityDoc.slug,
+				minPrice,
+			});
+		}
+	}
+	directFlightsToCity.sort((a, b) => a.minPrice - b.minPrice);
+
+	// Fetch all airports of the destination city from CMS
+	const cityAirportsResult = await payload.find({
+		collection: 'airports',
+		where: { cityCode: { equals: destinationCityCode } },
+		limit: 100,
+		locale: locale as 'ru' | 'en',
+	});
+
+	// Build enriched airports array (include all city airports, even without flights)
+	const airportsList: AirportWithPrice[] = cityAirportsResult.docs.map((airport) => {
 		const minPrice = airportsMap.get(airport.iataCode) || null;
 		return {
 			iataCode: airport.iataCode,
+			name: airport.name,
+			slug: airport.slug,
 			minPrice,
 		};
 	}).sort((a, b) => {

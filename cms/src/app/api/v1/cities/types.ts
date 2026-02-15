@@ -13,18 +13,22 @@ export interface CityFacts {
 }
 
 /**
- * Город с минимальной ценой для списка прямых рейсов (RAW - без названия)
+ * Город с минимальной ценой для списка прямых рейсов (ENRICHED)
  */
 export interface DirectFlightCity {
 	iataCode: string
+	name: string
+	slug: string
 	minPrice: number
 }
 
 /**
- * Аэропорт с минимальной ценой (RAW - без названия)
+ * Аэропорт с минимальной ценой (ENRICHED)
  */
 export interface AirportWithPrice {
 	iataCode: string
+	name: string
+	slug: string
 	minPrice: number | null
 }
 
@@ -45,7 +49,7 @@ export interface RefsData {
 }
 
 /**
- * Вторичные данные (зависят от locale + currency, RAW - без enrichment)
+ * Вторичные данные (зависят от locale + currency, ENRICHED)
  */
 export interface SecondaryData {
 	directFlightsToCity: DirectFlightCity[]
