@@ -13,6 +13,8 @@ import { getCachedOrBuild, PAGE_CACHE_TTL } from '../../../page-cache-utils';
 import { getCurrentMonthString, filterFlightsBy7DayWindow } from '../../../flight-date-utils';
 import { getFactsWithL2 } from '../../../page-facts-l2';
 import { aggregateCalendars } from '../../../page-calendar-fetch';
+import { enrichFlights } from '@/integrations/travelpayouts/enrichment';
+import { extractUniqueAirlineCodes } from '../../../flight-aggregations';
 import {
 	buildCountryPageData,
 	findCountryByCode,
@@ -24,8 +26,6 @@ import {
 	aggregateFacts,
 	aggregateDirectFlights,
 	aggregateAirports,
-	aggregateCalendar,
-	buildRefs,
 } from '../../utils';
 import type { CountryFacts } from '../../types';
 import type { NormalizedFlight } from '@/integrations/travelpayouts/providers/aviasales/types';
@@ -49,6 +49,7 @@ interface CountryPageContext {
 export async function GET(request: NextRequest, context: CountryPageContext) {
 	const { code } = await context.params;
 	const countryCode = code.toUpperCase();
+	const countryCodeLower = code.toLowerCase();
 	const { searchParams } = new URL(request.url);
 
 	try {
@@ -60,6 +61,8 @@ export async function GET(request: NextRequest, context: CountryPageContext) {
 		}
 
 		const { origin, locale, currency } = parsedRequest.params!;
+		const originLower = origin ? origin.toLowerCase() : 'none';
+		const currencyLower = currency.toLowerCase();
 
 		console.log(
 			`[country-page] Request for ${countryCode}, origin=${origin || 'none'}, locale=${locale}, currency=${currency}`,
@@ -68,7 +71,7 @@ export async function GET(request: NextRequest, context: CountryPageContext) {
 		// ============================================
 		// 1. STATIC DATA (7d) - Country + CountriesFlightsPage
 		// ============================================
-		const staticCacheKey = `country-page-static:${countryCode}:${locale}`;
+		const staticCacheKey = `country-page-static:${countryCodeLower}:${locale}`;
 		const staticData = await getOrBuildStaticData<{
 			pageData: any;
 			pageGlobalData: any;
@@ -83,7 +86,7 @@ export async function GET(request: NextRequest, context: CountryPageContext) {
 				if (!countryDoc) {
 					return null;
 				}
-				const airportIataCodes = await getCountryAirportIataCodes(payload, countryDoc, locale);
+				const airportIataCodes = (await getCountryAirportIataCodes(payload, countryDoc, locale)) as string[];
 
 				const pageGlobal = await findPageGlobal(payload, 'countries-flights-page', locale);
 
@@ -109,7 +112,6 @@ export async function GET(request: NextRequest, context: CountryPageContext) {
 					airlines: [],
 					calendar: null,
 					userGeo: null,
-					_refs: null,
 				},
 			});
 		}
@@ -139,7 +141,7 @@ export async function GET(request: NextRequest, context: CountryPageContext) {
 		const factsResult = await getFactsWithL2<CountryFacts>({
 			cacheManager,
 			payload,
-			cacheKey: `country-facts:${countryCode}`,
+			cacheKey: `country-facts:${countryCodeLower}`,
 			ttl: PAGE_CACHE_TTL.FACTS,
 			collection: 'countries',
 			where: {
@@ -211,7 +213,7 @@ export async function GET(request: NextRequest, context: CountryPageContext) {
 		// 3. FLIGHTS DATA (24h) + dependent layers
 		// ============================================
 		const flightsLayer = await getCachedOrBuild(cacheManager, {
-			key: `country-flights:${countryCode}:${origin || 'none'}:${locale}:${currency}`,
+			key: `country-flights:${countryCodeLower}:${originLower}:${locale}:${currencyLower}`,
 			ttl: PAGE_CACHE_TTL.FLIGHTS,
 			logLabel: 'country-page',
 			onMiss: async () => {
@@ -260,45 +262,34 @@ export async function GET(request: NextRequest, context: CountryPageContext) {
 				// Filter to next 7 days
 				const filteredFlights = filterFlightsBy7DayWindow(allFlights);
 
-				// Save RAW flights (no enrichment)
+				// Extract airline codes
+				const airlineCodes = extractUniqueAirlineCodes(filteredFlights);
+
+				// Enrich flights with city/airport/airline names from CMS
+				const enrichedFlights = await enrichFlights(payload, filteredFlights, locale);
+
 				return {
-					flights: filteredFlights,
-					airlines: [], // Will be populated via _refs
+					flights: enrichedFlights,
+					airlines: airlineCodes,
 				};
 			},
 		});
 
 		const flightsData = flightsLayer.data.flights;
-		const airlines = flightsLayer.data.airlines;
+		const airlineCodes = flightsLayer.data.airlines;
 
-		// Build _refs for Hybrid Enrichment (extract codes from flights)
-		// This provides both references for response AND citiesCountryMap for aggregations
-		let _refs: any = null;
-		let citiesCountryMap: Map<string, string> = new Map();
-
-		if (origin && flightsData && flightsData.length > 0) {
-			const refsResult = await buildRefs(
-				payload,
-				locale,
-				flightsData,
-				countryCode
-			);
-			_refs = refsResult.refs;
-			citiesCountryMap = refsResult.citiesCountryMap;
-		}
-
-		// ============================================
-		// 4. DIRECT FLIGHTS TO COUNTRY (24h) - derived from Flights
-		// ============================================
+	// ============================================
+	// 4. DIRECT FLIGHTS TO COUNTRY (24h) - derived from Flights
+	// ============================================
 		const directFlightsLayer = await getCachedOrBuild(cacheManager, {
-			key: `country-direct-flights:${countryCode}:${origin || 'none'}:${locale}:${currency}`,
+			key: `country-direct-flights:${countryCodeLower}:${originLower}:${locale}:${currencyLower}`,
 			ttl: PAGE_CACHE_TTL.FLIGHT_DERIVATIVES,
 			logLabel: 'country-page',
 			onMiss: async () => {
 				if (!origin || !flightsData || flightsData.length === 0) {
 					return [];
 				}
-				const directFlights = aggregateDirectFlights(flightsData, citiesCountryMap);
+				const directFlights = await aggregateDirectFlights(payload, locale, flightsData);
 				return directFlights;
 			},
 		});
@@ -309,7 +300,7 @@ export async function GET(request: NextRequest, context: CountryPageContext) {
 		// 5. AIRPORTS DATA (24h) - derived from Flights
 		// ============================================
 		const airportsLayer = await getCachedOrBuild(cacheManager, {
-			key: `country-airports:${countryCode}:${origin || 'none'}:${locale}:${currency}`,
+			key: `country-airports:${countryCodeLower}:${originLower}:${locale}:${currencyLower}`,
 			ttl: PAGE_CACHE_TTL.FLIGHT_DERIVATIVES,
 			logLabel: 'country-page',
 			onMiss: async () => {
@@ -317,24 +308,24 @@ export async function GET(request: NextRequest, context: CountryPageContext) {
 					return [];
 				}
 
-				// Prepare airport references (IATA codes only for aggregation)
-				const airportRefs = countryAirports.map((iataCode: string) => ({
-					iataCode,
-					name: '', // Not needed anymore - will be in _refs
-				}));
-
-				const airportsData = aggregateAirports(flightsData, airportRefs);
-				return normalizeAirportPrices(airportsData);
+				// Pass only airport codes for server-side enrichment
+				const airportsData = await aggregateAirports(
+					payload,
+					locale,
+					flightsData,
+					countryAirports,
+				);
+				return airportsData;
 			},
 		});
 
-		let airports = airportsLayer.data;
+		const airports = airportsLayer.data;
 
 		// ============================================
 		// 6. CALENDAR DATA (24h)
 		// ============================================
 		const calendarLayer = await getCachedOrBuild(cacheManager, {
-			key: `country-calendar:${countryCode}:${origin || 'none'}:${locale}:${currency}`,
+			key: `country-calendar:${countryCodeLower}:${originLower}:${locale}:${currencyLower}`,
 			ttl: PAGE_CACHE_TTL.CALENDAR,
 			logLabel: 'country-page',
 			onMiss: async () => {
@@ -378,19 +369,28 @@ export async function GET(request: NextRequest, context: CountryPageContext) {
 		const calendar = calendarLayer.data;
 
 		// ============================================
+		// AIRLINE ENRICHMENT (server-side)
+		// ============================================
+		let airlines: Array<{ iataCode: string; name: string; slug: string }> = [];
+		
+		if (airlineCodes && airlineCodes.length > 0) {
+			const airlinesResult = await payload.find({
+				collection: 'airlines',
+				where: { iataCode: { in: airlineCodes } },
+				limit: airlineCodes.length,
+				locale: locale as 'ru' | 'en',
+			});
+			
+			airlines = airlinesResult.docs.map(airline => ({
+				iataCode: airline.iataCode || '',
+				name: airline.name,
+				slug: airline.slug,
+			}));
+		}
+
+		// ============================================
 		// RESPONSE
 		// ============================================
-		
-		// Build _refs if not already built (no flights case)
-		if (!_refs) {
-			const refsResult = await buildRefs(
-				payload,
-				locale,
-				[],
-				countryCode
-			);
-			_refs = refsResult.refs;
-		}
 		
 		const cacheStatus = buildCacheStatus(
 			[
@@ -425,12 +425,11 @@ export async function GET(request: NextRequest, context: CountryPageContext) {
 			airports: airports || [],
 			flights: flightsData || [],
 			airlines: airlines || [],
-			calendar: calendar || { data: [], stats: { minPrice: null, maxPrice: null, avgPrice: null, minDuration: null, avgDuration: null, maxDuration: null, daysWithPrices: 0 } },
-			userGeo: origin
-				? { success: true, origin }
-				: { success: false, message: 'не удалось определить ваше местопожение для сбора рейсов' },
-			_refs,
-		};
+		calendar: calendar || { data: [], stats: { minPrice: null, maxPrice: null, avgPrice: null, minDuration: null, avgDuration: null, maxDuration: null, daysWithPrices: 0 } },
+		userGeo: origin
+			? { success: true, origin }
+			: { success: false, message: 'No origin provided' },
+	};
 
 		return pageSuccessResponse(data, {
 			meta,
@@ -454,7 +453,6 @@ export async function GET(request: NextRequest, context: CountryPageContext) {
 				airlines: [],
 				calendar: null,
 				userGeo: null,
-				_refs: null,
 			},
 		});
 	}

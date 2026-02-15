@@ -1,46 +1,87 @@
 // cms/src/app/api/v1/countries/utils/aggregate-direct-flights.ts
 
-import type { NormalizedFlight } from '@/integrations/travelpayouts/providers/aviasales/types'
-import type { DirectFlightCountry } from '../types'
+import type { Payload } from 'payload';
+import type { EnrichedFlight } from '@/integrations/travelpayouts/enrichment';
+import type { DirectFlightCountry } from '../types';
 
 /**
  * Aggregate direct flights to country from different origin countries
- * Works with RAW flights (IATA codes only)
- * Returns only IATA codes (Hybrid Enrichment: names in _refs)
+ * Server-Side Enrichment: queries countries from CMS and returns full objects
  * 
- * @param flights - RAW flights array (NormalizedFlight with IATA codes)
- * @param citiesMap - Map of cityCode -> countryCode for country lookup
- * @returns Array of countries with direct flights and minimum price (IATA codes only)
+ * @param payload - Payload instance for CMS queries
+ * @param locale - Locale for country names
+ * @param flights - Enriched flights array
+ * @returns Array of countries with direct flights and minimum price (fully enriched)
  */
-export function aggregateDirectFlights(
-	flights: NormalizedFlight[],
-	citiesMap: Map<string, string>
-): DirectFlightCountry[] {
+export async function aggregateDirectFlights(
+	payload: Payload,
+	locale: string,
+	flights: EnrichedFlight[],
+): Promise<DirectFlightCountry[]> {
 	// Filter only direct flights
-	const directFlights = flights.filter(f => f.transfers === 0)
+	const directFlights = flights.filter(f => f.transfers === 0);
 	
-	// Group by origin country
-	const countriesMap = new Map<string, number>()
+	if (directFlights.length === 0) {
+		return [];
+	}
+	
+	// Group by origin country (use origin_country_code from enriched flights)
+	const countriesMap = new Map<string, number>();
 	
 	for (const flight of directFlights) {
-		const countryCode = citiesMap.get(flight.origin)
+		const countryCode = flight.origin_country_code;
 		
-		if (!countryCode) continue
+		if (!countryCode) continue;
 		
-		const existing = countriesMap.get(countryCode)
+		const existing = countriesMap.get(countryCode);
 		
 		if (!existing || flight.price < existing) {
-			countriesMap.set(countryCode, flight.price)
+			countriesMap.set(countryCode, flight.price);
 		}
 	}
 	
-	// Convert to array and sort by price
-	const result: DirectFlightCountry[] = Array.from(countriesMap.entries())
-		.map(([iataCode, minPrice]) => ({
-			iataCode,
-			minPrice,
-		}))
-		.sort((a, b) => a.minPrice - b.minPrice)
+	// Extract unique country codes for bulk query
+	const countryCodes = Array.from(countriesMap.keys());
 	
-	return result
+	if (countryCodes.length === 0) {
+		return [];
+	}
+	
+	// Bulk query countries from CMS
+	const countriesResult = await payload.find({
+		collection: 'countries',
+		where: { isoCode: { in: countryCodes } },
+		limit: countryCodes.length,
+		locale: locale as 'ru' | 'en',
+	});
+	
+	// Build enriched result
+	const countriesDataMap = new Map(
+		countriesResult.docs.map(country => [
+			country.isoCode,
+			{
+				name: country.name,
+				slug: country.slug,
+			}
+		])
+	);
+	
+	const result: DirectFlightCountry[] = [];
+	
+	for (const [countryCode, minPrice] of countriesMap.entries()) {
+		const countryData = countriesDataMap.get(countryCode);
+		
+		if (countryData) {
+			result.push({
+				isoCode: countryCode,
+				name: countryData.name,
+				slug: countryData.slug,
+				minPrice,
+			});
+		}
+	}
+	
+	// Sort by price
+	return result.sort((a, b) => a.minPrice - b.minPrice);
 }
+

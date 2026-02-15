@@ -14,28 +14,33 @@ export interface CountryFacts {
 
 /**
  * Страна с минимальной ценой для списка прямых рейсов
- * (Hybrid Enrichment: только IATA коды, названия в _refs)
+ * (Server-Side Enrichment: полные объекты с названиями и slug)
  */
 export interface DirectFlightCountry {
-	iataCode: string
+	isoCode: string
+	name: string
+	slug: string
 	minPrice: number
 }
 
 /**
  * Аэропорт страны с минимальной ценой
- * (Hybrid Enrichment: только IATA коды, названия в _refs)
+ * (Server-Side Enrichment: полные объекты с названиями и slug)
  */
 export interface CountryAirportInfo {
 	iataCode: string
+	name: string
+	slug: string
 	minPrice: number | null // null если рейсов нет
 }
 
 /**
- * Данные авиакомпании
+ * Данные авиакомпании (Server-Side Enriched)
  */
 export interface AirlineInfo {
 	iataCode: string
 	name: string
+	slug: string
 }
 
 /**
@@ -50,17 +55,6 @@ export interface AggregatedFlightByWeekday {
 	days: string[] // Массив локализованных дней недели ["пн", "ср", "пт"]
 	minPrice: number
 	currency: string
-}
-
-/**
- * Справочные данные для Hybrid Enrichment (клиентский enrichment)
- * Содержит названия на запрошенном locale
- */
-export interface CountryPageRefs {
-	countries: Record<string, string> // isoCode -> name
-	cities: Record<string, string>    // iataCode -> name
-	airports: Record<string, string>  // iataCode -> name
-	airlines: Record<string, string>  // iataCode -> name
 }
 
 /**
@@ -92,6 +86,6 @@ export interface CountryPageResponse {
 	userGeo: {
 		success: boolean
 		message?: string
+		origin?: string
 	}
-	_refs: CountryPageRefs // Справочные данные для клиентского enrichment
 }
