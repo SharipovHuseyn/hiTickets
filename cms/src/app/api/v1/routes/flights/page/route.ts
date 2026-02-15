@@ -6,9 +6,10 @@ import config from '@payload-config';
 import { aviasalesProvider } from '@/integrations/travelpayouts/providers/aviasales';
 import { cacheManager } from '@/integrations/travelpayouts/core/cache-manager';
 import { enrichFlights } from '@/integrations/travelpayouts/enrichment';
-import { errorResponse, HTTP_CACHE_TTL } from '../../../travelpayouts/utils';
+import { pageErrorResponse } from '../../../page-error-response';
 import { parseAndValidatePageRequest } from '../../../page-request';
 import { pageSuccessResponse } from '../../../page-response';
+import { PAGE_CACHE_TTL } from '../../../page-cache-utils';
 import { buildCacheStatus } from '../../../cache-status';
 import { getCachedOrBuild } from '../../../page-cache-utils';
 import { getCurrentMonthString, filterFlightsByMonth } from '../../../flight-date-utils';
@@ -17,15 +18,6 @@ import type { EnrichedFlight } from '@/integrations/travelpayouts/enrichment';
 
 export const dynamic = 'force-dynamic';
 
-// Cache TTL Constants (синхронизированный TTL 48ч для зависимых слоев)
-const CACHE_TTL = {
-	CALENDAR: 172800, // 48 hours
-	FLIGHTS: 172800, // 48 hours
-	FACTS: 2592000, // 30 days
-	AIRLINES: 172800, // 48 hours
-	AIRPORTS: 172800, // 48 hours
-	POPULAR_ROUTES: 172800, // 48 hours
-};
 
 interface RouteAirline {
 	name: string;
@@ -140,11 +132,20 @@ export async function GET(request: NextRequest) {
 		const destination = searchParams.get('destination')?.toUpperCase();
 
 		if (!origin || !destination) {
-			return errorResponse(
-				'INVALID_PARAMS',
-				'Both origin and destination are required',
-				400,
-			);
+		return pageErrorResponse({
+			code: 'INVALID_PARAMETER',
+			message: 'Both origin and destination are required',
+			statusCode: 400,
+			meta: { locale, currency },
+			emptyDataStructure: {
+				calendar: null,
+				flights: [],
+				facts: null,
+				airlines: [],
+				airports: [],
+				popularRoutes: [],
+			},
+		});
 		}
 
 		console.log(
@@ -159,7 +160,7 @@ export async function GET(request: NextRequest) {
 		// ============================================
 		const calendarLayer = await getCachedOrBuild(cacheManager, {
 			key: `route-calendar:${origin}:${destination}:${locale}:${currency}`,
-			ttl: CACHE_TTL.CALENDAR,
+			ttl: PAGE_CACHE_TTL.CALENDAR,
 			logLabel: 'route-page',
 			onMiss: async () => {
 
@@ -187,7 +188,7 @@ export async function GET(request: NextRequest) {
 		// ============================================
 		const flightsLayer = await getCachedOrBuild(cacheManager, {
 			key: `route-flights:${origin}:${destination}:${locale}:${currency}`,
-			ttl: CACHE_TTL.FLIGHTS,
+			ttl: PAGE_CACHE_TTL.FLIGHTS,
 			logLabel: 'route-page',
 			onMiss: async () => {
 
@@ -230,7 +231,7 @@ export async function GET(request: NextRequest) {
 		const factsCacheKey = `route-facts:${origin}:${destination}:${locale}:${currency}`;
 		const factsCached = await cacheManager.get<RouteFacts>({
 			key: factsCacheKey,
-			ttl: CACHE_TTL.FACTS,
+			ttl: PAGE_CACHE_TTL.FACTS,
 		});
 		let factsCacheHit = Boolean(factsCached?.data);
 		let facts: RouteFacts = factsCached?.data || {};
@@ -238,7 +239,7 @@ export async function GET(request: NextRequest) {
 		if (!factsCacheHit && hasFlights) {
 			console.log('[route-page] Calculating facts from flights');
 			facts = calculateFacts(flights);
-			await cacheManager.set({ key: factsCacheKey, ttl: CACHE_TTL.FACTS }, facts);
+			await cacheManager.set({ key: factsCacheKey, ttl: PAGE_CACHE_TTL.FACTS }, facts);
 		}
 
 		// ============================================
@@ -247,7 +248,7 @@ export async function GET(request: NextRequest) {
 		const airlinesCacheKey = `route-airlines:${origin}:${destination}:${locale}:${currency}`;
 		const airlinesCached = await cacheManager.get<RouteAirline[]>({
 			key: airlinesCacheKey,
-			ttl: CACHE_TTL.AIRLINES,
+			ttl: PAGE_CACHE_TTL.FLIGHT_DERIVATIVES,
 		});
 		let airlinesCacheHit = Boolean(airlinesCached?.data);
 		let airlines: RouteAirline[] = airlinesCached?.data || [];
@@ -292,7 +293,7 @@ export async function GET(request: NextRequest) {
 			}
 
 			console.log(`[route-page] Aggregated ${airlines.length} airlines`);
-			await cacheManager.set({ key: airlinesCacheKey, ttl: CACHE_TTL.AIRLINES }, airlines);
+			await cacheManager.set({ key: airlinesCacheKey, ttl: PAGE_CACHE_TTL.FLIGHT_DERIVATIVES }, airlines);
 			airlinesCacheHit = false;
 		}
 
@@ -302,7 +303,7 @@ export async function GET(request: NextRequest) {
 		const airportsCacheKey = `route-airports:${origin}:${destination}:${locale}:${currency}`;
 		const airportsCached = await cacheManager.get<RouteAirport[]>({
 			key: airportsCacheKey,
-			ttl: CACHE_TTL.AIRPORTS,
+			ttl: PAGE_CACHE_TTL.FLIGHT_DERIVATIVES,
 		});
 		let airportsCacheHit = Boolean(airportsCached?.data);
 		let airports: RouteAirport[] = airportsCached?.data || [];
@@ -352,7 +353,7 @@ export async function GET(request: NextRequest) {
 			}
 
 			console.log(`[route-page] Aggregated ${airports.length} airports`);
-			await cacheManager.set({ key: airportsCacheKey, ttl: CACHE_TTL.AIRPORTS }, airports);
+			await cacheManager.set({ key: airportsCacheKey, ttl: PAGE_CACHE_TTL.FLIGHT_DERIVATIVES }, airports);
 			airportsCacheHit = false;
 		}
 
@@ -361,7 +362,7 @@ export async function GET(request: NextRequest) {
 		// ============================================
 		const popularRoutesLayer = await getCachedOrBuild(cacheManager, {
 			key: `route-popular-routes:${origin}:${locale}:${currency}`,
-			ttl: CACHE_TTL.POPULAR_ROUTES,
+			ttl: PAGE_CACHE_TTL.POPULAR_ROUTES,
 			logLabel: 'route-page',
 			onMiss: async () => {
 
@@ -435,14 +436,15 @@ export async function GET(request: NextRequest) {
 			{ key: 'routes', value: popularRoutesLayer.hit ? 'hit' : 'miss' },
 		]);
 
-		const response = {
-			meta: {
-				locale,
-				currency,
-				origin,
-				destination,
-				cacheStatus,
-			},
+		const meta = {
+			locale,
+			currency,
+			origin,
+			destination,
+			cacheStatus,
+		};
+
+		const data = {
 			calendar,
 			flights,
 			facts,
@@ -451,16 +453,26 @@ export async function GET(request: NextRequest) {
 			popularRoutes,
 		};
 
-		return pageSuccessResponse(response, {
-			ttlSeconds: HTTP_CACHE_TTL.ROUTE_PAGE,
-			cacheStatus,
+		return pageSuccessResponse(data, {
+			meta,
+			ttlSeconds: PAGE_CACHE_TTL.FLIGHTS,
+			vary: 'Accept-Language, X-User-Geo',
 		});
 	} catch (error) {
 		console.error('[route-page] Internal error:', error);
-		return errorResponse(
-			'INTERNAL_ERROR',
-			error instanceof Error ? error.message : 'Unknown error',
-			500,
-		);
+		return pageErrorResponse({
+			code: 'INTERNAL_ERROR',
+			message: error instanceof Error ? error.message : 'Unknown error',
+			statusCode: 500,
+			meta: {},
+			emptyDataStructure: {
+				calendar: null,
+				flights: [],
+				facts: null,
+				airlines: [],
+				airports: [],
+				popularRoutes: [],
+			},
+		});
 	}
 }

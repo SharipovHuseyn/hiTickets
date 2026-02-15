@@ -3,6 +3,29 @@
 import type { CacheManager } from '@/integrations/travelpayouts/core/cache-manager';
 
 /**
+ * TTL константы для page endpoints (Redis L1 кеш)
+ * 
+ * Источник правды для всех page endpoints.
+ * Документация: docs/ENDPOINT_ARCHITECTURE_RULES.md#L136-L148
+ * 
+ * Не использовать HTTP_CACHE_TTL из travelpayouts/utils - это для proxy endpoints.
+ */
+export const PAGE_CACHE_TTL = {
+	/** CMS данные (pageData, pageGlobalData) */
+	STATIC: 604800,           // 7 дней
+	/** Агрегированная статистика (facts) */
+	FACTS: 2592000,           // 30 дней
+	/** Производные от flights (directFlights, airports, airlines) */
+	FLIGHT_DERIVATIVES: 172800, // 48 часов
+	/** Персонализированные рейсы */
+	FLIGHTS: 172800,          // 48 часов
+	/** Календарь цен */
+	CALENDAR: 172800,         // 48 часов
+	/** Популярные направления */
+	POPULAR_ROUTES: 172800,   // 48 часов
+} as const;
+
+/**
  * Опции для cache-aside паттерна
  */
 export interface CacheAsideOptions<T> {

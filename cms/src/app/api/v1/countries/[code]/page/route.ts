@@ -5,11 +5,11 @@ import { getPayload } from 'payload';
 import config from '@payload-config';
 import { aviasalesProvider } from '@/integrations/travelpayouts/providers/aviasales';
 import { cacheManager } from '@/integrations/travelpayouts/core/cache-manager';
-import { errorResponse } from '../../../travelpayouts/utils';
 import { parseAndValidatePageRequest } from '../../../page-request';
 import { pageSuccessResponse } from '../../../page-response';
+import { pageErrorResponse } from '../../../page-error-response';
 import { buildCacheStatus } from '../../../cache-status';
-import { getCachedOrBuild } from '../../../page-cache-utils';
+import { getCachedOrBuild, PAGE_CACHE_TTL } from '../../../page-cache-utils';
 import { getCurrentMonthString, filterFlightsBy7DayWindow } from '../../../flight-date-utils';
 import { getFactsWithL2 } from '../../../page-facts-l2';
 import { aggregateCalendars } from '../../../page-calendar-fetch';
@@ -31,16 +31,6 @@ import type { CountryFacts } from '../../types';
 import type { NormalizedFlight } from '@/integrations/travelpayouts/providers/aviasales/types';
 
 export const dynamic = 'force-dynamic';
-
-// Cache TTL Constants (synced for dependent layers)
-const CACHE_TTL = {
-	STATIC: 604800, // 7 days
-	FACTS: 2592000, // 30 days
-	DIRECT_FLIGHTS: 86400, // 24 hours (synced with Flights)
-	AIRPORTS: 86400, // 24 hours (synced with Flights)
-	FLIGHTS: 86400, // 24 hours
-	CALENDAR: 86400, // 24 hours (synced with Flights)
-};
 
 interface CountryPageContext {
 	params: Promise<{
@@ -85,7 +75,7 @@ export async function GET(request: NextRequest, context: CountryPageContext) {
 		}>({
 			cacheManager,
 			cacheKey: staticCacheKey,
-			ttl: CACHE_TTL.STATIC,
+			ttl: PAGE_CACHE_TTL.STATIC,
 			logLabel: 'country-page',
 			build: async () => {
 				const countryDoc = await findCountryByCode(payload, countryCode, locale, 2);
@@ -104,7 +94,24 @@ export async function GET(request: NextRequest, context: CountryPageContext) {
 		});
 
 		if (!staticData) {
-			return errorResponse('INVALID_PARAMS', `Country ${countryCode} not found`, 404);
+			return pageErrorResponse({
+				code: 'COUNTRY_NOT_FOUND',
+				message: `Country ${countryCode} not found`,
+				statusCode: 404,
+				meta: { locale, currency },
+				emptyDataStructure: {
+					pageData: null,
+					pageGlobalData: null,
+					facts: null,
+					directFlightsToCountry: [],
+					airports: [],
+					flights: [],
+					airlines: [],
+					calendar: null,
+					userGeo: null,
+					_refs: null,
+				},
+			});
 		}
 
 		const pageData = staticData.pageData;
@@ -133,7 +140,7 @@ export async function GET(request: NextRequest, context: CountryPageContext) {
 			cacheManager,
 			payload,
 			cacheKey: `country-facts:${countryCode}`,
-			ttl: CACHE_TTL.FACTS,
+			ttl: PAGE_CACHE_TTL.FACTS,
 			collection: 'countries',
 			where: {
 				or: [
@@ -151,7 +158,7 @@ export async function GET(request: NextRequest, context: CountryPageContext) {
 				const lastUpdated = doc.statistics?.factsLastUpdated;
 				return Boolean(
 					lastUpdated &&
-						new Date(lastUpdated).getTime() > Date.now() - CACHE_TTL.FACTS * 1000,
+						new Date(lastUpdated).getTime() > Date.now() - PAGE_CACHE_TTL.FACTS * 1000,
 				);
 			},
 			fetchFromAPI: async () => {
@@ -205,7 +212,7 @@ export async function GET(request: NextRequest, context: CountryPageContext) {
 		// ============================================
 		const flightsLayer = await getCachedOrBuild(cacheManager, {
 			key: `country-flights:${countryCode}:${origin || 'none'}:${locale}:${currency}`,
-			ttl: CACHE_TTL.FLIGHTS,
+			ttl: PAGE_CACHE_TTL.FLIGHTS,
 			logLabel: 'country-page',
 			onMiss: async () => {
 				if (!origin) {
@@ -285,7 +292,7 @@ export async function GET(request: NextRequest, context: CountryPageContext) {
 		// ============================================
 		const directFlightsLayer = await getCachedOrBuild(cacheManager, {
 			key: `country-direct-flights:${countryCode}:${origin || 'none'}:${locale}:${currency}`,
-			ttl: CACHE_TTL.DIRECT_FLIGHTS,
+			ttl: PAGE_CACHE_TTL.FLIGHT_DERIVATIVES,
 			logLabel: 'country-page',
 			onMiss: async () => {
 				if (!origin || !flightsData || flightsData.length === 0) {
@@ -303,7 +310,7 @@ export async function GET(request: NextRequest, context: CountryPageContext) {
 		// ============================================
 		const airportsLayer = await getCachedOrBuild(cacheManager, {
 			key: `country-airports:${countryCode}:${origin || 'none'}:${locale}:${currency}`,
-			ttl: CACHE_TTL.AIRPORTS,
+			ttl: PAGE_CACHE_TTL.FLIGHT_DERIVATIVES,
 			logLabel: 'country-page',
 			onMiss: async () => {
 				if (!origin || !flightsData || flightsData.length === 0) {
@@ -328,7 +335,7 @@ export async function GET(request: NextRequest, context: CountryPageContext) {
 		// ============================================
 		const calendarLayer = await getCachedOrBuild(cacheManager, {
 			key: `country-calendar:${countryCode}:${origin || 'none'}:${locale}:${currency}`,
-			ttl: CACHE_TTL.CALENDAR,
+			ttl: PAGE_CACHE_TTL.CALENDAR,
 			logLabel: 'country-page',
 			onMiss: async () => {
 				if (!origin) {
@@ -400,12 +407,13 @@ export async function GET(request: NextRequest, context: CountryPageContext) {
 			{ separator: '|', uppercase: true },
 		);
 
-		const response = {
-			meta: {
-				locale,
-				currency,
-				cacheStatus,
-			},
+		const meta = {
+			locale,
+			currency,
+			cacheStatus,
+		};
+
+		const data = {
 			pageData,
 			pageGlobalData,
 			facts: facts || {
@@ -424,13 +432,30 @@ export async function GET(request: NextRequest, context: CountryPageContext) {
 			_refs,
 		};
 
-		return pageSuccessResponse(response, {
-			ttlSeconds: CACHE_TTL.FLIGHTS,
-			cacheStatus,
+		return pageSuccessResponse(data, {
+			meta,
+			ttlSeconds: PAGE_CACHE_TTL.FLIGHTS,
 			vary: 'Accept-Language, X-User-Geo',
 		});
 	} catch (error) {
 		console.error('[country-page] Internal error:', error);
-		return errorResponse('INTERNAL_ERROR', error instanceof Error ? error.message : 'Unknown error', 500);
+		return pageErrorResponse({
+			code: 'INTERNAL_ERROR',
+			message: error instanceof Error ? error.message : 'Unknown error',
+			statusCode: 500,
+			meta: {},
+			emptyDataStructure: {
+				pageData: null,
+				pageGlobalData: null,
+				facts: null,
+				directFlightsToCountry: [],
+				airports: [],
+				flights: [],
+				airlines: [],
+				calendar: null,
+				userGeo: null,
+				_refs: null,
+			},
+		});
 	}
 }

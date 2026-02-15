@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server';
 
 interface PageSuccessResponseOptions {
+	meta: Record<string, any>;
 	ttlSeconds: number;
-	cacheStatus: string;
 	vary?: string;
 }
 
@@ -12,7 +12,7 @@ export function pageSuccessResponse<T>(
 ): NextResponse {
 	const headers: Record<string, string> = {
 		'Cache-Control': `public, s-maxage=${options.ttlSeconds}, stale-while-revalidate=${options.ttlSeconds * 2}`,
-		'X-Cache-Status': options.cacheStatus,
+		'X-Cache-Status': options.meta.cacheStatus || 'unknown',
 	};
 
 	if (options.vary) {
@@ -22,6 +22,7 @@ export function pageSuccessResponse<T>(
 	return NextResponse.json(
 		{
 			success: true,
+			meta: options.meta,
 			data,
 		},
 		{

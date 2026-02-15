@@ -5,11 +5,11 @@ import { getPayload } from 'payload';
 import config from '@payload-config';
 import { aviasalesProvider } from '@/integrations/travelpayouts/providers/aviasales';
 import { cacheManager } from '@/integrations/travelpayouts/core/cache-manager';
-import { errorResponse, HTTP_CACHE_TTL } from '../../../travelpayouts/utils';
 import { parseAndValidatePageRequest } from '../../../page-request';
 import { pageSuccessResponse } from '../../../page-response';
+import { pageErrorResponse } from '../../../page-error-response';
 import { buildCacheStatus } from '../../../cache-status';
-import { getCachedOrBuild } from '../../../page-cache-utils';
+import { getCachedOrBuild, PAGE_CACHE_TTL } from '../../../page-cache-utils';
 import { getNext7DaysWindow, filterFlightsBy7DayWindow, normalizeDepartureMonth, getCurrentMonthString } from '../../../flight-date-utils';
 import { getFactsWithL2 } from '../../../page-facts-l2';
 import { extractUniqueAirlineCodes } from '../../../flight-aggregations';
@@ -29,15 +29,6 @@ import type { CityFacts, SecondaryData } from '../../types';
 import type { NormalizedFlight } from '@/integrations/travelpayouts/providers/aviasales/types';
 
 export const dynamic = 'force-dynamic';
-
-// Cache TTL Constants
-const CACHE_TTL = {
-	STATIC: 604800, // 7 days
-	FACTS: 2592000, // 30 days
-	SECONDARY: 1209600, // 14 days
-	FLIGHTS: 86400, // 24 hours
-	CALENDAR: 86400, // 24 hours
-};
 
 interface CityPageContext {
 	params: Promise<{
@@ -97,7 +88,7 @@ export async function GET(request: NextRequest, context: CityPageContext) {
 		}>({
 			cacheManager,
 			cacheKey: staticCacheKey,
-			ttl: CACHE_TTL.STATIC,
+		ttl: PAGE_CACHE_TTL.STATIC,
 			logLabel: 'city-page',
 			build: async () => {
 				const cityDoc = await findCityByCode(payload, cityCode, locale);
@@ -114,8 +105,24 @@ export async function GET(request: NextRequest, context: CityPageContext) {
 		});
 
 		if (!staticData) {
-			return errorResponse('INVALID_PARAMS', `City ${cityCode} not found`, 404);
-		}
+		return pageErrorResponse({
+			code: 'CITY_NOT_FOUND',
+			message: `City ${cityCode} not found`,
+			statusCode: 404,
+			meta: { locale, currency },
+			emptyDataStructure: {
+				pageData: null,
+				pageGlobalData: null,
+				facts: null,
+				directFlightsToCity: [],
+				airports: [],
+				flights: [],
+				airlines: [],
+				_refs: null,
+				calendar: null,
+				userGeo: null,
+			},
+		});
 
 		// ============================================
 		// 2. FACTS DATA (30d) - MongoDB L2 fallback
@@ -124,7 +131,7 @@ export async function GET(request: NextRequest, context: CityPageContext) {
 			cacheManager,
 			payload,
 			cacheKey: `city-facts:${cityCode}`,
-			ttl: CACHE_TTL.FACTS,
+		ttl: PAGE_CACHE_TTL.FACTS,
 			collection: 'cities',
 			where: { iataCode: { equals: cityCode } },
 			getStatistics: (doc) => ({
@@ -137,7 +144,7 @@ export async function GET(request: NextRequest, context: CityPageContext) {
 				const lastUpdated = doc.statistics?.factsLastUpdated;
 				return Boolean(
 					lastUpdated &&
-						new Date(lastUpdated).getTime() > Date.now() - CACHE_TTL.FACTS * 1000,
+						new Date(lastUpdated).getTime() > Date.now() - PAGE_CACHE_TTL.FACTS * 1000,
 				);
 			},
 			fetchFromAPI: async () => {
@@ -183,7 +190,7 @@ export async function GET(request: NextRequest, context: CityPageContext) {
 		// ============================================
 		const secondaryLayer = await getCachedOrBuild(cacheManager, {
 			key: `city-secondary:${cityCode}:${locale}:${currency}`,
-			ttl: CACHE_TTL.SECONDARY,
+		ttl: PAGE_CACHE_TTL.FLIGHT_DERIVATIVES,
 			logLabel: 'city-page',
 			onMiss: async () => {
 				// Reuse factsFlights if available from API call
@@ -230,7 +237,7 @@ export async function GET(request: NextRequest, context: CityPageContext) {
 		// ============================================
 		const flightsLayer = await getCachedOrBuild(cacheManager, {
 			key: `city-flights:${cityCode}:${origin || 'none'}:${locale}:${currency}`,
-			ttl: CACHE_TTL.FLIGHTS,
+		ttl: PAGE_CACHE_TTL.FLIGHTS,
 			logLabel: 'city-page',
 			onMiss: async () => {
 				if (!origin || isSameRoute) {
@@ -275,7 +282,7 @@ export async function GET(request: NextRequest, context: CityPageContext) {
 		// ============================================
 		const calendarLayer = await getCachedOrBuild(cacheManager, {
 			key: `city-calendar:${cityCode}:${origin || 'none'}:${locale}:${currency}:${calendarDirect}:${minTripDuration || 'none'}:${maxTripDuration || 'none'}`,
-			ttl: CACHE_TTL.CALENDAR,
+		ttl: PAGE_CACHE_TTL.CALENDAR,
 			logLabel: 'city-page',
 			onMiss: async () => {
 				if (!origin || isSameRoute) {
@@ -346,12 +353,13 @@ export async function GET(request: NextRequest, context: CityPageContext) {
 		{ key: 'calendar', value: origin ? (calendarLayer.hit ? 'hit' : 'miss') : 'n/a' },
 	]);
 
-	const response = {
-		meta: {
-			locale,
-			currency,
-			cacheStatus,
-		},
+	const meta = {
+		locale,
+		currency,
+		cacheStatus,
+	};
+
+	const data = {
 		pageData: staticData.pageData,
 		pageGlobalData: staticData.pageGlobalData,
 		facts,
@@ -366,12 +374,30 @@ export async function GET(request: NextRequest, context: CityPageContext) {
 			: { success: false, message: 'No origin provided' },
 	};
 
-	return pageSuccessResponse(response, {
-		ttlSeconds: HTTP_CACHE_TTL.CITY_PAGE,
-		cacheStatus,
+	return pageSuccessResponse(data, {
+		meta,
+		ttlSeconds: PAGE_CACHE_TTL.STATIC,
+		vary: 'Accept-Language, X-User-Geo',
 	});
 	} catch (error) {
 		console.error('[city-page] Internal error:', error);
-		return errorResponse('INTERNAL_ERROR', error instanceof Error ? error.message : 'Unknown error', 500);
+		return pageErrorResponse({
+			code: 'INTERNAL_ERROR',
+			message: error instanceof Error ? error.message : 'Unknown error',
+			statusCode: 500,
+			meta: {},
+			emptyDataStructure: {
+				pageData: null,
+				pageGlobalData: null,
+				facts: null,
+				directFlightsToCity: [],
+				airports: [],
+				flights: [],
+				airlines: [],
+				_refs: null,
+				calendar: null,
+				userGeo: null,
+			},
+		});
 	}
 }
