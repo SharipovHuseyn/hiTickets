@@ -47,29 +47,23 @@ GET /api/v1/countries/[code]/page?origin={origin}&locale={locale}&currency={curr
   - по сути дублировать не надо, возвращаем один раз Flights и они же используются для всех остальных разделов страницы Страны
   - билеты **в один конец** (`one_way: true`), без указания обратного рейса
   - если рейсов нет, пустой массив
-  - возвращается **сырой массив** без обогащения
+  - возвращается массив **обогащенных** рейсов (EnrichedFlight[])
+  - **обогащение выполняется на сервере**: origin, destination, airline, originAirport, destinationAirport заменяются с IATA кодов на полные объекты с полями {iataCode, name, slug}
   - **классификация выполняется на клиенте** (фронтенд) в зависимости от режима фильтрации:
     - `upcoming` — на ближайшие даты (фильтр: сегодня/завтра, сортировка по дате)
     - `cheapest` — самые дешевые (сортировка по цене)
     - `transfers` — с пересадкой (фильтр: transfers > 0, сортировка по цене)
     - `direct` — прямые рейсы (фильтр: transfers === 0, сортировка по цене)
 
-### Enrichment данных [new]
+### Aggregated Flights By Day Of Week [updated]
 
-- для оптимизации размера ответа и скорости обработки на клиенте, данные для Flights, DirectFlights, Airports и Airlines возвращаются с IATA кодами без обогащения, а названия стран, городов, аэропортов и авиалиний возвращаются в виде справочных данных самостоятельным объектом `_refs` на языке запроса пользователя
-- **Источники IATA кодов для `_refs`:**
-  - `cities` — извлекаются из `flights[].origin` и `flights[].destination`
-  - `airports` — извлекаются из `flights[].originAirport` и `flights[].destinationAirport`
-  - `airlines` — извлекаются из `flights[].airline`
-  - `countries` — извлекаются из `cities.docs[].country.isoCode` (после получения городов) + текущая страна страницы
-- **Оптимизация:** countryIds формируются из уже полученных cities, устраняя двойной lookup в коллекцию Cities
-
-### Aggregated Flights By Day Of Week [deprecated] ИСКЛЮЧИТЬ ИЗ ВОЗВРАЩАЕМЫХ ДАННЫХ
-
-- массив рейсов агрегированный по дням недели (пт,вт, ср, чт, пт, сб, вс) для отображения в виде списка уникальных рейсов с пометкой дня недели в которые он летает
-  - массив формируется на базе рейсов для ближайших 7 дней (Flights)
-  - ожидаемый формат данных для каждого рейса в массиве: origin, destination, время вылета, время прибытия, авиакомпания, массив дней недели, в которые летает рейс, минимальная цена билета на этот рейс
-  - логика агрегаривания: рейсы с одинаковым origin, destination, временем вылета и авиакомпанией считаются одним рейсом, к которому добавляются дни недели, в которые он летает, и минимальная цена билета на этот рейс
+- массив рейсов агрегированный по дням недели (пн, вт, ср, чт, пт, сб, вс) для отображения в виде списка уникальных рейсов с пометкой дня недели в которые он летает
+  - **агрегация выполняется на сервере** на базе рейсов из массива Flights
+  - рейсы с одинаковым origin, destination, временем вылета (HH:MM) и авиакомпанией считаются одним уникальным рейсом
+  - для каждого уникального рейса формируется массив дней недели (weekDays), в которые он доступен
+  - для каждого уникального рейса находится минимальная цена (minPrice) среди всех дат
+  - данные кешируются на 48 часов (синхронно с Flights)
+  - формат возвращаемых данных: обогащенные объекты {origin, destination, airline, departTime, arriveTime, weekDays[], minPrice, currency}
   - если рейсов нет, возвращается пустой массив
 
 ### Facts
@@ -81,29 +75,38 @@ GET /api/v1/countries/[code]/page?origin={origin}&locale={locale}&currency={curr
     - количество аэропортов страны (airportsCount)
   - Chose Countries.statistics for facts caching over CMS endpoint or frontend in-memory — facts persist across deploys and are accessible to SEO/other pages
 
-### Direct Flights To Country
+### Direct Flights To Country [updated]
 
-- массив прямых рейсов В страну из других стран, формируется на базе запроса Flights
-  - данные кешируются на странице страны на тот же период, что и Flights
+- массив прямых рейсов В страну из других городов, формируется на базе запроса Flights
+  - данные кешируются на 48 часов (синхронно с Flights)
   - по истечению срока кеширования, данные удаляются из кеша и обновляются на базе новых рейсов (Flights)
-  - формат возвращаемых данных должен содержать iata код страны и минимальную стоимость билета в страну, названия возвращаются через `_refs`
+  - формат возвращаемых данных, массив городов с минимальной ценой:
+
+    ```json
+    {
+        "iataCode": "IST",
+        "name": "Стамбул",
+        "slug": "istanbul",
+        "minPrice": 12000
+    }
+    ```
 
 ### Airlines
 
 - список авиакомпаний летающих из гео пользователя в страну
   - первично список формируется на базе массива рейсов Flights
-  - список кешируется на тоже время, что и рейсы Flights
+  - данные кешируются на 48 часов (синхронно с Flights)
   - важно учесть, что гео пользователя меняется и кешировать надо для каждого гео пользователя отдельно, то есть при запросе данных для страны, если гео пользователя не совпадает с гео для которого они кешированы, то формируются новые данные
-  - формат возвращаемых данных содержит `iataCode`, названия возвращаются через `_refs`
+  - формат возвращаемых данных: полный объект авиалинии {iataCode, name, slug, direct}, обогащение выполняется на сервере
 
 ### Airports
 
 - массив аэропортов страны с указанием iata кода и минимальной стоимости билета в него
   - массив рейсов для каждого аэропорта фильтруется из массива рейсов Flights
-  - массив аэропортов и стоимости билетов к ним, кешируется на странице страны на 24 часа
-  - по истечению 24 часов, данные удаляются из кеша и при следующем запросе на странице страны, данные для массива аэропортов и стоимости билетов к ним формируются на базе новых данных для прямых рейсов и кешируются на следующие 24 часа. то есть по сути, данные для аэропортов и стоимости билетов к ним обновляются на основе новых данных для прямых рейсов В страну.
+  - данные кешируются на 48 часов (синхронно с Flights)
+  - по истечению срока кеширования, данные удаляются из кеша и при следующем запросе данные формируются на базе новых рейсов и кешируются на следующие 48 часов
   - если аэропорт есть, но рейсов нет, возвращется null стоимость
-  - формат возвращаемых данных должен содержать iata код и минимальную стоимость, названия возвращаются через `_refs`
+  - формат возвращаемых данных: полный объект аэропорта {iataCode, name, slug, city: {iataCode, name, slug}} и минимальная стоимость, обогащение выполняется на сервере
 
 ## Гео пользователя для сбора рейсов
 
@@ -114,30 +117,48 @@ GET /api/v1/countries/[code]/page?origin={origin}&locale={locale}&currency={curr
 > Ниже описан целевой продуктовый состав данных по категориям. Актуальный технический контракт ответа endpoint (`success/data`, headers, cacheStatus, nullability) зафиксирован в секции **Принятые архитектурные решения** ниже.
 
 - календарь цен на месяц
-- массив рейсов для отображения на странице страны
+- массив рейсов для отображения на странице страны (обогащенные данные с сервера)
 - факты для отображения на странице страны
-- массив прямых рейсов В страну для отображения на странице страны
-- список авиакомпаний для отображения на странице страны
-- массив аэропортов страны с указанием названия аэропорта и стоимости билета в него для отображения на странице страны
-- справочные данные _refs для client-side enrichment (countries/cities/airports/airlines)
+- массив прямых рейсов В страну для отображения на странице страны (обогащенные данные)
+- список авиакомпаний для отображения на странице страны (обогащенные данные)
+- массив аэропортов страны с указанием названия аэропорта и стоимости билета в него для отображения на странице страны (обогащенные данные)
+- агрегированные рейсы по дням недели для отображения расписания (обогащенные данные с сервера)
 - сообщение об ошибке при отсутствии гео пользователя для сбора рейсов
 - все данные global коллекции CountriesFlightsPage "как есть" для отображения на странице страны, так как эти данные не зависят от гео пользователя и не требуют дополнительной обработки
 - все данные страницы этой страны из коллекции Countries из CMS (они также включают в себя статистические данные), поэтому можно получить их сразу и проверить стат данные на валидность даты expire
 
 ```json
 {
-    calendar: [...],
+    "calendar": [...],
     
-    // ⚡ Flights — RAW, без обогащения
-    // Только коды: origin/destination/airline/airports, client-side enrichment через _refs
-    flights: [
+    "flights": [
         {
             "id": "ist-gnj-2026-02-12-19207",
-        "origin": "IST",
-        "originAirport": "IST",
-        "destination": "GNJ",
-        "destinationAirport": "GNJ",
-        "airline": "DP",
+            "origin": {
+                "iataCode": "IST",
+                "name": "Стамбул",
+                "slug": "istanbul"
+            },
+            "originAirport": {
+                "iataCode": "IST",
+                "name": "Стамбул Ататюрк",
+                "slug": "istanbul-ataturk"
+            },
+            "destination": {
+                "iataCode": "GNJ",
+                "name": "Гянджа",
+                "slug": "ganja"
+            },
+            "destinationAirport": {
+                "iataCode": "GNJ",
+                "name": "Гянджа",
+                "slug": "ganja"
+            },
+            "airline": {
+                "iataCode": "DP",
+                "name": "Pobeda",
+                "slug": "pobeda"
+            },
             "price": 19207,
             "currency": "RUB",
             "transfers": 1,
@@ -150,118 +171,172 @@ GET /api/v1/countries/[code]/page?origin={origin}&locale={locale}&currency={curr
         }
     ],
     
-    facts: {
-      directFlightsCount: 0,
-        airlinesCount: 0,
-        airportsCount: 0
+    "facts": {
+        "directFlightsCount": 0,
+        "airlinesCount": 0,
+        "airportsCount": 0
     },
     
-    // ⚡ Airlines — RAW (iataCode), обогащение через _refs
-    airlines: [
-      { "iataCode": "SU" },
-      { "iataCode": "S7" }
+    "airlines": [
+        {
+            "iataCode": "SU",
+            "name": "Аэрофлот",
+            "slug": "aeroflot",
+            "direct": true
+        },
+        {
+            "iataCode": "S7",
+            "name": "S7 Airlines",
+            "slug": "s7-airlines",
+            "direct": false
+        }
     ],
     
-    // ⚡ DirectFlights — RAW (только IATA коды, названия в _refs)
-    ## Унифицированные архитектурные решения
-
-    ### Единый CMS endpoint и pipeline
-
-    **Endpoint:** `GET /api/v1/countries/[code]/page`
-
-    **Query параметры:**
-
-    - `origin` — IATA код города пользователя (опционально)
-    - `locale` — язык интерфейса (валидация по `payload.config.localization`)
-    - `currency` — валюта (валидация через `app/api/v1/currencies.ts`)
-
-    **Пример запроса:**
-
-    ```text
-    GET /api/v1/countries/RU/page?origin=MOW&locale=ru&currency=RUB
-    ```
-
-    Pipeline реализации:
-
-    1. `parseAndValidatePageRequest` (shared helper)
-    2. Static cache-aside через `getOrBuildStaticData`
-    3. Facts с Redis + MongoDB L2 fallback (`Countries.statistics`)
-    4. Flights (parallel по destinations) + `_refs`
-    5. Производные слои: `directFlightsToCountry`, `airports`
-    6. Calendar (parallel по destinations)
-    7. Единый ответ через `pageSuccessResponse`
-
-    ### Структура кеширования (фактическая реализация)
-
-    | Слой | Redis Key | TTL | Зависит от | MongoDB L2 |
-    |------|-----------|-----|------------|------------|
-    | Static | `country-page-static:{code}:{locale}` | 7д | locale | ❌ |
-    | Facts | `country-facts:{code}` | 30д | ❌ | ✅ `Countries.statistics` |
-    | Flights | `country-flights:{code}:{origin}:{locale}:{currency}` | 24ч | origin + locale + currency | ❌ |
-    | DirectFlights | `country-direct-flights:{code}:{locale}:{currency}` | 24ч | locale + currency | ❌ |
-    | Airports | `country-airports:{code}:{origin}:{locale}:{currency}` | 24ч | origin + locale + currency | ❌ |
-    | Calendar | `country-calendar:{code}:{origin}:{locale}:{currency}` | 24ч | origin + locale + currency | ❌ |
-
-    ### Унифицированный контракт ответа
-
-    Endpoint возвращает wrapper:
-
-    ```json
-    {
-      "success": true,
-      "data": {
-        "meta": {
-          "locale": "ru",
-          "currency": "RUB",
-          "cacheStatus": "static:HIT|facts:HIT|directFlights:MISS|airports:MISS|flights:HIT|calendar:HIT"
-        },
-        "pageData": {},
-        "pageGlobalData": {},
-        "facts": {
-          "directFlightsCount": 0,
-          "airlinesCount": 0,
-          "airportsCount": 0
-        },
-        "directFlightsToCountry": [],
-        "airports": [],
-        "flights": [],
-        "airlines": [],
-        "calendar": {
-          "data": [],
-          "stats": {
-            "minPrice": null,
-            "maxPrice": null,
-            "avgPrice": null,
-            "daysWithPrices": 0,
-            "groupBy": "departure_at"
-          }
-        },
-        "userGeo": {
-          "success": false,
-          "message": "не удалось определить ваше местопожение для сбора рейсов"
-        },
-        "_refs": {
-          "countries": {},
-          "cities": {},
-          "airports": {},
-          "airlines": {}
+    "directFlightsToCountry": [
+        {
+            "country": {
+                "iataCode": "RU",
+                "name": "Россия",
+                "slug": "russia"
+            },
+            "minPrice": 15000,
+            "currency": "RUB"
         }
-      }
+    ],
+    
+    "airports": [
+        {
+            "iataCode": "IST",
+            "name": "Стамбул Ататюрк",
+            "slug": "istanbul-ataturk",
+            "city": {
+                "iataCode": "IST",
+                "name": "Стамбул",
+                "slug": "istanbul"
+            },
+            "minPrice": 12000,
+            "currency": "RUB"
+        }
+    ],
+    
+    "aggregatedFlightsByDayOfWeek": [
+        {
+            "origin": {
+                "iataCode": "MOW",
+                "name": "Москва",
+                "slug": "moscow"
+            },
+            "destination": {
+                "iataCode": "IST",
+                "name": "Стамбул",
+                "slug": "istanbul"
+            },
+            "airline": {
+                "iataCode": "SU",
+                "name": "Аэрофлот",
+                "slug": "aeroflot"
+            },
+            "departTime": "10:30",
+            "arriveTime": "14:45",
+            "weekDays": [1, 3, 5, 7],
+            "minPrice": 12500,
+            "currency": "RUB"
+        }
+    ]
+}
+```
+
+## Унифицированные архитектурные решения
+
+### Единый CMS endpoint и pipeline
+
+**Endpoint:** `GET /api/v1/countries/[code]/page`
+
+**Query параметры:**
+
+- `origin` — IATA код города пользователя (опционально)
+- `locale` — язык интерфейса (валидация по `payload.config.localization`)
+- `currency` — валюта (валидация через `app/api/v1/currencies.ts`)
+
+**Пример запроса:**
+
+```text
+GET /api/v1/countries/RU/page?origin=MOW&locale=ru&currency=RUB
+```
+
+Pipeline реализации:
+
+1. `parseAndValidatePageRequest` (shared helper)
+2. Static cache-aside через `getOrBuildStaticData`
+3. Facts с Redis + MongoDB L2 fallback (`Countries.statistics`)
+4. Flights (parallel по destinations) с server-side enrichment через `enrichFlights()`
+5. Производные слои: `directFlightsToCountry`, `airports`, `airlines` с обогащением
+6. Aggregated Flights By Day Of Week (агрегация из Flights на сервере)
+7. Calendar (parallel по destinations)
+8. Единый ответ через `pageSuccessResponse`
+
+### Структура кеширования (фактическая реализация)
+
+| Слой | Redis Key | TTL | Зависит от | MongoDB L2 |
+|------|-----------|-----|------------|------------|
+| Static | `country-page-static:{code}:{locale}` | 7д | locale | ❌ |
+| Facts | `country-facts:{code}` | 30д | ❌ | ✅ `Countries.statistics` |
+| Flights | `country-flights:{code}:{origin}:{locale}:{currency}` | 48ч | origin + locale + currency | ❌ |
+| DirectFlights | `country-direct-flights:{code}:{locale}:{currency}` | 48ч | locale + currency | ❌ |
+| Airports | `country-airports:{code}:{origin}:{locale}:{currency}` | 48ч | origin + locale + currency | ❌ |
+| Airlines | `country-airlines:{code}:{origin}:{locale}:{currency}` | 48ч | origin + locale + currency | ❌ |
+| AggregatedFlights | `country-aggregated-flights:{code}:{origin}:{locale}:{currency}` | 48ч | origin + locale + currency | ❌ |
+| Calendar | `country-calendar:{code}:{origin}:{locale}:{currency}` | 48ч | origin + locale + currency | ❌ |
+
+```json
+{
+    "success": true,
+    "data": {
+    "meta": {
+        "locale": "ru",
+        "currency": "RUB",
+        "cacheStatus": "static:HIT|facts:HIT|flights:HIT|directFlights:MISS|airports:MISS|airlines:MISS|aggregatedFlights:HIT|calendar:HIT"
+    },
+    "pageData": {},
+    "pageGlobalData": {},
+    "facts": {
+        "directFlightsCount": 0,
+        "airlinesCount": 0,
+        "airportsCount": 0
+    },
+    "directFlightsToCountry": [],
+    "airports": [],
+    "flights": [],
+    "airlines": [],
+    "aggregatedFlightsByDayOfWeek": [],
+    "calendar": {
+        "data": [],
+        "stats": {
+        "minPrice": null,
+        "maxPrice": null,
+        "avgPrice": null,
+        "daysWithPrices": 0,
+        "groupBy": "departure_at"
+        }
+    },
+    "userGeo": {
+        "success": false,
+        "message": "не удалось определить ваше местопожение для сбора рейсов"
     }
-    ```
+    }
+}
+```
 
-    ### Важные поведенческие детали реализации
+### Важные поведенческие детали реализации
 
-    - `Flights` и `Calendar` запрашиваются параллельно по нескольким destination (аэропорты страны; для calendar — до 5, при пустом списке fallback на capital).
-    - `directFlightsToCountry` и `airports` строятся как производные от `flights` и кэшируются синхронно с ним (24ч).
-    - `_refs` формируется сервером и используется для client-side enrichment.
-    - Поле `airlines` присутствует в ответе, но в текущей реализации наполняется минимально и может оставаться пустым массивом.
+- `Flights` и `Calendar` запрашиваются параллельно по нескольким destination (аэропорты страны; для calendar — до 5, при пустом списке fallback на capital).
+  - `directFlightsToCountry`, `airports`, `airlines` и `aggregatedFlightsByDayOfWeek` строятся как производные от `flights` и кэшируются синхронно с ним (48ч).
+- Поле `airlines` формируется из уникальных авиакомпаний в массиве `flights` с указанием наличия прямых рейсов.
 
-    ### HTTP заголовки
+### HTTP заголовки
 
-    - `Cache-Control: public, s-maxage=<ttl>, stale-while-revalidate=<ttl*2>`
-    - `X-Cache-Status: static:HIT|facts:HIT|directFlights:MISS|airports:MISS|flights:HIT|calendar:HIT`
-    - `Vary: Accept-Language, X-User-Geo`
+- `Cache-Control: public, s-maxage=<ttl>, stale-while-revalidate=<ttl*2>`
+  - `X-Cache-Status: static:HIT|facts:HIT|flights:HIT|directFlights:MISS|airports:MISS|airlines:MISS|aggregatedFlights:HIT|calendar:HIT`
 
 **Решение:** При изменении контента в CMS генерировать новый cache key с включением версии/хеша контента, позволяя браузерам и CDN кешировать с `immutable` директивой.
 
@@ -279,31 +354,3 @@ GET /api/v1/countries/[code]/page?origin={origin}&locale={locale}&currency={curr
 - Снижение нагрузки на сеть (браузеры не делают revalidation запросы)
 
 **Эффект:** Static данные кешируются бесконечно долго, обновление происходит атомарно через смену версии.
-
----
-
-#### 4. **HTTP/2 Server Push для критических ресурсов**
-
-**Проблема:** После получения HTML страницы страны браузер последовательно запрашивает критические ресурсы (CSS, JS, шрифты), что добавляет 2-4 roundtrip'а к времени загрузки.
-
-**Решение:** Использовать HTTP/2 Server Push для pre-loading критических ресурсов параллельно с HTML ответом.
-
-**Критические ресурсы для push:**
-
-- `app.css` — стили для первого рендера
-- `entry.js` — бандл для гидратации SvelteKit
-- WOFF2 шрифты для основного текста (variable fonts)
-- Sprite с иконками (если используется)
-
-**Альтернативы:**
-
-- `<link rel="preload">` в `<head>` для браузерной приоритизации
-- `103 Early Hints` для ранней передачи заголовков (если CDN поддерживает)
-
-**Ограничения:**
-
-- Push актуален только для некешированных ресурсов (cold cache)
-- CDN должен поддерживать HTTP/2 Push или Early Hints
-- Необходим мониторинг для предотвращения over-pushing (waste bandwidth)
-
-**Эффект:** Сокращение времени до First Contentful Paint (FCP) на 200-500ms для холодного кеша.

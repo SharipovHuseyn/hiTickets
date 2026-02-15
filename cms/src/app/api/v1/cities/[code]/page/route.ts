@@ -9,6 +9,11 @@ import { errorResponse, HTTP_CACHE_TTL } from '../../../travelpayouts/utils';
 import { parseAndValidatePageRequest } from '../../../page-request';
 import { pageSuccessResponse } from '../../../page-response';
 import { buildCacheStatus } from '../../../cache-status';
+import { getCachedOrBuild } from '../../../page-cache-utils';
+import { getNext7DaysWindow, filterFlightsBy7DayWindow, normalizeDepartureMonth, getCurrentMonthString } from '../../../flight-date-utils';
+import { getFactsWithL2 } from '../../../page-facts-l2';
+import { extractUniqueAirlineCodes } from '../../../flight-aggregations';
+import { calculateCalendarStats } from '../../../page-calendar-fetch';
 import {
 	buildCityPageData,
 	findCityByCode,
@@ -18,7 +23,6 @@ import {
 import {
 	aggregateFacts,
 	aggregateSecondary,
-	extractAirlines,
 } from '../../utils';
 import { buildRefs } from '../../utils/build-refs';
 import type { CityFacts, SecondaryData } from '../../types';
@@ -116,121 +120,95 @@ export async function GET(request: NextRequest, context: CityPageContext) {
 		// ============================================
 		// 2. FACTS DATA (30d) - MongoDB L2 fallback
 		// ============================================
-		const factsCacheKey = `city-facts:${cityCode}`;
-		const factsCached = await cacheManager.get<CityFacts>({
-			key: factsCacheKey,
+		const factsResult = await getFactsWithL2<CityFacts>({
+			cacheManager,
+			payload,
+			cacheKey: `city-facts:${cityCode}`,
 			ttl: CACHE_TTL.FACTS,
+			collection: 'cities',
+			where: { iataCode: { equals: cityCode } },
+			getStatistics: (doc) => ({
+				directFlightsToCity: doc.statistics?.directFlightsToCity || 0,
+				citiesToCity: doc.statistics?.citiesToCity || 0,
+				airportsCount: doc.statistics?.airportsCount || 0,
+				lastUpdated: doc.statistics?.factsLastUpdated || new Date().toISOString(),
+			}),
+			isStatisticsFresh: (doc) => {
+				const lastUpdated = doc.statistics?.factsLastUpdated;
+				return Boolean(
+					lastUpdated &&
+						new Date(lastUpdated).getTime() > Date.now() - CACHE_TTL.FACTS * 1000,
+				);
+			},
+			fetchFromAPI: async () => {
+				const apiResult = await aviasalesProvider.getPricesForDates({
+					destination: cityCode,
+					unique: true,
+					direct: true,
+					limit: 200,
+					sorting: 'price',
+					market: 'ru',
+					currency: 'RUB',
+				});
+
+				if (!apiResult.success || !apiResult.data) {
+					return { success: false, error: apiResult.error };
+				}
+
+				return { success: true, flights: apiResult.data };
+			},
+			calculateFacts: (flights) => aggregateFacts(flights),
+			updateStatistics: async (doc, facts) => {
+				await payload.update({
+					collection: 'cities',
+					id: doc.id,
+					data: {
+						statistics: {
+							directFlightsToCity: facts.directFlightsToCity,
+							citiesToCity: facts.citiesToCity,
+							airportsCount: facts.airportsCount,
+							factsLastUpdated: facts.lastUpdated,
+						},
+					},
+				});
+			},
+			logLabel: 'city-page',
 		});
-		let facts: CityFacts | null = factsCached?.data || null;
 
-		let factsFlights: NormalizedFlight[] | null = null;
-
-		if (!facts) {
-			console.log('[city-page] Facts cache miss, checking MongoDB L2');
-
-			// Check MongoDB L2 (City.statistics)
-			const cityResult = await payload.find({
-				collection: 'cities',
-				where: { iataCode: { equals: cityCode } },
-				limit: 1,
-			});
-
-			const cityDoc = cityResult.docs[0];
-			const stats = cityDoc?.statistics;
-
-			const isFactsFresh =
-				stats?.factsLastUpdated &&
-				new Date(stats.factsLastUpdated).getTime() > Date.now() - CACHE_TTL.FACTS * 1000;
-
-			if (isFactsFresh && stats) {
-				console.log('[city-page] Restoring facts from MongoDB L2');
-				facts = {
-					directFlightsToCity: stats.directFlightsToCity || 0,
-					citiesToCity: stats.citiesToCity || 0,
-					airportsCount: stats.airportsCount || 0,
-					lastUpdated: stats.factsLastUpdated!,
-				};
-
-				// Restore to Redis
-				await cacheManager.set({ key: factsCacheKey, ttl: CACHE_TTL.FACTS }, facts);
-			} else {
-				console.log('[city-page] Facts stale/missing, will fetch from API');
-				// Will fetch with secondary data to optimize API calls
-			}
-		}
+		const facts = factsResult.data;
+		const factsFlights = factsResult.source === 'api' ? factsResult.apiFlights : null;
 
 		// ============================================
 		// 3. SECONDARY DATA (14d)
 		// ============================================
-		const secondaryCacheKey = `city-secondary:${cityCode}:${locale}:${currency}`;
-		const secondaryCached = await cacheManager.get<SecondaryData>({
-			key: secondaryCacheKey,
+		const secondaryLayer = await getCachedOrBuild(cacheManager, {
+			key: `city-secondary:${cityCode}:${locale}:${currency}`,
 			ttl: CACHE_TTL.SECONDARY,
-		});
-		let secondary: SecondaryData | null = secondaryCached?.data || null;
+			logLabel: 'city-page',
+			onMiss: async () => {
+				// Reuse factsFlights if available from API call
+				let flights = factsFlights;
 
-		// ============================================
-		// OPTIMIZATION: Fetch facts + secondary in ONE API call if both miss
-		// ============================================
-		if (!facts || !secondary) {
-			console.log('[city-page] Fetching facts/secondary from API (market=ru for facts)');
-
-			// Use market=ru, currency=RUB for universal facts
-			// This will be enriched with requested locale/currency for secondary
-			const apiResult = await aviasalesProvider.getPricesForDates({
-				destination: cityCode,
-				unique: true,
-				direct: true,
-				limit: 200,
-				sorting: 'price',
-				market: 'ru', // Universal for facts
-				currency: 'RUB', // Universal for facts
-			});
-
-			if (!apiResult.success || !apiResult.data) {
-				console.error('[city-page] API error:', apiResult.error);
-				return errorResponse('API_ERROR', apiResult.error?.message || 'API error', 500);
-			}
-
-			console.log(`[city-page] API returned ${apiResult.data.length} flights for ${cityCode}`);
-
-			// Save raw flights for later use
-			factsFlights = apiResult.data;
-
-			// Calculate facts if needed
-			if (!facts) {
-				facts = aggregateFacts(factsFlights);
-
-				console.log(`[city-page] Aggregated facts: directFlights=${facts.directFlightsToCity}, cities=${facts.citiesToCity}, airports=${facts.airportsCount}`);
-
-				// Update MongoDB L2
-				const cityResult = await payload.find({
-					collection: 'cities',
-					where: { iataCode: { equals: cityCode } },
-					limit: 1,
-				});
-
-				if (cityResult.docs.length > 0) {
-					await payload.update({
-						collection: 'cities',
-						id: cityResult.docs[0].id,
-						data: {
-							statistics: {
-								directFlightsToCity: facts.directFlightsToCity,
-								citiesToCity: facts.citiesToCity,
-								airportsCount: facts.airportsCount,
-								factsLastUpdated: facts.lastUpdated,
-							},
-						},
+				// If facts came from cache/mongo, we need to fetch flights for secondary
+				if (!flights) {
+					const apiResult = await aviasalesProvider.getPricesForDates({
+						destination: cityCode,
+						unique: true,
+						direct: true,
+						limit: 200,
+						sorting: 'price',
+						market: 'ru',
+						currency: 'RUB',
 					});
+
+					if (!apiResult.success || !apiResult.data) {
+						console.error('[city-page] Secondary API error:', apiResult.error);
+						return { directFlightsToCity: [], airports: [] };
+					}
+
+					flights = apiResult.data;
 				}
 
-				// Cache facts in Redis
-				await cacheManager.set({ key: factsCacheKey, ttl: CACHE_TTL.FACTS }, facts);
-			}
-
-			// Calculate secondary if needed
-			if (!secondary) {
 				// Fetch city airports for aggregateSecondary
 				const airportsResult = await payload.find({
 					collection: 'airports',
@@ -240,174 +218,102 @@ export async function GET(request: NextRequest, context: CityPageContext) {
 				});
 
 				// Pass raw flights (NormalizedFlight[]) to aggregateSecondary
-				secondary = aggregateSecondary(factsFlights, airportsResult.docs);
+				const secondaryData = aggregateSecondary(flights, airportsResult.docs);
+				return secondaryData;
+			},
+		});
 
-				console.log(`[city-page] Aggregated secondary: ${secondary.directFlightsToCity.length} cities, ${secondary.airports.length} airports`);
-
-				// Cache secondary in Redis
-				await cacheManager.set({ key: secondaryCacheKey, ttl: CACHE_TTL.SECONDARY }, secondary);
-			}
-		}
+		const secondary = secondaryLayer.data;
 
 		// ============================================
 		// 4. FLIGHTS DATA (24h, if origin provided)
 		// ============================================
-		let flightsData: any = null;
-		let airlines: any = null;
+		const flightsLayer = await getCachedOrBuild(cacheManager, {
+			key: `city-flights:${cityCode}:${origin || 'none'}:${locale}:${currency}`,
+			ttl: CACHE_TTL.FLIGHTS,
+			logLabel: 'city-page',
+			onMiss: async () => {
+				if (!origin || isSameRoute) {
+					return { flights: [], airlines: [] };
+				}
 
-		if (origin) {
-			if (isSameRoute) {
-				flightsData = [];
-				airlines = [];
-				console.log(
-					`[city-page] Skipping flights API: origin (${origin}) equals destination (${cityCode})`,
-				);
-			} else {
-				const flightsCacheKey = `city-flights:${cityCode}:${origin}:${locale}:${currency}`;
-				const flightsCached = await cacheManager.get<{
-					flights: any;
-					airlines: any;
-				}>({
-					key: flightsCacheKey,
-					ttl: CACHE_TTL.FLIGHTS,
+				const departureMonth = getCurrentMonthString();
+
+				const flightsResult = await aviasalesProvider.getPricesForDates({
+					origin,
+					destination: cityCode,
+					departure_at: departureMonth,
+					one_way: true,
+					direct: false,
+					limit: 200,
+					sorting: 'price',
+					unique: false,
+					market: locale,
+					currency,
 				});
-				let cachedFlights = flightsCached?.data || null;
 
-				if (!cachedFlights) {
-					console.log('[city-page] Fetching flights from API');
-
-					const today = new Date();
-					const sevenDaysLater = new Date(today);
-					sevenDaysLater.setDate(today.getDate() + 7);
-
-					const departureMonth = today.toISOString().substring(0, 7);
-
-					const flightsResult = await aviasalesProvider.getPricesForDates({
-						origin,
-						destination: cityCode,
-						departure_at: departureMonth,
-						one_way: true,
-						direct: false,
-						limit: 200,
-						sorting: 'price',
-						unique: false,
-						market: locale,
-						currency,
-					});
-
-					if (!flightsResult.success || !flightsResult.data) {
-						console.warn('[city-page] Flights API error:', flightsResult.error);
-					} else {
-						console.log(
-							`[city-page] Flights API returned ${flightsResult.data.length} flights from ${origin} to ${cityCode}`,
-						);
-
-						const todayStr = today.toISOString().split('T')[0];
-						const sevenDaysLaterStr = sevenDaysLater.toISOString().split('T')[0];
-
-						const filteredFlights = flightsResult.data.filter((flight) => {
-							return flight.departDate >= todayStr && flight.departDate <= sevenDaysLaterStr;
-						});
-
-						console.log(
-							`[city-page] Filtered to ${filteredFlights.length} flights within next 7 days (${todayStr} to ${sevenDaysLaterStr})`,
-						);
-
-						const extractedAirlines = extractAirlines(filteredFlights);
-						console.log(`[city-page] Extracted ${extractedAirlines.length} unique airlines`);
-
-						const newCachedFlights = {
-							flights: filteredFlights,
-							airlines: extractedAirlines,
-						};
-
-						await cacheManager.set({ key: flightsCacheKey, ttl: CACHE_TTL.FLIGHTS }, newCachedFlights);
-						cachedFlights = newCachedFlights;
-					}
+				if (!flightsResult.success || !flightsResult.data) {
+					console.warn('[city-page] Flights API error:', flightsResult.error);
+					return { flights: [], airlines: [] };
 				}
 
-				if (cachedFlights) {
-					flightsData = cachedFlights.flights;
-					airlines = cachedFlights.airlines;
-				}
-			}
-		}
+				const filteredFlights = filterFlightsBy7DayWindow(flightsResult.data);
+				const airlineCodes = extractUniqueAirlineCodes(filteredFlights);
 
-		let calendar: any = null;
+				return {
+					flights: filteredFlights,
+					airlines: airlineCodes,
+				};
+			},
+		});
 
-		if (origin) {
-			if (isSameRoute) {
-				console.log(
-					`[city-page] Skipping calendar API: origin (${origin}) equals destination (${cityCode})`,
-				);
-			} else {
-				const calendarCacheKey = `city-calendar:${cityCode}:${origin}:${locale}:${currency}:${calendarDirect}:${minTripDuration || 'none'}:${maxTripDuration || 'none'}`;
-				const calendarCached = await cacheManager.get<any>({
-					key: calendarCacheKey,
-					ttl: CACHE_TTL.CALENDAR,
-				});
-				let cachedCalendar = calendarCached?.data || null;
+		const flightsData = flightsLayer.data.flights;
+		const airlines = flightsLayer.data.airlines;
 
-				if (!cachedCalendar) {
-					console.log('[city-page] Fetching calendar from API');
-
-					let departureAt = searchParams.get('departure_at') || searchParams.get('month');
-
-					if (!departureAt) {
-						const today = new Date();
-						departureAt = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`;
-					} else if (departureAt.length > 7) {
-						departureAt = departureAt.substring(0, 7);
-					}
-
-					const calendarParams = {
-						origin,
-						destination: cityCode,
-						departure_at: departureAt,
-						group_by: 'departure_at' as const,
-						min_trip_duration: minTripDuration,
-						max_trip_duration: maxTripDuration,
-						currency,
-						market: locale,
-						direct: calendarDirect,
-					};
-
-					console.log(`[city-page] Calendar request: ${origin} → ${cityCode}`);
-					console.log(`[city-page] Calendar params:`, JSON.stringify(calendarParams, null, 2));
-
-					const calendarResult = await aviasalesProvider.getGroupedPrices(calendarParams);
-
-					if (!calendarResult.success || !calendarResult.data) {
-						console.warn('[city-page] Calendar API error:', calendarResult.error);
-					} else {
-						const prices = calendarResult.data;
-
-						const stats = {
-							minPrice: prices.length > 0 ? Math.min(...prices.map((p) => p.price)) : null,
-							maxPrice: prices.length > 0 ? Math.max(...prices.map((p) => p.price)) : null,
-							avgPrice:
-								prices.length > 0
-									? Math.round(prices.reduce((sum, p) => sum + p.price, 0) / prices.length)
-									: null,
-							daysWithPrices: prices.length,
-							groupBy: 'departure_at',
-						};
-
-						cachedCalendar = {
-							data: prices,
-							stats,
-						};
-
-						await cacheManager.set(
-							{ key: calendarCacheKey, ttl: CACHE_TTL.CALENDAR },
-							cachedCalendar,
-						);
-					}
+		// ============================================
+		// 5. CALENDAR DATA (24h, if origin provided)
+		// ============================================
+		const calendarLayer = await getCachedOrBuild(cacheManager, {
+			key: `city-calendar:${cityCode}:${origin || 'none'}:${locale}:${currency}:${calendarDirect}:${minTripDuration || 'none'}:${maxTripDuration || 'none'}`,
+			ttl: CACHE_TTL.CALENDAR,
+			logLabel: 'city-page',
+			onMiss: async () => {
+				if (!origin || isSameRoute) {
+					return null;
 				}
 
-				calendar = cachedCalendar;
-			}
-		}
+				const departureAt = normalizeDepartureMonth(searchParams);
+
+				const calendarParams = {
+					origin,
+					destination: cityCode,
+					departure_at: departureAt,
+					group_by: 'departure_at' as const,
+					min_trip_duration: minTripDuration,
+					max_trip_duration: maxTripDuration,
+					currency,
+					market: locale,
+					direct: calendarDirect,
+				};
+
+				const calendarResult = await aviasalesProvider.getGroupedPrices(calendarParams);
+
+				if (!calendarResult.success || !calendarResult.data) {
+					console.warn('[city-page] Calendar API error:', calendarResult.error);
+					return null;
+				}
+
+				const prices = calendarResult.data;
+				const stats = calculateCalendarStats(prices);
+
+				return {
+					data: prices,
+					stats,
+				};
+			},
+		});
+
+		const calendar = calendarLayer.data;
 
 	// ============================================
 	// BUILD REFS FOR CLIENT-SIDE ENRICHMENT
@@ -434,10 +340,10 @@ export async function GET(request: NextRequest, context: CityPageContext) {
 	// ============================================
 	const cacheStatus = buildCacheStatus([
 		{ key: 'static', value: 'hit' },
-		{ key: 'facts', value: facts ? 'hit' : 'miss' },
-		{ key: 'secondary', value: secondary ? 'hit' : 'miss' },
-		{ key: 'flights', value: origin && flightsData ? 'hit' : origin ? 'miss' : 'n/a' },
-		{ key: 'calendar', value: origin && calendar ? 'hit' : origin ? 'miss' : 'n/a' },
+		{ key: 'facts', value: factsResult.source === 'redis' ? 'hit' : 'miss' },
+		{ key: 'secondary', value: secondaryLayer.hit ? 'hit' : 'miss' },
+		{ key: 'flights', value: origin ? (flightsLayer.hit ? 'hit' : 'miss') : 'n/a' },
+		{ key: 'calendar', value: origin ? (calendarLayer.hit ? 'hit' : 'miss') : 'n/a' },
 	]);
 
 	const response = {

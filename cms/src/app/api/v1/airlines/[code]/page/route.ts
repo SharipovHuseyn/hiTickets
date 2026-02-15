@@ -9,6 +9,8 @@ import { errorResponse, HTTP_CACHE_TTL } from '../../../travelpayouts/utils';
 import { parseAndValidatePageRequest } from '../../../page-request';
 import { pageSuccessResponse } from '../../../page-response';
 import { buildCacheStatus } from '../../../cache-status';
+import { getCachedOrBuild } from '../../../page-cache-utils';
+import { getCurrentMonthString } from '../../../flight-date-utils';
 import {
 	buildAirlinePageData,
 	findAirlineByCode,
@@ -104,171 +106,100 @@ export async function GET(request: NextRequest, context: AirlinePageContext) {
 		// ============================================
 		// 2. FLIGHTS DATA (48h) - Filtered by airline + Enriched
 		// ============================================
-		const flightsCacheKey = `airline-flights:${airlineCode}:${origin}:${locale}:${currency}`;
-		const flightsCached = await cacheManager.get<EnrichedFlight[]>({
-			key: flightsCacheKey,
+		const flightsLayer = await getCachedOrBuild(cacheManager, {
+			key: `airline-flights:${airlineCode}:${origin}:${locale}:${currency}`,
 			ttl: CACHE_TTL.FLIGHTS,
-		});
-		let enrichedFlights: EnrichedFlight[] | null = flightsCached?.data || null;
-		let rawFlights: NormalizedFlight[] = []; // For aggregation
+			logLabel: 'airline-page',
+			onMiss: async () => {
+				const departureMonth = getCurrentMonthString();
 
-		if (!enrichedFlights) {
-			console.log('[airline-page] Fetching flights from API');
+				// Fetch all flights from origin
+				const flightsResult = await aviasalesProvider.getPricesForDates({
+					origin,
+					departure_at: departureMonth,
+					one_way: true,
+					direct: false,
+					limit: 200,
+					sorting: 'price',
+					unique: false,
+					market: locale,
+					currency: currency,
+				});
 
-			// Get current month for departure_at
-			const today = new Date();
-			const departureMonth = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`;
-
-			// Fetch all flights from origin
-			const flightsResult = await aviasalesProvider.getPricesForDates({
-				origin,
-				departure_at: departureMonth,
-				one_way: true,
-				direct: false,
-				limit: 200,
-				sorting: 'price',
-				unique: false,
-				market: locale,
-				currency: currency,
-			});
-
-			if (!flightsResult.success || !flightsResult.data) {
-				console.warn('[airline-page] Flights API error:', flightsResult.error);
-				enrichedFlights = [];
-				rawFlights = [];
-			} else {
-				console.log(`[airline-page] API returned ${flightsResult.data.length} flights from ${origin}`);
+				if (!flightsResult.success || !flightsResult.data) {
+					console.warn('[airline-page] Flights API error:', flightsResult.error);
+					return [];
+				}
 
 				// Filter by airline
 				const filteredFlights = flightsResult.data.filter(
 					(flight) => flight.airline === airlineCode,
 				);
 
-				console.log(`[airline-page] Filtered to ${filteredFlights.length} flights for airline ${airlineCode}`);
-
-				// Keep raw flights for aggregation
-				rawFlights = filteredFlights;
-
 				// Enrich flights with city/airport/airline names from CMS
-				enrichedFlights = await enrichFlights(payload, filteredFlights, locale);
+				const enrichedFlights = await enrichFlights(payload, filteredFlights, locale);
+				return enrichedFlights;
+			},
+		});
 
-				console.log(`[airline-page] Enriched ${enrichedFlights.length} flights`);
-
-				// Cache enriched flights
-				await cacheManager.set({ key: flightsCacheKey, ttl: CACHE_TTL.FLIGHTS }, enrichedFlights);
-			}
-		} else {
-			// If enriched flights are cached, we need raw flights for aggregation
-			// Extract raw data from enriched flights
-			rawFlights = enrichedFlights.map(flight => ({
-				...flight,
-				origin: flight.origin.iataCode,
-				destination: flight.destination.iataCode,
-				originAirport: flight.originAirport?.iataCode,
-				destinationAirport: flight.destinationAirport?.iataCode,
-				airline: flight.airline?.iataCode,
-			}));
-		}
+		const enrichedFlights = flightsLayer.data;
+		
+		// Convert enriched flights to raw format for aggregation
+		const rawFlights: NormalizedFlight[] = enrichedFlights.map(flight => ({
+			...flight,
+			origin: flight.origin.iataCode,
+			destination: flight.destination.iataCode,
+			originAirport: flight.originAirport?.iataCode,
+			destinationAirport: flight.destinationAirport?.iataCode,
+			airline: flight.airline?.iataCode,
+		}));
 
 		const hasFlights = enrichedFlights && enrichedFlights.length > 0;
 
 		// 3. POPULAR ROUTES (48h) - Depends on Flights
 		// ============================================
-		let popularRoutes: any[] = [];
-
-		if (hasFlights) {
-			const routesCacheKey = `airline-routes:${airlineCode}:${origin}:${locale}:${currency}`;
-			const routesCached = await cacheManager.get<any[]>({
-				key: routesCacheKey,
-				ttl: CACHE_TTL.ROUTES,
-			});
-			const cachedRoutes = routesCached?.data || null;
-
-			if (!cachedRoutes) {
-				console.log('[airline-page] Aggregating popular routes');
+		const popularRoutesLayer = await getCachedOrBuild(cacheManager, {
+			key: `airline-routes:${airlineCode}:${origin}:${locale}:${currency}`,
+			ttl: CACHE_TTL.ROUTES,
+			logLabel: 'airline-page',
+			onMiss: async () => {
+				if (!hasFlights) {
+					return [];
+				}
 				// Use rawFlights for aggregation (expects NormalizedFlight format)
-				popularRoutes = await aggregatePopularRoutes(payload, rawFlights, locale);
-
-				console.log(`[airline-page] Aggregated ${popularRoutes.length} popular routes`);
-
-				// Cache
-				await cacheManager.set({ key: routesCacheKey, ttl: CACHE_TTL.ROUTES }, popularRoutes);
-			} else {
-				popularRoutes = cachedRoutes;
-			}
-		}
+				const routes = await aggregatePopularRoutes(payload, rawFlights, locale);
+				return routes;
+			},
+		});
+		const popularRoutes = popularRoutesLayer.data;
 
 		// ============================================
 		// 4. DESTINATIONS (48h) - Cities/Countries/Airports
 		// ============================================
-		let cities: CityWithPrice[] = [];
-		let countries: CountryWithPrice[] = [];
-		let airports: AirportWithPrice[] = [];
-
-		if (hasFlights) {
-			const citiesCacheKey = `airline-cities:${airlineCode}:${origin}:${locale}:${currency}`;
-			const countriesCacheKey = `airline-countries:${airlineCode}:${origin}:${locale}:${currency}`;
-			const airportsCacheKey = `airline-airports:${airlineCode}:${origin}:${locale}:${currency}`;
-
-			const citiesCached = await cacheManager.get<CityWithPrice[]>({
-				key: citiesCacheKey,
-				ttl: CACHE_TTL.CITIES,
-			});
-			const countriesCached = await cacheManager.get<CountryWithPrice[]>({
-				key: countriesCacheKey,
-				ttl: CACHE_TTL.COUNTRIES,
-			});
-			const airportsCached = await cacheManager.get<AirportWithPrice[]>({
-				key: airportsCacheKey,
-				ttl: CACHE_TTL.AIRPORTS,
-			});
-
-			let cachedCities = citiesCached?.data || null;
-			let cachedCountries = countriesCached?.data || null;
-			let cachedAirports = airportsCached?.data || null;
-
-			// If any missing, aggregate all at once
-			if (!cachedCities || !cachedCountries || !cachedAirports) {
-				console.log('[airline-page] Aggregating destinations');
+		const destinationsLayer = await getCachedOrBuild(cacheManager, {
+			key: `airline-destinations:${airlineCode}:${origin}:${locale}:${currency}`,
+			ttl: CACHE_TTL.CITIES, // Same TTL as before
+			logLabel: 'airline-page',
+			onMiss: async () => {
+				if (!hasFlights) {
+					return { cities: [], countries: [], airports: [] };
+				}
 				// Use rawFlights for aggregation (expects NormalizedFlight format)
 				const destinations = await aggregateDestinations(payload, rawFlights, locale);
+				return destinations;
+			},
+		});
 
-				cities = cachedCities || destinations.cities;
-				countries = cachedCountries || destinations.countries;
-				airports = cachedAirports || destinations.airports;
-
-				console.log(
-					`[airline-page] Aggregated ${cities.length} cities, ${countries.length} countries, ${airports.length} airports`,
-				);
-
-				// Cache all (only if not already cached)
-				if (!citiesCached?.data) {
-					await cacheManager.set({ key: citiesCacheKey, ttl: CACHE_TTL.CITIES }, cities);
-				}
-				if (!countriesCached?.data) {
-					await cacheManager.set({ key: countriesCacheKey, ttl: CACHE_TTL.COUNTRIES }, countries);
-				}
-				if (!airportsCached?.data) {
-					await cacheManager.set({ key: airportsCacheKey, ttl: CACHE_TTL.AIRPORTS }, airports);
-				}
-			} else {
-				// All data is cached
-				cities = cachedCities;
-				countries = cachedCountries;
-				airports = cachedAirports;
-			}
-		}
+		const { cities, countries, airports } = destinationsLayer.data;
 
 		// ============================================
 		// RESPONSE
 		// ============================================
 		const cacheStatus = buildCacheStatus([
 			{ key: 'static', value: 'hit' },
-			{ key: 'flights', value: enrichedFlights ? 'hit' : 'miss' },
-			{ key: 'routes', value: popularRoutes.length > 0 ? 'hit' : 'miss' },
-			{ key: 'cities', value: cities.length > 0 ? 'hit' : 'miss' },
-			{ key: 'countries', value: countries.length > 0 ? 'hit' : 'miss' },
-			{ key: 'airports', value: airports.length > 0 ? 'hit' : 'miss' },
+			{ key: 'flights', value: flightsLayer.hit ? 'hit' : 'miss' },
+			{ key: 'routes', value: popularRoutesLayer.hit ? 'hit' : 'miss' },
+			{ key: 'destinations', value: destinationsLayer.hit ? 'hit' : 'miss' },
 		]);
 
 		const response = {

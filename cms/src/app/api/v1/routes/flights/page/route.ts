@@ -10,6 +10,8 @@ import { errorResponse, HTTP_CACHE_TTL } from '../../../travelpayouts/utils';
 import { parseAndValidatePageRequest } from '../../../page-request';
 import { pageSuccessResponse } from '../../../page-response';
 import { buildCacheStatus } from '../../../cache-status';
+import { getCachedOrBuild } from '../../../page-cache-utils';
+import { getCurrentMonthString, filterFlightsByMonth } from '../../../flight-date-utils';
 import type { NormalizedCalendarPrice } from '@/integrations/travelpayouts/providers/aviasales/types';
 import type { EnrichedFlight } from '@/integrations/travelpayouts/enrichment';
 
@@ -63,39 +65,6 @@ interface RouteFacts {
 	avgPrice?: number;
 	earliestDeparture?: string;
 	latestDeparture?: string;
-}
-
-interface CacheLayerResult<T> {
-	data: T;
-	hit: boolean;
-}
-
-interface CacheAsideOptions<T> {
-	key: string;
-	ttl: number;
-	onMiss: () => Promise<T>;
-}
-
-async function getCachedOrBuild<T>(options: CacheAsideOptions<T>): Promise<CacheLayerResult<T>> {
-	const cached = await cacheManager.get<T>({
-		key: options.key,
-		ttl: options.ttl,
-	});
-
-	if (cached?.data) {
-		return {
-			data: cached.data,
-			hit: true,
-		};
-	}
-
-	const data = await options.onMiss();
-	await cacheManager.set({ key: options.key, ttl: options.ttl }, data);
-
-	return {
-		data,
-		hit: false,
-	};
 }
 
 function calculateFacts(flights: EnrichedFlight[]): RouteFacts {
@@ -183,17 +152,16 @@ export async function GET(request: NextRequest) {
 		);
 
 		// Get current month for departure_at
-		const today = new Date();
-		const departureMonth = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`;
+		const departureMonth = getCurrentMonthString();
 
 		// ============================================
 		// 1. CALENDAR DATA (48h)
 		// ============================================
-		const calendarLayer = await getCachedOrBuild<NormalizedCalendarPrice[]>({
+		const calendarLayer = await getCachedOrBuild(cacheManager, {
 			key: `route-calendar:${origin}:${destination}:${locale}:${currency}`,
 			ttl: CACHE_TTL.CALENDAR,
+			logLabel: 'route-page',
 			onMiss: async () => {
-				console.log('[route-page] Fetching calendar from API');
 
 				const calendarResult = await aviasalesProvider.getGroupedPrices({
 					origin,
@@ -217,11 +185,11 @@ export async function GET(request: NextRequest) {
 		// ============================================
 		// 2. FLIGHTS DATA (48h) - With enrichment
 		// ============================================
-		const flightsLayer = await getCachedOrBuild<EnrichedFlight[]>({
+		const flightsLayer = await getCachedOrBuild(cacheManager, {
 			key: `route-flights:${origin}:${destination}:${locale}:${currency}`,
 			ttl: CACHE_TTL.FLIGHTS,
+			logLabel: 'route-page',
 			onMiss: async () => {
-				console.log('[route-page] Fetching flights from API');
 
 				const flightsResult = await aviasalesProvider.getPricesForDates({
 					origin,
@@ -241,13 +209,7 @@ export async function GET(request: NextRequest) {
 					return [];
 				}
 
-				console.log(`[route-page] API returned ${flightsResult.data.length} flights`);
-
-				const filteredFlights = flightsResult.data.filter((flight) => {
-					return flight.departDate?.startsWith(departureMonth);
-				});
-
-				console.log(`[route-page] Filtered to ${filteredFlights.length} flights for month ${departureMonth}`);
+				const filteredFlights = filterFlightsByMonth(flightsResult.data, departureMonth);
 
 				if (filteredFlights.length === 0) {
 					return [];
@@ -397,11 +359,11 @@ export async function GET(request: NextRequest) {
 		// ============================================
 		// 6. POPULAR ROUTES FROM ORIGIN (48h)
 		// ============================================
-		const popularRoutesLayer = await getCachedOrBuild<RoutePopularDestination[]>({
+		const popularRoutesLayer = await getCachedOrBuild(cacheManager, {
 			key: `route-popular-routes:${origin}:${locale}:${currency}`,
 			ttl: CACHE_TTL.POPULAR_ROUTES,
+			logLabel: 'route-page',
 			onMiss: async () => {
-				console.log('[route-page] Fetching popular routes from API');
 
 				const popularRoutesResult = await aviasalesProvider.getPopularDirectionsTo({
 					destination: origin,

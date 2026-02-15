@@ -18,7 +18,7 @@ GET /api/v1/cities/[code]/page?origin={origin}&locale={locale}&currency={currenc
 
 ### Flights
 
-- массив рейсов из гео пользователя в этот город на ближайшие 7 дней (origin=user-geo, destination=city.isocode) формируется из запроса prices_for_dates по аналогии https://api.travelpayouts.com/aviasales/v3/prices_for_dates?origin=MOW&destination=IST&departure_at=2026-02&unique=false&sorting=price&direct=false&cy=usd&limit=30&page=1&one_way=true
+- массив рейсов из гео пользователя в этот город на ближайшие 7 дней (origin=user-geo, destination=city.isocode) формируется из запроса prices_for_dates по аналогии <https://api.travelpayouts.com/aviasales/v3/prices_for_dates?origin=MOW&destination=IST&departure_at=2026-02&unique=false&sorting=price&direct=false&cy=usd&limit=30&page=1&one_way=true>
   - запрашивается весь месяц (`departure_at: "YYYY-MM"`) для эффективности
   - билеты **в один конец** (`one_way: true`), без указания обратного рейса
   - количество рейсов для запроса: limit = 60
@@ -33,9 +33,15 @@ GET /api/v1/cities/[code]/page?origin={origin}&locale={locale}&currency={currenc
 
 ### Aggregated Flights By Day Of Week
 
-- массив рейсов агрегированный по дням недели (пт,вт, ср, чт, пт, сб, вс) для отображения в виде списка уникальных рейсов с пометкой дня недели в которые он летает
-  - агрегация происходит на клиенсткой стороне
-  - сервер не участвует и ничего не возвращает размещено здесь для полноты документации!
+- массив рейсов агрегированный по дням недели (пн, вт, ср, чт, пт, сб, вс) для отображения в виде списка уникальных рейсов с пометкой дня недели в которые он летает
+  - агрегация происходит на клиентской стороне
+  - сервер не участвует и ничего не возвращает, размещено здесь для полноты документации!
+  - формат возвращаемых данных (после агрегации на клиенте):
+    - `origin` — обогащенный объект города отправления: `{ iataCode, name, slug }`
+    - `destination` — обогащенный объект города назначения: `{ iataCode, name, slug }`
+    - `airline` — обогащенный объект авиакомпании: `{ iataCode, name, slug }`
+    - `days` — массив номеров дней недели (1 = пн, 2 = вт, ..., 7 = вс)
+    - `minPrice` — минимальная цена среди всех рейсов этого маршрута
 
 ### Facts
 
@@ -48,9 +54,10 @@ GET /api/v1/cities/[code]/page?origin={origin}&locale={locale}&currency={currenc
 
 ### Direct Flights To City
 
-- массив прямых рейсов В город из других городов, формируется из grouped_prices (origin=none!, desination=City.isocode) пример запроса https://api.travelpayouts.com/aviasales/v3/grouped_prices?destination=IST&currency=rub&departure_at=2026-02&group_by=departure_at&market=ru
+- массив прямых рейсов В город из других городов, формируется из grouped_prices (origin=none!, desination=City.isocode) пример запроса <https://api.travelpayouts.com/aviasales/v3/grouped_prices?destination=IST&currency=rub&departure_at=2026-02&group_by=departure_at&market=ru>
   - кешируются на 48 часов
-  - формат возвращаемых данных должен содержать IATA код города, название и минимальную стоимость билета в город
+  - данные **обогащаются на сервере** перед возвратом
+  - формат возвращаемых данных содержит `iataCode`, `name`, `slug` и `minPrice`
 
 ### Airlines
 
@@ -58,19 +65,29 @@ GET /api/v1/cities/[code]/page?origin={origin}&locale={locale}&currency={currenc
   - первично список формируется на базе массива рейсов Flights
   - список кешируется на тоже время, что и рейсы Flights
   - важно учесть, что гео пользователя меняется и кешировать надо для каждого гео пользователя отдельно, то есть при запросе данных для города, если гео пользователя не совпадает с гео для которого они кешированы, то данные формируются на базе массива рейсов Flights для нового гео пользователя
-  - формат возвращаемых данных содержит `iataCode` и `name`
+  - данные **обогащаются на сервере** перед возвратом
+  - формат возвращаемых данных содержит `iataCode`, `name` и `slug`
 
 ### Airports
 
 - массив аэропортов города с указанием iatacode аэропорта и минимальной стоимости билета в него
   - массив рейсов для каждого аэропорта фильтруется из массива рейсов Flights
   - массив аэропортов и стоимости билетов к ним кешируется на 48 часов
-  - если аэропорт есть, но рейсов нет, возвращется iatacode аэропорта и null стоимость билета  - формат возвращаемых данных содержит `iataCode`, `name` и цену
+  - если аэропорт есть, но рейсов нет, возвращется iatacode аэропорта и null стоимость билета
+  - данные **обогащаются на сервере** перед возвратом
+  - формат возвращаемых данных содержит `iataCode`, `name`, `slug` и `minPrice`
+
 ### Enrichment данных
 
-- обогащение выполняется на сервере перед возвратом ответа
-- клиент получает готовые данные для рендера (без обязательного пост-обогащения)
+- **все данные обогащаются на сервере** перед возвратом ответа
+- клиент получает готовые данные для рендера с полными объектами (не только IATA коды)
+- обогащению подлежат:
+  - города (origin, destination) → `iataCode`, `name`, `slug`
+  - аэропорты (originAirport, destinationAirport) → `iataCode`, `name`, `slug`
+  - авиакомпании (airline) → `iataCode`, `name`, `slug`
+  - страны → `isoCode`, `name`, `slug`
 - оптимизация на сервере: bulk-запросы в CMS (`WHERE IN`) для минимизации количества обращений к БД
+- enrichment применяется ко всем слоям данных: flights, directFlightsToCity, airports, airlines, calendar
 
 ### Гео пользователя для сбора рейсов
 
@@ -83,49 +100,72 @@ GET /api/v1/cities/[code]/page?origin={origin}&locale={locale}&currency={currenc
 Единый endpoint возвращает полную структуру данных для отображения страницы города:
 
 ### Мета-информация
+
+- `meta.city.iataCode` — IATA код города из параметра запроса [code]
+- `meta.origin` — IATA код города пользователя из query параметра (может отсутствовать)
 - `meta.locale` — язык ответа (ru/en/az)
 - `meta.currency` — валюта цен (RUB/USD/EUR/AZN)
 - `meta.cacheStatus` — статус кеширования каждого слоя
+- `meta.userGeo.success` — успешность определения/использования геолокации пользователя
+- `meta.userGeo.iataCode` — IATA код города, использованный для персонализированных данных
+- `meta.userGeo.message` — статус определения гео: "geo detected" если success: true, "geo couldn't be detected, using system default value" если success: false
 
 ### Статические данные (TTL: 7 дней)
+
 - `pageData` — данные города из коллекции Cities (включая статистику)
 - `pageGlobalData` — глобальные данные из CitiesFlightsPage
 
 ### Факты (TTL: 30 дней)
+
 - `facts.directFlightsToCity` — количество прямых рейсов В город
 - `facts.citiesToCity` — количество городов с прямыми рейсами В город
 - `facts.airportsCount` — количество аэропортов в городе
 
 ### Вторичные данные (TTL: 14 дней)
-- `directFlightsToCity[]` — города с прямыми рейсами В город (IATA код, минимальная цена)
-- `airports[]` — аэропорты города (IATA код, минимальная цена или null)
+
+- `directFlightsToCity[]` — города с прямыми рейсами В город (обогащенные объекты: `iataCode`, `name`, `slug`, `minPrice`)
+- `airports[]` — аэропорты города (обогащенные объекты: `iataCode`, `name`, `slug`, `minPrice` или null)
 
 ### Обогащенные данные (server-side enrichment)
-- названия городов/аэропортов/авиакомпаний возвращаются внутри соответствующих массивов
+
+- **все сущности возвращаются как полные объекты**, а не простые IATA коды
+- города содержат: `iataCode`, `name`, `slug`
+- аэропорты содержат: `iataCode`, `name`, `slug`
+- авиакомпании содержат: `iataCode`, `name`, `slug`
+- страны содержат: `isoCode`, `name`, `slug`
 
 ### Персонализированные данные (TTL: 24 часа)
-- `flights[]` — сырой массив EnrichedFlight[] (рейсы ИЗ гео пользователя в город на 7 дней)
+
+- `flights[]` — обогащенный массив EnrichedFlight[] (рейсы ИЗ гео пользователя в город на 7 дней)
+  - Обогащение на сервере: города, аэропорты, авиакомпании возвращаются как объекты с `iataCode`, `name`, `slug`
   - Классификация на клиенте: upcoming/cheapest/direct
 - `aggregatedFlightsByDayOfWeek[]` — уникальные рейсы с указанием дней недели
-  - Агрегация на клиенте из массива flights
-- `airlines[]` — авиакомпании из массива flights (IATA код и название)
+  - Агрегация на клиенте из массива flights (обогащенные объекты origin, destination, airline с полями `iataCode`, `name`, `slug`)
+  - `days` — массив номеров дней недели (1-7)
+- `airlines[]` — авиакомпании из массива flights (обогащенные объекты: `iataCode`, `name`, `slug`)
 
 ### Календарь (TTL: 24 часа)
+
 - `calendar.data[]` — цены по дням месяца (с учетом фильтров direct/trip_duration)
 - `calendar.stats` — статистика (минимум/максимум/среднее, количество дней с ценами)
 
-### Гео пользователя
-- `userGeo.success` — успешность определения геолокации
-- `userGeo.message` — сообщение об ошибке (если success: false)
-
 ```json
 {
+  "success": true,
   "meta": {
+    "city": {"iataCode": "MOW"},
+    "origin": "LED",
     "locale": "ru",
     "currency": "RUB",
-    "cacheStatus": "static:HIT|facts:HIT|secondary:MISS|flights:HIT|calendar:HIT"
+    "cacheStatus": "static:HIT|facts:HIT|secondary:MISS|flights:HIT|calendar:HIT",
+    "userGeo": {
+      "success": true,
+      "iataCode": "LED",
+      "message": "geo detected"
+    }
   },
-  "pageData": {
+  "data": {
+    "pageData": {
     "id": "...",
     "name": "Москва",
     "iataCode": "MOW",
@@ -151,35 +191,65 @@ GET /api/v1/cities/[code]/page?origin={origin}&locale={locale}&currency={currenc
   "directFlightsToCity": [
     {
       "iataCode": "LED",
+      "name": "Санкт-Петербург",
+      "slug": "st-petersburg",
       "minPrice": 3500
     },
     {
       "iataCode": "KZN",
+      "name": "Казань",
+      "slug": "kazan",
       "minPrice": 2800
     }
   ],
   "airports": [
     {
       "iataCode": "DME",
+      "name": "Домодедово",
+      "slug": "domodedovo",
       "minPrice": 3500
     },
     {
       "iataCode": "VKO",
+      "name": "Внуково",
+      "slug": "vnukovo",
       "minPrice": 3700
     },
     {
       "iataCode": "ZIA",
+      "name": "Жуковский",
+      "slug": "zhukovsky",
       "minPrice": null
     }
   ],
   "flights": [
     {
-      "origin": "LED",
-      "destination": "MOW",
-      "originAirport": "LED",
-      "destinationAirport": "DME",
+      "origin": {
+        "iataCode": "LED",
+        "name": "Санкт-Петербург",
+        "slug": "st-petersburg"
+      },
+      "destination": {
+        "iataCode": "MOW",
+        "name": "Москва",
+        "slug": "moscow"
+      },
+      "originAirport": {
+        "iataCode": "LED",
+        "name": "Пулково",
+        "slug": "pulkovo"
+      },
+      "destinationAirport": {
+        "iataCode": "DME",
+        "name": "Домодедово",
+        "slug": "domodedovo"
+      },
       "price": 3500,
-      "airline": "SU",
+      "airline": {
+        "iataCode": "SU",
+        "name": "Аэрофлот",
+        "slug": "aeroflot"
+      },
       "flightNumber": 26,
       "departDate": "2026-02-15",
       "returnDate": null,
@@ -192,30 +262,59 @@ GET /api/v1/cities/[code]/page?origin={origin}&locale={locale}&currency={currenc
   ],
   "aggregatedFlightsByDayOfWeek": [
     {
-      "route": "LED → MOW",
-      "airline": "SU",
-      "days": ["пн", "ср", "пт"],
+      "origin": {
+        "iataCode": "LED",
+        "name": "Санкт-Петербург",
+        "slug": "st-petersburg"
+      },
+      "destination": {
+        "iataCode": "MOW",
+        "name": "Москва",
+        "slug": "moscow"
+      },
+      "airline": {
+        "iataCode": "SU",
+        "name": "Аэрофлот",
+        "slug": "aeroflot"
+      },
+      "days": [1, 3, 5],
       "minPrice": 3500
     },
     {
-      "route": "LED → MOW",
-      "airline": "S7",
-      "days": ["вт", "чт", "сб"],
+      "origin": {
+        "iataCode": "LED",
+        "name": "Санкт-Петербург",
+        "slug": "st-petersburg"
+      },
+      "destination": {
+        "iataCode": "MOW",
+        "name": "Москва",
+        "slug": "moscow"
+      },
+      "airline": {
+        "iataCode": "S7",
+        "name": "S7 Airlines",
+        "slug": "s7-airlines"
+      },
+      "days": [2, 4, 6],
       "minPrice": 3700
     }
   ],
   "airlines": [
     {
       "iataCode": "SU",
-      "name": "Аэрофлот"
+      "name": "Аэрофлот",
+      "slug": "aeroflot"
     },
     {
       "iataCode": "S7",
-      "name": "S7 Airlines"
+      "name": "S7 Airlines",
+      "slug": "s7-airlines"
     },
     {
       "iataCode": "FV",
-      "name": "Россия"
+      "name": "Россия",
+      "slug": "rossiya"
     }
   ],
   "calendar": {
@@ -224,9 +323,21 @@ GET /api/v1/cities/[code]/page?origin={origin}&locale={locale}&currency={currenc
         "date": "2026-02-10",
         "price": 3500,
         "currency": "RUB",
-        "origin": "LED",
-        "destination": "MOW",
-        "airline": "SU",
+        "origin": {
+          "iataCode": "LED",
+          "name": "Санкт-Петербург",
+          "slug": "st-petersburg"
+        },
+        "destination": {
+          "iataCode": "MOW",
+          "name": "Москва",
+          "slug": "moscow"
+        },
+        "airline": {
+          "iataCode": "SU",
+          "name": "Аэрофлот",
+          "slug": "aeroflot"
+        },
         "transfers": 0,
         "duration": 80,
         "tripClass": 0,
@@ -238,9 +349,21 @@ GET /api/v1/cities/[code]/page?origin={origin}&locale={locale}&currency={currenc
         "date": "2026-02-11",
         "price": 3700,
         "currency": "RUB",
-        "origin": "LED",
-        "destination": "MOW",
-        "airline": "S7",
+        "origin": {
+          "iataCode": "LED",
+          "name": "Санкт-Петербург",
+          "slug": "st-petersburg"
+        },
+        "destination": {
+          "iataCode": "MOW",
+          "name": "Москва",
+          "slug": "moscow"
+        },
+        "airline": {
+          "iataCode": "S7",
+          "name": "S7 Airlines",
+          "slug": "s7-airlines"
+        },
         "transfers": 0,
         "duration": 85,
         "tripClass": 0,
@@ -256,23 +379,36 @@ GET /api/v1/cities/[code]/page?origin={origin}&locale={locale}&currency={currenc
       "daysWithPrices": 28,
       "groupBy": "departure_at"
     }
-  },
-  "userGeo": {
-    "success": true
+  }
   }
 }
 ```
 
+> **Архитектурное правило:** `meta` размещается на уровне wrapper (рядом с `success` и `data`), а не внутри `data`. Это обеспечивает четкое разделение метаданных запроса/ответа от бизнес-данных, упрощает типизацию и соответствует индустриальным best practices.
+
 ### Обработка отсутствия гео пользователя
 
-Если `userGeo.success: false`, зависимые блоки возвращают пустые данные:
+Если `meta.userGeo.success: false`, зависимые блоки возвращают пустые данные, используется системное значение по умолчанию:
 
 ```json
 {
-  "flights": [],
-  "aggregatedFlightsByDayOfWeek": [],
-  "airlines": [],
-  "calendar": {
+  "success": true,
+  "meta": {
+    "city": {"iataCode": "MOW"},
+    "locale": "ru",
+    "currency": "RUB",
+    "cacheStatus": "static:HIT|facts:HIT|secondary:HIT|flights:SKIP|calendar:SKIP",
+    "userGeo": {
+      "success": false,
+      "iataCode": "MOW",
+      "message": "geo couldn't be detected, using system default value"
+    }
+  },
+  "data": {
+    "flights": [],
+    "aggregatedFlightsByDayOfWeek": [],
+    "airlines": [],
+    "calendar": {
     "data": [],
     "stats": {
       "minPrice": null,
@@ -281,15 +417,12 @@ GET /api/v1/cities/[code]/page?origin={origin}&locale={locale}&currency={currenc
       "daysWithPrices": 0,
       "groupBy": "departure_at"
     }
-  },
-  "userGeo": {
-    "success": false,
-    "message": "не удалось определить ваше местоположение для сбора рейсов"
+  }
   }
 }
 ```
 
-## Архитектура кеширования (как требует проект)
+##  Архитектура кеширования (как требует проект)
 
 L1: Redis (hot cache) — 24ч/48ч/7д/14д/30д TTL, автоматическое истечение
 L2: MongoDB City.statistics (persistent fallback) — проверка lastUpdated
@@ -336,6 +469,11 @@ Pipeline реализации:
 
 ### Структура кеширования (фактическая реализация)
 
+**Правило именования Redis ключей:**
+- Все символы в ключе **только lowercase** (включая IATA коды)
+- Формат: `{entity}-{layer}:{param1}:{param2}:...`
+- Пример: `city-page-static:mow:ru` (не `city-page-static:MOW:ru`)
+
 | Слой | Redis Key | TTL | Зависит от | MongoDB L2 |
 |------|-----------|-----|------------|------------|
 | Static | `city-page-static:{code}:{locale}` | 7д | locale | ❌ |
@@ -351,12 +489,18 @@ Endpoint возвращает wrapper:
 ```json
 {
   "success": true,
+  "meta": {
+    "city": {"iataCode": "MOW"},
+    "locale": "ru",
+    "currency": "RUB",
+    "cacheStatus": "static:hit,facts:hit,secondary:miss,flights:hit,calendar:hit",
+    "userGeo": {
+      "success": false,
+      "iataCode": "MOW",
+      "message": "geo couldn't be detected, using system default value"
+    }
+  },
   "data": {
-    "meta": {
-      "locale": "ru",
-      "currency": "RUB",
-      "cacheStatus": "static:hit,facts:hit,secondary:miss,flights:hit,calendar:hit"
-    },
     "pageData": {},
     "pageGlobalData": {},
     "facts": {
@@ -365,23 +509,19 @@ Endpoint возвращает wrapper:
       "airportsCount": 4,
       "lastUpdated": "2026-02-10T12:00:00Z"
     },
-    "directFlightsToCity": [{ "iataCode": "LED", "minPrice": 3500 }],
-    "airports": [{ "iataCode": "DME", "minPrice": 3500 }],
+    "directFlightsToCity": [{ "iataCode": "LED", "name": "Санкт-Петербург", "slug": "st-petersburg", "minPrice": 3500 }],
+    "airports": [{ "iataCode": "DME", "name": "Домодедово", "slug": "domodedovo", "minPrice": 3500 }],
     "flights": [],
     "airlines": [],
-    "calendar": null,
-    "userGeo": {
-      "success": false,
-      "message": "No origin provided"
-    }
+    "calendar": null
   }
 }
 ```
 
 ### Важные поведенческие детали реализации
 
-- `origin` отсутствует → `flights`, `airlines`, `calendar` остаются пустыми/`null`, `userGeo.success = false`.
-- `origin === cityCode` → API вызовы Flights/Calendar пропускаются, `flights = []`, `airlines = []`, `calendar = null`.
+- `origin` отсутствует → `flights`, `airlines`, `calendar` остаются пустыми/`null`, `meta.userGeo.success = false`.
+- `origin === cityCode` → API вызовы Flights/Calendar пропускаются, `flights = []`, `airlines = []`, `calendar = null`, `meta.userGeo.success = false` (с сообщением о совпадении origin и destination).
 - `aggregatedFlightsByDayOfWeek` сервером не возвращается: эта агрегация выполняется на клиенте из `flights`.
 - Secondary слой (`directFlightsToCity` и `airports`) возвращается в готовом для UI формате после server-side enrichment.
 
