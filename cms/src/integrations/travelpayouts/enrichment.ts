@@ -402,7 +402,10 @@ export async function enrichDirections(
     })
     airlinesResult.docs.forEach((airline) => {
       if (airline.iataCode) {
-        cache.airlines.set(airline.iataCode, airline.name)
+        cache.airlines.set(airline.iataCode, {
+          name: airline.name,
+          slug: airline.slug || null,
+        })
       }
     })
   }
@@ -424,9 +427,11 @@ export async function enrichDirections(
       }
 
       if (dir.airline) {
+        const airlineData = await getAirlineData(payload, dir.airline, cache)
         enriched.airline = {
           iataCode: dir.airline,
-          name: await getAirlineName(payload, dir.airline, cache),
+          name: airlineData?.name || null,
+          slug: airlineData?.slug || null,
         }
       }
 

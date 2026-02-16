@@ -44,6 +44,16 @@ export interface AirlineInfo {
 }
 
 /**
+ * Справочные данные для enrichment
+ */
+export interface CountryPageRefs {
+	countries: Record<string, string>
+	cities: Record<string, string>
+	airports: Record<string, string>
+	airlines: Record<string, string>
+}
+
+/**
  * Рейс с агрегированными датами (группировка по origin-destination-time-airline)
  */
 export interface AggregatedFlightByWeekday {

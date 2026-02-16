@@ -133,6 +133,14 @@ export class CacheManager {
     // Сохранить в L2 (MongoDB) - пропустить если disableL2=true
     if (this.initialized && this.payload && !options.disableL2) {
       try {
+        const payloadData = data as unknown as
+          | { [k: string]: unknown }
+          | unknown[]
+          | string
+          | number
+          | boolean
+          | null;
+
         // Попытаться обновить существующую запись
         const existing = await this.payload.find({
           collection: 'travelpayouts-cache',
@@ -147,7 +155,7 @@ export class CacheManager {
             collection: 'travelpayouts-cache',
             id: existing.docs[0].id,
             data: {
-              data: data, // Payload автоматически сериализует JSON-поля
+              data: payloadData, // Payload автоматически сериализует JSON-поля
               expiresAt: expiresAt.toISOString(),
               provider,
             },
@@ -158,7 +166,7 @@ export class CacheManager {
             data: {
               key: options.key,
               provider,
-              data: data, // Payload автоматически сериализует JSON-поля
+              data: payloadData, // Payload автоматически сериализует JSON-поля
               expiresAt: expiresAt.toISOString(),
             },
           });
@@ -477,7 +485,7 @@ export class CacheManager {
           const memResult = this.memoryCache.get(req.key);
           if (memResult && new Date() < memResult.expiresAt) {
             results.push({
-              data: memResult.data,
+              data: memResult.data as T,
               fromCache: true,
               cachedAt: memResult.cachedAt,
               expiresAt: memResult.expiresAt,
