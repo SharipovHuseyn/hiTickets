@@ -14,7 +14,7 @@
 	import Breadcrumbs from '$lib/components/ui/Breadcrumbs.svelte';
 	import { filterAndSearch } from '$lib/helpers';
 	import type { Country } from '$lib/server/cms/payload-types';
-	import { MEDIA_STORAGE_URL } from '$lib/utils';
+	import { MEDIA_STORAGE_URL, mediaUrlBuilder } from '$lib/utils';
 	import { buildBreadcrumbSchema, buildItemListSchema } from '$lib/utils/schema-builders';
 	import type { PageData } from './$types';
 
@@ -59,12 +59,10 @@
 	const seoBlock = $derived({
 		title: data.pageData?.seoBlock?.title ?? 'Ошибка при загрузке данных',
 		content: data.pageData?.seoBlock?.text ?? 'Ошибка при загрузке данных',
-		imgUrl: new URL(
-			data.pageData?.seoBlock?.Image?.src?.prefix +
-				'/' +
-				data.pageData?.seoBlock?.Image?.src?.filename,
-			MEDIA_STORAGE_URL
-		).toString(),
+		imgUrl: mediaUrlBuilder(
+			data.pageData?.seoBlock?.Image?.src?.prefix,
+			data.pageData?.seoBlock?.Image?.src?.filename
+		),
 		imgAlt: data.pageData?.seoBlock?.Image?.alt
 	});
 </script>

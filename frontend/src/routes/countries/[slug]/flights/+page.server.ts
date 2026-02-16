@@ -2,6 +2,7 @@ import type { PageServerLoad } from './$types';
 import { error } from '@sveltejs/kit';
 import type { CountryPageResponse } from '$lib/server/cms/country-page-types';
 import { lexicalBlockToHtml } from '$lib/utils/lexical-converter';
+import type { LexicalBlock } from '$lib/utils/lexical-types';
 import { aggregateFlightsByWeekdays } from '$lib/server/cms/aggregate-flights-by-weekdays';
 
 const PAYLOAD_API_URL = process.env.PAYLOAD_API_URL || 'http://localhost:3000/api';
@@ -70,10 +71,15 @@ export const load: PageServerLoad = async ({ params, locals, fetch }) => {
 	// 2. Convert Lexical description to HTML
 	// ============================================
 
-	const countryDescriptionHtml = await lexicalBlockToHtml(data.pageData?.about?.description);
+	const countryDescriptionHtml = await lexicalBlockToHtml(data?.pageData?.about?.description);
 	const pageDataWithHtml = {
 		...data.pageData,
-		countryDescriptionHtml,
+		...(data.pageData.about && {
+			about: {
+				...data.pageData.about,
+				descriptionHtml: countryDescriptionHtml,
+			},
+		})
 	};
 	const aggregatedFlightsByDayOfWeek = aggregateFlightsByWeekdays(data.flights || []);
 
@@ -107,7 +113,7 @@ export const load: PageServerLoad = async ({ params, locals, fetch }) => {
 	// 5. Return unified data structure
 	// ============================================
 
-	return {	
+	return {
 		slug,
 		// Core page data
 		pageData: pageDataWithHtml,

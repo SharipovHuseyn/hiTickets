@@ -60,12 +60,12 @@
 	const seoBlock = {
 		title: data.pageData?.seoBlock?.title ?? 'Ошибка при загрузке данных',
 		content: data.pageData?.seoBlock?.text ?? 'Ошибка при загрузке данных',
-		imgUrl: new URL(
-			data.pageData?.seoBlock?.Image?.src?.prefix +
-				'/' +
-				data.pageData?.seoBlock?.Image?.src?.filename,
-			MEDIA_STORAGE_URL
-		).toString(),
+		imgUrl: data.pageData?.seoBlock?.Image?.src
+			? mediaUrlBuilder(
+					data.pageData?.seoBlock?.Image?.src?.prefix,
+					data.pageData?.seoBlock?.Image?.src?.filename
+				)
+			: `https://www.sourcesplash.com/i/random?q=airline`,
 		imgAlt: data.pageData?.seoBlock?.Image?.alt
 	};
 </script>

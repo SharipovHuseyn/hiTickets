@@ -10,6 +10,7 @@
 	import { SeoHead } from '$lib/components/seo';
 	import Breadcrumbs from '$lib/components/ui/Breadcrumbs.svelte';
 	import { anchorsButtons } from '$lib/placeholder.data';
+	import { mediaUrlBuilder } from '$lib/utils';
 	import { buildBreadcrumbSchema, buildPlaceSchema } from '$lib/utils/schema-builders';
 	import type { PageProps } from './$types';
 
@@ -20,18 +21,18 @@
 	const slug = $derived(pageData.slug);
 	const country = $derived(pageData.pageData);
 	const facts = $derived(country?.statistics || {});
+	const countryDescriptionHtml = $derived((data.pageData?.about as any)?.descriptionHtml || '');
 
 	const flights = $derived(pageData.flights || []);
-	const aggregatedFlightsByDayOfWeek = $derived(pageData.aggregatedFlightsByDayOfWeek || []);
 
 	const adaptedAirports = $derived(
 		pageData.airports
 			? pageData.airports.map((item: any) => ({
-				iataCode: item.iataCode,
-				name: item.name || item.iataCode,
-				slug: item.slug || (item.iataCode || '').toLowerCase(),
-				minPrice: item.minPrice
-			  }))
+					iataCode: item.iataCode,
+					name: item.name || item.iataCode,
+					slug: item.slug || (item.iataCode || '').toLowerCase(),
+					minPrice: item.minPrice
+				}))
 			: []
 	);
 
@@ -94,22 +95,18 @@
 		<Sections.TicketsCalendar
 			sectionId="price-calendar"
 			origin={data.userGeo?.iataCode}
-			destination={capitalCity?.iataCode}
+			destination={data.pageData.isoCode || ''}
 			currency={data.userPrefs?.currency}
 			locale={data.userPrefs?.locale as 'ru' | 'en'}
 			flightsData={pageData.calendar}
-			title={capitalCity
-				? `Цены на авиабилеты в ${capitalCity.name} (${country?.name})`
-				: `Цены на авиабилеты в ${country?.name || ''}`}
+			title={`Цены на авиабилеты в ${country?.name}`}
 		/>
 
 		<!-- Рейсы в страну (персонализированные из гео пользователя) -->
 		{#if data.userGeo?.iataCode}
 			<Sections.FlightsTickets
 				sectionId="flight-tickets"
-				title={capitalCity
-					? `Билеты на самолет в ${capitalCity.name} (${country?.name})`
-					: `Билеты на самолет в ${country?.name || ''}`}
+				title={`Билеты на самолет в ${country?.name}`}
 				city={capitalCity}
 				userPrefs={data.userPrefs}
 				filters={{ mode: currentMode }}
@@ -133,8 +130,8 @@
 			<Sections.FlightsSchedule
 				flights={data.aggregatedFlightsByDayOfWeek}
 				sectionId="flight-schedule"
-				title={`Расписание самолётов в ${capitalCity?.name || country?.name || ''}`}
-				subtitle={`Здесь представлено актуальное расписание рейсов в ${capitalCity?.name || country?.name || ''}. Вы также можете выбрать любую другую дату, чтобы заранее спланировать поездку. В расписании указано точное время вылета и прибытия, а также авиакомпании, выполняющие рейсы в ${capitalCity?.name || country?.name || ''} в ближайшие дни. Все данные обновляются автоматически и отражают текущее состояние рейсов, включая изменения, задержки и отмены.`}
+				title={`Расписание самолётов в ${country?.name || ''}`}
+				subtitle={`Здесь представлено актуальное расписание рейсов в ${country?.name || ''}. Вы также можете выбрать любую другую дату, чтобы заранее спланировать поездку. В расписании указано точное время вылета и прибытия, а также авиакомпании, выполняющие рейсы в ${country?.name || ''} в ближайшие дни. Все данные обновляются автоматически и отражают текущее состояние рейсов, включая изменения, задержки и отмены.`}
 			/>
 		{/if}
 
@@ -183,14 +180,16 @@
 				airports={adaptedAirports}
 			/>
 		</CondensedSectionGrid>
-
 		<!-- SEO блок для страны -->
 		<Section.Root>
 			<PictureSeoBlock
 				layout="image-top"
 				title={country?.about?.title || ''}
-				content={pageData?.countryDescriptionHtml || ''}
-				imgUrl={'https://www.sourcesplash.com/i/random?q=country'}
+				content={countryDescriptionHtml}
+				imgUrl={mediaUrlBuilder(
+					data.pageData.about?.image?.prefix,
+					data.pageData.about?.image?.filename
+				) || `https://www.sourcesplash.com/i/random?q=${country?.name || 'country'}`}
 				imgAlt={`Авиабилеты в ${country?.name || ''}`}
 			></PictureSeoBlock>
 		</Section.Root>
@@ -199,7 +198,7 @@
 		<Section.Root>
 			<FlightsNavigationBlock navigationData={page.data.flightNavigation} />
 		</Section.Root>
-		
+
 		<!-- Хлебные крошки -->
 		<Section.Root className="mb-6.75">
 			<Breadcrumbs
