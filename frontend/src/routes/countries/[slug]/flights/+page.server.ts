@@ -1,11 +1,7 @@
 import type { PageServerLoad } from './$types';
 import { error } from '@sveltejs/kit';
 import type { CountryPageResponse } from '$lib/server/cms/country-page-types';
-import { lexicalConverter } from 'lexical-html-converter';
-import { 
-	adaptFlightsToDirections, 
-	extractAirlines 
-} from '$lib/adapters/country-page-adapters';
+import { lexicalBlockToHtml } from '$lib/utils/lexical-converter';
 
 const PAYLOAD_API_URL = process.env.PAYLOAD_API_URL || 'http://localhost:3000/api';
 
@@ -18,6 +14,8 @@ export const load: PageServerLoad = async ({ params, locals, fetch }) => {
 	const userGeo = locals.userGeo?.iataCode || null;
 	const locale = locals.userPrefs?.locale || 'ru';
 	const currency = locals.userPrefs?.currency || 'RUB';
+	const requestedLocale = locale === 'en' ? 'en' : 'ru';
+	const requestedCurrency = currency || 'RUB';
 
 	// ============================================
 	// 1. Fetch data from unified endpoint
@@ -25,8 +23,8 @@ export const load: PageServerLoad = async ({ params, locals, fetch }) => {
 
 	const url = new URL(`${PAYLOAD_API_URL}/v1/countries/${slug}/page`);
 	if (userGeo) url.searchParams.set('origin', userGeo);
-	url.searchParams.set('locale', locale);
-	url.searchParams.set('currency', currency);
+	url.searchParams.set('locale', requestedLocale);
+	url.searchParams.set('currency', requestedCurrency);
 
 	console.log('[COUNTRY_FLIGHTS] Fetching from unified endpoint:', url.toString());
 
@@ -71,53 +69,34 @@ export const load: PageServerLoad = async ({ params, locals, fetch }) => {
 	// 2. Convert Lexical description to HTML
 	// ============================================
 
-	let countryDescriptionHtml = '';
-	if (data.pageData?.about?.description) {
-		const result = lexicalConverter.convert({ editorState: data.pageData.about.description });
-		countryDescriptionHtml = result.html;
-	}
-
-	// ============================================
-	// 3. Enrich RAW data via _refs (Hybrid Enrichment)
-	// ============================================
-
-	// Backend returns RAW flights (IATA codes as strings)
-	// Frontend needs enriched objects for UI components
-	const enrichedFlights = data.flights?.length 
-		? adaptFlightsToDirections(data.flights, data._refs)
-		: [];
-	
-	// Extract and enrich airlines from flights (backend returns empty array)
-	const enrichedAirlines = data.flights?.length 
-		? extractAirlines(data.flights, data._refs)
-		: [];
-
-	console.log('[COUNTRY_FLIGHTS] Enrichment applied:', {
-		rawFlightsCount: data.flights?.length || 0,
-		enrichedFlightsCount: enrichedFlights.length,
-		enrichedAirlinesCount: enrichedAirlines.length
-	});
+	const countryDescriptionHtml = await lexicalBlockToHtml(data.pageData?.about?.description);
+	const pageDataWithHtml = {
+		...data.pageData,
+		countryDescriptionHtml,
+	};
 
 	// ============================================
 	// 4. Build search form data
 	// ============================================
 
-	const searchFormData = userGeo && data._refs?.cities?.[userGeo]
+	const capital = data.pageData?.geography?.capital;
+	const capitalIataCode =
+		typeof capital === 'object' && capital !== null
+			? capital.iataCode || ''
+			: typeof capital === 'string'
+				? capital
+				: '';
+	const capitalName = typeof capital === 'object' && capital !== null ? capital.name || '' : '';
+
+	const searchFormData = userGeo
 		? {
-				from: { name: data._refs.cities[userGeo], iataCode: userGeo },
+				from: {
+					name: locals.userGeo?.city || userGeo,
+					iataCode: userGeo
+				},
 				to: {
-					name:
-						typeof data.pageData?.geography?.capital === 'object' &&
-						data.pageData?.geography?.capital
-							? data.pageData.geography.capital.name || ''
-							: '',
-					iataCode:
-						typeof data.pageData?.geography?.capital === 'object' &&
-						data.pageData?.geography?.capital
-							? data.pageData.geography.capital.iataCode || ''
-							: typeof data.pageData?.geography?.capital === 'string'
-								? data.pageData.geography.capital
-								: ''
+					name: capitalName,
+					iataCode: capitalIataCode
 				}
 			}
 		: null;
@@ -129,24 +108,18 @@ export const load: PageServerLoad = async ({ params, locals, fetch }) => {
 	return {
 		slug,
 		// Core page data
-		pageData: data.pageGlobalData,
-		
-		// Country info
-		country: data.pageData,
-		countryDescriptionHtml,
-		
-		// Flights data (enriched via _refs for UI components)
-		flights: enrichedFlights,
-		airlines: enrichedAirlines,
+		pageData: pageDataWithHtml,
+		pageGlobalData: data.pageGlobalData,
+
+		// Flights data
+		flights: data.flights || [],
+		airlines: data.airlines || [],
 		directFlightsToCountry: data.directFlightsToCountry,
 		airports: data.airports,
-		
+
 		// Calendar
 		calendar: data.calendar || null,
-		
-		// Referenced data for client-side enrichment
-		_refs: data._refs,
-		
+
 		// User context
 		userGeo: {
 			...locals.userGeo,
@@ -154,7 +127,7 @@ export const load: PageServerLoad = async ({ params, locals, fetch }) => {
 		},
 		userPrefs: locals.userPrefs,
 		searchFormData,
-		
+
 		// Meta
 		meta: data.meta
 	};

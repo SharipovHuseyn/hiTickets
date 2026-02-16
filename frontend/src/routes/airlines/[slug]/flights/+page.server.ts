@@ -92,7 +92,6 @@ export const load: PageServerLoad = async (event) => {
 
 	return {
 		slug: params.slug,
-		airline: airlineWithHtml,
 		pageData: airlineWithHtml,
 		pageGlobalData: pageData.pageGlobalData,
 		flights,

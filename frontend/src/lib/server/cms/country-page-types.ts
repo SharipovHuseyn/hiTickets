@@ -1,7 +1,7 @@
 // frontend/src/lib/server/cms/country-page-types.ts
 // Типы для unified endpoint /api/v1/countries/[code]/page
 
-import type { NormalizedFlight } from './flights-types';
+import type { EnrichedFlightTicket } from './flights-types';
 
 /**
  * Факты о стране (универсальные, без зависимости от locale/currency)
@@ -18,7 +18,9 @@ export interface CountryFacts {
  * (Hybrid Enrichment: только IATA коды, названия в _refs)
  */
 export interface DirectFlightCountry {
-	iataCode: string;
+	isoCode: string;
+	name: string;
+	slug: string;
 	minPrice: number;
 }
 
@@ -28,6 +30,8 @@ export interface DirectFlightCountry {
  */
 export interface CountryAirportInfo {
 	iataCode: string;
+	name: string;
+	slug: string;
 	minPrice: number | null; // null если рейсов нет
 }
 
@@ -37,6 +41,7 @@ export interface CountryAirportInfo {
 export interface AirlineInfo {
 	iataCode: string;
 	name: string;
+	slug: string;
 }
 
 /**
@@ -63,8 +68,8 @@ export interface CountryPageResponse {
 	pageGlobalData: any; // CountriesFlightsPage global
 	directFlightsToCountry: DirectFlightCountry[];
 	airports: CountryAirportInfo[];
-	flights: NormalizedFlight[]; // RAW flights (IATA codes, not enriched)
-	airlines: AirlineInfo[]; // Empty array from backend, extracted on frontend
+	flights: EnrichedFlightTicket[];
+	airlines: AirlineInfo[];
 	calendar: {
 		data: any[];
 		stats: {

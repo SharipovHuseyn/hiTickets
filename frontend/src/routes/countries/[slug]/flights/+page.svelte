@@ -1,7 +1,5 @@
 <script lang="ts">
-	import { browser } from '$app/environment';
 	import { page } from '$app/state';
-	import type { NormalizedDirection } from '$lib/server/cms/flights-types';
 	import CondensedSectionGrid from '$lib/components/CondensedSectionGrid.svelte';
 	import FlightsNavigationBlock from '$lib/components/FlightsNavigationBlock.svelte';
 	import * as Icons from '$lib/components/icons';
@@ -20,45 +18,28 @@
 	// Защита от null и type assertion для новых полей
 	const pageData = $derived(data as any);
 	const slug = $derived(pageData.slug);
-	const country = $derived(pageData.country);
+	const country = $derived(pageData.pageData);
 	const facts = $derived(country?.statistics || {});
-	const _refs = $derived(
-		pageData._refs || { countries: {}, cities: {}, airports: {}, airlines: {} }
-	);
 
-	// Flights enriched via _refs in +page.server.ts (RAW → EnrichedEntity objects)
-	// Backend returns RAW NormalizedFlight[], frontend adapters convert to NormalizedDirection[]
 	const flights = $derived(pageData.flights || []);
 
-	// Hybrid Enrichment для DirectFlights и Airports (в компоненте)
-	const adaptedDirectFlights = $derived(
-		pageData.directFlightsToCountry && pageData._refs
-			? pageData.directFlightsToCountry.map((item: any) => ({
-				iataCode: item.iataCode,
-				name: pageData._refs?.cities?.[item.iataCode] || item.iataCode,
-				slug: (item.iataCode || '').toLowerCase(),
-				minPrice: item.minPrice
-			  }))
-			: []
-	);
-
 	const adaptedDirectRoutes = $derived(
-		pageData.directFlightsToCountry && pageData._refs
+		pageData.directFlightsToCountry
 			? pageData.directFlightsToCountry.map((item: any) => ({
-				iataCode: item.iataCode,
-				name: pageData._refs?.cities?.[item.iataCode] || item.iataCode,
-				slug: (item.iataCode || '').toLowerCase(),
+				iataCode: item.iataCode || item.isoCode,
+				name: item.name || item.iataCode || item.isoCode,
+				slug: item.slug || (item.iataCode || item.isoCode || '').toLowerCase(),
 				minPrice: item.minPrice
 			  }))
 			: []
 	);
 
 	const adaptedAirports = $derived(
-		pageData.airports && pageData._refs
+		pageData.airports
 			? pageData.airports.map((item: any) => ({
 				iataCode: item.iataCode,
-				name: pageData._refs?.airports?.[item.iataCode] || item.iataCode,
-				slug: (item.iataCode || '').toLowerCase(),
+				name: item.name || item.iataCode,
+				slug: item.slug || (item.iataCode || '').toLowerCase(),
 				minPrice: item.minPrice
 			  }))
 			: []
@@ -104,7 +85,7 @@
 			title: `Авиабилеты в ${country.name}`,
 			description: `Авиабилеты в ${country.name}. Календарь цен, прямые рейсы, список авиакомпаний и аэропортов`
 		}}
-		siteGlobals={data.siteGlobals}
+		siteGlobals={page.data.siteGlobals || data.pageGlobalData}
 		locale={data.userPrefs?.locale || 'ru'}
 		schemas={[
 			...(breadcrumbSchema ? [{ schema: breadcrumbSchema }] : []),
@@ -221,7 +202,7 @@
 		<Section.Root>
 			<PictureSeoBlock
 				layout="image-top"
-				title={pageData?.country?.about?.title || ''}
+				title={country?.about?.title || ''}
 				content={pageData?.countryDescriptionHtml || ''}
 				imgUrl={'https://www.sourcesplash.com/i/random?q=country'}
 				imgAlt={`Авиабилеты в ${country?.name || ''}`}
@@ -230,7 +211,7 @@
 
 		<!-- Блок навигации популярных направлений -->
 		<Section.Root>
-			<FlightsNavigationBlock navigationData={page?.data?.flightNavigation} />
+			<FlightsNavigationBlock navigationData={page.data.flightNavigation} />
 		</Section.Root>
 		
 		<!-- Хлебные крошки -->
