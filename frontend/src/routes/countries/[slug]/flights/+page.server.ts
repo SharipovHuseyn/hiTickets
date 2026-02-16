@@ -2,6 +2,7 @@ import type { PageServerLoad } from './$types';
 import { error } from '@sveltejs/kit';
 import type { CountryPageResponse } from '$lib/server/cms/country-page-types';
 import { lexicalBlockToHtml } from '$lib/utils/lexical-converter';
+import { aggregateFlightsByWeekdays } from '$lib/server/cms/aggregate-flights-by-weekdays';
 
 const PAYLOAD_API_URL = process.env.PAYLOAD_API_URL || 'http://localhost:3000/api';
 
@@ -74,6 +75,7 @@ export const load: PageServerLoad = async ({ params, locals, fetch }) => {
 		...data.pageData,
 		countryDescriptionHtml,
 	};
+	const aggregatedFlightsByDayOfWeek = aggregateFlightsByWeekdays(data.flights || []);
 
 	// ============================================
 	// 4. Build search form data
@@ -105,7 +107,7 @@ export const load: PageServerLoad = async ({ params, locals, fetch }) => {
 	// 5. Return unified data structure
 	// ============================================
 
-	return {
+	return {	
 		slug,
 		// Core page data
 		pageData: pageDataWithHtml,
@@ -113,6 +115,7 @@ export const load: PageServerLoad = async ({ params, locals, fetch }) => {
 
 		// Flights data
 		flights: data.flights || [],
+		aggregatedFlightsByDayOfWeek,
 		airlines: data.airlines || [],
 		directFlightsToCountry: data.directFlightsToCountry,
 		airports: data.airports,

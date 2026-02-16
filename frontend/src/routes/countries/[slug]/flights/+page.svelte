@@ -22,17 +22,7 @@
 	const facts = $derived(country?.statistics || {});
 
 	const flights = $derived(pageData.flights || []);
-
-	const adaptedDirectRoutes = $derived(
-		pageData.directFlightsToCountry
-			? pageData.directFlightsToCountry.map((item: any) => ({
-				iataCode: item.iataCode || item.isoCode,
-				name: item.name || item.iataCode || item.isoCode,
-				slug: item.slug || (item.iataCode || item.isoCode || '').toLowerCase(),
-				minPrice: item.minPrice
-			  }))
-			: []
-	);
+	const aggregatedFlightsByDayOfWeek = $derived(pageData.aggregatedFlightsByDayOfWeek || []);
 
 	const adaptedAirports = $derived(
 		pageData.airports
@@ -139,13 +129,11 @@
 		{/if}
 
 		<!-- Рейсы с группировкой по дням недели -->
-		<!-- TODO: Implement client-side aggregation via $derived -->
-		<!-- Backend no longer returns aggregatedFlightsByDayOfWeek -->
-		{#if false}
+		{#if data?.aggregatedFlightsByDayOfWeek?.length > 0}
 			<Sections.FlightsSchedule
-				flights={[]}
+				flights={data.aggregatedFlightsByDayOfWeek}
 				sectionId="flight-schedule"
-				title={`Расписание самолётов в ${capitalCity?.name || country?.name || ''} на сегодня и завтра`}
+				title={`Расписание самолётов в ${capitalCity?.name || country?.name || ''}`}
 				subtitle={`Здесь представлено актуальное расписание рейсов в ${capitalCity?.name || country?.name || ''}. Вы также можете выбрать любую другую дату, чтобы заранее спланировать поездку. В расписании указано точное время вылета и прибытия, а также авиакомпании, выполняющие рейсы в ${capitalCity?.name || country?.name || ''} в ближайшие дни. Все данные обновляются автоматически и отражают текущее состояние рейсов, включая изменения, задержки и отмены.`}
 			/>
 		{/if}
@@ -175,13 +163,11 @@
 			/>
 
 			<!-- Список прямых рейсов в страну (из разных стран) -->
-			{#if adaptedDirectRoutes.length > 0}
-				<Sections.CitiesList
-					title={`Прямые рейсы в ${country?.name || ''} летают из ${adaptedDirectRoutes.length} городов.`}
-					subtitle="Направления с прямыми рейсами"
-					cities={adaptedDirectRoutes}
-				/>
-			{/if}
+			<Sections.CitiesList
+				title={`Прямые рейсы в ${country?.name || ''} летают из ${data.directFlightsToCountry.length} городов.`}
+				subtitle="Направления с прямыми рейсами"
+				cities={data.directFlightsToCountry}
+			/>
 
 			<!-- Список авиакомпаний летающих в страну -->
 			<Sections.AirlinesList
