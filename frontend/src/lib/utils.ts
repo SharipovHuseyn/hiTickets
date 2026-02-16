@@ -49,5 +49,10 @@ export const localStorageKeys = {
 	locale: storagePrefix + '/active-locale'
 };
 
-
 export const MEDIA_STORAGE_URL = 'https://storage.botadmin.space/';
+
+export function mediaUrlBuilder(prefix: string, filename: string): string {
+	if (!prefix || !filename) return '';
+	if (prefix.startsWith('http')) return prefix; // Already a full URL
+	return new URL(prefix + '/' + filename, MEDIA_STORAGE_URL).toString();
+}
