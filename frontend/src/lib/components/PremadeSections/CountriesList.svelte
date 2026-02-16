@@ -16,10 +16,10 @@
 	let visibleCount = $state<number>(15);
 </script>
 
-<Section.Root className="bg-section-bg rounded-default py-11.25 px-10.5 flex flex-col items-center">
+<Section.Root className="bg-section-bg rounded-default p-5 tablet:p-7.5 desktop:py-11.25 desktop:px-10.5 flex flex-col items-center">
 	<Section.TitleGroup {title} {subtitle} />
-	{#if countries.length === 0}
-		<p class="mb-3 text-center text-gray-500">Данные о городах загружаются...</p>
+	{#if !countries || countries.length === 0}
+		<p class="mb-3 text-center text-gray-500">Ничего не удалось найти.</p>
 	{:else}
 		<div class="mb-5 grid w-full grid-cols-1 gap-4 tablet:grid-cols-2 desktop:grid-cols-5">
 			<!-- limit visible quantity to 15 (5x3 grid) -->

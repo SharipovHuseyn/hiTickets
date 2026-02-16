@@ -1,20 +1,20 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import BaseButton from '$lib/components/BaseButton.svelte';
 	import BoundaryError from '$lib/components/BoundaryError.svelte';
 	import CondensedSectionGrid from '$lib/components/CondensedSectionGrid.svelte';
 	import FlightsNavigationBlock from '$lib/components/FlightsNavigationBlock.svelte';
 	import * as Icons from '$lib/components/icons';
+	import IconAirplane from '$lib/components/icons/AirlinePage/IconAirplane.svelte';
+	import IconGlobe from '$lib/components/icons/AirlinePage/IconGlobe.svelte';
+	import IconPhone from '$lib/components/icons/AirlinePage/IconPhone.svelte';
+	import IconPinPoint from '$lib/components/icons/AirlinePage/IconPinPoint.svelte';
 	import IconChevronDown from '$lib/components/icons/IconChevronDown.svelte';
-	import InfoButton from '$lib/components/InfoButton.svelte';
-	import MainPageSeoBlock from '$lib/components/MainPageSeoBlock.svelte';
 	import MainRoot from '$lib/components/MainRoot.svelte';
 	import * as Sections from '$lib/components/PremadeSections';
-	import SearchTicketsButton from '$lib/components/SearchTicketsButton.svelte';
 	import * as Section from '$lib/components/Section';
 	import { SeoHead } from '$lib/components/seo';
 	import Breadcrumbs from '$lib/components/ui/Breadcrumbs.svelte';
-	import { anchorsButtons, seoDataFlights } from '$lib/placeholder.data';
+	import { anchorsButtons } from '$lib/placeholder.data';
 	import { cn } from '$lib/utils';
 	import { buildAirlineSchema, buildBreadcrumbSchema } from '$lib/utils/schema-builders';
 	import type { PageData } from './$types';
@@ -35,7 +35,7 @@
 						{ name: 'Главная', path: '/' },
 						{ name: 'Авиабилеты', path: '/flights' },
 						{ name: 'Авиакомпании', path: '/airlines' },
-						{ name: data.airline.name }
+						{ name: data.airline.name || '' }
 					],
 					page.url.origin,
 					data.userPrefs?.locale || 'ru'
@@ -44,9 +44,9 @@
 	);
 
 	const airlineSchema = $derived(
-		data.airline ? buildAirlineSchema(data.airline, data.userPrefs?.locale || 'ru') : null
+		data.airline ? buildAirlineSchema(data.airline as any, data.userPrefs?.locale || 'ru') : null
 	);
-	let baseTextHeight = $state<number>(230);
+	const airlineContact = $derived(data.pageData?.airlineContact ?? null);
 	let expandedTextBlock = $state<Record<string, boolean>>({ rules: false, luggage: false });
 </script>
 
@@ -76,9 +76,9 @@
 		<Sections.FlightsTickets
 			title={`Билеты на самолет ${data.airline?.name}`}
 			subtitle={`Выбирайте авиабилеты ${data.airline?.name} онлайн — прямые рейсы и маршруты с пересадками доступны ниже. Сравните цены, время в пути и выберите оптимальный вариант перелёта без комиссии. При необходимости вы можете оформить покупку билетов на официальном сайте ${data.airline?.name} на русском языке или связаться с поддержкой по контактам ниже.`}
+			city={{ name: data.airline?.name || '', iataCode: data.airline?.iataCode || '' }}
 			flightsData={data.flights}
 			filters={{ mode: selectedButtonState }}
-			userGeo={data.userGeo}
 			userPrefs={data.userPrefs}
 			sectionId="flights-tickets"
 			filterButtons={[
@@ -119,14 +119,14 @@
 				cities={data.cities || []}
 			/>
 
-			<Sections.AirportsList
-				sectionId="airports"
-				title={`Аэропорты по маршрутам ${data.airline?.name || ''}`}
-				airports={(data.airports || []) as any}
-			/>
 			<Sections.CountriesList
 				title={`Страны, в которые летает ${data.airline?.name || 'авиакомпания'} <span class="text-accent-blue">(${data.countries?.length || 0} стран)</span>`}
 				countries={(data.countries || []) as any}
+			/>
+			<Sections.AirportsList
+				sectionId="airports"
+				title={`${data.airline?.name || ''} обслуживает <span class="text-accent-blue">${data.airports?.length || 0} аэропортов</span>`}
+				airports={(data.airports || []) as any}
 			/>
 		</CondensedSectionGrid>
 
@@ -144,8 +144,89 @@
 				'rules'
 			)}
 		</Section.Root>
+		<!-- Контакты авиакомпании -->
+		<Section.Root
+			className="bg-section-bg rounded-default p-5 tablet:p-7.5 desktop:py-11.25 desktop:px-10.5 flex flex-col items-center"
+		>
+			<Section.TitleGroup title={`Контакты авиакомпании ${data.airline?.name || ''}`} />
+			<div
+				class="grid w-full grid-cols-1 place-items-center gap-2.5 tablet:grid-cols-2 desktop:grid-cols-4"
+			>
+				<!-- website -->
+				<div
+					class="grid w-full grid-cols-[auto_1fr] place-items-start gap-6.5 rounded-default border border-gray-100 bg-white px-7 py-5"
+				>
+					<!-- svg icon -->
+					<div class="size-[26px] tablet:size-[35px]">
+						<IconGlobe class="h-full w-full" />
+					</div>
+					<!-- title -->
+					<div class="flex flex-col items-start justify-center">
+						<span class="font-bold">Официальный сайт</span>
+						<!-- data from cms -->
+						<a
+							href={data.pageData?.airlineContact?.website || '#'}
+							target="_blank"
+							class="text-accent-blue hover:underline"
+							>{data.pageData?.airlineContact?.website || '-'}</a
+						>
+					</div>
+				</div>
+				<!-- Phone -->
+				<div
+					class="grid w-full grid-cols-[auto_1fr] place-items-start gap-6.5 rounded-default border border-gray-100 bg-white px-7 py-5"
+				>
+					<!-- svg icon -->
+					<div class="size-[26px] tablet:size-[35px]">
+						<IconPhone class="h-full w-full" />
+					</div>
+					<div class="flex flex-col items-start justify-center">
+						<!-- title -->
+						<span class="font-bold">Телефон</span>
+						<!-- data from cms -->
+						<a
+							href={`tel:${data.pageData?.airlineContact?.phone || ''}`}
+							class="text-accent-blue hover:underline"
+							>{data.pageData?.airlineContact?.phone || '-'}</a
+						>
+					</div>
+				</div>
+				<!-- Address -->
+				<div
+					class="grid w-full grid-cols-[auto_1fr] place-items-start gap-6.5 rounded-default border border-gray-100 bg-white px-7 py-5"
+				>
+					<!-- svg icon -->
+					<div class="size-[26px] tablet:size-[35px]">
+						<IconPinPoint class="h-full w-full" />
+					</div>
+					<!-- title -->
+					<div class="flex flex-col items-start justify-center">
+						<span class="font-bold">Адрес</span>
+						<!-- data from cms -->
+						<p class="text-accent-blue">{data.pageData?.airlineContact?.address || '-'}</p>
+					</div>
+				</div>
+				<!-- Airplanes Count -->
+				<div
+					class="grid w-full grid-cols-[auto_1fr] place-items-start gap-6.5 rounded-default border border-gray-100 bg-white px-7 py-5"
+				>
+					<!-- svg icon -->
+					<div class="size-[26px] tablet:size-[35px]">
+						<IconAirplane class="h-full w-full" />
+					</div>
+					<!-- title -->
+					<div class="flex flex-col items-start justify-center">
+						<span class="font-bold">Имеет в авиапарке</span>
+						<!-- data from cms -->
+						<p class="text-accent-blue">
+							{data.pageData?.airlineContact?.fleet || '-'} единиц техники
+						</p>
+					</div>
+				</div>
+			</div>
+		</Section.Root>
 		<Section.Root>
-			<FlightsNavigationBlock navigationData={data.flightNavigation}></FlightsNavigationBlock>
+			<FlightsNavigationBlock navigationData={data?.flightNavigation}></FlightsNavigationBlock>
 		</Section.Root>
 		<Section.Root className="mb-6.75">
 			<Breadcrumbs
@@ -158,33 +239,44 @@
 	</MainRoot>
 </svelte:boundary>
 
-{#snippet airlineRules(title: string, description: any, blockId: string)}
+{#snippet airlineRules(
+	title: string,
+	description: any,
+	blockId: string,
+	fallbackDescription = 'Информация недоступна'
+)}
 	<div class="grid grid-cols-1 overflow-hidden rounded-default">
 		<div class="rounded-default bg-white">
 			<div
-				class="grid h-[94px] place-content-center rounded-b-default bg-accent-blue text-center text-[20px] font-medium text-white tablet:h-[102px] tablet:text-23 desktop:text-29"
+				class="grid h-[94px] p-4 place-content-center rounded-b-default bg-accent-blue text-center text-[20px] font-medium text-white tablet:h-[102px] tablet:text-23 desktop:text-29"
 			>
 				{title}
 			</div>
 			<div class="px-10 py-8">
-				<div
-					class={cn(
-						'max-h-[230px] overflow-hidden text-sm transition-all [&>p]:mb-2',
-						expandedTextBlock[blockId] && 'max-h-full'
-					)}
-				>
-					{@html description}
-				</div>
+				{#if description}
+					<div
+						class={cn(
+							'max-h-[230px] overflow-hidden text-sm transition-all [&>p]:mb-2',
+							expandedTextBlock[blockId] && 'max-h-full'
+						)}
+					>
+						{@html description}
+					</div>
+				{:else}
+					<p class="text-center text-sm text-gray-500">{fallbackDescription}</p>
+				{/if}
 			</div>
 		</div>
-		<div class="mt-2.5 h-12 overflow-hidden rounded-default bg-white">
-			<button
-				class="flex h-full w-full cursor-pointer items-center justify-center gap-2"
-				onclick={() => (expandedTextBlock[blockId] = !expandedTextBlock[blockId])}
-				>Показать ещё <IconChevronDown
-					class={cn('text-accent-blue', expandedTextBlock[blockId] && 'rotate-180')}
-				/>
-			</button>
-		</div>
+		{#if description}
+			<div class="mt-2.5 h-12 overflow-hidden rounded-default bg-white">
+				<button
+					class="flex h-full w-full cursor-pointer items-center justify-center gap-2"
+					onclick={() => (expandedTextBlock[blockId] = !expandedTextBlock[blockId])}
+					>Показать ещё <IconChevronDown
+						class={cn('text-accent-blue', expandedTextBlock[blockId] && 'rotate-180')}
+					/>
+				</button>
+			</div>
+		{/if}
 	</div>
 {/snippet}

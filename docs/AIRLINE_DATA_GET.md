@@ -23,8 +23,8 @@ GET /api/v1/airlines/[code]/page?origin={origin}&locale={locale}&currency={curre
 
 ## Архитектура кеширования (как требует проект)
 
-L1: Redis (hot cache) — 48ч/7д TTL, автоматическое истечение  
-L2: для этого endpoint не используется (данные строятся из Redis + CMS/API при miss)  
+L1: Redis (hot cache) — только динамические слои (Flights/Routes/Cities/Countries/Airports), TTL 48ч  
+Static слой авиалинии — без Redis, прямое чтение из CMS на каждый запрос  
 HTTP Cache-Control — s-maxage + stale-while-revalidate
 
 **Важно:** Все зависимые слои имеют синхронизированный TTL 48ч для обеспечения консистентности данных. Зависимыми слоями считаются слои, когда один слой агрегирует свои данные на базе другого слоя. Например, слой Popular Routes зависит от данных Flights, поэтому их TTL синхронизированы.
@@ -40,7 +40,7 @@ HTTP Cache-Control — s-maxage + stale-while-revalidate
 
 - массив рейсов отфильтрованный по авиакомпании на базе запроса цен рейсов по ендпоинту prices_for_dates
   - параметры запроса:
-    - `origin=user-geo` — код аэропорта пользователя
+    - `origin=user-geo-iataCode` — код аэропорта пользователя
     - `departure_at=requested_month or current_month` — месяц и год в формате YYYY-MM
     - `unique=false` — возвращать все рейсы
     - `sorting=price` — сортировка по цене
@@ -156,7 +156,7 @@ HTTP Cache-Control — s-maxage + stale-while-revalidate
     "currency": "RUB",
     "origin": "MOW",
     "airline": { "iataCode": "SU", "name": "Аэрофлот", "slug": "aeroflot" },
-    "cacheStatus": "static:hit,flights:hit,routes:hit,cities:hit,countries:hit,airports:hit"
+    "cacheStatus": "static:n/a,flights:hit,routes:hit,cities:hit,countries:hit,airports:hit"
   },
   "data": {
     "meta": {
@@ -164,7 +164,7 @@ HTTP Cache-Control — s-maxage + stale-while-revalidate
       "currency": "RUB",
       "origin": "MOW",
       "airline": { "iataCode": "SU", "name": "Аэрофлот", "slug": "aeroflot" },
-      "cacheStatus": "static:hit,flights:hit,routes:hit,cities:hit,countries:hit,airports:hit"
+      "cacheStatus": "static:n/a,flights:hit,routes:hit,cities:hit,countries:hit,airports:hit"
     },
     "airlinePageData": {},
     "pageGlobalData": {},
@@ -182,16 +182,16 @@ HTTP Cache-Control — s-maxage + stale-while-revalidate
 ### Единый CMS endpoint и pipeline
 
 - Request parsing/validation через `parseAndValidatePageRequest`
-- Static cache-aside через shared `getOrBuildStaticData`
+- Static данные читаются напрямую из CMS (`airlines` + `airlines-flights-page`) без Redis
 - Flights: API → фильтрация по airline → enrichment
 - Popular Routes/Cities/Countries/Airports строятся из flights
 - Ответ формируется через `pageSuccessResponse`
 
 ### Структура кеширования (фактическая реализация)
 
-| Слой | Redis Key | TTL | Зависит от | MongoDB L2 |
-|------|-----------|-----|------------|------------|
-| Static (Airline Page) | `airline-page-static:{code}:{locale}` | 7д | locale | ❌ |
+| Слой | Redis Key | TTL | Зависит от | Источник данных |
+|------|-----------|-----|------------|-----------------|
+| Static (Airline Page) | ❌ | ❌ | locale | CMS (`airlines` + `airlines-flights-page`) |
 | Flights | `airline-flights:{code}:{origin}:{locale}:{currency}` | 48ч | origin + locale + currency | ❌ |
 | Popular Routes | `airline-routes:{code}:{origin}:{locale}:{currency}` | 48ч | Flights | ❌ |
 | Cities | `airline-cities:{code}:{origin}:{locale}:{currency}` | 48ч | Flights | ❌ |
@@ -201,12 +201,12 @@ HTTP Cache-Control — s-maxage + stale-while-revalidate
 ### HTTP заголовки
 
 - `Cache-Control: public, s-maxage=<ttl>, stale-while-revalidate=<ttl*2>`
-- `X-Cache-Status: static:hit,flights:hit,routes:hit,cities:hit,countries:hit,airports:hit`
+- `X-Cache-Status: static:n/a,flights:hit,routes:hit,cities:hit,countries:hit,airports:hit`
 
 **Примечания:**
 
 - `{code}` — IATA код авиакомпании (2-символьный, например: SU, TK, FZ)
 - Popular Routes, Cities, Countries, Airports формируются из слоя Flights и имеют синхронизированный TTL 48ч
-- Static слой кешируется в Redis на 7 дней, при miss читается напрямую из CMS
+- Static слой в Redis не используется; данные каждый запрос читаются из CMS
 - Все динамические слои зависят от `origin`, `locale` и `currency`
 - API `market` и `currency` используются только для построения Flights слоя

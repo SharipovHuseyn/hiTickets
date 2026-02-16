@@ -17,21 +17,25 @@
 
 <Section.Root
 	id={sectionId}
-	className="bg-section-bg rounded-default py-11.25 px-10.5 flex flex-col"
+	className="bg-section-bg rounded-default p-5 tablet:p-7.5 desktop:py-11.25 desktop:px-10.5 flex flex-col"
 >
 	<Section.TitleGroup {title} {subtitle} />
-	<div class="grid grid-cols-1 gap-2 tablet:grid-cols-2 desktop:grid-cols-5">
-		{#each airports as airport}
-			<MicroCardRoot
-				href={`/airports/${airport?.slug?.toLowerCase()}/flights`}
-				className="py-4.25 px-5.75 text-left space-y-2 border border-[#898F9A]/20 rounded-default text-black dark:text-white"
-			>
-				<h5 class="font-medium group-hover:text-accent-blue">{airport.name}</h5>
-				<span class="text-[18px] font-normal text-accent-blue"
-					>от {airport?.minPrice?.toLocaleString('ru-RU') || 0}
-					{currencyData.find((c) => c.code === activeCurrency.value?.code)?.symbol}</span
+	{#if !airports || airports.length === 0}
+		<p class="mb-3 text-center text-gray-500">Ничего не удалось найти.</p>
+	{:else}
+		<div class="grid grid-cols-1 gap-2 tablet:grid-cols-2 desktop:grid-cols-5">
+			{#each airports as airport}
+				<MicroCardRoot
+					href={`/airports/${airport?.slug?.toLowerCase()}/flights`}
+					className="py-4.25 px-5.75 text-left space-y-2 border border-[#898F9A]/20 rounded-default text-black dark:text-white"
 				>
-			</MicroCardRoot>
-		{/each}
-	</div>
+					<h5 class="font-medium group-hover:text-accent-blue">{airport.name}</h5>
+					<span class="text-[18px] font-normal text-accent-blue"
+						>от {airport?.minPrice?.toLocaleString('ru-RU') || 0}
+						{currencyData.find((c) => c.code === activeCurrency.value?.code)?.symbol}</span
+					>
+				</MicroCardRoot>
+			{/each}
+		</div>
+	{/if}
 </Section.Root>

@@ -40,12 +40,25 @@ export const load: PageServerLoad = async ({ params, locals, fetch }) => {
 		throw error(500, 'Failed to load country data');
 	}
 
-	const data = await response.json() as CountryPageResponse;
+	const endpointPayload = (await response.json()) as {
+		success: boolean;
+		data: CountryPageResponse;
+		error?: { message?: string; statusCode?: number };
+	};
+
+	if (!endpointPayload.success) {
+		if (endpointPayload.error?.statusCode === 404) {
+			throw error(404, endpointPayload.error?.message || `Страна "${slug}" не найдена`);
+		}
+		throw error(500, endpointPayload.error?.message || 'Failed to load country data');
+	}
+
+	const data = endpointPayload.data;
 
 	console.log('[COUNTRY_FLIGHTS] Data loaded successfully:', {
 		country: data.pageData?.name,
 		hasOrigin: data.userGeo?.success,
-		factsCount: Object.keys(data.facts || {}).length,
+		factsCount: Object.keys(data.pageData?.statistics || {}).length,
 		flightsCount: data.flights?.length || 0,
 		airlinesCount: data.airlines?.length || 0,
 		directFlightsToCountryCount: data.directFlightsToCountry?.length || 0,
@@ -92,7 +105,20 @@ export const load: PageServerLoad = async ({ params, locals, fetch }) => {
 	const searchFormData = userGeo && data._refs?.cities?.[userGeo]
 		? {
 				from: { name: data._refs.cities[userGeo], iataCode: userGeo },
-				to: { name: data.pageData?.capital?.name || '', iataCode: data.pageData?.capital }
+				to: {
+					name:
+						typeof data.pageData?.geography?.capital === 'object' &&
+						data.pageData?.geography?.capital
+							? data.pageData.geography.capital.name || ''
+							: '',
+					iataCode:
+						typeof data.pageData?.geography?.capital === 'object' &&
+						data.pageData?.geography?.capital
+							? data.pageData.geography.capital.iataCode || ''
+							: typeof data.pageData?.geography?.capital === 'string'
+								? data.pageData.geography.capital
+								: ''
+				}
 			}
 		: null;
 
@@ -108,9 +134,6 @@ export const load: PageServerLoad = async ({ params, locals, fetch }) => {
 		// Country info
 		country: data.pageData,
 		countryDescriptionHtml,
-		
-		// Facts
-		facts: data.facts,
 		
 		// Flights data (enriched via _refs for UI components)
 		flights: enrichedFlights,

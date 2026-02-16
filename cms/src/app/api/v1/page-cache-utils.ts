@@ -11,8 +11,6 @@ import type { CacheManager } from '@/integrations/travelpayouts/core/cache-manag
  * Не использовать HTTP_CACHE_TTL из travelpayouts/utils - это для proxy endpoints.
  */
 export const PAGE_CACHE_TTL = {
-	/** CMS данные (pageData, pageGlobalData) */
-	STATIC: 604800,           // 7 дней
 	/** Агрегированная статистика (facts) */
 	FACTS: 2592000,           // 30 дней
 	/** Производные от flights (directFlights, airports, airlines) */
@@ -126,88 +124,4 @@ export async function getCachedOrBuild<T>(
 		data,
 		hit: false,
 	};
-}
-
-/**
- * Опции для получения или построения данных с логированием
- */
-export interface GetOrBuildOptions<T> {
-	/**
-	 * CacheManager instance
-	 */
-	cacheManager: CacheManager;
-
-	/**
-	 * Ключ кеша (lowercase)
-	 */
-	cacheKey: string;
-
-	/**
-	 * TTL в секундах
-	 */
-	ttl: number;
-
-	/**
-	 * Функция для построения данных при cache miss или null
-	 */
-	build: () => Promise<T | null>;
-
-	/**
-	 * Label для логирования (например, 'city-page', 'country-page')
-	 */
-	logLabel: string;
-}
-
-/**
- * Получить данные из кеша или построить (с поддержкой null)
- *
- * Legacy функция для совместимости с page-static.ts
- * Используйте getCachedOrBuild для новых реализаций
- *
- * @template T - Тип данных
- * @param options - Опции для получения/построения данных
- * @returns Данные или null
- *
- * @example
- * ```typescript
- * const staticData = await getOrBuildData({
- *   cacheManager,
- *   cacheKey: `city-page-static:${cityCode}:${locale}`,
- *   ttl: CACHE_TTL.STATIC,
- *   logLabel: 'city-page',
- *   build: async () => {
- *     const cityDoc = await findCityByCode(payload, cityCode, locale);
- *     if (!cityDoc) return null;
- *     return buildCityPageData(cityDoc);
- *   }
- * });
- * ```
- */
-export async function getOrBuildData<T>(
-	options: GetOrBuildOptions<T>,
-): Promise<T | null> {
-	const { cacheManager, cacheKey, ttl, build, logLabel } = options;
-
-	// Попытка получить из кеша
-	const cached = await cacheManager.get<T>({ key: cacheKey, ttl });
-
-	if (cached?.data) {
-		console.log(`[${logLabel}] Static cache hit: ${cacheKey}`);
-		return cached.data;
-	}
-
-	// Cache miss - построить данные
-	console.log(`[${logLabel}] Static cache miss, building: ${cacheKey}`);
-	const data = await build();
-
-	if (data === null) {
-		console.log(`[${logLabel}] Build returned null, not caching: ${cacheKey}`);
-		return null;
-	}
-
-	// Сохранить в кеш
-	await cacheManager.set({ key: cacheKey, ttl }, data);
-	console.log(`[${logLabel}] Static data cached: ${cacheKey}`);
-
-	return data;
 }

@@ -14,11 +14,6 @@
 	import { anchorsButtons } from '$lib/placeholder.data';
 	import { buildBreadcrumbSchema, buildPlaceSchema } from '$lib/utils/schema-builders';
 	import type { PageProps } from './$types';
-	import {
-		adaptDirectFlightsToTickets,
-		adaptDirectFlightsToRoutes,
-		adaptAirportsWithPrices
-	} from '$lib/adapters/country-page-adapters';
 
 	const { data }: PageProps = $props();
 
@@ -26,7 +21,7 @@
 	const pageData = $derived(data as any);
 	const slug = $derived(pageData.slug);
 	const country = $derived(pageData.country);
-	const facts = $derived(pageData.facts);
+	const facts = $derived(country?.statistics || {});
 	const _refs = $derived(
 		pageData._refs || { countries: {}, cities: {}, airports: {}, airlines: {} }
 	);
@@ -38,23 +33,34 @@
 	// Hybrid Enrichment для DirectFlights и Airports (в компоненте)
 	const adaptedDirectFlights = $derived(
 		pageData.directFlightsToCountry && pageData._refs
-			? adaptDirectFlightsToTickets(
-					pageData.directFlightsToCountry,
-					pageData._refs,
-					pageData.meta?.currency || 'RUB'
-				)
+			? pageData.directFlightsToCountry.map((item: any) => ({
+				iataCode: item.iataCode,
+				name: pageData._refs?.cities?.[item.iataCode] || item.iataCode,
+				slug: (item.iataCode || '').toLowerCase(),
+				minPrice: item.minPrice
+			  }))
 			: []
 	);
 
 	const adaptedDirectRoutes = $derived(
 		pageData.directFlightsToCountry && pageData._refs
-			? adaptDirectFlightsToRoutes(pageData.directFlightsToCountry, pageData._refs)
+			? pageData.directFlightsToCountry.map((item: any) => ({
+				iataCode: item.iataCode,
+				name: pageData._refs?.cities?.[item.iataCode] || item.iataCode,
+				slug: (item.iataCode || '').toLowerCase(),
+				minPrice: item.minPrice
+			  }))
 			: []
 	);
 
 	const adaptedAirports = $derived(
 		pageData.airports && pageData._refs
-			? adaptAirportsWithPrices(pageData.airports, pageData._refs)
+			? pageData.airports.map((item: any) => ({
+				iataCode: item.iataCode,
+				name: pageData._refs?.airports?.[item.iataCode] || item.iataCode,
+				slug: (item.iataCode || '').toLowerCase(),
+				minPrice: item.minPrice
+			  }))
 			: []
 	);
 
@@ -134,10 +140,14 @@
 					? `Билеты на самолет в ${capitalCity.name} (${country?.name})`
 					: `Билеты на самолет в ${country?.name || ''}`}
 				city={capitalCity}
-				userGeo={data.userGeo}
 				userPrefs={data.userPrefs}
 				filters={{ mode: currentMode }}
-				flightsData={{ success: true, data: flights }}
+				filterButtons={[
+					{ label: 'Ближайшие даты', value: 'upcoming' },
+					{ label: 'Самые дешевые', value: 'cheapest' },
+					{ label: 'Прямые рейсы', value: 'direct' }
+				]}
+				flightsData={flights}
 			/>
 		{:else}
 			<Section.Root>

@@ -37,18 +37,33 @@ export const handle: Handle = async ({ event, resolve }) => {
 	// Попытка прочитать geo информацию из cookie
 	const userGeoRaw = event.cookies.get('userGeo');
 	let userGeo: UserGeo | null = null;
+	let shouldRefreshUserGeo = false;
 
 	if (userGeoRaw) {
 		try {
-			userGeo = JSON.parse(userGeoRaw);
-			console.log('[HOOKS] Using cached userGeo from cookie:', userGeo);
+			const parsedUserGeo = JSON.parse(userGeoRaw) as Partial<UserGeo>;
+
+			if (isValidUserGeoCookie(parsedUserGeo)) {
+				userGeo = parsedUserGeo;
+
+				if (!userGeo.city || !userGeo.country) {
+					shouldRefreshUserGeo = true;
+					console.log('[HOOKS] Cached userGeo is incomplete, refreshing:', userGeo);
+				} else {
+					console.log('[HOOKS] Using cached userGeo from cookie:', userGeo);
+				}
+			} else {
+				shouldRefreshUserGeo = true;
+				console.log('[HOOKS] Invalid userGeo cookie shape, refreshing');
+			}
 		} catch (e) {
 			console.error('[HOOKS] Failed to parse userGeo cookie:', e);
+			shouldRefreshUserGeo = true;
 		}
 	}
 
 	// Если cookie нет - определить геолокацию и установить cookie
-	if (!userGeo) {
+	if (!userGeo || shouldRefreshUserGeo) {
 		console.log('[HOOKS] No userGeo cookie, determining geolocation...');
 
 		const geo = await getUserGeolocation(event.request, event.locals.userPrefs.locale || 'ru');
@@ -84,3 +99,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 
 	return resolve(event);
 };
+
+function isValidUserGeoCookie(value: Partial<UserGeo>): value is UserGeo {
+	return typeof value.iataCode === 'string' && 'city' in value && 'country' in value;
+}

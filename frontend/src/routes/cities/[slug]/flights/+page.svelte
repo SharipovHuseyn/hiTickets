@@ -19,7 +19,7 @@
 	const cityIataCode = $derived(city?.iataCode || '');
 
 	// Facts
-	const facts = $derived(data.facts || {});
+	const facts = $derived((data.pageData as any)?.statistics || {});
 
 	// User geo
 	const userGeo = $derived(data.userGeo || { success: false });
@@ -28,10 +28,9 @@
 	// Map directFlightsToCity from API format to component format
 	const directRoutes = $derived(
 		(data.directFlightsToCity || []).map((city: any) => ({
-			cityCode: city.iataCode,
-			cityName: city.cityName,
-			airportCode: city.iataCode,
-			airportName: null,
+			iataCode: city.iataCode,
+			name: city.cityName || city.iataCode,
+			slug: (city.iataCode || '').toLowerCase(),
 			minPrice: city.minPrice
 		}))
 	);
@@ -168,14 +167,14 @@
 			sectionId="flight-tickets"
 			title={cityName ? `Билеты на самолет в ${cityName}` : 'Билеты на самолет'}
 			{city}
-			userGeo={{
-				iataCode: data.userGeo?.origin || data.meta?.origin || '',
-				city: null,
-				country: null
-			}}
 			userPrefs={{ currency: data.meta?.currency || 'RUB', locale: data.meta?.locale || 'ru' }}
 			filters={{ mode: 'upcoming' }}
-			flightsData={allFlights()}
+			filterButtons={[
+				{ label: 'Ближайшие даты', value: 'upcoming' },
+				{ label: 'Самые дешевые', value: 'cheapest' },
+				{ label: 'Прямые рейсы', value: 'direct' }
+			]}
+			flightsData={allFlights().data as any}
 		/>
 
 		<!-- Рейсы с расписанием с указанием дня недели -->

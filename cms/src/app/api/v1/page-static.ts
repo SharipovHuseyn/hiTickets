@@ -1,81 +1,4 @@
-import type { CacheManager } from '@/integrations/travelpayouts/core/cache-manager';
-
 type PayloadClient = any;
-
-interface StaticLayerOptions<T> {
-	cacheManager: CacheManager;
-	cacheKey: string;
-	ttl: number;
-	logLabel: string;
-	build: () => Promise<T | null>;
-}
-
-export async function getOrBuildStaticData<T>(
-	options: StaticLayerOptions<T>,
-): Promise<T | null> {
-	const cached = await options.cacheManager.get<T>({
-		key: options.cacheKey,
-		ttl: options.ttl,
-		disableL2: true,
-	});
-	const cachedData = cached?.data || null;
-
-	if (cachedData) {
-		return cachedData;
-	}
-
-	console.log(`[${options.logLabel}] Fetching static data from CMS`);
-
-	const builtData = await options.build();
-	if (!builtData) {
-		return null;
-	}
-
-	await options.cacheManager.set(
-		{ key: options.cacheKey, ttl: options.ttl, disableL2: true },
-		builtData,
-	);
-
-	return builtData;
-}
-
-export function buildAirlinePageData(airlineDoc: any) {
-	return {
-		name: airlineDoc.name,
-		iataCode: airlineDoc.iataCode,
-		slug: airlineDoc.slug,
-		isLowcost: airlineDoc.isLowcost,
-		icaoCode: airlineDoc.icaoCode,
-		facts: airlineDoc.facts,
-		airlineLuggageRules: airlineDoc.airlineLuggageRules,
-		airlineDetails: airlineDoc.airlineDetails,
-	};
-}
-
-export function buildCityPageData(cityDoc: any) {
-	return {
-		name: cityDoc.name,
-		iataCode: cityDoc.iataCode,
-		slug: cityDoc.slug,
-		countryCode: cityDoc.countryCode,
-		coordinates: cityDoc.coordinates,
-	};
-}
-
-export function buildCountryPageData(countryDoc: any, airportIataCodes: string[]) {
-	const capitalCity = countryDoc.geography?.capital;
-	const capitalIataCode =
-		typeof capitalCity === 'object' && capitalCity !== null ? (capitalCity as any).iataCode : null;
-
-	return {
-		name: countryDoc.name,
-		isoCode: countryDoc.isoCode,
-		slug: countryDoc.slug,
-		capital: capitalIataCode,
-		airports: airportIataCodes,
-		airportsCount: airportIataCodes.length,
-	};
-}
 
 export async function findAirlineByCode(
 	payload: PayloadClient,
@@ -161,15 +84,15 @@ export async function getCountryAirportIataCodes(
 	);
 
 	if (airportIataCodes.length === 0) {
-		const airportsArray = Array.isArray(countryDoc.airports) ? countryDoc.airports : [];
+		const airportsArray: any[] = Array.isArray(countryDoc.airports) ? countryDoc.airports : [];
 		const airportIataFromObjects = airportsArray
-			.map((airport) =>
+			.map((airport: any) =>
 				typeof airport === 'object' && airport !== null ? (airport as any).iataCode : null,
 			)
-			.filter((code): code is string => Boolean(code));
+			.filter((code: unknown): code is string => Boolean(code));
 		const airportIds = airportsArray
-			.filter((airport) => typeof airport === 'string')
-			.map((airport) => airport as string);
+			.filter((airport: any) => typeof airport === 'string')
+			.map((airport: any) => airport as string);
 
 		let airportsById: Array<{ iataCode?: string }> = [];
 		if (airportIds.length > 0) {

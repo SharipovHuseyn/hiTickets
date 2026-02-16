@@ -79,7 +79,6 @@ export interface CityPageResponse {
 		};
 	};
 	pageGlobalData: SiteGlobal | null;
-	facts: CityFacts;
 	directFlightsToCity: DirectFlightCity[];
 	airports: CityAirportInfo[];
 	flights: NormalizedDirection[] | null;

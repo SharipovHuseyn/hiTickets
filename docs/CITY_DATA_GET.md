@@ -45,12 +45,12 @@ GET /api/v1/cities/[code]/page?origin={origin}&locale={locale}&currency={currenc
 
 ### Facts
 
-- факты (агрегированные данные) получить из массива рейсов начиная от текущего месяца без конечной даты отдельным запросом prices_for_dates на 200 рейсов (unique=true, direct=true, destination=city.isocode). после чего данные надо кешировать на длительный период времени (30 дней), чтобы не производить эти расчеты каждый раз.
+- факты (агрегированные данные) получить из массива рейсов начиная от текущего месяца без конечной даты отдельным запросом prices_for_dates на 200 рейсов (unique=true, direct=true, destination=city.isocode).
   - на запрос агрегируются следующие факты:
     - количество прямых рейсов в город
     - количество авиакомпаний, летающих в город
     - количество аэропортов города
-  - Chose City.statistics for facts caching over CMS endpoint or frontend in-memory — facts persist across deploys and are accessible to SEO/other pages
+  - facts сохраняются в `City.statistics` и читаются из CMS; Redis для facts не используется
 
 ### Direct Flights To City
 
@@ -110,12 +110,12 @@ GET /api/v1/cities/[code]/page?origin={origin}&locale={locale}&currency={currenc
 - `meta.userGeo.iataCode` — IATA код города, использованный для персонализированных данных
 - `meta.userGeo.message` — статус определения гео: "geo detected" если success: true, "geo couldn't be detected, using system default value" если success: false
 
-### Статические данные (TTL: 7 дней)
+### Статические данные
 
-- `pageData` — данные города из коллекции Cities (включая статистику)
-- `pageGlobalData` — глобальные данные из CitiesFlightsPage
+- `pageData` — данные города из коллекции Cities (включая статистику), читаются напрямую из CMS
+- `pageGlobalData` — глобальные данные из CitiesFlightsPage, читаются напрямую из CMS
 
-### Факты (TTL: 30 дней)
+### Факты
 
 - `facts.directFlightsToCity` — количество прямых рейсов В город
 - `facts.citiesToCity` — количество городов с прямыми рейсами В город
@@ -157,7 +157,7 @@ GET /api/v1/cities/[code]/page?origin={origin}&locale={locale}&currency={currenc
     "origin": "LED",
     "locale": "ru",
     "currency": "RUB",
-    "cacheStatus": "static:HIT|facts:HIT|secondary:MISS|flights:HIT|calendar:HIT",
+    "cacheStatus": "static:N/A|facts:N/A|secondary:MISS|flights:HIT|calendar:HIT",
     "userGeo": {
       "success": true,
       "iataCode": "LED",
@@ -397,7 +397,7 @@ GET /api/v1/cities/[code]/page?origin={origin}&locale={locale}&currency={currenc
     "city": {"iataCode": "MOW"},
     "locale": "ru",
     "currency": "RUB",
-    "cacheStatus": "static:HIT|facts:HIT|secondary:HIT|flights:SKIP|calendar:SKIP",
+    "cacheStatus": "static:N/A|facts:N/A|secondary:HIT|flights:SKIP|calendar:SKIP",
     "userGeo": {
       "success": false,
       "iataCode": "MOW",
@@ -460,8 +460,8 @@ GET /api/v1/cities/MOW/page?origin=LED&locale=ru&currency=RUB
 Pipeline реализации:
 
 1. `parseAndValidatePageRequest` (shared helper)
-2. Static cache-aside через `getOrBuildStaticData`
-3. Facts + Secondary (с MongoDB L2 fallback для facts)
+2. Прямое чтение static данных из CMS (`cities` + `cities-flights-page`) без Redis
+3. Facts из `City.statistics` (или расчет из API при устаревании statistics) + Secondary
 4. Flights + Airlines (если есть `origin`)
 5. Calendar (если есть `origin`)
 6. Server-side enrichment
@@ -469,18 +469,15 @@ Pipeline реализации:
 
 ### Структура кеширования (фактическая реализация)
 
-**Правило именования Redis ключей:**
-- Все символы в ключе **только lowercase** (включая IATA коды)
-- Формат: `{entity}-{layer}:{param1}:{param2}:...`
-- Пример: `city-page-static:mow:ru` (не `city-page-static:MOW:ru`)
+Static и Facts слои **не кешируются в Redis**.
 
-| Слой | Redis Key | TTL | Зависит от | MongoDB L2 |
-|------|-----------|-----|------------|------------|
-| Static | `city-page-static:{code}:{locale}` | 7д | locale | ❌ |
-| Facts | `city-facts:{code}` | 30д | ❌ | ✅ `City.statistics` |
-| Secondary | `city-secondary:{code}:{locale}:{currency}` | 14д | locale + currency | ❌ |
-| Flights | `city-flights:{code}:{origin}:{locale}:{currency}` | 24ч | origin + locale + currency | ❌ |
-| Calendar | `city-calendar:{code}:{origin}:{locale}:{currency}:{direct}:{minTrip}:{maxTrip}` | 24ч | origin + locale + currency + filters | ❌ |
+| Слой | Redis Key | TTL | Зависит от | Источник данных |
+|------|-----------|-----|------------|-----------------|
+| Static | ❌ | ❌ | locale | CMS (`cities` + `cities-flights-page`) |
+| Facts | ❌ | ❌ | ❌ | `City.statistics` / API fallback |
+| Secondary | `city-secondary:{code}:{locale}:{currency}` | 48ч | locale + currency | Redis L1 |
+| Flights | `city-flights:{code}:{origin}:{locale}:{currency}` | 48ч | origin + locale + currency | Redis L1 |
+| Calendar | `city-calendar:{code}:{origin}:{locale}:{currency}:{direct}:{minTrip}:{maxTrip}` | 48ч | origin + locale + currency + filters | Redis L1 |
 
 ### Унифицированный контракт ответа
 
@@ -493,7 +490,7 @@ Endpoint возвращает wrapper:
     "city": {"iataCode": "MOW"},
     "locale": "ru",
     "currency": "RUB",
-    "cacheStatus": "static:hit,facts:hit,secondary:miss,flights:hit,calendar:hit",
+    "cacheStatus": "static:n/a,facts:n/a,secondary:miss,flights:hit,calendar:hit",
     "userGeo": {
       "success": false,
       "iataCode": "MOW",
@@ -528,6 +525,6 @@ Endpoint возвращает wrapper:
 ### HTTP заголовки
 
 - `Cache-Control: public, s-maxage=<ttl>, stale-while-revalidate=<ttl*2>`
-- `X-Cache-Status: static:hit,facts:hit,secondary:miss,flights:hit,calendar:hit`
+- `X-Cache-Status: static:n/a,facts:n/a,secondary:miss,flights:hit,calendar:hit`
 
 (Для city endpoint `Vary` явно не задается в текущей реализации.)

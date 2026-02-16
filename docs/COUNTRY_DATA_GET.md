@@ -68,12 +68,12 @@ GET /api/v1/countries/[code]/page?origin={origin}&locale={locale}&currency={curr
 
 ### Facts
 
-- факты (агрегированные данные) получить из массива рейсов начиная от текущего месяца без конечной даты отдельным запросом на 200 рейсов для столицы страны (unique=true, direct=true, destination=Countries.capital). после чего данные надо кешировать на длительный период времени (30 дней), чтобы не производить эти расчеты каждый раз.
+- факты (агрегированные данные) получить из массива рейсов начиная от текущего месяца без конечной даты отдельным запросом на 200 рейсов для столицы страны (unique=true, direct=true, destination=Countries.capital).
   - агрегируются следующие факты:
     - количество прямых рейсов в страну (directFlightsCount)
     - количество авиакомпаний, летающих в страну (airlinesCount)
     - количество аэропортов страны (airportsCount)
-  - Chose Countries.statistics for facts caching over CMS endpoint or frontend in-memory — facts persist across deploys and are accessible to SEO/other pages
+    - facts сохраняются в `Countries.statistics` и читаются из CMS; Redis для facts не используется
 
 ### Direct Flights To Country [updated]
 
@@ -267,8 +267,8 @@ GET /api/v1/countries/RU/page?origin=MOW&locale=ru&currency=RUB
 Pipeline реализации:
 
 1. `parseAndValidatePageRequest` (shared helper)
-2. Static cache-aside через `getOrBuildStaticData`
-3. Facts с Redis + MongoDB L2 fallback (`Countries.statistics`)
+2. Прямое чтение static данных из CMS (`countries` + `countries-flights-page`) без Redis
+3. Facts из `Countries.statistics` (или расчет из API при устаревании statistics)
 4. Flights (parallel по destinations) с server-side enrichment через `enrichFlights()`
 5. Производные слои: `directFlightsToCountry`, `airports`, `airlines` с обогащением
 6. Aggregated Flights By Day Of Week (агрегация из Flights на сервере)
@@ -277,10 +277,10 @@ Pipeline реализации:
 
 ### Структура кеширования (фактическая реализация)
 
-| Слой | Redis Key | TTL | Зависит от | MongoDB L2 |
-|------|-----------|-----|------------|------------|
-| Static | `country-page-static:{code}:{locale}` | 7д | locale | ❌ |
-| Facts | `country-facts:{code}` | 30д | ❌ | ✅ `Countries.statistics` |
+| Слой | Redis Key | TTL | Зависит от | Источник данных |
+|------|-----------|-----|------------|-----------------|
+| Static | ❌ | ❌ | locale | CMS (`countries` + `countries-flights-page`) |
+| Facts | ❌ | ❌ | ❌ | `Countries.statistics` / API fallback |
 | Flights | `country-flights:{code}:{origin}:{locale}:{currency}` | 48ч | origin + locale + currency | ❌ |
 | DirectFlights | `country-direct-flights:{code}:{locale}:{currency}` | 48ч | locale + currency | ❌ |
 | Airports | `country-airports:{code}:{origin}:{locale}:{currency}` | 48ч | origin + locale + currency | ❌ |
@@ -295,7 +295,7 @@ Pipeline реализации:
     "meta": {
         "locale": "ru",
         "currency": "RUB",
-        "cacheStatus": "static:HIT|facts:HIT|flights:HIT|directFlights:MISS|airports:MISS|airlines:MISS|aggregatedFlights:HIT|calendar:HIT"
+        "cacheStatus": "static:N/A|facts:N/A|flights:HIT|directFlights:MISS|airports:MISS|airlines:MISS|aggregatedFlights:HIT|calendar:HIT"
     },
     "pageData": {},
     "pageGlobalData": {},
@@ -336,21 +336,4 @@ Pipeline реализации:
 ### HTTP заголовки
 
 - `Cache-Control: public, s-maxage=<ttl>, stale-while-revalidate=<ttl*2>`
-  - `X-Cache-Status: static:HIT|facts:HIT|flights:HIT|directFlights:MISS|airports:MISS|airlines:MISS|aggregatedFlights:HIT|calendar:HIT`
-
-**Решение:** При изменении контента в CMS генерировать новый cache key с включением версии/хеша контента, позволяя браузерам и CDN кешировать с `immutable` директивой.
-
-**Механизм:**
-
-- Payload CMS при сохранении Countries/CountriesFlightsPage инкрементирует `contentVersion` или вычисляет hash от JSON
-- Redis key включает версию: `country-page-static:${code}:${locale}:v${version}`
-- HTTP заголовок: `Cache-Control: public, max-age=31536000, immutable`
-- Invalidation: при публикации новой версии CMS отправляет webhook для очистки CDN кеша (по URL pattern)
-
-**Преимущества:**
-
-- Agressive caching без риска устаревших данных
-- Мгновенное обновление после публикации (webhook → CDN purge)
-- Снижение нагрузки на сеть (браузеры не делают revalidation запросы)
-
-**Эффект:** Static данные кешируются бесконечно долго, обновление происходит атомарно через смену версии.
+    - `X-Cache-Status: static:N/A|facts:N/A|flights:HIT|directFlights:MISS|airports:MISS|airlines:MISS|aggregatedFlights:HIT|calendar:HIT`

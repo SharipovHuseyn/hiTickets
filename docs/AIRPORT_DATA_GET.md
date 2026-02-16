@@ -7,12 +7,12 @@
 ## Унифицированные архитектурные решения (по аналогии с api/v1/cities, countries, airlines)
 
 - Единый pipeline запроса: parse/validate `origin`, `locale`, `currency` (shared request helper)
-- Единый cache-aside паттерн для static слоя: `get → build → set`
+- Static слой читается напрямую из CMS без Redis cache-aside
 - Единый ответ endpoint: `{ success: true, data: {...} }` + `meta`
 - Единые заголовки ответа: `Cache-Control`, `X-Cache-Status`, `Vary` (где нужно гео/локаль)
 - Единый подход к кэш-слоям:
-  - L1 Redis для hot-cache (TTL по слоям)
-  - L2 MongoDB (`Airport.statistics`) для долгоживущих фактов
+  - Redis только для динамических flight-слоёв
+  - Static и facts без Redis; facts берутся из `Airport.statistics` или пересчитываются из API
 - Единая стратегия ошибок: валидация параметров → `400`, not found → `404`, upstream/internal → стандартизированная ошибка API
 - KISS/DRY: агрегаторы и маппинг выносить в shared helpers, в route оставлять orchestration
 
@@ -31,7 +31,7 @@
 - список авиакомпаний летающих из гео пользователя в аэропорт
   - эти данные можно получить из массива рейсов при запросе рейсов на ближайший месяц, так как в этом случае будет достаточно рейсов для получения полного списка авиакомпаний
 
-- факты (агрегированные данные) получить из массива рейсов на ближайший месяц, но отдельными двумя запосами по 200 рейсов каждый. после чего данные надо кешировать на длительный период времени (30 дней), чтобы не производить эти расчеты каждый раз.
+- факты (агрегированные данные) получить из массива рейсов на ближайший месяц, но отдельными двумя запосами по 200 рейсов каждый. данные сохраняются в `Airport.statistics` и читаются оттуда без Redis-кеша.
   - первый запрос: рейсы ИЗ аэропорта без destination (unique=true, direct=true), макс 200
   - второй запрос: рейсы В аэропорт без origin (unique=true, direct=true), макс 200
   - на базе первого и второго запосов агрегируются следующие факты:
@@ -51,11 +51,11 @@
 ## Унификация слоев кэша по паттерну v1 page endpoints
 
 - `static` слой страницы аэропорта (контент + глобальные данные):
-  - TTL: 7 дней
-  - паттерн: `getOrBuildStaticData`
+  - Redis не используется
+  - источник: прямое чтение из CMS
 - `facts` слой:
-  - TTL Redis: 30 дней
-  - fallback: `Airport.statistics` + `lastUpdated`
+  - Redis не используется
+  - источник: `Airport.statistics` + API fallback
 - `flights` слой (ближайшие даты / дешевые / прямые):
   - TTL: 24 часа
   - строится после определения `origin`
@@ -94,7 +94,7 @@
     "meta": {
       "locale": "ru",
       "currency": "RUB",
-      "cacheStatus": "static:hit,facts:hit,flights:miss"
+      "cacheStatus": "static:n/a,facts:n/a,flights:miss"
     },
     "flights": {
       "nearestDates": [],
@@ -121,6 +121,6 @@
 
 ## Архитектура кеширования (как требует проект):
 
-L1: Redis (hot cache) — 14д/30д TTL, автоматическое истечение
-L2: MongoDB Airport.statistics (persistent fallback) — проверка lastUpdated
-HTTP Cache-Control — s-maxage + stale-while-revalidate для CDN
+- Static и facts: без Redis, чтение из CMS/`Airport.statistics`
+- Dynamic flight-слои: Redis (TTL по слою)
+- HTTP Cache-Control — s-maxage + stale-while-revalidate для CDN

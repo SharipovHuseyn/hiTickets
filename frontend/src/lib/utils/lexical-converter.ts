@@ -12,8 +12,8 @@ async function getLexicalConverter(): Promise<LexicalConverterModule['lexicalCon
 	if (lexicalConverterCache) {
 		return lexicalConverterCache;
 	}
-
 	const moduleName = 'lexical-html-converter';
+	/* @vite-ignore */
 	const module = (await import(moduleName)) as LexicalConverterModule;
 	lexicalConverterCache = module.lexicalConverter;
 

@@ -138,6 +138,8 @@ export async function GET(request: NextRequest) {
 			statusCode: 400,
 			meta: { locale, currency },
 			emptyDataStructure: {
+				pageData: null,
+				pageGlobalData: null,
 				calendar: null,
 				flights: [],
 				facts: null,
@@ -226,21 +228,9 @@ export async function GET(request: NextRequest) {
 		const hasFlights = flights && flights.length > 0;
 
 		// ============================================
-		// 3. FACTS (30д) - Calculated from flights
+		// 3. FACTS - Calculated from flights per request
 		// ============================================
-		const factsCacheKey = `route-facts:${origin}:${destination}:${locale}:${currency}`;
-		const factsCached = await cacheManager.get<RouteFacts>({
-			key: factsCacheKey,
-			ttl: PAGE_CACHE_TTL.FACTS,
-		});
-		let factsCacheHit = Boolean(factsCached?.data);
-		let facts: RouteFacts = factsCached?.data || {};
-
-		if (!factsCacheHit && hasFlights) {
-			console.log('[route-page] Calculating facts from flights');
-			facts = calculateFacts(flights);
-			await cacheManager.set({ key: factsCacheKey, ttl: PAGE_CACHE_TTL.FACTS }, facts);
-		}
+		const facts: RouteFacts = hasFlights ? calculateFacts(flights) : {};
 
 		// ============================================
 		// 4. AIRLINES (48h) - From flights
@@ -430,7 +420,7 @@ export async function GET(request: NextRequest) {
 		const cacheStatus = buildCacheStatus([
 			{ key: 'calendar', value: calendarLayer.hit ? 'hit' : 'miss' },
 			{ key: 'flights', value: flightsLayer.hit ? 'hit' : 'miss' },
-			{ key: 'facts', value: hasFlights ? (factsCacheHit ? 'hit' : 'miss') : 'n/a' },
+			{ key: 'facts', value: 'n/a' },
 			{ key: 'airlines', value: hasFlights ? (airlinesCacheHit ? 'hit' : 'miss') : 'n/a' },
 			{ key: 'airports', value: hasFlights ? (airportsCacheHit ? 'hit' : 'miss') : 'n/a' },
 			{ key: 'routes', value: popularRoutesLayer.hit ? 'hit' : 'miss' },
@@ -445,6 +435,8 @@ export async function GET(request: NextRequest) {
 		};
 
 		const data = {
+			pageData: null,
+			pageGlobalData: null,
 			calendar,
 			flights,
 			facts,
@@ -466,6 +458,8 @@ export async function GET(request: NextRequest) {
 			statusCode: 500,
 			meta: {},
 			emptyDataStructure: {
+				pageData: null,
+				pageGlobalData: null,
 				calendar: null,
 				flights: [],
 				facts: null,

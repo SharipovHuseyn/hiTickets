@@ -13,13 +13,19 @@
 
 	let { ticket, bordered = false }: Props = $props();
 
-	const imgUrl = $derived(ticket.airline?.iataCode ? getAirlineLogoUrl(ticket.airline.iataCode) : '');
+	const imgUrl = $derived(
+		ticket.airline?.iataCode ? getAirlineLogoUrl(ticket.airline.iataCode) : ''
+	);
 	const airlineName = $derived(ticket.airline?.name || 'Неизвестная авиакомпания');
 	const iataCode = $derived(ticket.airline?.iataCode || '-');
 
 	const start = $derived({
 		city: ticket.origin?.name || ticket.origin?.iataCode || '-',
-		airport: ticket.originAirport?.name || ticket.originAirport?.iataCode || ticket.origin?.iataCode || '-',
+		airport:
+			ticket.originAirport?.name ||
+			ticket.originAirport?.iataCode ||
+			ticket.origin?.iataCode ||
+			'-',
 		time: new Date(ticket.departDate).toLocaleTimeString('ru-RU', {
 			hour: '2-digit',
 			minute: '2-digit'
@@ -136,7 +142,9 @@
 					<div class="timeline">
 						<div class="timeline__track"></div>
 					</div>
-					<span class={cn("text-xs", transfers > 0 && "text-accent-blue")}>{transfersText} | {tripClassText}</span>
+					<span class={cn('text-xs', transfers > 0 && 'text-accent-blue')}
+						>{transfersText} | {tripClassText}</span
+					>
 				</div>
 			</div>
 			<div class="flex justify-between text-xs text-gray-500 desktop:text-base">

@@ -117,7 +117,7 @@ export const load: PageServerLoad = async ({ params, locals, fetch }) => {
 	console.log('[CITY_PAGE] Data loaded successfully:', {
 		city: payloadData?.pageData?.name,
 		hasOrigin: payloadData?.userGeo?.success,
-		factsCount: Object.keys(payloadData?.facts || {}).length,
+		factsCount: Object.keys(payloadData?.pageData?.statistics || {}).length,
 		flightsClassified: payloadData?.flights ? Object.keys(payloadData.flights).length : 0,
 		calendarDays: payloadData?.calendar?.length || 0
 	});

@@ -72,6 +72,12 @@ export interface AirlinePageStaticData {
 	isLowcost?: boolean;
 	icaoCode?: string;
 	facts?: unknown;
+	airlineContact?: {
+		website?: string | null;
+		phone?: string | null;
+		address?: string | null;
+		fleet?: string | null;
+	};
 	airlineLuggageRules?: LexicalBlock | null;
 	airlineDetails?: LexicalBlock | null;
 	airlineLuggageRulesHtml?: string;
@@ -80,7 +86,7 @@ export interface AirlinePageStaticData {
 
 export interface AirlinePageData {
 	meta: AirlineMetaInfo | null;
-	airlinePageData: AirlinePageStaticData | null;
+	pageData: AirlinePageStaticData | null;
 	pageGlobalData: Record<string, unknown> | null;
 	flights: FlightTicket[];
 	popularRoutes: AirlinePopularRoute[];

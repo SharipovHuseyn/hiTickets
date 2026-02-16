@@ -8,7 +8,6 @@ import type {
 } from '$lib/server/cms/airline-page-types';
 import type { PageServerLoad } from './$types';
 import { lexicalBlockToHtml } from '$lib/utils/lexical-converter';
-import type { FlightsTickets } from '$lib/server/cms/types';
 
 const PAYLOAD_API_URL = process.env.PAYLOAD_API_URL || 'http://localhost:3000/api';
 
@@ -69,7 +68,7 @@ export const load: PageServerLoad = async (event) => {
 	}
 
 	const pageData = endpointPayload.data;
-	const airlinePageData = pageData.airlinePageData;
+	const airlinePageData = pageData.pageData;
 	const [airlineLuggageRulesHtml, airlineDetailsHtml] = await Promise.all([
 		lexicalBlockToHtml(airlinePageData?.airlineLuggageRules),
 		lexicalBlockToHtml(airlinePageData?.airlineDetails)
@@ -94,7 +93,8 @@ export const load: PageServerLoad = async (event) => {
 	return {
 		slug: params.slug,
 		airline: airlineWithHtml,
-		pageData: pageData.pageGlobalData,
+		pageData: airlineWithHtml,
+		pageGlobalData: pageData.pageGlobalData,
 		flights,
 		popularRoutes: pageData.popularRoutes,
 		cities: pageData.cities,

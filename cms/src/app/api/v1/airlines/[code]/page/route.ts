@@ -11,7 +11,6 @@ import { buildCacheStatus } from '../../../cache-status';
 import { getCachedOrBuild, PAGE_CACHE_TTL } from '../../../page-cache-utils';
 import { normalizeDepartureMonth } from '../../../flight-date-utils';
 import {
-	buildAirlinePageData,
 	findAirlineByCode,
 	findPageGlobal,
 } from '../../../page-static';
@@ -41,7 +40,7 @@ interface AirlineMeta {
 
 interface AirlinePageResponseData {
 	meta: AirlineMeta | null;
-	airlinePageData: Record<string, unknown> | null;
+	pageData: Record<string, unknown> | null;
 	pageGlobalData: Record<string, unknown> | null;
 	flights: unknown[];
 	popularRoutes: PopularRoute[];
@@ -53,7 +52,7 @@ interface AirlinePageResponseData {
 function createEmptyDataStructure(): AirlinePageResponseData {
 	return {
 		meta: null,
-		airlinePageData: null,
+		pageData: null,
 		pageGlobalData: null,
 		flights: [],
 		popularRoutes: [],
@@ -99,55 +98,31 @@ export async function GET(request: NextRequest, context: AirlinePageContext) {
 		);
 
 		// ============================================
-		// 1. STATIC DATA (7d) - Airline + AirlinesFlightsPage
+		// 1. STATIC DATA (CMS direct)
 		// ============================================
-		const staticCacheKey = `airline-page-static:${airlineCodeLower}:${locale}`;
+		const airlineDoc = await findAirlineByCode(payload, airlineCode, locale);
 
-		const staticCached = await cacheManager.get<{
-			airlinePageData: Record<string, unknown>;
-			pageGlobalData: Record<string, unknown>;
-			airline: { iataCode: string; name: string; slug: string };
-		}>({
-			key: staticCacheKey,
-			ttl: PAGE_CACHE_TTL.STATIC,
-			disableL2: true,
-		});
+		if (!airlineDoc) {
+			return pageErrorResponse({
+				code: 'AIRLINE_NOT_FOUND',
+				message: `Airline ${airlineCode} not found`,
+				statusCode: 404,
+				meta: { locale, currency, origin: safeOrigin },
+				emptyDataStructure: createEmptyDataStructure(),
+			});
+		}
 
-		const staticHit = Boolean(staticCached?.data);
-		let staticData = staticCached?.data || null;
-
-		if (!staticData) {
-			const airlineDoc = await findAirlineByCode(payload, airlineCode, locale);
-
-			if (!airlineDoc) {
-				return pageErrorResponse({
-					code: 'AIRLINE_NOT_FOUND',
-					message: `Airline ${airlineCode} not found`,
-					statusCode: 404,
-					meta: { locale, currency, origin: safeOrigin },
-					emptyDataStructure: createEmptyDataStructure(),
-				});
-			}
-
-			const pageGlobalData = await findPageGlobal(payload, 'airlines-flights-page', locale);
-			const airlinePageData = buildAirlinePageData(airlineDoc) as Record<string, unknown>;
-			const airlineMeta = {
+		const pageGlobalData = await findPageGlobal(payload, 'airlines-flights-page', locale);
+		const pageData = airlineDoc as Record<string, unknown>;
+		const staticData = {
+			pageData,
+			pageGlobalData,
+			airline: {
 				iataCode: airlineDoc.iataCode || airlineCode,
 				name: airlineDoc.name || '',
-				slug: airlineDoc.slug || airlineCodeLower,
-			};
-
-			staticData = {
-				airlinePageData,
-				pageGlobalData,
-				airline: airlineMeta,
-			};
-
-			await cacheManager.set(
-				{ key: staticCacheKey, ttl: PAGE_CACHE_TTL.STATIC, disableL2: true },
-				staticData,
-			);
-		}
+				slug: airlineDoc.slug || code.toLowerCase(),
+			},
+		};
 
 		// ============================================
 		// 2. FLIGHTS DATA (48h) - API + filter by airline + enrichment
@@ -277,7 +252,7 @@ export async function GET(request: NextRequest, context: AirlinePageContext) {
 		});
 
 		const cacheStatus = buildCacheStatus([
-			{ key: 'static', value: staticHit ? 'hit' : 'miss' },
+			{ key: 'static', value: 'n/a' },
 			{ key: 'flights', value: flightsLayer.hit ? 'hit' : 'miss' },
 			{ key: 'routes', value: routesLayer.hit ? 'hit' : 'miss' },
 			{ key: 'cities', value: citiesLayer.hit ? 'hit' : 'miss' },
@@ -295,7 +270,7 @@ export async function GET(request: NextRequest, context: AirlinePageContext) {
 
 		const data: AirlinePageResponseData = {
 			meta,
-			airlinePageData: staticData.airlinePageData,
+			pageData: staticData.pageData,
 			pageGlobalData: staticData.pageGlobalData,
 			flights,
 			popularRoutes: routesLayer.data,

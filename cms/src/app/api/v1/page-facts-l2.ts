@@ -1,7 +1,6 @@
 // cms/src/app/api/v1/page-facts-l2.ts
 
 import type { Payload } from 'payload';
-import type { CacheManager } from '@/integrations/travelpayouts/core/cache-manager';
 
 /**
  * Результат получения facts с указанием источника
@@ -15,7 +14,7 @@ export interface FactsL2Result<TFacts> {
 	/**
 	 * Источник данных
 	 */
-	source: 'redis' | 'mongo' | 'api' | 'none';
+	source: 'mongo' | 'api' | 'none';
 
 	/**
 	 * Flights данные из API (если source === 'api'), для повторного использования
@@ -28,24 +27,9 @@ export interface FactsL2Result<TFacts> {
  */
 export interface GetFactsWithL2Options<TFacts> {
 	/**
-	 * CacheManager instance
-	 */
-	cacheManager: CacheManager;
-
-	/**
 	 * Payload instance
 	 */
 	payload: Payload;
-
-	/**
-	 * Ключ для Redis L1 кеша
-	 */
-	cacheKey: string;
-
-	/**
-	 * TTL для facts в секундах (обычно 30 дней)
-	 */
-	ttl: number;
 
 	/**
 	 * Название коллекции для L2 (cities, countries)
@@ -93,11 +77,10 @@ export interface GetFactsWithL2Options<TFacts> {
  * Получить facts данные с L2 fallback на MongoDB
  *
  * Pipeline:
- * 1. Проверить Redis L1
- * 2. Если miss → проверить MongoDB L2
- * 3. Если в MongoDB свежие statistics → восстановить в Redis
- * 4. Если устаревшие/отсутствуют → получить из API
- * 5. Рассчитать facts, обновить MongoDB, закешировать в Redis
+ * 1. Проверить MongoDB statistics
+ * 2. Если statistics свежие → вернуть из MongoDB
+ * 3. Если устаревшие/отсутствуют → получить из API
+ * 4. Рассчитать facts и обновить MongoDB
  *
  * @template TFacts - Тип facts данных (CityFacts, CountryFacts, etc)
  * @param options - Опции для получения facts
@@ -106,10 +89,7 @@ export interface GetFactsWithL2Options<TFacts> {
  * @example
  * ```typescript
  * const factsResult = await getFactsWithL2<CityFacts>({
- *   cacheManager,
  *   payload,
- *   cacheKey: `city-facts:${cityCode}`,
- *   ttl: PAGE_CACHE_TTL.FACTS,
  *   collection: 'cities',
  *   where: { iataCode: { equals: cityCode } },
  *   getStatistics: (doc) => ({
@@ -141,7 +121,7 @@ export interface GetFactsWithL2Options<TFacts> {
  * });
  *
  * const facts = factsResult.data;
- * const source = factsResult.source; // 'redis', 'mongo', 'api', 'none'
+ * const source = factsResult.source; // 'mongo', 'api', 'none'
  * const apiFlights = factsResult.apiFlights; // Для переиспользования если source === 'api'
  * ```
  */
@@ -149,10 +129,7 @@ export async function getFactsWithL2<TFacts>(
 	options: GetFactsWithL2Options<TFacts>,
 ): Promise<FactsL2Result<TFacts>> {
 	const {
-		cacheManager,
 		payload,
-		cacheKey,
-		ttl,
 		collection,
 		where,
 		getStatistics,
@@ -164,25 +141,7 @@ export async function getFactsWithL2<TFacts>(
 	} = options;
 
 	// ============================================
-	// 1. Проверить Redis L1
-	// ============================================
-	const factsCached = await cacheManager.get<TFacts>({
-		key: cacheKey,
-		ttl,
-	});
-
-	if (factsCached?.data) {
-		console.log(`[${logLabel}] Facts L1 (Redis) hit: ${cacheKey}`);
-		return {
-			data: factsCached.data,
-			source: 'redis',
-		};
-	}
-
-	console.log(`[${logLabel}] Facts L1 (Redis) miss, checking MongoDB L2`);
-
-	// ============================================
-	// 2. Проверить MongoDB L2
+	// 1. Проверить MongoDB statistics
 	// ============================================
 	const result = await payload.find({
 		collection: collection as any,
@@ -204,14 +163,11 @@ export async function getFactsWithL2<TFacts>(
 	const isFresh = isStatisticsFresh(doc);
 
 	// ============================================
-	// 3. Если свежие → восстановить в Redis
+	// 2. Если свежие → вернуть из MongoDB
 	// ============================================
 	if (isFresh) {
-		console.log(`[${logLabel}] Facts L2 (MongoDB) hit: restoring to Redis`);
+		console.log(`[${logLabel}] Facts hit from MongoDB statistics`);
 		const facts = getStatistics(doc);
-
-		// Восстановить в Redis
-		await cacheManager.set({ key: cacheKey, ttl }, facts);
 
 		return {
 			data: facts,
@@ -220,7 +176,7 @@ export async function getFactsWithL2<TFacts>(
 	}
 
 	// ============================================
-	// 4. Если устаревшие/отсутствуют → получить из API
+	// 3. Если устаревшие/отсутствуют → получить из API
 	// ============================================
 	console.log(`[${logLabel}] Facts stale/missing, fetching from API`);
 
@@ -237,7 +193,7 @@ export async function getFactsWithL2<TFacts>(
 	const flights = apiResult.flights;
 
 	// ============================================
-	// 5. Рассчитать facts, обновить MongoDB, закешировать в Redis
+	// 4. Рассчитать facts и обновить MongoDB
 	// ============================================
 	const facts = calculateFacts(flights);
 	console.log(`[${logLabel}] Facts calculated from API successfully`);
@@ -250,10 +206,6 @@ export async function getFactsWithL2<TFacts>(
 		console.error(`[${logLabel}] Failed to update MongoDB L2:`, error);
 		// Продолжаем даже если MongoDB update failed
 	}
-
-	// Кешировать в Redis
-	await cacheManager.set({ key: cacheKey, ttl }, facts);
-	console.log(`[${logLabel}] Facts cached in Redis L1`);
 
 	return {
 		data: facts,

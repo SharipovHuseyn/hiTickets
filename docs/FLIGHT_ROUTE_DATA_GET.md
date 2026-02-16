@@ -33,8 +33,8 @@ GET /api/v1/routes/flights/page?origin={origin}&destination={destination}&locale
 
 ## Архитектура кеширования (как требует проект)
 
-L1: Redis (hot cache) — 24ч/48ч/7д/30д TTL и т.д., автоматическое истечение
-L2: MongoDB (persistent fallback) — проверка lastUpdated
+L1: Redis (hot cache) — Calendar/Flights/Airlines/Airports/Popular Routes (TTL 48ч)
+Facts слой — без Redis, рассчитывается из актуального массива flights в каждом запросе
 HTTP Cache-Control — s-maxage + stale-while-revalidate для CDN
 
 **Важно:** Все зависимые слои имеют синхронизированный TTL 24ч для обеспечения консистентности данных. Зависимыми слоями считаются слои, когда один слой агрегирует свои данные на базе другого слоя. Например, слой Airlines зависит от данных цен рейсов Flights, поэтому их TTL должны быть синхронизированы.
@@ -83,7 +83,7 @@ HTTP Cache-Control — s-maxage + stale-while-revalidate для CDN
 
 ### Facts
 
-- факты о направлении, первый расчет происходит на базе найденных рейсов, данные сохраняются в CMS и кешируются на 30 дней
+- факты о направлении рассчитываются на базе найденных рейсов в рамках текущего запроса
   - Среднее время перелета
   - Расстояние
   - Текущая разница во времени
@@ -92,7 +92,7 @@ HTTP Cache-Control — s-maxage + stale-while-revalidate для CDN
   - Средняя цена авиабилетов
   - Самый ранний вылет
   - Самый поздний вылет
-- Серверный ендпоинт проверяет наличие данных в кеше, если данных нет или они устарели, то происходит расчет фактов на базе найденных рейсов, данные сохраняются в CMS
+- Серверный ендпоинт рассчитывает факты напрямую из массива flights (без Redis-кеша facts)
 
 ### Airlines
 
@@ -180,7 +180,7 @@ HTTP Cache-Control — s-maxage + stale-while-revalidate для CDN
 |------|-----------|-----|------------|------------|------------|--------------|
 | Calendar | `route-calendar:MOW:LED:ru:rub` | 48ч | origin + destination + locale + currency | ❌ | ru | rub |
 | Flights | `route-flights:MOW:LED:ru:rub` | 48ч | origin + destination + locale + currency | ❌ | ru | rub |
-| Facts | `route-facts:MOW:LED:ru:rub` | 30д | Flights | ✅ | - | - |
+| Facts | ❌ | ❌ | Flights (per request) | ❌ | - | - |
 | Airlines | `route-airlines:MOW:LED:ru:rub` | 48ч | Flights | ❌ | - | - |
 | Airports | `route-airports:MOW:LED:ru:rub` | 48ч | Flights | ❌ | - | - |
 | Popular Routes | `route-popular-routes:MOW:ru:rub` | 48ч | origin + locale + currency | ❌ | ru | rub |

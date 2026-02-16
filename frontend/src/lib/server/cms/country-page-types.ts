@@ -61,7 +61,6 @@ export interface CountryPageResponse {
 	};
 	pageData: any; // Countries collection
 	pageGlobalData: any; // CountriesFlightsPage global
-	facts: CountryFacts;
 	directFlightsToCountry: DirectFlightCountry[];
 	airports: CountryAirportInfo[];
 	flights: NormalizedFlight[]; // RAW flights (IATA codes, not enriched)
@@ -81,5 +80,5 @@ export interface CountryPageResponse {
 		origin?: string;
 		message?: string;
 	};
-	_refs: CountryPageRefs; // Справочные данные для клиентского enrichment
+	_refs?: CountryPageRefs; // Справочные данные для клиентского enrichment
 }
