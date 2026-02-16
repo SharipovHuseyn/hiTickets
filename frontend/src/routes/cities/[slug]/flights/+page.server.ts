@@ -1,5 +1,10 @@
 import type { PageServerLoad } from './$types';
 import { error } from '@sveltejs/kit';
+import { findGlobal } from '$lib/server/cms/api';
+import { getFlightNavigationData } from '$lib/server/cms/flights';
+import type { CityPageResponse } from '$lib/server/cms/city-page-types';
+import { lexicalBlockToHtml } from '$lib/utils/lexical-converter';
+import type { LexicalBlock } from '$lib/utils/lexical-types';
 
 const PAYLOAD_API_URL = process.env.PAYLOAD_API_URL || 'http://localhost:3000/api';
 
@@ -8,16 +13,27 @@ export const load: PageServerLoad = async ({ params, locals, fetch }) => {
 	const userGeo = locals.userGeo?.iataCode || null;
 	const locale = locals.userPrefs?.locale || 'ru';
 	const currency = locals.userPrefs?.currency || 'RUB';
+	const requestedLocale = locale === 'en' ? 'en' : 'ru';
+	const requestedCurrency = currency || 'RUB';
 
 	// Build URL with query params
 	const url = new URL(`${PAYLOAD_API_URL}/v1/cities/${slug}/page`);
 	if (userGeo) url.searchParams.set('origin', userGeo);
-	url.searchParams.set('locale', locale);
-	url.searchParams.set('currency', currency);
+	url.searchParams.set('locale', requestedLocale);
+	url.searchParams.set('currency', requestedCurrency);
 
 	// console.log('[CITY_PAGE] Fetching from unified endpoint:', url.toString());
 
-	const response = await fetch(url.toString());
+	const [response, siteGlobals, navigationResponse] = await Promise.all([
+		fetch(url.toString()),
+		findGlobal('site-globals', { locale: requestedLocale }).catch(() => null),
+		getFlightNavigationData({
+			origin: userGeo || undefined,
+			currency: requestedCurrency,
+			locale: requestedLocale,
+			limit: 30,
+		}).catch(() => ({ success: false as const, data: null })),
+	]);
 
 	if (!response.ok) {
 		if (response.status === 404) {
@@ -27,101 +43,60 @@ export const load: PageServerLoad = async ({ params, locals, fetch }) => {
 		throw error(500, 'Failed to load city data');
 	}
 
-	const data = await response.json();
-	const payloadData = data.data;
+	const endpointPayload = (await response.json()) as {
+		success: boolean;
+		data: CityPageResponse;
+		error?: { message?: string; statusCode?: number };
+	};
 
-	if (Array.isArray(payloadData?.calendar?.data)) {
-		const cityRefs = payloadData?._refs?.cities ?? {};
-		const airportRefs = payloadData?._refs?.airports ?? {};
-		const airlineRefs = payloadData?._refs?.airlines ?? {};
-
-		payloadData.calendar.data = payloadData.calendar.data.map(
-			(item: {
-				origin?: string;
-				destination?: string;
-				airline?: string;
-				originAirport?: string;
-				destinationAirport?: string;
-			}) => {
-				const origin = item?.origin ?? '';
-				const destination = item?.destination ?? '';
-				const airline = item?.airline ?? '';
-				const originAirport = item?.originAirport ?? '';
-				const destinationAirport = item?.destinationAirport ?? '';
-
-				return {
-					...item,
-					originName: origin ? cityRefs[origin] || origin : undefined,
-					destinationName: destination ? cityRefs[destination] || destination : undefined,
-					airlineName: airline ? airlineRefs[airline] || airline : undefined,
-					originAirportName: originAirport
-						? airportRefs[originAirport] || originAirport
-						: undefined,
-					destinationAirportName: destinationAirport
-						? airportRefs[destinationAirport] || destinationAirport
-						: undefined,
-				};
-			},
-		);
+	if (!endpointPayload.success) {
+		if (endpointPayload.error?.statusCode === 404) {
+			throw error(404, endpointPayload.error?.message || 'City not found');
+		}
+		throw error(500, endpointPayload.error?.message || 'Failed to load city data');
 	}
 
-	if (Array.isArray(payloadData?.directFlightsToCity)) {
-		const cityRefs = payloadData?._refs?.cities ?? {};
-
-		payloadData.directFlightsToCity = payloadData.directFlightsToCity.map(
-			(item: { iataCode?: string; cityName?: string; minPrice?: number }) => {
-				const iataCode = item?.iataCode ?? '';
-				const cityName = item?.cityName || cityRefs[iataCode] || iataCode;
-
-				return {
-					...item,
-					cityName,
-				};
+	const payloadData = endpointPayload.data;
+	const descriptionHtml = await lexicalBlockToHtml(
+		(payloadData?.pageData?.about?.description ?? null) as LexicalBlock | null,
+	);
+	const pageDataWithHtml = {
+		...payloadData?.pageData,
+		...(payloadData?.pageData?.about && {
+			about: {
+				...payloadData.pageData.about,
+				descriptionHtml,
 			},
-		);
-	}
-
-	if (Array.isArray(payloadData?.airports)) {
-		const airportRefs = payloadData?._refs?.airports ?? {};
-
-		payloadData.airports = payloadData.airports.map(
-			(item: { iataCode?: string; name?: string; minPrice?: number | null }) => {
-				const iataCode = item?.iataCode ?? '';
-				const name = item?.name || airportRefs[iataCode] || iataCode;
-
-				return {
-					...item,
-					name,
-				};
-			},
-		);
-	}
-
-	if (Array.isArray(payloadData?.airlines)) {
-		const airlineRefs = payloadData?._refs?.airlines ?? {};
-
-		payloadData.airlines = payloadData.airlines.map(
-			(item: { iataCode?: string; name?: string }) => {
-				const iataCode = item?.iataCode || '';
-				const name = item?.name || airlineRefs[iataCode] || iataCode;
-
-				return {
-					...item,
-					iataCode,
-					name,
-				};
-			},
-		);
-	}
+		}),
+	};
 
 	console.log('[CITY_PAGE] Data loaded successfully:', {
 		city: payloadData?.pageData?.name,
-		hasOrigin: payloadData?.userGeo?.success,
+		hasOrigin: Boolean(locals.userGeo?.iataCode || payloadData?.meta?.origin),
 		factsCount: Object.keys(payloadData?.pageData?.statistics || {}).length,
-		flightsClassified: payloadData?.flights ? Object.keys(payloadData.flights).length : 0,
-		calendarDays: payloadData?.calendar?.length || 0
+		flightsCount: payloadData?.flights?.length || 0,
+		calendarDays: payloadData?.calendar?.data?.length || 0,
+		cacheStatus: payloadData?.meta?.cacheStatus,
 	});
 
-	console.log('[CITY_PAGE] Unified API response structure:', payloadData);
-	return payloadData;
+	const flightNavigation = navigationResponse.success ? (navigationResponse.data ?? null) : null;
+
+	return {
+		slug,
+		pageData: pageDataWithHtml,
+		pageGlobalData: payloadData?.pageGlobalData,
+		directFlightsToCity: payloadData?.directFlightsToCity || [],
+		airports: payloadData?.airports || [],
+		flights: payloadData?.flights || [],
+		aggregatedFlightsByDayOfWeek: [],
+		airlines: payloadData?.airlines || [],
+		calendar: payloadData?.calendar || null,
+		userGeo: {
+			...locals.userGeo,
+		},
+		userPrefs: locals.userPrefs,
+		meta: payloadData?.meta,
+		flightNavigation,
+		siteGlobals,
+	};
 };

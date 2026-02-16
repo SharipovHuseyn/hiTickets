@@ -23,27 +23,27 @@
 	{:else}
 		<div class="mb-5 grid w-full grid-cols-1 gap-4 tablet:grid-cols-2 desktop:grid-cols-5">
 			<!-- limit visible quantity to 15 (5x3 grid) -->
-			{#each cities.slice(0, visibleCount) as route (route.iataCode)}
+			{#each cities.slice(0, visibleCount) as city (city.iataCode)}
 				<a
-					href={`/cities/${route.iataCode?.toLowerCase()}/flights`}
+					href={`/cities/${city.iataCode?.toLowerCase()}/flights`}
 					class={cn(
 						'transition-default flex flex-col items-start justify-between gap-0.5 rounded-default border border-gray-200 px-7.5 py-5 hover:border-accent-blue desktop:px-[23px] desktop:py-[17px]',
-						isLoadingCityCode === route.iataCode && 'pointer-events-none animate-pulse opacity-70'
+						isLoadingCityCode === city.iataCode && 'pointer-events-none animate-pulse opacity-70'
 					)}
-					onclick={() => (isLoadingCityCode = route.iataCode)}
+					onclick={() => (isLoadingCityCode = city.iataCode)}
 				>
 					<p
 						class="text-left text-lg font-medium text-black tablet:text-xl desktop:text-lg dark:text-white"
 					>
-						{route.name || route.iataCode}
+						{city.name || city.iataCode}
 					</p>
-					{#if route.minPrice === undefined}
+					{#if city.minPrice === undefined}
 						<p class="text-lg text-accent-blue desktop:text-base">
-							{route?.iataCode}
+							{city.iataCode}
 						</p>
 					{:else}
 						<p class="text-lg text-accent-blue desktop:text-base">
-							от {route?.minPrice?.toLocaleString('ru-RU')} ₽
+							от {city.minPrice?.toLocaleString('ru-RU')} ₽
 						</p>
 					{/if}
 				</a>

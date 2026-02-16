@@ -184,7 +184,27 @@ export async function GET(request: NextRequest, context: CityPageContext) {
 		});
 
 		const flightsData = flightsLayer.data.flights;
-		const airlines = flightsLayer.data.airlines;
+		const airlineCodes = flightsLayer.data.airlines;
+
+		// ============================================
+		// AIRLINE ENRICHMENT (server-side)
+		// ============================================
+		let airlines: Array<{ iataCode: string; name: string; slug: string }> = [];
+
+		if (airlineCodes && airlineCodes.length > 0) {
+			const airlinesResult = await payload.find({
+				collection: 'airlines',
+				where: { iataCode: { in: airlineCodes } },
+				limit: airlineCodes.length,
+				locale: locale as 'ru' | 'en',
+			});
+
+			airlines = airlinesResult.docs.map((airline) => ({
+				iataCode: airline.iataCode || '',
+				name: airline.name,
+				slug: airline.slug,
+			}));
+		}
 
 		// ============================================
 		// 4. CALENDAR DATA (48h, if origin provided)
@@ -253,7 +273,7 @@ export async function GET(request: NextRequest, context: CityPageContext) {
 			directFlightsToCity: secondary?.directFlightsToCity || [],
 			airports: secondary?.airports || [],
 			flights: flightsData,
-			airlines,
+			airlines: airlines || [],
 			calendar,
 			userGeo: origin
 				? { success: true, origin }

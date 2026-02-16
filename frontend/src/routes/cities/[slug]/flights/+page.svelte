@@ -7,11 +7,12 @@
 	import * as Sections from '$lib/components/PremadeSections';
 	import * as Section from '$lib/components/Section';
 	import { SeoHead } from '$lib/components/seo';
+	import { anchorsButtons } from '$lib/placeholder.data';
 	import type { CityPageResponse } from '$lib/server/cms/city-page-types';
 	import { buildBreadcrumbSchema, buildPlaceSchema } from '$lib/utils/schema-builders';
-	import type { PageData } from './$types';
+	import type { PageData, PageProps } from './$types';
 
-	const { data }: { data: PageData & CityPageResponse } = $props();
+	const { data }: PageProps = $props();
 
 	// City info from unified endpoint
 	const city = $derived(data.pageData || null);
@@ -22,28 +23,8 @@
 	const facts = $derived((data.pageData as any)?.statistics || {});
 
 	// User geo
-	const userGeo = $derived(data.userGeo || { success: false });
-	const hasOrigin = $derived(userGeo.success === true);
-
-	// Map directFlightsToCity from API format to component format
-	const directRoutes = $derived(
-		(data.directFlightsToCity || []).map((city: any) => ({
-			iataCode: city.iataCode,
-			name: city.cityName || city.iataCode,
-			slug: (city.iataCode || '').toLowerCase(),
-			minPrice: city.minPrice
-		}))
-	);
-
-	// Map airports - add slug for component compatibility
-	const airports = $derived(
-		(data.airports || []).map((airport: any) => ({
-			iataCode: airport.iataCode,
-			name: airport.name,
-			minPrice: airport.minPrice,
-			slug: airport.iataCode.toLowerCase() // Generate slug from IATA code
-		}))
-	);
+	const userGeo = $derived(data.userGeo || null);
+	const hasOrigin = $derived(Boolean(data.meta?.origin || userGeo?.iataCode));
 
 	// Get airlines - just map codes to { code, name } format
 	const airlines = $derived(data.airlines || []);
@@ -126,7 +107,7 @@
 			title: `Авиабилеты в ${cityName}`,
 			description: `Авиабилеты в ${cityName}. Календарь цен, прямые рейсы, список авиакомпаний и аэропортов`
 		}}
-		siteGlobals={data.pageGlobalData}
+		siteGlobals={data.siteGlobals || data.pageGlobalData}
 		locale={data.meta?.locale || 'ru'}
 		schemas={[
 			...(breadcrumbSchema ? [{ schema: breadcrumbSchema }] : []),
@@ -138,23 +119,21 @@
 <svelte:boundary onerror={(error) => console.error(error)}>
 	<MainRoot>
 		<Section.Root className="grid grid-cols-1 mb-0">
-			<Section.NavGroup menuItems={data.pageData?.anchors || []} />
+			<Section.NavGroup menuItems={anchorsButtons.cities} />
 		</Section.Root>
 
 		{#if !hasOrigin}
 			<div
 				class="alert alert-warning mb-5 rounded-default border border-yellow-200 bg-yellow-50 p-5"
 			>
-				<p class="text-base">
-					{data.userGeo?.message || 'Не удалось определить ваше местоположение'}
-				</p>
+				<p class="text-base">Не удалось определить ваше местоположение</p>
 			</div>
 		{/if}
 
 		<!-- Календарь рейсов -->
 		<Sections.TicketsCalendar
 			sectionId="price-calendar"
-			origin={data.userGeo?.origin || data.meta?.origin || ''}
+			origin={data.meta?.origin || userGeo?.iataCode || ''}
 			destination={cityIataCode}
 			currency={data.meta?.currency}
 			locale={data.meta?.locale as 'ru' | 'en' | undefined}
@@ -179,8 +158,8 @@
 
 		<!-- Рейсы с расписанием с указанием дня недели -->
 		<Sections.FlightsSchedule
+			flights={data.aggregatedFlightsByDayOfWeek}
 			sectionId="flight-schedule"
-			flights={aggregatedFlights}
 			title={`Расписание самолётов в ${cityName} на сегодня и завтра`}
 			subtitle={`Здесь представлено актуальное расписание рейсов в ${cityName} на сегодня и завтра. Вы также можете выбрать любую другую дату, чтобы заранее спланировать поездку.`}
 		/>
@@ -210,26 +189,26 @@
 			/>
 
 			<!-- Прямые рейсы в город -->
+			<!-- {JSON.stringify(directRoutes)} --- IGNORE --- -->
 			<Sections.CitiesList
-				title={`Прямые рейсы в ${cityName} летают <span class="text-accent-blue">из ${directRoutes.length} городов</span>`}
-				cities={directRoutes}
+				title={`Прямые рейсы в ${cityName} летают <span class="text-accent-blue">из ${data.directFlightsToCity.length} городов</span>`}
+				cities={data.directFlightsToCity}
 			/>
-
 			<!-- Список авиакомпаний летающих в город -->
 			<Sections.AirlinesList
 				sectionId="airlines"
 				title={`В ${cityName} летает <span class="text-accent-blue">${airlines.length} авиакомпаний</span>`}
-				subtitle={airlines.length > 0 && popularAirlines
-					? `На ${cityName} можно добраться рейсами более чем ${airlines.length} авиакомпаний. Среди наиболее востребованных — ${popularAirlines}.`
+				subtitle={data.airlines.length > 0 && popularAirlines
+					? `На ${cityName} можно добраться рейсами более чем ${data.airlines.length} авиакомпаний. Среди наиболее востребованных — ${popularAirlines}.`
 					: `Загрузка данных об авиакомпаниях...`}
-				{airlines}
+				airlines={data.airlines}
 			/>
 
 			<!-- Список аэропортов города -->
 			<Sections.AirportsList
 				sectionId="airports"
 				title={cityName ? `Аэропорты ${cityName}` : 'Аэропорты'}
-				airports={airports as any}
+				airports={data.airports}
 			/>
 		</CondensedSectionGrid>
 
@@ -237,16 +216,18 @@
 		<Section.Root>
 			<PictureSeoBlock
 				layout="image-top"
-				title={data.pageData?.seoBlock?.title || `Самое интересное о городе ${cityName}`}
-				content={data.pageData?.seoBlock?.content ||
+				title={data.pageData?.about?.title || `Самое интересное о городе ${cityName}`}
+				content={(data.pageData as any)?.about?.descriptionHtml ||
 					`Ищете дешевые авиабилеты в ${cityName} или из ${cityName}? На нашем сайте вы найдете лучшие предложения на рейсы в ${cityName} от ведущих авиакомпаний.`}
-				imgUrl={data.pageData?.seoBlock?.imgUrl || 'https://www.sourcesplash.com/i/random?q=city'}
-				imgAlt={data.pageData?.seoBlock?.imgAlt || `Авиабилеты в ${cityName} и из ${cityName}`}
+				imgUrl={'https://www.sourcesplash.com/i/random?q=city'}
+				imgAlt={`Авиабилеты в ${cityName} и из ${cityName}`}
 			/>
 		</Section.Root>
 
 		<!-- Меню навигации по маршрутам -->
-		<Sections.FlightsNavigationMenu navigationData={data.flightNavigation} />
+		<Sections.FlightsNavigationMenu
+			navigationData={data.flightNavigation || page.data.flightNavigation}
+		/>
 
 		<!-- Хлебные крошки -->
 		<Sections.Breadcrumbs items={breadcrumbs} />
