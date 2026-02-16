@@ -181,7 +181,7 @@
 
 	<!-- Second Column: Calendar Grid -->
 	<div
-		class="grid w-full grid-cols-1 place-items-center overflow-x-auto tablet:block tablet:overflow-x-auto"
+		class="grid w-full grid-cols-1 place-items-center overflow-x-auto tablet:block tablet:overflow-x-auto scrollbar-custom"
 	>
 		<div class="grid grid-cols-1 gap-[9px]">
 			<!-- Week Day Headers -->
@@ -190,7 +190,7 @@
 			<!-- Calendar Cells -->
 			<div
 				class={cn(
-					'grid grid-cols-7 gap-[9px]',
+					'grid grid-cols-[repeat(7,75px)] tablet:grid-cols-[repeat(7,128px)] gap-[9px]',
 					skeleton && '[&>div]:animate-pulse [&>div]:bg-white'
 				)}
 			>
