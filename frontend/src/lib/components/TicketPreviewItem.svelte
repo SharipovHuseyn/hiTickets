@@ -3,40 +3,54 @@
 	import SearchTicketsButton from './SearchTicketsButton.svelte';
 	import { cn, currencyData } from '$lib/utils';
 	import { activeCurrency } from '$lib/share.svelte';
+	import { getAirlineLogoUrl } from '$lib/utils/airline-logo';
+	import type { EnrichedFlightTicket } from '$lib/server/cms/flights-types';
 
 	interface Props {
-		imgUrl: string;
-		airlineName: string;
-		iataCode: string;
-		start: { city: string; airport: string; time: string; date: string };
-		end: { city: string; airport: string; time: string; date: string };
-		price: number;
-		variant?: 'bordered' | 'default';
-		transfers?: number;
-		tripClass?: 0 | 1 | 2;
-		duration?: number; // в минутах
-		isCheapest?: boolean;
-		isFastest?: boolean;
-		isLongLayover?: boolean;
-		bookingUrl?: string;
+		ticket: EnrichedFlightTicket;
+		bordered?: boolean;
 	}
 
-	let {
-		imgUrl,
-		airlineName,
-		iataCode,
-		start,
-		end,
-		price,
-		variant = 'default',
-		transfers = 0,
-		tripClass = 0,
-		duration,
-		isCheapest = false,
-		isFastest = false,
-		isLongLayover = false,
-		bookingUrl
-	}: Props = $props();
+	let { ticket, bordered = false }: Props = $props();
+
+	const imgUrl = $derived(ticket.airline?.iataCode ? getAirlineLogoUrl(ticket.airline.iataCode) : '');
+	const airlineName = $derived(ticket.airline?.name || 'Неизвестная авиакомпания');
+	const iataCode = $derived(ticket.airline?.iataCode || '-');
+
+	const start = $derived({
+		city: ticket.origin?.name || ticket.origin?.iataCode || '-',
+		airport: ticket.originAirport?.name || ticket.originAirport?.iataCode || ticket.origin?.iataCode || '-',
+		time: new Date(ticket.departDate).toLocaleTimeString('ru-RU', {
+			hour: '2-digit',
+			minute: '2-digit'
+		}),
+		date: ticket.departDate
+	});
+
+	const end = $derived({
+		city: ticket.destination?.name || ticket.destination?.iataCode || '-',
+		airport:
+			ticket.destinationAirport?.name ||
+			ticket.destinationAirport?.iataCode ||
+			ticket.destination?.iataCode ||
+			'-',
+		time: ticket.arrivalDate
+			? new Date(ticket.arrivalDate).toLocaleTimeString('ru-RU', {
+					hour: '2-digit',
+					minute: '2-digit'
+				})
+			: '—',
+		date: ticket.arrivalDate || ticket.departDate
+	});
+
+	const price = $derived(ticket.price);
+	const transfers = $derived(ticket.transfers ?? 0);
+	const tripClass = $derived(ticket.tripClass ?? 0);
+	const duration = $derived(ticket.duration);
+	const isCheapest = $derived(ticket.badges?.includes('cheapest') ?? false);
+	const isFastest = $derived(ticket.badges?.includes('fastest') ?? false);
+	const isLongLayover = $derived(ticket.badges?.includes('long_layover') ?? false);
+	const bookingUrl = $derived(ticket.bookingUrl);
 
 	// Рассчитать длительность полета из дат, если не указана
 	const calculatedDuration = $derived.by(() => {
@@ -76,7 +90,7 @@
 <div
 	class={cn(
 		'relative flex flex-col overflow-hidden rounded-default bg-white p-3.5 tablet:p-7.5 desktop:flex-row',
-		variant === 'bordered' && 'border border-gray-82/20'
+		bordered && 'border border-gray-82/20'
 	)}
 >
 	{#if isCheapest}

@@ -25,7 +25,7 @@
 
 	let { data }: Props = $props();
 
-	let selectedButtonState = $state<string>('direct-flight');
+	let selectedButtonState = $state<string>('direct');
 
 	// SEO schemas
 	const breadcrumbSchema = $derived(
@@ -123,6 +123,10 @@
 				sectionId="airports"
 				title={`Аэропорты по маршрутам ${data.airline?.name || ''}`}
 				airports={(data.airports || []) as any}
+			/>
+			<Sections.CountriesList
+				title={`Страны, в которые летает ${data.airline?.name || 'авиакомпания'} <span class="text-accent-blue">(${data.countries?.length || 0} стран)</span>`}
+				countries={(data.countries || []) as any}
 			/>
 		</CondensedSectionGrid>
 

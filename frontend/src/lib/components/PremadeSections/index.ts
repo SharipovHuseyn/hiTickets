@@ -9,6 +9,7 @@ import FlightsTickets from './FlightsTickets.svelte';
 import FlightsSchedule from './FlightsSchedule.svelte';
 import AirportsList from './AirportsList.svelte';
 import CitiesList from './CitiesList.svelte';
+import CountriesList from './CountriesList.svelte';
 
 export {
 	FlightSchedule,
@@ -21,5 +22,6 @@ export {
 	FlightsTickets,
 	FlightsSchedule,
 	AirportsList,
-	CitiesList
+	CitiesList,
+	CountriesList
 };

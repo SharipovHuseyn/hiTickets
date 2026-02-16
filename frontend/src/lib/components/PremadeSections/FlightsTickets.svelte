@@ -1,13 +1,11 @@
 <script lang="ts">
 	import { browser } from '$app/environment';
 	import { replaceState } from '$app/navigation';
-	import type { NormalizedDirection } from '$lib/api/flights';
 	import * as Section from '$lib/components/Section';
 	import TicketPreviewItem from '$lib/components/TicketPreviewItem.svelte';
 	import type { EnrichedFlightTicket } from '$lib/server/cms/flights-types';
-	import type { UserGeo, UserPrefs } from '$lib/types';
+	import type { UserPrefs } from '$lib/types';
 	import { cn } from '$lib/utils';
-	import { getAirlineLogoUrl } from '$lib/utils/airline-logo';
 	import { IconChevronDown } from '../icons';
 	import SelectorButtonGroup from '../ui/SelectorButtonGroup.svelte';
 
@@ -16,7 +14,6 @@
 		title: string;
 		subtitle?: string;
 		city: any;
-		userGeo: UserGeo | undefined;
 		userPrefs: UserPrefs | undefined;
 		filters: { mode: string } | undefined;
 		flightsData: EnrichedFlightTicket[] | undefined;
@@ -27,7 +24,6 @@
 		title,
 		subtitle,
 		city,
-		userGeo,
 		filters,
 		flightsData,
 		sectionId = 'flights-tickets',
@@ -87,7 +83,7 @@
 			visibleCount = 10;
 			currentMode =
 				(filters?.mode as 'upcoming' | 'cheapest' | 'direct' | 'transfer') || 'upcoming';
-		}	
+		}
 	});
 
 	// Переключение режима (без API запросов - только локальная фильтрация)
@@ -119,38 +115,7 @@
 		<ul class="mb-3 flex flex-col gap-3">
 			{#each flights.slice(0, visibleCount) as flight (flight.id)}
 				<li>
-					<TicketPreviewItem
-						imgUrl={flight.airline ? getAirlineLogoUrl(flight.airline.iataCode) : ''}
-						airlineName={flight.airline?.name || 'Неизвестная авиакомпания'}
-						iataCode={flight.airline?.iataCode || '-'}
-						start={{
-							city: flight?.origin?.name || flight?.origin?.iataCode,
-							airport: flight?.origin?.iataCode,
-							time: new Date(flight?.departDate).toLocaleTimeString('ru-RU', {
-								hour: '2-digit',
-								minute: '2-digit'
-							}),
-							date: flight?.departDate
-						}}
-						end={{
-							city: flight?.destination?.name || flight?.destination?.iataCode,
-							airport: flight?.destination?.iataCode,
-							time: flight?.arrivalDate
-								? new Date(flight?.arrivalDate).toLocaleTimeString('ru-RU', {
-										hour: '2-digit',
-										minute: '2-digit'
-									})
-								: '—',
-							date: flight?.arrivalDate || flight?.departDate
-						}}
-						price={flight?.price}
-						transfers={flight?.transfers}
-						duration={flight?.duration}
-						isCheapest={flight?.badges?.includes('cheapest') ?? false}
-						isFastest={flight?.badges?.includes('fastest') ?? false}
-						isLongLayover={flight?.badges?.includes('long_layover') ?? false}
-						bookingUrl={flight?.bookingUrl}
-					/>
+					<TicketPreviewItem ticket={flight} />
 				</li>
 			{/each}
 		</ul>

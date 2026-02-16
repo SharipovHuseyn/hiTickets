@@ -10,9 +10,8 @@
 	import { SeoHead } from '$lib/components/seo';
 	import TicketPreviewItem from '$lib/components/TicketPreviewItem.svelte';
 	import { anchorsButtons, seoDataAirportSherem } from '$lib/placeholder.data';
-	import type { NormalizedDirection } from '$lib/server/cms/flights-types';
+	import type { EnrichedFlightTicket, NormalizedDirection } from '$lib/server/cms/flights-types';
 	import { cn } from '$lib/utils';
-	import { getAirlineLogoUrl } from '$lib/utils/airline-logo';
 	import { buildAirportSchema, buildBreadcrumbSchema } from '$lib/utils/schema-builders';
 	import type { PageProps } from './$types';
 
@@ -61,12 +60,12 @@
 	);
 
 	// Функция для переключения режимов (только UI, без API вызовов)
-	// function setMode(mode: 'nearestDates' | 'cheapest' | 'direct') {
-	// 	if (mode !== currentMode) {
-	// 		currentMode = mode;
-	// 		visibleCount = 15; // Сброс пагинации при переключении режима
-	// 	}
-	// }
+	function setMode(mode: 'nearestDates' | 'cheapest' | 'direct') {
+		if (mode !== currentMode) {
+			currentMode = mode;
+			visibleCount = 15; // Сброс пагинации при переключении режима
+		}
+	}
 </script>
 
 {#if airport}
@@ -182,40 +181,27 @@
 					{:else}
 						<ul class="mb-3 flex flex-col gap-3">
 							{#each flights.slice(0, visibleCount) as flight (flight.id)}
-								{@const startTime = new Date(flight.departDate).toLocaleTimeString('ru-RU', {
-									hour: '2-digit',
-									minute: '2-digit'
-								})}
-								{@const endTime = flight.arrivalDate
-									? new Date(flight.arrivalDate).toLocaleTimeString('ru-RU', {
-											hour: '2-digit',
-											minute: '2-digit'
-										})
-									: '—'}
 								<li>
 									<TicketPreviewItem
-										imgUrl={flight.airline ? getAirlineLogoUrl(flight.airline.iataCode) : ''}
-										airlineName={flight.airline?.name || 'Неизвестная авиакомпания'}
-										iataCode={flight.airline?.iataCode || '-'}
-										start={{
-											city: flight.origin.name || flight.origin.iataCode,
-											airport: flight.origin.iataCode,
-											time: startTime,
-											date: flight.departDate
-										}}
-										end={{
-											city: flight.destination.name || flight.destination.iataCode,
-											airport: flight.destination.iataCode,
-											time: endTime,
-											date: flight.arrivalDate || flight.departDate
-										}}
-										price={flight.price}
-										transfers={flight.transfers}
-										duration={flight.duration}
-										isCheapest={flight.badges?.includes('cheapest') ?? false}
-										isFastest={flight.badges?.includes('fastest') ?? false}
-										isLongLayover={flight.badges?.includes('long_layover') ?? false}
-										bookingUrl={flight.bookingUrl}
+										ticket={{
+											id: flight.id,
+											origin: flight.origin,
+											destination: flight.destination,
+											departDate: flight.departDate,
+											returnDate: flight.returnDate,
+											arrivalDate: flight.arrivalDate,
+											price: flight.price,
+											currency: flight.currency,
+											tripClass: 0,
+											airline: flight.airline,
+											transfers: flight.transfers,
+											duration: flight.duration,
+											actual: true,
+											foundAt: flight.fetchedAt,
+											fetchedAt: flight.fetchedAt,
+											bookingUrl: flight.bookingUrl,
+											badges: flight.badges
+										} satisfies EnrichedFlightTicket}
 									/>
 								</li>
 							{/each}

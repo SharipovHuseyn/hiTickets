@@ -1,13 +1,13 @@
 <script lang="ts">
+	import type { EnrichedEntity } from '$lib/api/flights';
 	import AirlineItem from '$lib/components/AirlineItem.svelte';
 	import GhostButton from '$lib/components/GhostButton.svelte';
 	import * as Section from '$lib/components/Section';
-	import type { AirlineInfo } from '$lib/types';
 
 	interface Props {
 		title: string;
 		subtitle?: string;
-		airlines: AirlineInfo[];
+		airlines: EnrichedEntity[];
 		sectionId?: string;
 	}
 

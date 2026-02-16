@@ -47,7 +47,7 @@ export interface NormalizedFlight {
 export interface EnrichedEntity {
 	iataCode: string;
 	name: string | null;
-	slug: string | null;
+	slug?: string | null;
 	minPrice?: number | undefined;
 }
 

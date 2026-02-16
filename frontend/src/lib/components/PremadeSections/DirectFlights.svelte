@@ -1,8 +1,7 @@
 <script lang="ts">
 	import * as Section from '$lib/components/Section';
 	import TicketPreviewItem from '$lib/components/TicketPreviewItem.svelte';
-	import type { NormalizedDirection } from '$lib/server/cms/flights-types';
-	import { getAirlineLogoUrl } from '$lib/utils/airline-logo';
+	import type { EnrichedFlightTicket, NormalizedDirection } from '$lib/server/cms/flights-types';
 	import { IconChevronDown } from '../icons';
 
 	interface Props {
@@ -27,37 +26,26 @@
 		<div class="mb-7.5 grid w-full grid-cols-1 gap-4">
 			{#each tickets.slice(0, visibleCount) as flight (flight.id)}
 				<TicketPreviewItem
-					variant="bordered"
-					imgUrl={flight.airline ? getAirlineLogoUrl(flight.airline.iataCode) : ''}
-					airlineName={flight.airline?.name || 'Неизвестная авиакомпания'}
-					iataCode={flight.airline?.iataCode || '-'}
-					start={{
-						city: flight.origin.name || flight.origin.iataCode,
-						airport: flight.origin.iataCode,
-						time: new Date(flight.departDate).toLocaleTimeString('ru-RU', {
-							hour: '2-digit',
-							minute: '2-digit'
-						}),
-						date: flight.departDate
-					}}
-					end={{
-						city: flight.destination.name || flight.destination.iataCode,
-						airport: flight.destination.iataCode,
-						time: flight.arrivalDate
-							? new Date(flight.arrivalDate).toLocaleTimeString('ru-RU', {
-									hour: '2-digit',
-									minute: '2-digit'
-								})
-							: '—',
-						date: flight.arrivalDate || flight.departDate
-					}}
-					price={flight.price}
-					transfers={flight.transfers}
-					duration={flight.duration}
-					isCheapest={flight.badges?.includes('cheapest') ?? false}
-					isFastest={flight.badges?.includes('fastest') ?? false}
-					isLongLayover={flight.badges?.includes('long_layover') ?? false}
-					bookingUrl={flight.bookingUrl}
+					bordered
+					ticket={{
+						id: flight.id,
+						origin: flight.origin,
+						destination: flight.destination,
+						departDate: flight.departDate,
+						returnDate: flight.returnDate,
+						arrivalDate: flight.arrivalDate,
+						price: flight.price,
+						currency: flight.currency,
+						tripClass: 0,
+						airline: flight.airline,
+						transfers: flight.transfers,
+						duration: flight.duration,
+						actual: true,
+						foundAt: flight.fetchedAt,
+						fetchedAt: flight.fetchedAt,
+						bookingUrl: flight.bookingUrl,
+						badges: flight.badges
+					} satisfies EnrichedFlightTicket}
 				/>
 			{/each}
 		</div>
