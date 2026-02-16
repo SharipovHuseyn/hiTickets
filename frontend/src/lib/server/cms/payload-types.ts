@@ -557,6 +557,10 @@ export interface Country {
      * Например: 27 аэропортов Таиланда
      */
     airportsCount?: number | null;
+    /**
+     * Автоматически обновляется при пересчете статистики через API
+     */
+    factsLastUpdated?: string | null;
   };
   about?: {
     image?: (string | null) | Media;
@@ -607,7 +611,7 @@ export interface Country {
    */
   cities?: (string | City)[] | null;
   /**
-   * Аэропорты отслеживания для билетов в эту страну
+   * Аэропорты отслеживания для билетов в эту страну, не более 5
    */
   airports?: (string | Airport)[] | null;
   meta?: {
@@ -682,6 +686,10 @@ export interface Airport {
     lon?: number | null;
   };
   flightable?: boolean | null;
+  /**
+   * Расстояние от аэропорта до центра города в километрах
+   */
+  distanceToCityCenter?: number | null;
   /**
    * Внутренний код станции в Яндекс.Расписаниях. Автоматически запрашивается при первом обращении к аэропорту через API.
    */
@@ -1185,6 +1193,7 @@ export interface CountriesSelect<T extends boolean = true> {
         directFlightsFromCities?: T;
         airlinesCount?: T;
         airportsCount?: T;
+        factsLastUpdated?: T;
       };
   about?:
     | T
@@ -1243,6 +1252,7 @@ export interface AirportsSelect<T extends boolean = true> {
         lon?: T;
       };
   flightable?: T;
+  distanceToCityCenter?: T;
   yandexCode?: T;
   statistics?:
     | T

@@ -1,6 +1,6 @@
 import type { AirlineInfo } from '$lib';
-import type { NormalizedDirection } from './flights-types';
-import type { SiteGlobal } from './payload-types';
+import type { EnrichedEntity, EnrichedFlightTicket, NormalizedDirection } from './flights-types';
+import type { Config, SiteGlobal } from './payload-types';
 import type { CalendarPrices } from '$lib/types/tickets-calendar';
 
 export interface CityFacts {
@@ -61,33 +61,12 @@ export interface CityPageMeta {
 
 export interface CityPageResponse {
 	meta: CityPageMeta;
-	pageData: {
-		name: string;
-		iataCode: string;
-		slug: string;
-		countryCode?: string;
-		coordinates?: {
-			lat: number;
-			lon: number;
-		};
-		anchors?: Array<{ name: string; url: string }>;
-		seoBlock?: {
-			title?: string;
-			content?: string;
-			imgUrl?: string;
-			imgAlt?: string;
-		};
-	};
-	pageGlobalData: SiteGlobal | null;
-	directFlightsToCity: DirectFlightCity[];
-	airports: CityAirportInfo[];
-	flights: NormalizedDirection[] | null;
+	pageData: Config['collections']['cities'];
+	pageGlobalData: Config['globals']['cities-flights-page'];
+	directFlightsToCity: EnrichedEntity[];
+	airports: EnrichedEntity[];
+	flights: EnrichedFlightTicket[] | null;
 	aggregatedFlightsByDayOfWeek: AggregatedFlight[] | null;
-	airlines: AirlineInfo[] | null;
+	airlines: EnrichedEntity[] | null;
 	calendar: CalendarPrices | null;
-	userGeo: {
-		success: boolean;
-		message?: string;
-		origin?: string;
-	};
 }

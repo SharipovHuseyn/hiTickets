@@ -1,7 +1,7 @@
 // frontend/src/lib/server/cms/country-page-types.ts
 // Типы для unified endpoint /api/v1/countries/[code]/page
-
-import type { EnrichedFlightTicket } from './flights-types';
+import type { Config } from '../cms/payload-types';
+import type { EnrichedEntity, EnrichedFlightTicket } from './flights-types';
 
 /**
  * Факты о стране (универсальные, без зависимости от locale/currency)
@@ -64,9 +64,9 @@ export interface CountryPageResponse {
 		currency: string;
 		cacheStatus: string;
 	};
-	pageData: any; // Countries collection
-	pageGlobalData: any; // CountriesFlightsPage global
-	directFlightsToCountry: DirectFlightCountry[];
+	pageData: Config['collections']['countries']; // Countries collection
+	pageGlobalData: Config['globals']['countries-flights-page']; // CountriesFlightsPage global
+	directFlightsToCountry: EnrichedEntity[];
 	airports: CountryAirportInfo[];
 	flights: EnrichedFlightTicket[];
 	airlines: AirlineInfo[];
