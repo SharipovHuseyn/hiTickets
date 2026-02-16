@@ -1,16 +1,17 @@
 <script lang="ts">
-	import * as Section from '$lib/components/Section';
+	import type { EnrichedEntity } from '$lib/api/flights';
 	import GhostButton from '$lib/components/GhostButton.svelte';
-	import type { DirectRoute } from '$lib/types';
+	import * as Section from '$lib/components/Section';
 	import { cn } from '$lib/utils';
 
 	interface Props {
-		cities: DirectRoute[];
+		cities: EnrichedEntity[];
 		title: string;
 		subtitle?: string;
+		sectionId?: string;
 	}
 
-	let { cities, title, subtitle }: Props = $props();
+	let { cities, title, subtitle, sectionId = 'cities' }: Props = $props();
 	let isLoadingCityCode = $state('');
 	let visibleCount = $state<number>(15);
 </script>
@@ -22,23 +23,23 @@
 	{:else}
 		<div class="mb-5 grid w-full grid-cols-1 gap-4 tablet:grid-cols-2 desktop:grid-cols-5">
 			<!-- limit visible quantity to 15 (5x3 grid) -->
-			{#each cities.slice(0, visibleCount) as route (route.cityCode)}
+			{#each cities.slice(0, visibleCount) as route (route.iataCode)}
 				<a
-					href={`/cities/${route.cityCode?.toLowerCase()}/flights`}
+					href={`/cities/${route.iataCode?.toLowerCase()}/flights`}
 					class={cn(
 						'transition-default flex flex-col items-start justify-between gap-0.5 rounded-default border border-gray-200 px-7.5 py-5 hover:border-accent-blue desktop:px-[23px] desktop:py-[17px]',
-						isLoadingCityCode === route.cityCode && 'pointer-events-none animate-pulse opacity-70'
+						isLoadingCityCode === route.iataCode && 'pointer-events-none animate-pulse opacity-70'
 					)}
-					onclick={() => (isLoadingCityCode = route.cityCode)}
+					onclick={() => (isLoadingCityCode = route.iataCode)}
 				>
 					<p
 						class="text-left text-lg font-medium text-black tablet:text-xl desktop:text-lg dark:text-white"
 					>
-						{route.cityName || route.cityCode}
+						{route.name || route.iataCode}
 					</p>
 					{#if route.minPrice === undefined}
 						<p class="text-lg text-accent-blue desktop:text-base">
-							{route?.airportCode}
+							{route?.iataCode}
 						</p>
 					{:else}
 						<p class="text-lg text-accent-blue desktop:text-base">

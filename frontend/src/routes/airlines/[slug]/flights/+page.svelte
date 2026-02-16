@@ -53,8 +53,8 @@
 {#if data.airline}
 	<SeoHead
 		meta={{
-			title: `Билеты на самолеты ${data.airline.name}`,
-			description: `Выбирайте авиабилеты ${data.airline.name} онлайн — прямые рейсы и маршруты с пересадками`
+			title: `Билеты на самолеты авиакомпании ${data.airline.name}`,
+			description: `Выбирайте авиабилеты авиакомпании ${data.airline.name} онлайн — прямые рейсы и маршруты с пересадками`
 		}}
 		siteGlobals={data.siteGlobals}
 		locale={data.userPrefs?.locale || 'ru'}
@@ -72,65 +72,20 @@
 	<MainRoot>
 		<Section.Root class="mb-7.5">
 			<Section.NavGroup menuItems={anchorsButtons.airlines} />
-			<Section.TitleGroup title={`Билеты на самолеты ${data.airline?.name}`} />
-			<p class="p3 mx-auto mt-5 max-w-2/3 text-center">
-				Выбирайте авиабилеты {data.airline?.name} онлайн — прямые рейсы и маршруты с пересадками доступны
-				ниже. Сравните цены, время в пути и выберите оптимальный вариант перелёта без комиссии. При необходимости
-				вы можете оформить покупку билетов на официальном сайте {data.airline?.name} на русском языке
-				или связаться с поддержкой по контактам ниже.
-			</p>
-			<div class="mt-5 flex justify-center gap-2.5">
-				{#each [{ label: 'Прямой рейс', id: 'direct-flight' }, { label: 'С пересадкой', id: 'with-stop' }] as item}
-					<BaseButton
-						type="button"
-						className={selectedButtonState === item.id ? 'bg-selected-blue' : ''}
-						onclick={() => (console.log(item.label), (selectedButtonState = item.id))}
-						data-selected={item.id}>{item.label}</BaseButton
-					>
-				{/each}
-			</div>
 		</Section.Root>
-		<Section.Root>
-			<div>
-				<ul class="mb-3">
-					<li>
-						<div class="flex rounded-default bg-white p-7.5">
-							<div class="flex w-1/7 flex-col">
-								<span>ЛОГО</span>
-								<div class="text-sm">
-									<span class="font-medium">EasyJet</span>
-									<span class="text-gray-500">U2</span>
-								</div>
-							</div>
-							<div class="me-10 flex grow flex-col">
-								<div class="flex justify-between border-b border-b-gray-82/20 text-29 font-medium">
-									<span>19:15</span>
-									<span>8:30</span>
-								</div>
-								<div class="flex justify-between text-gray-500">
-									<span>19 мая, ср</span>
-									<span>20 мая, чт</span>
-								</div>
-								<div class="flex justify-between text-gray-500">
-									<span>Москва, Шереметьево</span>
-									<span>Пхукет, Пхукет</span>
-								</div>
-							</div>
-							<div class="flex w-2/7 flex-col items-end border-l border-l-gray-82/20">
-								<div><span class="text-28 font-medium">от 21 135 ₽</span></div>
-								<div class="flex items-end gap-2">
-									<InfoButton />
-									<SearchTicketsButton className="h-[37px] tablet:h-12.5 desktop:h-12.5"
-										>Найти билеты</SearchTicketsButton
-									>
-								</div>
-							</div>
-						</div>
-					</li>
-				</ul>
-			</div>
-		</Section.Root>
-
+		<Sections.FlightsTickets
+			title={`Билеты на самолет ${data.airline?.name}`}
+			subtitle={`Выбирайте авиабилеты ${data.airline?.name} онлайн — прямые рейсы и маршруты с пересадками доступны ниже. Сравните цены, время в пути и выберите оптимальный вариант перелёта без комиссии. При необходимости вы можете оформить покупку билетов на официальном сайте ${data.airline?.name} на русском языке или связаться с поддержкой по контактам ниже.`}
+			flightsData={data.flights}
+			filters={{ mode: selectedButtonState }}
+			userGeo={data.userGeo}
+			userPrefs={data.userPrefs}
+			sectionId="flights-tickets"
+			filterButtons={[
+				{ label: 'Прямой рейс', value: 'direct' },
+				{ label: 'С пересадкой', value: 'transfer' }
+			]}
+		/>
 		<CondensedSectionGrid>
 			<Sections.Facts
 				sectionId="facts"
@@ -160,14 +115,8 @@
 			/>
 
 			<Sections.CitiesList
-				title={`Популярные города <span class="text-accent-blue">${data.cities?.length || 0}</span>`}
-				cities={(data.cities || []).map((item) => ({
-					cityCode: item.iataCode,
-					cityName: item.name,
-					airportCode: item.iataCode,
-					airportName: item.name,
-					minPrice: item.minPrice
-				}))}
+				title={`Города, в которые летает ${data.airline?.name || 'авиакомпания'} <span class="text-accent-blue">(${data.cities?.length || 0} городов)</span>`}
+				cities={data.cities || []}
 			/>
 
 			<Sections.AirportsList

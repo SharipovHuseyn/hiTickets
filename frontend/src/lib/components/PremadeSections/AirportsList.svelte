@@ -1,14 +1,14 @@
 <script lang="ts">
+	import type { EnrichedEntity } from '$lib/api/flights';
 	import MicroCardRoot from '$lib/components/MicroCards/MicroCardRoot.svelte';
 	import * as Section from '$lib/components/Section';
-	import type { Airport } from '$lib/server/cms/payload-types';
 	import { activeCurrency } from '$lib/share.svelte';
 	import { currencyData } from '$lib/utils';
 
 	interface Props {
 		title: string;
 		subtitle?: string;
-		airports: (Airport & { minPrice: number })[]; // Расширяем тип Airport, добавляя поле minPrice
+		airports: EnrichedEntity[];
 		sectionId?: string;
 	}
 

@@ -3,49 +3,14 @@ import { getAirlineBySlug } from '$lib/server/cms/airlines';
 import { findGlobal } from '$lib/server/cms/api';
 import { getFlightNavigationData } from '$lib/server/cms/flights';
 import type {
-	AirlineLexicalBlock,
 	AirlinePageApiResponse,
-	AirlinePageStaticData,
-	LexicalEditorState,
+	AirlinePageStaticData
 } from '$lib/server/cms/airline-page-types';
 import type { PageServerLoad } from './$types';
+import { lexicalBlockToHtml } from '$lib/utils/lexical-converter';
+import type { FlightsTickets } from '$lib/server/cms/types';
 
 const PAYLOAD_API_URL = process.env.PAYLOAD_API_URL || 'http://localhost:3000/api';
-
-type LexicalConverterModule = {
-	lexicalConverter: {
-		convert(input: { editorState: LexicalEditorState }): { html: string };
-	};
-};
-
-let lexicalConverterCache: LexicalConverterModule['lexicalConverter'] | null = null;
-
-async function getLexicalConverter(): Promise<LexicalConverterModule['lexicalConverter']> {
-	if (lexicalConverterCache) {
-		return lexicalConverterCache;
-	}
-
-	const moduleName = 'lexical-html-converter';
-	const module = (await import(moduleName)) as LexicalConverterModule;
-	lexicalConverterCache = module.lexicalConverter;
-
-	return lexicalConverterCache;
-}
-
-async function lexicalBlockToHtml(block: AirlineLexicalBlock | null | undefined): Promise<string> {
-	if (!block?.content) {
-		return '';
-	}
-
-	try {
-		const lexicalConverter = await getLexicalConverter();
-		const result = lexicalConverter.convert({ editorState: block.content as LexicalEditorState });
-		return result.html;
-	} catch (conversionError) {
-		console.error('[AIRLINE_PAGE] Failed to convert lexical content to HTML:', conversionError);
-		return '';
-	}
-}
 
 // ============================================
 // Page Loader
@@ -79,8 +44,8 @@ export const load: PageServerLoad = async (event) => {
 			origin: userGeo?.iataCode,
 			currency: requestedCurrency,
 			locale: requestedLocale,
-			limit: 30,
-		}).catch(() => ({ success: false as const, data: null })),
+			limit: 30
+		}).catch(() => ({ success: false as const, data: null }))
 	]);
 
 	if (!pageResponse.ok) {
@@ -107,21 +72,21 @@ export const load: PageServerLoad = async (event) => {
 	const airlinePageData = pageData.airlinePageData;
 	const [airlineLuggageRulesHtml, airlineDetailsHtml] = await Promise.all([
 		lexicalBlockToHtml(airlinePageData?.airlineLuggageRules),
-		lexicalBlockToHtml(airlinePageData?.airlineDetails),
+		lexicalBlockToHtml(airlinePageData?.airlineDetails)
 	]);
 	const airlineWithHtml: AirlinePageStaticData | null = airlinePageData
 		? {
 				...airlinePageData,
 				airlineLuggageRulesHtml,
-				airlineDetailsHtml,
-		  }
+				airlineDetailsHtml
+			}
 		: null;
 	const flights = pageData.flights || [];
 	const stats = {
 		totalFlightsCount: flights.length,
 		directFlightsCount: flights.filter((flight) => flight.transfers === 0).length,
 		transferFlightsCount: flights.filter((flight) => flight.transfers > 0).length,
-		airportsCount: pageData.airports.length,
+		airportsCount: pageData.airports.length
 	};
 
 	const flightNavigation = navigationResponse.success ? (navigationResponse.data ?? null) : null;
@@ -140,6 +105,6 @@ export const load: PageServerLoad = async (event) => {
 		flightNavigation,
 		siteGlobals,
 		userGeo,
-		userPrefs: locals.userPrefs,
+		userPrefs: locals.userPrefs
 	};
 };

@@ -61,12 +61,12 @@
 	);
 
 	// Функция для переключения режимов (только UI, без API вызовов)
-	function setMode(mode: 'nearestDates' | 'cheapest' | 'direct') {
-		if (mode !== currentMode) {
-			currentMode = mode;
-			visibleCount = 15; // Сброс пагинации при переключении режима
-		}
-	}
+	// function setMode(mode: 'nearestDates' | 'cheapest' | 'direct') {
+	// 	if (mode !== currentMode) {
+	// 		currentMode = mode;
+	// 		visibleCount = 15; // Сброс пагинации при переключении режима
+	// 	}
+	// }
 </script>
 
 {#if airport}

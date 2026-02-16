@@ -11,31 +11,31 @@ export type TicketBadge = 'cheapest' | 'fastest' | 'long_layover';
  */
 export interface NormalizedFlight {
 	id: string;
-	
+
 	// Route (IATA codes)
 	origin: string;
 	originAirport?: string;
 	destination: string;
 	destinationAirport?: string;
 	distance?: number;
-	
+
 	// Dates
 	departDate: string;
 	returnDate: string | null;
 	arrivalDate?: string;
-	
+
 	// Price
 	price: number;
 	currency: string;
 	tripClass: 0 | 1 | 2;
-	
+
 	// Flight details
 	airline?: string; // IATA code
 	flightNumber?: string;
 	transfers: number;
 	duration?: number;
 	gate?: string;
-	
+
 	// Metadata
 	actual: boolean;
 	foundAt: string;
@@ -47,6 +47,50 @@ export interface NormalizedFlight {
 export interface EnrichedEntity {
 	iataCode: string;
 	name: string | null;
+	slug: string | null;
+	minPrice?: number | undefined;
+}
+
+/**
+ * Enriched flight ticket returned by unified page endpoints:
+ * /api/v1/cities/[code]/page
+ * /api/v1/countries/[code]/page
+ * /api/v1/airlines/[code]/page
+ */
+export interface EnrichedFlightTicket {
+	id: string;
+
+	// Route (enriched entities)
+	origin: EnrichedEntity;
+	originAirport?: EnrichedEntity;
+	origin_country_code?: string;
+	destination: EnrichedEntity;
+	destinationAirport?: EnrichedEntity;
+	distance?: number;
+
+	// Dates
+	departDate: string;
+	returnDate: string | null;
+	arrivalDate?: string;
+
+	// Price
+	price: number;
+	currency: string;
+	tripClass: 0 | 1 | 2;
+
+	// Flight details
+	airline?: EnrichedEntity;
+	flightNumber?: string;
+	transfers: number;
+	duration?: number;
+	gate?: string;
+
+	// Metadata
+	actual: boolean;
+	foundAt: string;
+	fetchedAt: string;
+	bookingUrl?: string;
+	badges: TicketBadge[];
 }
 
 export interface NormalizedDirection {
@@ -83,8 +127,12 @@ export interface CalendarPrice {
 	fetchedAt: string;
 }
 
-
-export interface DefaultMeta { fromCache: boolean; duration: number; requestId: string; provider: string }
+export interface DefaultMeta {
+	fromCache: boolean;
+	duration: number;
+	requestId: string;
+	provider: string;
+}
 
 export interface ApiResponse<T, M = DefaultMeta> {
 	success: boolean;

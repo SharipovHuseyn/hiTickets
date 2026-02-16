@@ -4,6 +4,7 @@
 	import type { NormalizedDirection } from '$lib/api/flights';
 	import * as Section from '$lib/components/Section';
 	import TicketPreviewItem from '$lib/components/TicketPreviewItem.svelte';
+	import type { EnrichedFlightTicket } from '$lib/server/cms/flights-types';
 	import type { UserGeo, UserPrefs } from '$lib/types';
 	import { cn } from '$lib/utils';
 	import { getAirlineLogoUrl } from '$lib/utils/airline-logo';
@@ -18,22 +19,30 @@
 		userGeo: UserGeo | undefined;
 		userPrefs: UserPrefs | undefined;
 		filters: { mode: string } | undefined;
-		flightsData: { success: boolean; data: NormalizedDirection[] } | undefined;
+		flightsData: EnrichedFlightTicket[] | undefined;
+		filterButtons: { label: string; value: string }[];
 	}
 
-	let { title, subtitle, city, userGeo, filters, flightsData, sectionId }: Props = $props();
+	let {
+		title,
+		subtitle,
+		city,
+		userGeo,
+		filters,
+		flightsData,
+		sectionId = 'flights-tickets',
+		filterButtons
+	}: Props = $props();
 
 	let visibleCount = $state<number>(10);
 
 	// Текущий режим фильтрации
-	let currentMode = $state<'upcoming' | 'cheapest' | 'direct'>(
-		(filters?.mode as 'upcoming' | 'cheapest' | 'direct') || 'upcoming'
+	let currentMode = $state<'upcoming' | 'cheapest' | 'direct' | 'transfer'>(
+		(filters?.mode as 'upcoming' | 'cheapest' | 'direct' | 'transfer') || 'upcoming'
 	);
 
 	// Сырые данные рейсов (все рейсы с сервера)
-	const rawFlights = $derived<NormalizedDirection[]>(
-		flightsData?.success && flightsData.data ? flightsData.data : []
-	);
+	const rawFlights = $derived<EnrichedFlightTicket[]>(flightsData ? flightsData : []);
 
 	// Отфильтрованные рейсы согласно currentMode (клиентская фильтрация)
 	const flights = $derived.by(() => {
@@ -63,6 +72,10 @@
 				// Прямые рейсы - фильтр transfers === 0
 				return rawFlights.filter((f) => f.transfers === 0).sort((a, b) => a.price - b.price);
 
+			case 'transfer':
+				// Рейсы с пересадкой - фильтр transfers > 0
+				return rawFlights.filter((f) => f.transfers > 0).sort((a, b) => a.price - b.price);
+
 			default:
 				return rawFlights;
 		}
@@ -72,8 +85,9 @@
 	$effect(() => {
 		if (city?.iataCode) {
 			visibleCount = 10;
-			currentMode = (filters?.mode as 'upcoming' | 'cheapest' | 'direct') || 'upcoming';
-		}
+			currentMode =
+				(filters?.mode as 'upcoming' | 'cheapest' | 'direct' | 'transfer') || 'upcoming';
+		}	
 	});
 
 	// Переключение режима (без API запросов - только локальная фильтрация)
@@ -81,7 +95,7 @@
 		if (!browser) return;
 		if (mode === currentMode) return;
 
-		if (mode !== 'upcoming' && mode !== 'cheapest' && mode !== 'direct') {
+		if (mode !== 'upcoming' && mode !== 'cheapest' && mode !== 'direct' && mode !== 'transfer') {
 			console.warn('[FLIGHTS] Invalid mode:', mode);
 			return;
 		}
@@ -98,15 +112,7 @@
 
 <Section.Root id={sectionId}>
 	<Section.TitleGroup {title} {subtitle} />
-	<SelectorButtonGroup
-		activeMode={currentMode}
-		buttons={[
-			{ label: 'На ближайшие даты', value: 'upcoming' },
-			{ label: 'Самые дешевые', value: 'cheapest' },
-			{ label: 'Прямые рейсы', value: 'direct' }
-		]}
-		{setMode}
-	/>
+	<SelectorButtonGroup activeMode={currentMode} buttons={filterButtons} {setMode} />
 	{#if flights.length === 0}
 		<p class="mb-3 text-center text-gray-500">Билеты не найдены</p>
 	{:else}
@@ -118,32 +124,32 @@
 						airlineName={flight.airline?.name || 'Неизвестная авиакомпания'}
 						iataCode={flight.airline?.iataCode || '-'}
 						start={{
-							city: flight.origin.name || flight.origin.iataCode,
-							airport: flight.origin.iataCode,
-							time: new Date(flight.departDate).toLocaleTimeString('ru-RU', {
+							city: flight?.origin?.name || flight?.origin?.iataCode,
+							airport: flight?.origin?.iataCode,
+							time: new Date(flight?.departDate).toLocaleTimeString('ru-RU', {
 								hour: '2-digit',
 								minute: '2-digit'
 							}),
-							date: flight.departDate
+							date: flight?.departDate
 						}}
 						end={{
-							city: flight.destination.name || flight.destination.iataCode,
-							airport: flight.destination.iataCode,
-							time: flight.arrivalDate
-								? new Date(flight.arrivalDate).toLocaleTimeString('ru-RU', {
+							city: flight?.destination?.name || flight?.destination?.iataCode,
+							airport: flight?.destination?.iataCode,
+							time: flight?.arrivalDate
+								? new Date(flight?.arrivalDate).toLocaleTimeString('ru-RU', {
 										hour: '2-digit',
 										minute: '2-digit'
 									})
 								: '—',
-							date: flight.arrivalDate || flight.departDate
+							date: flight?.arrivalDate || flight?.departDate
 						}}
-						price={flight.price}
-						transfers={flight.transfers}
-						duration={flight.duration}
-						isCheapest={flight.badges?.includes('cheapest') ?? false}
-						isFastest={flight.badges?.includes('fastest') ?? false}
-						isLongLayover={flight.badges?.includes('long_layover') ?? false}
-						bookingUrl={flight.bookingUrl}
+						price={flight?.price}
+						transfers={flight?.transfers}
+						duration={flight?.duration}
+						isCheapest={flight?.badges?.includes('cheapest') ?? false}
+						isFastest={flight?.badges?.includes('fastest') ?? false}
+						isLongLayover={flight?.badges?.includes('long_layover') ?? false}
+						bookingUrl={flight?.bookingUrl}
 					/>
 				</li>
 			{/each}

@@ -1,3 +1,7 @@
+import type { PageApiResponse } from './types/api-response';
+import type { LexicalBlock, LexicalEditorState } from '../../utils/lexical-types';
+import type { FlightTicket } from './types';
+
 export interface AirlineMetaInfo {
 	locale: string;
 	currency: string;
@@ -61,26 +65,6 @@ export interface AirlineEndpointFlight {
 	};
 }
 
-export interface LexicalEditorState {
-	root: {
-		type: string;
-		children: Array<{
-			type: string;
-			version: number;
-			[key: string]: unknown;
-		}>;
-		direction: 'ltr' | 'rtl' | null;
-		format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-		indent: number;
-		version: number;
-	};
-	[key: string]: unknown;
-}
-
-export interface AirlineLexicalBlock {
-	content?: LexicalEditorState | null;
-}
-
 export interface AirlinePageStaticData {
 	name?: string;
 	iataCode?: string;
@@ -88,8 +72,8 @@ export interface AirlinePageStaticData {
 	isLowcost?: boolean;
 	icaoCode?: string;
 	facts?: unknown;
-	airlineLuggageRules?: AirlineLexicalBlock | null;
-	airlineDetails?: AirlineLexicalBlock | null;
+	airlineLuggageRules?: LexicalBlock | null;
+	airlineDetails?: LexicalBlock | null;
 	airlineLuggageRulesHtml?: string;
 	airlineDetailsHtml?: string;
 }
@@ -98,28 +82,11 @@ export interface AirlinePageData {
 	meta: AirlineMetaInfo | null;
 	airlinePageData: AirlinePageStaticData | null;
 	pageGlobalData: Record<string, unknown> | null;
-	flights: AirlineEndpointFlight[];
+	flights: FlightTicket[];
 	popularRoutes: AirlinePopularRoute[];
 	cities: AirlineDestinationItem[];
 	countries: AirlineDestinationItem[];
 	airports: AirlineDestinationItem[];
 }
 
-export interface AirlinePageApiErrorPayload {
-	code: string;
-	message: string;
-	statusCode: number;
-}
-
-export type AirlinePageApiResponse =
-	| {
-			success: true;
-			meta: AirlineMetaInfo;
-			data: AirlinePageData;
-	  }
-	| {
-			success: false;
-			meta: Record<string, unknown>;
-			error: AirlinePageApiErrorPayload;
-			data: AirlinePageData;
-	  };
+export type AirlinePageApiResponse = PageApiResponse<AirlineMetaInfo, AirlinePageData>;
