@@ -26,8 +26,8 @@
 	let currentMode = $state<'nearestDates' | 'cheapest' | 'direct'>('nearestDates');
 
 	// Текущие рейсы для отображения (из предзагруженных данных)
-	const flights = $derived<NormalizedDirection[]>(
-		airport && data.flights ? data.flights[currentMode] : []
+	const flights = $derived<EnrichedFlightTicket[]>(
+		airport && data.flights ? (data.flights[currentMode] as unknown as EnrichedFlightTicket[]) : []
 	);
 
 	// Синхронизация visibleCount с данными при навигации между аэропортами
@@ -47,7 +47,7 @@
 						{ name: 'Главная', path: '/' },
 						{ name: 'Авиабилеты', path: '/flights' },
 						{ name: 'Аэропорты', path: '/airports' },
-						{ name: airport.name }
+						{ name: airport.name || '' }
 					],
 					page.url.origin,
 					data.userPrefs?.locale || 'ru'
@@ -56,7 +56,12 @@
 	);
 
 	const airportSchema = $derived(
-		airport ? buildAirportSchema(airport, data.userPrefs?.locale || 'ru') : null
+		airport
+			? buildAirportSchema(
+					airport as import('$lib/server/cms/payload-types').Airport,
+					data.userPrefs?.locale || 'ru'
+				)
+			: null
 	);
 
 	// Функция для переключения режимов (только UI, без API вызовов)
@@ -183,25 +188,7 @@
 							{#each flights.slice(0, visibleCount) as flight (flight.id)}
 								<li>
 									<TicketPreviewItem
-										ticket={{
-											id: flight.id,
-											origin: flight.origin,
-											destination: flight.destination,
-											departDate: flight.departDate,
-											returnDate: flight.returnDate,
-											arrivalDate: flight.arrivalDate,
-											price: flight.price,
-											currency: flight.currency,
-											tripClass: 0,
-											airline: flight.airline,
-											transfers: flight.transfers,
-											duration: flight.duration,
-											actual: true,
-											foundAt: flight.fetchedAt,
-											fetchedAt: flight.fetchedAt,
-											bookingUrl: flight.bookingUrl,
-											badges: flight.badges
-										} satisfies EnrichedFlightTicket}
+										ticket={flight as unknown as EnrichedFlightTicket}
 									/>
 								</li>
 							{/each}
@@ -230,12 +217,12 @@
 					items={[
 						{
 							Icon: Icons.IconAirplane45,
-							title: `${typeof airport?.country === 'object' ? airport?.country?.name : '-'}`,
+							title: `${typeof airport?.country === 'object' ? ((airport?.country as { name?: string })?.name || '-') : '-'}`,
 							subtitle: 'Страна аэропорта'
 						},
 						{
 							Icon: Icons.IconRouteAndPoints,
-							title: `${typeof airport?.city === 'object' ? airport?.city?.name : '-'}`,
+							title: `${typeof airport?.city === 'object' ? ((airport?.city as { name?: string })?.name || '-') : '-'}`,
 							subtitle: 'Город аэропорта'
 						},
 						{
@@ -251,7 +238,7 @@
 						{
 							Icon: Icons.IconArrowDownWithPercent,
 							title: `${data.facts?.airlinesToAirport ?? '-'}`,
-							subtitle: `Авиакомпаний летящих в ${airport?.iataCode ?? '-'}`
+							subtitle: `Авиакомпаний летящих в ${airport?.name ?? '-'}`
 						},
 						{
 							Icon: Icons.IconCurrencySymbolCircle,
@@ -266,7 +253,7 @@
 						{
 							Icon: Icons.IconMoonFilled45,
 							title: `${data.facts?.citiesToAirport ?? '-'}`,
-							subtitle: `городов летают в ${airport?.iataCode ?? '-'}`
+							subtitle: `городов летают в ${airport?.name ?? '-'}`
 						}
 					]}
 				/>
@@ -280,13 +267,13 @@
 				<Sections.DirectFlights
 					title={`Прямые рейсы из ${airport.name} (${data.directFlightsFromAirport?.length || 0} рейсов)`}
 					subtitle={`Просмотрите список прямых рейсов, вылетающих из аэропорта ${airport.name}. Здесь вы найдете актуальную информацию о направлениях, авиакомпаниях и расписании, что поможет вам спланировать ваше путешествие без пересадок.`}
-					tickets={data.directFlightsFromAirport ?? []}
+					tickets={(data.directFlightsFromAirport ?? []) as unknown as NormalizedDirection[]}
 				/>
 				<!-- Прямые рейсы В аэропорт -->
 				<Sections.DirectFlights
 					title={`Прямые рейсы в ${airport.name} (${data.directFlightsToAirport?.length || 0} рейсов)`}
 					subtitle={`Просмотрите список прямых рейсов, прилетающих в аэропорт ${airport.name}. Здесь вы найдете актуальную информацию о направлениях, авиакомпаниях и расписании, что поможет вам спланировать ваше путешествие без пересадок.`}
-					tickets={data.directFlightsToAirport ?? []}
+					tickets={(data.directFlightsToAirport ?? []) as unknown as NormalizedDirection[]}
 				/>
 			</CondensedSectionGrid>
 			<Section.Root>
@@ -295,7 +282,9 @@
 						airport: airport.name || '',
 						iataCode: airport.iataCode || '',
 						country:
-							(typeof airport.country === 'string' ? airport.country : airport.country?.name) || ''
+							(typeof airport.country === 'string'
+								? airport.country
+								: (airport.country as { name?: string })?.name) || ''
 					})}
 					content={seoDataAirportSherem.content}
 					imgUrl={seoDataAirportSherem.imgUrl}
@@ -303,7 +292,7 @@
 				></PictureSeoBlock>
 			</Section.Root>
 		{/if}
-		<Sections.FlightsNavigationMenu navigationData={data.flightNavigation} />
+		<Sections.FlightsNavigationMenu navigationData={page.data.flightNavigation} />
 		<Sections.Breadcrumbs
 			items={[
 				{ label: 'Главная', href: '/flights', current: false },
