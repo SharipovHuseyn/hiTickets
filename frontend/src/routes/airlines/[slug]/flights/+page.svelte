@@ -74,8 +74,8 @@
 			<Section.NavGroup menuItems={anchorsButtons.airlines} />
 		</Section.Root>
 		<Sections.FlightsTickets
-			title={`Билеты на самолет ${data.airline?.name}`}
-			subtitle={`Выбирайте авиабилеты ${data.airline?.name} онлайн — прямые рейсы и маршруты с пересадками доступны ниже. Сравните цены, время в пути и выберите оптимальный вариант перелёта без комиссии. При необходимости вы можете оформить покупку билетов на официальном сайте ${data.airline?.name} на русском языке или связаться с поддержкой по контактам ниже.`}
+			title={`Билеты на самолет ${data.pageData?.name}`}
+			subtitle={`Выбирайте авиабилеты ${data.pageData?.name} онлайн — прямые рейсы и маршруты с пересадками доступны ниже. Сравните цены, время в пути и выберите оптимальный вариант перелёта без комиссии. При необходимости вы можете оформить покупку билетов на официальном сайте ${data.airline?.name} на русском языке или связаться с поддержкой по контактам ниже.`}
 			city={{ name: data.airline?.name || '', iataCode: data.airline?.iataCode || '' }}
 			flightsData={data.flights}
 			filters={{ mode: selectedButtonState }}
@@ -125,22 +125,22 @@
 			/>
 			<Sections.AirportsList
 				sectionId="airports"
-				title={`${data.airline?.name || ''} обслуживает <span class="text-accent-blue">${data.airports?.length || 0} аэропортов</span>`}
+				title={`${data.pageData?.name || ''} обслуживает <span class="text-accent-blue">${data.airports?.length || 0} аэропортов</span>`}
 				airports={(data.airports || []) as any}
 			/>
 		</CondensedSectionGrid>
 
 		<Section.Root>
 			{@render airlineRules(
-				`Правила провоза багажа и ручной клади в ${data.airline?.name || 'авиакомпании'}`,
-				data.airline?.airlineLuggageRulesHtml,
+				`Правила провоза багажа и ручной клади в ${data.pageData?.name || 'авиакомпании'}`,
+				data.pageData?.airlineLuggageRulesHtml,
 				'luggage'
 			)}
 		</Section.Root>
 		<Section.Root>
 			{@render airlineRules(
-				`Подробнее об авиакомпании ${data.airline?.name || 'авиакомпании'}`,
-				data.airline?.airlineDetailsHtml,
+				`Подробнее об авиакомпании ${data.pageData?.name || 'авиакомпании'}`,
+				data.pageData?.airlineDetailsHtml,
 				'rules'
 			)}
 		</Section.Root>
@@ -148,13 +148,13 @@
 		<Section.Root
 			className="bg-section-bg rounded-default p-5 tablet:p-7.5 desktop:py-11.25 desktop:px-10.5 flex flex-col items-center"
 		>
-			<Section.TitleGroup title={`Контакты авиакомпании ${data.airline?.name || ''}`} />
+			<Section.TitleGroup title={`Контакты авиакомпании ${data.pageData?.name || ''}`} />
 			<div
 				class="grid w-full grid-cols-1 place-items-center gap-2.5 tablet:grid-cols-2 desktop:grid-cols-4"
 			>
 				<!-- website -->
 				<div
-					class="grid w-full grid-cols-[auto_1fr] place-items-start gap-6.5 rounded-default border border-gray-100 bg-white px-7 py-5"
+					class="grid w-full grid-cols-[auto_1fr] tablet:grid-cols-1 place-items-start gap-6.5 rounded-default border border-gray-100 bg-white px-7 py-5"
 				>
 					<!-- svg icon -->
 					<div class="size-[26px] tablet:size-[35px]">
@@ -174,7 +174,7 @@
 				</div>
 				<!-- Phone -->
 				<div
-					class="grid w-full grid-cols-[auto_1fr] place-items-start gap-6.5 rounded-default border border-gray-100 bg-white px-7 py-5"
+					class="grid w-full grid-cols-[auto_1fr] tablet:grid-cols-1 place-items-start gap-6.5 rounded-default border border-gray-100 bg-white px-7 py-5"
 				>
 					<!-- svg icon -->
 					<div class="size-[26px] tablet:size-[35px]">
@@ -193,7 +193,7 @@
 				</div>
 				<!-- Address -->
 				<div
-					class="grid w-full grid-cols-[auto_1fr] place-items-start gap-6.5 rounded-default border border-gray-100 bg-white px-7 py-5"
+					class="grid w-full grid-cols-[auto_1fr] tablet:grid-cols-1 place-items-start gap-6.5 rounded-default border border-gray-100 bg-white px-7 py-5"
 				>
 					<!-- svg icon -->
 					<div class="size-[26px] tablet:size-[35px]">
@@ -208,7 +208,7 @@
 				</div>
 				<!-- Airplanes Count -->
 				<div
-					class="grid w-full grid-cols-[auto_1fr] place-items-start gap-6.5 rounded-default border border-gray-100 bg-white px-7 py-5"
+					class="grid w-full grid-cols-[auto_1fr] tablet:grid-cols-1 place-items-start gap-6.5 rounded-default border border-gray-100 bg-white px-7 py-5"
 				>
 					<!-- svg icon -->
 					<div class="size-[26px] tablet:size-[35px]">
