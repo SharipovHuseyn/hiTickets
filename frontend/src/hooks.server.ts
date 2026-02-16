@@ -51,7 +51,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 	if (!userGeo) {
 		console.log('[HOOKS] No userGeo cookie, determining geolocation...');
 
-		const geo = await getUserGeolocation(event.request);
+		const geo = await getUserGeolocation(event.request, event.locals.userPrefs.locale || 'ru');
 
 		userGeo = {
 			iataCode: geo.iataCode,

@@ -37,4 +37,20 @@ async function getCountryBySlug(
 	});
 }
 
-export { getCountriesSlugs, getCountries, getCountryBySlug };
+async function getCountryByIsoCode(
+	isoCode: string,
+	locale?: LocaleOption
+): Promise<PaginatedDocs<Country>> {
+	return findInCollection('countries', {
+		locale,
+		where: {
+			isoCode: {
+				equals: isoCode.toUpperCase()
+			}
+		},
+		limit: 1,
+		pagination: false
+	});
+}
+
+export { getCountriesSlugs, getCountries, getCountryBySlug, getCountryByIsoCode };

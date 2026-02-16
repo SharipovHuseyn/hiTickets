@@ -22,9 +22,9 @@ import { getUserGeolocation } from '$lib/server/geo';
  *   }
  * }
  */
-export const GET: RequestHandler = async ({ request, cookies }) => {
+export const GET: RequestHandler = async ({ request, cookies, locals }) => {
 	try {
-		const geo = await getUserGeolocation(request);
+		const geo = await getUserGeolocation(request, locals.userPrefs?.locale || 'ru');
 
 		// Установить cookie с geo информацией
 		// httpOnly: false - доступно в JavaScript для client-side навигации
