@@ -225,7 +225,7 @@
 			variant === 'green' && 'bg-green-500',
 			position === 'top-right' && 'end-0 top-0 rounded-bl-default tablet:rounded-bl-default',
 			position === 'top-left' &&
-				'end-0 top-0 rounded-bl-default tablet:start-0 tablet:rounded-br-default',
+				'start-0 top-0 rounded-br-default tablet:start-0 tablet:rounded-br-default',
 			position === 'bottom-right' && 'tablet:end-0 tablet:bottom-0 tablet:rounded-tl-default',
 			position === 'bottom-left' && 'rounded-tr-default tablet:start-0 tablet:bottom-0'
 		)}
