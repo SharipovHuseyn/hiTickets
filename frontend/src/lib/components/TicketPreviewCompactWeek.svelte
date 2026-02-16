@@ -20,7 +20,9 @@
 	const arrivalTime = $derived(flight.arrivalTime || destinationCode);
 	const originCity = $derived(flight.origin.name || flight.origin.iataCode);
 	const destinationCity = $derived(flight.destination.name || flight.destination.iataCode);
-	const originAirport = $derived(flight.originAirport?.name || flight.originAirport?.iataCode || '—');
+	const originAirport = $derived(
+		flight.originAirport?.name || flight.originAirport?.iataCode || '—'
+	);
 	const destinationAirport = $derived(
 		flight.destinationAirport?.name || flight.destinationAirport?.iataCode || '—'
 	);
@@ -33,27 +35,27 @@
 	const selectedDays = $derived(new Set((flight.days || []).map((day) => day.toLowerCase())));
 </script>
 
-<div class={cn('overflow-hidden desktop:px-[35px]')}>
+<div class={cn('overflow-hidden px-5 tablet:px-6.25 desktop:px-[35px]')}>
 	<div
-		class="grid w-full grid-cols-[1.2fr_0.8fr_2.5fr_0.5fr_1fr] items-center border-b border-b-gray-100 desktop:py-[17px]"
+		class="grid w-full grid-cols-[1fr_auto_1fr] items-center border-b border-b-gray-100 py-5 tablet:py-6.25 desktop:grid-cols-[1.2fr_0.8fr_2.5fr_0.5fr_1fr] desktop:py-[17px]"
 	>
 		<!-- Airline Logo and Info -->
-		<div class="flex gap-5 min-w-0 mr-1">
+		<div class="mr-1 flex min-w-0 gap-5">
 			{#if imgUrl}
 				<div class="aspect-square h-10 w-10 overflow-hidden rounded-full">
-					<img src={imgUrl} alt={airlineName} class="object-fill inset-0 w-full h-full" />
+					<img src={imgUrl} alt={airlineName} class="inset-0 h-full w-full object-fill" />
 				</div>
 			{:else}
 				<span>ЛОГО</span>
 			{/if}
-			<div class="grid grid-rows-2 gap-0.5 text-sm min-w-0 overflow-hidden">
-				<span class="font-medium text-nowrap truncate">{airlineName}</span>
+			<div class="grid min-w-0 grid-rows-2 gap-0.5 overflow-hidden text-sm">
+				<span class="truncate font-medium text-nowrap">{airlineName}</span>
 				<span class="text-[#898F9A]">{airlineCode}</span>
 			</div>
 		</div>
 
-		<!-- DEPARTURE TIME - ARRIVAL TIME -->
-		<div class="grid place-items-center text-29 font-medium">
+		<!-- DEPARTURE TIME - ARRIVAL TIME DESKTOP -->
+		<div class="hidden place-items-center text-29 font-medium desktop:grid">
 			<div class="flex justify-between gap-2.5 text-[19px] font-semibold desktop:text-3xl">
 				<span class="text-[20px]">{departTime}</span><IconArrowTailBlue /><span class="text-[20px]"
 					>{arrivalTime}</span
@@ -61,29 +63,69 @@
 			</div>
 		</div>
 
-		<!-- CITY START - END -->
-		<div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2.5 text-xs desktop:text-sm">
-			<span class="text-right">{originCity}, <span class="text-gray-500">{originAirport}</span></span>
+		<!-- CITY START - END DESKTOP -->
+		<div
+			class="hidden grid-cols-[1fr_auto_1fr] items-center gap-2.5 text-xs desktop:grid desktop:text-sm"
+		>
+			<span class="text-right"
+				>{originCity}, <span class="text-gray-500">{originAirport}</span></span
+			>
 			<IconArrowTailBlue />
-			<span class="text-left">{destinationCity}, <span class="text-gray-500">{destinationAirport}</span></span>
+			<span class="text-left"
+				>{destinationCity}, <span class="text-gray-500">{destinationAirport}</span></span
+			>
 		</div>
 
-		<!-- WEEK DAYS -->
-		<div class="flex justify-end gap-2">
+		<!-- WEEK DAYS DESKTOP -->
+		<div class="hidden justify-end gap-2 desktop:flex">
 			{#each weekDays as day}
 				<p>{selectedDays.has(day.toLowerCase()) ? day : '-'}</p>
 			{/each}
 		</div>
+
+		<!-- TABLET LAYOUT -->
+		<div class="grid grid-cols-1 gap-2 tablet:grid desktop:hidden">
+			<!-- DEPARTURE TIME - ARRIVAL TIME -->
+			<div class="hidden place-items-start text-29 font-medium tablet:block desktop:hidden">
+				<div class="flex items-center justify-between gap-2.5 text-[19px] font-semibold">
+					<span class="text-[20px]">{departTime}</span><IconArrowTailBlue /><span
+						class="text-[20px]">{arrivalTime}</span
+					>
+				</div>
+			</div>
+
+			<!-- CITY START - END DESKTOP -->
+			<div
+				class="hidden grid-cols-[1fr_auto_1fr] items-center gap-2.5 text-xs tablet:grid desktop:hidden"
+			>
+				<span class="text-right"
+					>{originCity}, <span class="text-gray-500">{originAirport}</span></span
+				>
+				<IconArrowTailBlue />
+				<span class="text-left"
+					>{destinationCity}, <span class="text-gray-500">{destinationAirport}</span></span
+				>
+			</div>
+
+			<!-- WEEK DAYS DESKTOP -->
+			<div class="hidden justify-start gap-2 tablet:flex desktop:hidden">
+				{#each weekDays as day}
+					<p>{selectedDays.has(day.toLowerCase()) ? day : '-'}</p>
+				{/each}
+			</div>
+		</div>
+
 		<!-- Кнопка "Найти билеты" -->
-		<a
-			href={bookingUrl}
-			class="text-nowrap"
-			target="_blank"
-			rel="external nofollow noopener noreferrer"
-			referrerpolicy="strict-origin-when-cross-origin"
-			aria-label={bookingAriaLabel}
-			title="Открыть предложение на сайте бронирования (в новой вкладке)"
-			>Найти билеты</a
-		>
+		<div class="text-end">
+			<a
+				href={bookingUrl}
+				class="text-nowrap"
+				target="_blank"
+				rel="external nofollow noopener noreferrer"
+				referrerpolicy="strict-origin-when-cross-origin"
+				aria-label={bookingAriaLabel}
+				title="Открыть предложение на сайте бронирования (в новой вкладке)">Найти билеты</a
+			>
+		</div>
 	</div>
 </div>
