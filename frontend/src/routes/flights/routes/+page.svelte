@@ -80,14 +80,12 @@
 <SeoHead
 	meta={{
 		title: 'Маршруты полетов — популярные направления',
-		description: 'Выберите направление полета через поиск или с помощью сортировки, чтобы увидеть цены на авиабилеты'
+		description:
+			'Выберите направление полета через поиск или с помощью сортировки, чтобы увидеть цены на авиабилеты'
 	}}
 	siteGlobals={data.siteGlobals}
 	locale={data.userPrefs?.locale || 'ru'}
-	schemas={[
-		{ schema: breadcrumbSchema },
-		{ schema: itemListSchema }
-	]}
+	schemas={[{ schema: breadcrumbSchema }, { schema: itemListSchema }]}
 />
 
 <svelte:boundary>
@@ -118,7 +116,7 @@
 					{#each filteredRoutes.slice(0, visibleCount) as route (route.destination.iataCode)}
 						<MicroCardRoot
 							className="py-5 px-6.25 flex flex-col items-start justify-center"
-							href={`/cities/${route.origin.iataCode.toLowerCase()}-${route.destination.iataCode.toLowerCase()}/flights`}
+							href={`/flights/routes/${route.origin.iataCode.toLowerCase()}/${route.destination.iataCode.toLowerCase()}`}
 						>
 							<span class="text-left text-lg font-medium text-black tablet:text-22">
 								{route.destination.name} - {route.origin.name}

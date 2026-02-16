@@ -58,7 +58,6 @@ export const load: PageServerLoad = async ({ parent, cookies, fetch: serverFetch
 	let pageData = null;
 	try {
 		pageData = await findGlobal('flights-page', { locale:userLocale });
-		console.log('[flights +page.server] Flights page data loaded', pageData);
 	} catch (error) {
 		console.error('[flights +page.server] Error loading page data:', error);
 	}

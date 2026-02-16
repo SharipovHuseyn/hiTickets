@@ -222,9 +222,7 @@
 		</Section.Root>
 
 		<!-- Меню навигации по маршрутам -->
-		<Sections.FlightsNavigationMenu
-			navigationData={page.data.flightNavigation}
-		/>
+		<Sections.FlightsNavigationMenu navigationData={page.data.flightNavigation} />
 
 		<!-- Хлебные крошки -->
 		<Sections.Breadcrumbs items={breadcrumbs} />
