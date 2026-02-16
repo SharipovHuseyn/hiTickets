@@ -96,7 +96,5 @@ export const load: PageServerLoad = async ({ params, locals, fetch }) => {
 		},
 		userPrefs: locals.userPrefs,
 		meta: payloadData?.meta,
-		flightNavigation,
-		siteGlobals,
 	};
 };

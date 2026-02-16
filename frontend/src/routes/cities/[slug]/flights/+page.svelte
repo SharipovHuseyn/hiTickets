@@ -8,9 +8,8 @@
 	import * as Section from '$lib/components/Section';
 	import { SeoHead } from '$lib/components/seo';
 	import { anchorsButtons } from '$lib/placeholder.data';
-	import type { CityPageResponse } from '$lib/server/cms/city-page-types';
 	import { buildBreadcrumbSchema, buildPlaceSchema } from '$lib/utils/schema-builders';
-	import type { PageData, PageProps } from './$types';
+	import type { PageProps } from './$types';
 
 	const { data }: PageProps = $props();
 
@@ -53,8 +52,6 @@
 		}
 	);
 
-	// Aggregated flights for schedule
-	const aggregatedFlights = $derived(data.aggregatedFlightsByDayOfWeek || []);
 	// Top airlines for description (take first 3)
 	const popularAirlines = $derived(
 		airlines
@@ -226,7 +223,7 @@
 
 		<!-- Меню навигации по маршрутам -->
 		<Sections.FlightsNavigationMenu
-			navigationData={data.flightNavigation || page.data.flightNavigation}
+			navigationData={page.data.flightNavigation}
 		/>
 
 		<!-- Хлебные крошки -->
