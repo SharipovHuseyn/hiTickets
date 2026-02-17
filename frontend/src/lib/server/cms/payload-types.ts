@@ -77,6 +77,7 @@ export interface Config {
     countries: Country;
     airports: Airport;
     airlines: Airline;
+    'flights-route-pages': FlightsRoutePage;
     'travelpayouts-cache': TravelpayoutsCache;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -94,6 +95,7 @@ export interface Config {
     countries: CountriesSelect<false> | CountriesSelect<true>;
     airports: AirportsSelect<false> | AirportsSelect<true>;
     airlines: AirlinesSelect<false> | AirlinesSelect<true>;
+    'flights-route-pages': FlightsRoutePagesSelect<false> | FlightsRoutePagesSelect<true>;
     'travelpayouts-cache': TravelpayoutsCacheSelect<false> | TravelpayoutsCacheSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -105,11 +107,9 @@ export interface Config {
   fallbackLocale: ('false' | 'none' | 'null') | false | null | ('ru' | 'en') | ('ru' | 'en')[];
   globals: {
     'site-globals': SiteGlobal;
-    'air-tickets': AirTicket;
     'privacy-policy': PrivacyPolicy;
     'terms-of-use': TermsOfUse;
     'flight-navigation': FlightNavigation;
-    'air-routes': AirRoute;
     'airlines-page': AirlinesPage;
     'airports-page': AirportsPage;
     'cities-page': CitiesPage;
@@ -136,11 +136,9 @@ export interface Config {
   };
   globalsSelect: {
     'site-globals': SiteGlobalsSelect<false> | SiteGlobalsSelect<true>;
-    'air-tickets': AirTicketsSelect<false> | AirTicketsSelect<true>;
     'privacy-policy': PrivacyPolicySelect<false> | PrivacyPolicySelect<true>;
     'terms-of-use': TermsOfUseSelect<false> | TermsOfUseSelect<true>;
     'flight-navigation': FlightNavigationSelect<false> | FlightNavigationSelect<true>;
-    'air-routes': AirRoutesSelect<false> | AirRoutesSelect<true>;
     'airlines-page': AirlinesPageSelect<false> | AirlinesPageSelect<true>;
     'airports-page': AirportsPageSelect<false> | AirportsPageSelect<true>;
     'cities-page': CitiesPageSelect<false> | CitiesPageSelect<true>;
@@ -869,6 +867,33 @@ export interface Airline {
   createdAt: string;
 }
 /**
+ * Страницы маршрутов авиабилетов
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "flights-route-pages".
+ */
+export interface FlightsRoutePage {
+  id: string;
+  origin: string | City;
+  destination: string | City;
+  /**
+   * Формируется автоматически: <origin.iataCode>-<destination.iataCode>
+   */
+  slug: string;
+  facts?: {
+    averageFlightTime?: string | null;
+    distance?: string | null;
+    currentTimeDifference?: string | null;
+    flightsPerWeek?: number | null;
+    lowestPrice?: number | null;
+    averageTicketPrice?: number | null;
+    earliestDeparture?: string | null;
+    latestDeparture?: string | null;
+  };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "travelpayouts-cache".
  */
@@ -935,6 +960,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'airlines';
         value: string | Airline;
+      } | null)
+    | ({
+        relationTo: 'flights-route-pages';
+        value: string | FlightsRoutePage;
       } | null)
     | ({
         relationTo: 'travelpayouts-cache';
@@ -1339,6 +1368,29 @@ export interface AirlinesSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "flights-route-pages_select".
+ */
+export interface FlightsRoutePagesSelect<T extends boolean = true> {
+  origin?: T;
+  destination?: T;
+  slug?: T;
+  facts?:
+    | T
+    | {
+        averageFlightTime?: T;
+        distance?: T;
+        currentTimeDifference?: T;
+        flightsPerWeek?: T;
+        lowestPrice?: T;
+        averageTicketPrice?: T;
+        earliestDeparture?: T;
+        latestDeparture?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "travelpayouts-cache_select".
  */
 export interface TravelpayoutsCacheSelect<T extends boolean = true> {
@@ -1423,122 +1475,6 @@ export interface SiteGlobal {
   };
   searchSettings?: {
     checkAviasalesAvailability?: boolean | null;
-  };
-  updatedAt?: string | null;
-  createdAt?: string | null;
-}
-/**
- * Управление контентом страницы "Авиабилеты"
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "air-tickets".
- */
-export interface AirTicket {
-  id: string;
-  mainHeading: string;
-  advantagesSection: {
-    heading: string;
-    subheading?: string | null;
-    cards?:
-      | {
-          title: string;
-          description?: string | null;
-          linkTitle?: string | null;
-          link?: string | null;
-          icon?: string | null;
-          id?: string | null;
-        }[]
-      | null;
-  };
-  directionsSection?: {
-    heading?: string | null;
-    subheading?: string | null;
-    /**
-     * Выберите категории, которые будут показаны на странице. Пользователь сможет переключаться между ними.
-     */
-    selectedCategories?: (string | DirectionCategory)[] | null;
-    slider?: {
-      /**
-       * Выберите слайды для отображения в слайдере
-       */
-      selectedSlides?: (string | DirectionSlide)[] | null;
-    };
-  };
-  countriesSection?: {
-    heading?: string | null;
-    /**
-     * Страны управляются через глобальную настройку "Страны"
-     */
-    showCountries?: boolean | null;
-  };
-  airlinesSection?: {
-    heading?: string | null;
-    description?: string | null;
-    /**
-     * Авиакомпании управляются через глобальную настройку "Авиакомпании"
-     */
-    showAirlines?: boolean | null;
-  };
-  faqSection?: {
-    heading?: string | null;
-    footer?: {
-      heading?: string | null;
-      subheading?: string | null;
-      linkTitle?: string | null;
-      link?: string | null;
-    };
-    questions?:
-      | {
-          question: string;
-          answer: string;
-          id?: string | null;
-        }[]
-      | null;
-  };
-  travelJournalSection?: {
-    heading?: string | null;
-    blogCategories?: (string | BlogCategory)[] | null;
-    selectedArticles?: (string | BlogArticle)[] | null;
-  };
-  seoSection?: {
-    heading?: string | null;
-    subheading?: string | null;
-    icon?: string | null;
-    description?: string | null;
-  };
-  /**
-   * Навигация управляется через отдельную глобальную настройку "Навигация по авиаперелетам"
-   */
-  navigationEnabled?: boolean | null;
-  meta?: {
-    title?: string | null;
-    description?: string | null;
-    /**
-     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
-     */
-    image?: (string | null) | Media;
-    /**
-     * Каноническая ссылка на страницу
-     */
-    canonical?: string | null;
-    /**
-     * Директивы для поисковых роботов
-     */
-    robots?: ('index, follow' | 'noindex, follow' | 'index, nofollow' | 'noindex, nofollow') | null;
-    /**
-     * Автор контента
-     */
-    author?: string | null;
-    /**
-     * Издатель контента
-     */
-    publisher?: string | null;
-    twitterFields?: {
-      /**
-       * Тип Twitter-карточки
-       */
-      twitterCard?: ('summary_large_image' | 'summary' | 'app' | 'player') | null;
-    };
   };
   updatedAt?: string | null;
   createdAt?: string | null;
@@ -1685,54 +1621,6 @@ export interface FlightNavigation {
    * Маршруты управляются через глобальную настройку "Авиа маршруты" (максимум 7)
    */
   showRoutes?: boolean | null;
-  updatedAt?: string | null;
-  createdAt?: string | null;
-}
-/**
- * Авиа маршруты
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "air-routes".
- */
-export interface AirRoute {
-  id: string;
-  routes?:
-    | {
-        name: string;
-        slug: string;
-        id?: string | null;
-      }[]
-    | null;
-  meta?: {
-    title?: string | null;
-    description?: string | null;
-    /**
-     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
-     */
-    image?: (string | null) | Media;
-    /**
-     * Каноническая ссылка на страницу
-     */
-    canonical?: string | null;
-    /**
-     * Директивы для поисковых роботов
-     */
-    robots?: ('index, follow' | 'noindex, follow' | 'index, nofollow' | 'noindex, nofollow') | null;
-    /**
-     * Автор контента
-     */
-    author?: string | null;
-    /**
-     * Издатель контента
-     */
-    publisher?: string | null;
-    twitterFields?: {
-      /**
-       * Тип Twitter-карточки
-       */
-      twitterCard?: ('summary_large_image' | 'summary' | 'app' | 'player') | null;
-    };
-  };
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -3473,109 +3361,6 @@ export interface SiteGlobalsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "air-tickets_select".
- */
-export interface AirTicketsSelect<T extends boolean = true> {
-  mainHeading?: T;
-  advantagesSection?:
-    | T
-    | {
-        heading?: T;
-        subheading?: T;
-        cards?:
-          | T
-          | {
-              title?: T;
-              description?: T;
-              linkTitle?: T;
-              link?: T;
-              icon?: T;
-              id?: T;
-            };
-      };
-  directionsSection?:
-    | T
-    | {
-        heading?: T;
-        subheading?: T;
-        selectedCategories?: T;
-        slider?:
-          | T
-          | {
-              selectedSlides?: T;
-            };
-      };
-  countriesSection?:
-    | T
-    | {
-        heading?: T;
-        showCountries?: T;
-      };
-  airlinesSection?:
-    | T
-    | {
-        heading?: T;
-        description?: T;
-        showAirlines?: T;
-      };
-  faqSection?:
-    | T
-    | {
-        heading?: T;
-        footer?:
-          | T
-          | {
-              heading?: T;
-              subheading?: T;
-              linkTitle?: T;
-              link?: T;
-            };
-        questions?:
-          | T
-          | {
-              question?: T;
-              answer?: T;
-              id?: T;
-            };
-      };
-  travelJournalSection?:
-    | T
-    | {
-        heading?: T;
-        blogCategories?: T;
-        selectedArticles?: T;
-      };
-  seoSection?:
-    | T
-    | {
-        heading?: T;
-        subheading?: T;
-        icon?: T;
-        description?: T;
-      };
-  navigationEnabled?: T;
-  meta?:
-    | T
-    | {
-        title?: T;
-        description?: T;
-        image?: T;
-        canonical?: T;
-        robots?: T;
-        author?: T;
-        publisher?: T;
-        twitterFields?:
-          | T
-          | {
-              twitterCard?: T;
-            };
-      };
-  updatedAt?: T;
-  createdAt?: T;
-  globalType?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "privacy-policy_select".
  */
 export interface PrivacyPolicySelect<T extends boolean = true> {
@@ -3638,38 +3423,6 @@ export interface FlightNavigationSelect<T extends boolean = true> {
   showAirlines?: T;
   showAirports?: T;
   showRoutes?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  globalType?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "air-routes_select".
- */
-export interface AirRoutesSelect<T extends boolean = true> {
-  routes?:
-    | T
-    | {
-        name?: T;
-        slug?: T;
-        id?: T;
-      };
-  meta?:
-    | T
-    | {
-        title?: T;
-        description?: T;
-        image?: T;
-        canonical?: T;
-        robots?: T;
-        author?: T;
-        publisher?: T;
-        twitterFields?:
-          | T
-          | {
-              twitterCard?: T;
-            };
-      };
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

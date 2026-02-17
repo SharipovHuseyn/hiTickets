@@ -12,14 +12,13 @@ import { redisKVAdapter } from '@payloadcms/kv-redis'
 
 import { Users } from './collections/Users/config'
 import { Media } from './collections/Media/config'
-import { AirTicketsPage } from './collections/AirTickets/config'
 import { DirectionSlides } from './collections/DirectionSlides/config'
 import { DirectionCategories } from './collections/DirectionCategories/config'
 import { Countries } from './collections/Countries/config'
 import { Cities } from './collections/Cities/config'
 import { Airlines } from './collections/Airlines/config'
 import { Airports } from './collections/Airports/config'
-import { AirRoutes } from './collections/AirRoutes/config'
+import { FlightsRoutePages } from './collections/FlightsRoutePages/config'
 import { BlogCategories } from './collections/Blog/Categories/config'
 import { BlogArticles } from './collections/Blog/Articles/config'
 import { PrivacyPolicy } from './collections/PrivacyPolicy/config'
@@ -76,14 +75,12 @@ export default buildConfig({
     defaultLocale: 'ru',
     fallback: true,
   },
-  collections: [Users, Media, DirectionCategories, DirectionSlides, BlogCategories, BlogArticles, Cities, Countries, Airports, Airlines, TravelpayoutsCache],
+  collections: [Users, Media, DirectionCategories, DirectionSlides, BlogCategories, BlogArticles, Cities, Countries, Airports, Airlines, FlightsRoutePages, TravelpayoutsCache],
   globals: [
     SiteGlobals,
-    AirTicketsPage,
     PrivacyPolicy,
     TermsOfUse,
     FlightNavigation,
-    AirRoutes,
     AirlinesPage,
     AirportsPage,
     CitiesPage,
@@ -136,8 +133,6 @@ export default buildConfig({
     seoPlugin({
       collections: ['blog-articles', 'countries', 'cities', 'airlines', 'airports'],
       globals: [
-        'air-tickets',
-        'air-routes',
         'privacy-policy',
         'terms-of-use',
         'airlines-page',
