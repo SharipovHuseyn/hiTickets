@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import CondensedSectionGrid from '$lib/components/CondensedSectionGrid.svelte';
+	import FlightsNavigationBlock from '$lib/components/FlightsNavigationBlock.svelte';
 	import * as Icons from '$lib/components/icons';
 	import MainRoot from '$lib/components/MainRoot.svelte';
 	import PictureSeoBlock from '$lib/components/PictureSeoBlock.svelte';
@@ -223,7 +224,9 @@
 		</Section.Root>
 
 		<!-- Меню навигации по маршрутам -->
-		<Sections.FlightsNavigationMenu navigationData={page.data.flightNavigation} />
+		<Section.Root>
+			<FlightsNavigationBlock navigationData={page.data.flightNavigation} />
+		</Section.Root>
 
 		<!-- Хлебные крошки -->
 		<Sections.Breadcrumbs items={breadcrumbs} />

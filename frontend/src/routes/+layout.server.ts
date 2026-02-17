@@ -5,7 +5,7 @@ import type { LayoutServerLoad } from './$types';
 /**
  * Root layout server load - выполняется один раз при загрузке приложения
  * Получает геолокацию пользователя через cookie или определяет заново
- * Загружает данные для навигационного меню FlightsNavigationMenu
+ * Загружает данные для блока навигации FlightsNavigationBlock
  */
 export const load: LayoutServerLoad = async ({ locals }) => {
 	const userGeo = locals.userGeo;

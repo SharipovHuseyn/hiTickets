@@ -223,7 +223,7 @@ export interface NavigationRoute {
 }
 
 /**
- * Данные для навигационного меню FlightsNavigationMenu
+ * Данные для блока навигации FlightsNavigationBlock
  */
 export interface FlightNavigationData {
 	countries: NavigationMenuItem[];

@@ -4,6 +4,7 @@
 	import * as Icons from '$lib/components/icons';
 	import MainRoot from '$lib/components/MainRoot.svelte';
 	import PictureSeoBlock from '$lib/components/PictureSeoBlock.svelte';
+	import FlightsNavigationBlock from '$lib/components/FlightsNavigationBlock.svelte';
 	import * as Sections from '$lib/components/PremadeSections';
 	import * as Section from '$lib/components/Section';
 	import { SeoHead } from '$lib/components/seo';
@@ -181,9 +182,9 @@
 			/>
 		</Section.Root>
 
-		<Sections.FlightsNavigationMenu
-			navigationData={data.flightNavigation || page.data.flightNavigation}
-		/>
+		<Section.Root>
+			<FlightsNavigationBlock navigationData={data.flightNavigation || page.data.flightNavigation} />
+		</Section.Root>
 		<Sections.Breadcrumbs
 			items={[
 				{ label: 'Главная', href: '/flights', current: false },

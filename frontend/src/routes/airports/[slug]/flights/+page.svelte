@@ -5,6 +5,7 @@
 	import IconChevronDown from '$lib/components/icons/IconChevronDown.svelte';
 	import MainRoot from '$lib/components/MainRoot.svelte';
 	import PictureSeoBlock from '$lib/components/PictureSeoBlock.svelte';
+	import FlightsNavigationBlock from '$lib/components/FlightsNavigationBlock.svelte';
 	import * as Sections from '$lib/components/PremadeSections';
 	import * as Section from '$lib/components/Section';
 	import { SeoHead } from '$lib/components/seo';
@@ -292,7 +293,9 @@
 				></PictureSeoBlock>
 			</Section.Root>
 		{/if}
-		<Sections.FlightsNavigationMenu navigationData={page.data.flightNavigation} />
+		<Section.Root>
+			<FlightsNavigationBlock navigationData={page.data.flightNavigation} />
+		</Section.Root>
 		<Sections.Breadcrumbs
 			items={[
 				{ label: 'Главная', href: '/flights', current: false },
