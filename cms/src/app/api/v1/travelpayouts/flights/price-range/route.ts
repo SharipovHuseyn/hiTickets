@@ -2,9 +2,11 @@
 
 import { NextRequest } from 'next/server';
 import { aviasalesProvider } from '@/integrations/travelpayouts/providers/aviasales';
+import config from '@payload-config';
 import {
   errorResponse,
   cachedResponse,
+  parseCommonFlightParams,
   HTTP_CACHE_TTL,
 } from '../../utils';
 
@@ -34,6 +36,12 @@ export async function GET(request: NextRequest) {
   const valueMin = searchParams.get('value_min');
   const valueMax = searchParams.get('value_max');
 
+  const commonParams = parseCommonFlightParams(searchParams, config);
+  if ('error' in commonParams) {
+    return commonParams.error;
+  }
+  const { currency, locale, limit } = commonParams;
+
   if (!origin || !destination) {
     return errorResponse('MISSING_PARAMS', '"origin" and "destination" are required', 400);
   }
@@ -42,12 +50,10 @@ export async function GET(request: NextRequest) {
     return errorResponse('MISSING_PARAMS', '"value_min" and "value_max" are required', 400);
   }
 
-  const limitParam = searchParams.get('limit');
-  const limit = limitParam ? parseInt(limitParam, 10) : 30;
   const valueMinNum = parseInt(valueMin, 10);
   const valueMaxNum = parseInt(valueMax, 10);
 
-  if ([limit, valueMinNum, valueMaxNum].some((n) => Number.isNaN(n))) {
+  if ([valueMinNum, valueMaxNum].some((n) => Number.isNaN(n))) {
     return errorResponse('INVALID_PARAMS', 'Numeric params must be valid numbers', 400);
   }
 
@@ -59,8 +65,8 @@ export async function GET(request: NextRequest) {
     value_max: valueMaxNum,
     one_way: searchParams.get('one_way') === 'true' ? true : undefined,
     direct: searchParams.get('direct') === 'true' ? true : undefined,
-    locale: searchParams.get('locale')?.toLowerCase(),
-    currency: searchParams.get('currency') || 'RUB',
+    locale,
+    currency,
     limit,
   };
 
