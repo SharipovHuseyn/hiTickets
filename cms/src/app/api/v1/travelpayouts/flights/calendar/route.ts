@@ -9,6 +9,7 @@ import {
   HTTP_CACHE_TTL,
 } from '../../utils';
 import { resolveLocale } from '../../../locale-utils';
+import { calculateCalendarStats } from '../../../page-calendar-fetch';
 
 export const dynamic = 'force-dynamic';
 
@@ -86,13 +87,7 @@ export async function GET(request: NextRequest) {
   // Добавить агрегированную статистику
   const prices = result.data || [];
   const stats = {
-    minPrice: prices.length > 0 ? Math.min(...prices.map((p) => p.price)) : null,
-    maxPrice: prices.length > 0 ? Math.max(...prices.map((p) => p.price)) : null,
-    avgPrice:
-      prices.length > 0
-        ? Math.round(prices.reduce((sum, p) => sum + p.price, 0) / prices.length)
-        : null,
-    daysWithPrices: prices.length,
+    ...calculateCalendarStats(prices),
     groupBy: params.group_by,
   };
 
