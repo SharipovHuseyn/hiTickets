@@ -67,7 +67,7 @@ type RouteMeta = {
 
 type RoutePageData = {
 	pageData: null;
-	pageGlobalData: Record<string, unknown> | null;
+	pageGlobalData: unknown;
 	calendar: {
 		data: any[];
 		stats: {

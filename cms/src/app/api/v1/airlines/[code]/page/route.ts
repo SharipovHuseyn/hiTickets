@@ -113,7 +113,7 @@ export async function GET(request: NextRequest, context: AirlinePageContext) {
 		}
 
 		const pageGlobalData = await findPageGlobal(payload, 'airlines-flights-page', locale);
-		const pageData = airlineDoc as Record<string, unknown>;
+		const pageData = airlineDoc as unknown as Record<string, unknown>;
 		const staticData = {
 			pageData,
 			pageGlobalData,
@@ -271,7 +271,7 @@ export async function GET(request: NextRequest, context: AirlinePageContext) {
 		const data: AirlinePageResponseData = {
 			meta,
 			pageData: staticData.pageData,
-			pageGlobalData: staticData.pageGlobalData,
+			pageGlobalData: staticData.pageGlobalData as unknown as Record<string, unknown> | null,
 			flights,
 			popularRoutes: routesLayer.data,
 			cities: citiesLayer.data,

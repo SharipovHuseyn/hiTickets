@@ -39,7 +39,7 @@ export interface GetFactsWithL2Options<TFacts> {
 	/**
 	 * Where clause для Payload find запроса
 	 */
-	where: Record<string, unknown>;
+	where: unknown;
 
 	/**
 	 * Функция для извлечения statistics из документа MongoDB
@@ -145,7 +145,7 @@ export async function getFactsWithL2<TFacts>(
 	// ============================================
 	const result = await payload.find({
 		collection: collection as never,
-		where,
+		where: where as never,
 		limit: 1,
 	});
 

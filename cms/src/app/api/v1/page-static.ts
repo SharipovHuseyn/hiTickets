@@ -2,6 +2,7 @@ import type { Payload } from 'payload';
 import type { CmsLocale } from './locale-utils';
 
 type PayloadClient = Payload;
+type GlobalSlug = Parameters<PayloadClient['findGlobal']>[0]['slug'];
 
 interface CountryAirportRelation {
 	iataCode?: string | null;
@@ -9,7 +10,7 @@ interface CountryAirportRelation {
 
 interface CountryDocWithAirports {
 	id: string;
-	airports?: Array<string | CountryAirportRelation | null>;
+	airports?: Array<string | CountryAirportRelation | null> | null;
 }
 
 export async function findAirlineByCode(
@@ -63,7 +64,7 @@ export async function findCountryByCode(
 
 export async function findPageGlobal(
 	payload: PayloadClient,
-	slug: string,
+	slug: GlobalSlug,
 	locale: CmsLocale,
 ) {
 	return payload.findGlobal({

@@ -5,6 +5,7 @@ A travel booking platform monorepo with SvelteKit frontend and Payload CMS backe
 ## Architecture Overview
 
 **Monorepo structure** (`ramis.code-workspace`):
+
 - `frontend/` — SvelteKit 2 + Svelte 5 (runes), TailwindCSS 4, adapter-node for production
 - `cms/` — Payload CMS 3 + Next.js 15, MongoDB, bilingual (ru/en) content management
 - `devops/` — Docker Compose orchestration (Traefik, Portainer, Redis, MongoDB)
@@ -28,6 +29,7 @@ pnpm sync-cms-types  # Copy payload-types.ts from CMS
 ```
 
 **Testing patterns** (`frontend/vite.config.ts`):
+
 - Client tests: `src/**/*.svelte.{test,spec}.{js,ts}` — Vitest browser mode with Playwright/Chromium
 - Server tests: `src/**/*.{test,spec}.{js,ts}` (exclude `.svelte.*`) — Node environment
 - E2e tests: `e2e/*.test.ts` — Playwright
@@ -46,6 +48,7 @@ pnpm test         # Vitest integration + Playwright e2e
 ```
 
 **CRITICAL after schema changes:**
+
 1. `pnpm generate:types` in `cms/` (creates `payload-types.ts`)
 2. `pnpm sync-cms-types` in `frontend/` (copies types for API consumption)
 
@@ -56,6 +59,7 @@ pnpm test         # Vitest integration + Playwright e2e
 ### Frontend (Svelte 5 Runes)
 
 **Component patterns** (see `frontend/src/routes/flights/+page.svelte`):
+
 - Use `$state`, `$derived`, `$derived.by`, `$effect` runes (not deprecated stores)
 - Inline reusable markup with `{#snippet name(...)}` blocks:
   ```svelte
@@ -68,6 +72,7 @@ pnpm test         # Vitest integration + Playwright e2e
 - Transitions: Import from `svelte/transition` (e.g., `slide`, `quintOut`)
 
 **Component props typing** (see `frontend/src/lib/components/AllCountriesButton.svelte`):
+
 - Props type must always be named `Props`
 - Preferred format for simple props:
   ```typescript
@@ -80,16 +85,17 @@ pnpm test         # Vitest integration + Playwright e2e
   type Props = {
     class?: string;
     href?: string;
-  } & HTMLAnchorAttributes
+  } & HTMLAnchorAttributes;
   ```
 - When excluding properties from extended types:
   ```typescript
   type Props = {
     class?: string;
-  } & Omit<HTMLAnchorAttributes, 'class'>
+  } & Omit<HTMLAnchorAttributes, "class">;
   ```
 
 **Styling** (`frontend/src/app.css`):
+
 - TailwindCSS 4 with `@theme inline` directive for design tokens
 - Custom CSS variables: `--color-*`, `--breakpoint-*`, `--radius-*`
 - Responsive breakpoints: `tablet` (768px), `desktop` (1600px)
@@ -98,11 +104,13 @@ pnpm test         # Vitest integration + Playwright e2e
 - Dark mode: `.dark` class overrides variables (e.g., `--base-text-color: var(--white)`)
 
 **Icons:**
+
 - Extract SVGs as standalone `.svelte` components in `frontend/src/lib/assets/figma/icons/`
 - Import and use as `<IconArrowRight />`, `<IconTelegram />`
 - Accept optional props: `class`, `size`, etc.
 
 **Testing:**
+
 - Unit tests: `src/**/*.svelte.spec.ts` with Vitest browser mode (`@vitest/browser`)
 - E2e tests: `e2e/*.test.ts` with Playwright
 - Storybook: `src/stories/*.stories.svelte` for component docs
@@ -110,6 +118,7 @@ pnpm test         # Vitest integration + Playwright e2e
 ### CMS (Payload v3)
 
 **Collections vs Globals** (`cms/src/payload.config.ts`):
+
 - **Collections** (repeatable): `Users`, `Media`, `BlogArticles`, `Countries`, `Cities`, `Airlines`, `Airports`, `TravelpayoutsCache`
   - Use `CollectionConfig` type
   - All in `cms/src/collections/<Name>/config.ts`
@@ -118,28 +127,33 @@ pnpm test         # Vitest integration + Playwright e2e
   - Access control: typically `read: () => true` for public content
 
 **Localization:**
+
 - Default locale: `ru`, fallback to `en`
 - All content fields support both languages
 - Configure in `payload.config.ts` → `localization.locales`
 - Use `name_translations` pattern for externally seeded data (see `cms/src/seed/index.ts`)
 
 **Type generation:**
+
 - After modifying collections: `cd cms && pnpm generate:types`
 - Creates `cms/src/payload-types.ts` (NEVER edit manually)
 - Use generated types in API routes and frontend via `sync-cms-types`
 
 **SEO plugin:**
+
 - Applied to collections: `blog-articles`, `air-routes`, `countries`, `cities`, `airlines`, `airports`
 - Applied to globals: `air-tickets`, `privacy-policy`, `terms-of-use`
 - Auto-generates title: `hitickets.ru — {doc.title}`
 - Generates description from `doc.excerpt`
 
 **API access:**
+
 - REST: `http://localhost:3000/api/<collection-slug>`
 - GraphQL: `http://localhost:3000/api/graphql`
 - Custom routes: `cms/src/app/my-route/route.ts`
 
 **Seeding data** (`cms/src/seed/`):
+
 - Run `pnpm seed` or `pnpm seed countries cities airports`
 - Sources: REST Countries API, Travelpayouts API, Yandex Rasp API
 - Uses cyrillicToLatin transliteration for slugs
@@ -148,11 +162,13 @@ pnpm test         # Vitest integration + Playwright e2e
 ## Integration Points
 
 ### Frontend ↔ CMS
+
 - Frontend consumes Payload REST/GraphQL APIs via `@payloadcms/sdk`
 - Type safety: `frontend/src/lib/server/cms/payload-types.ts` (synced from CMS)
 - Environment config: `frontend/build/env.js` (adapter-node env handling)
 
 ### Travelpayouts Integration
+
 - Architecture: `docs/travelpayouts/01-CORE-INFRASTRUCTURE.md`, `02-AVIASALES-FLIGHTS.md`, `03-TUTU-RAILWAYS.md`
 - Implementation: `cms/src/integrations/travelpayouts/`
   - `core/` — HttpClient, CacheManager, RateLimiter
@@ -162,11 +178,13 @@ pnpm test         # Vitest integration + Playwright e2e
 - Cache: `TravelpayoutsCache` collection stores API responses
 
 ### Database
+
 - MongoDB required for CMS (mongoose adapter)
 - Local dev: `cms/docker-compose.yml` or `devops/mongo/`
 - Connection string: `DATABASE_URI` in `cms/.env`
 
 ### Docker Orchestration
+
 - `devops/backend.compose.yml` — CMS + MongoDB
 - `devops/frontend.compose.yml` — SvelteKit app
 - `devops/devops.compose.yml` — Traefik, Portainer, Redis
@@ -174,6 +192,7 @@ pnpm test         # Vitest integration + Playwright e2e
 ## Key Files
 
 **Frontend:**
+
 - `frontend/svelte.config.js` — SvelteKit + adapter-node config
 - `frontend/vite.config.ts` — Vite + TailwindCSS plugin, dual test projects (client/server)
 - `frontend/src/app.css` — Design system tokens and base styles
@@ -181,6 +200,7 @@ pnpm test         # Vitest integration + Playwright e2e
 - `frontend/src/lib/components/` — Shared components
 
 **CMS:**
+
 - `cms/src/payload.config.ts` — Payload entry point, plugin registration, localization
 - `cms/src/collections/*/config.ts` — Collection/global schemas
 - `cms/src/payload-types.ts` — Generated TypeScript types (NEVER edit)
@@ -201,17 +221,54 @@ cd cms && pnpm lint && pnpm test
 
 0. **Always** apply best practices: DRY, KISS, performance, accessibility, security, minimal code invasiveness
 1. **Do not** create additional documentation (READMEs, summaries) unless explicitly requested
-2. **Always** ask 1-2 clarifying questions if task is unclear or lacks information
 3. **Always** request framework/SDK documentation using `context7` tool when available
 4. **Never** modify generated files (`payload-types.ts`, `importMap.js`)
-5. **Never** commit `.env` files or hardcode secrets
 6. **Always** run `pnpm generate:types` after changing CMS collections
 7. **Always** use CSS variables from `app.css`, not hardcoded colors
 8. **Single source of truth**: avoid empty wrappers/proxy functions and duplicated validation/parsing logic. If a helper does not add semantics, remove it and call the canonical utility directly.
 9. **Always** prefer native web standards over adding dependencies
-10. Follow Svelte 5 runes patterns — NO `let:` syntax, use `$state` and `{#snippet}`
 11. **Code Style**: Use Prettier and ESLint configurations in project
 12. **Commit Messages**: Follow Conventional Commits format
 13. **Branching**: Feature branches → merge to `main` via PRs
 14. **Testing**: Write unit/integration tests for new features
-15. **Security**: Use Google Secret Manager for secrets, don't log user data
+
+## Core Principles & Workflow
+
+0.  **Always** apply best practices: SOLID, DRY, KISS, YAGNI, Separation of Concerns.
+1.  **Do not** create additional documentation (READMEs) unless explicitly requested.
+2.  **Always** ask 1-2 clarifying questions if the task is unclear or lacks context.
+3.  **Always** request framework/SDK documentation using context7 (or relevant tool) when available.
+4.  **Never** commit .env files or hardcode secrets. Use environment variables.
+5.  **Commit Messages**: Follow Conventional Commits format (e.g., feat: add user login, fix: correct grid layout).
+
+## TypeScript & Logic
+
+6.  **Strict Typing**: Never use any. Use unknown with narrowing if type is uncertain.
+7.  **Parse, Don't Validate**: Use libraries like Zod or Valibot to validate data at system boundaries (API inputs, URL params) instead of manual checks.
+8.  **Immutability**: Prefer immutable data patterns. Use .map, .filter, .reduce over mutating loops (push, splice).
+9.  **Single Source of Truth**: Avoid empty wrappers/proxy functions. If a helper does not add semantics or simplify complexity, call the canonical utility directly.
+
+## UI & CSS (Tailwind + HTML)
+
+10. **Semantic HTML**: Always use semantic tags (<main>, <article>, <button type="button"> for actions, <a> for navigation). Ensure Accessibility (A11y) standards.
+11. **Tailwind Best Practices**:
+    - Use class={cn(...)} for conditional classes.
+    - Prefer theme config for repeated values (e.g., grid columns) over magic arbitrary values like grid-cols-[75px_...].
+    - Always use CSS variables via Tailwind classes (e.g., bg-primary, text-muted) instead of hardcoded hex colors.
+12. **Svelte 5 Patterns**:
+    - NO let: syntax or legacy reactivity ($: ).
+    - Always use Runes: $state, $derived, $effect, $props.
+    - Use {#snippet} instead of slots.
+    - Keep logic in .svelte.ts modules when shared.
+
+
+## Payload CMS & Backend 
+16. **CMS Config**:
+  - **Never** modify generated files (payload-types.ts).
+  - **Always** run pnpm generate:types after changing collections. 
+17. **Business Logic**: Place logic in Hooks (beforeChange, afterRead) or separate Service Layers, not inside route handlers. 
+18. **Access Control**: Define permissions in Collection Config (access property), not just in the UI layer.
+
+## Operations & Security 
+19. **Testing**: Write unit tests for util functions and integration tests for critical user flows. 
+20. **Security**: Use a Secret Manager for production secrets. Never log PII (Personal Identifiable Information).
