@@ -1,5 +1,3 @@
-// cms/src/app/api/v1/routes/flights/page/route.ts
-
 import { NextRequest } from 'next/server';
 import { getPayload } from 'payload';
 import config from '@payload-config';
@@ -9,103 +7,204 @@ import { enrichFlights } from '@/integrations/travelpayouts/enrichment';
 import { pageErrorResponse } from '../../../page-error-response';
 import { parseAndValidatePageRequest } from '../../../page-request';
 import { pageSuccessResponse } from '../../../page-response';
-import { PAGE_CACHE_TTL } from '../../../page-cache-utils';
+import { PAGE_CACHE_TTL, getCachedOrBuild } from '../../../page-cache-utils';
 import { buildCacheStatus } from '../../../cache-status';
-import { getCachedOrBuild } from '../../../page-cache-utils';
-import { getCurrentMonthString, filterFlightsByMonth } from '../../../flight-date-utils';
-import type { NormalizedCalendarPrice } from '@/integrations/travelpayouts/providers/aviasales/types';
+import { getCurrentMonthString, filterFlightsByMonth, normalizeDepartureMonth } from '../../../flight-date-utils';
+import { calculateCalendarStats, createEmptyCalendar } from '../../../page-calendar-fetch';
+import { findPageGlobal } from '../../../page-static';
 import type { EnrichedFlight } from '@/integrations/travelpayouts/enrichment';
 
 export const dynamic = 'force-dynamic';
 
+type PayloadClient = any;
 
-interface RouteAirline {
+type EnrichedEntity = {
+	iataCode: string;
 	name: string;
 	slug: string;
-	iataCode: string;
-	direct: boolean;
-}
-
-interface RouteAirport {
-	name: string;
-	iataCode: string;
-	slug: string;
-	distanceToCityCenter?: number;
-	city: {
-		name: string;
-		iataCode: string;
-		slug: string;
-	};
-}
-
-interface RoutePopularDestination {
-	city: {
-		name: string;
-		iataCode: string;
-		slug: string;
-	};
-	minPrice: number;
-	currency: string;
-}
-
-interface RouteFacts {
-	avgFlightTime?: number;
-	distance?: number;
-	timeDifference?: number;
-	flightsPerWeek?: number;
 	minPrice?: number;
-	avgPrice?: number;
-	earliestDeparture?: string;
-	latestDeparture?: string;
+};
+
+type RouteFacts = {
+	avgFlightTime: number | null;
+	distance: number | null;
+	timeDifference: number | null;
+	flightsPerWeek: number;
+	minPrice: number | null;
+	avgPrice: number | null;
+	earliestDeparture: string | null;
+	latestDeparture: string | null;
+};
+
+type RouteAirport = {
+	name: string;
+	iataCode: string;
+	slug: string;
+	distanceToCityCenter?: number | null;
+	city: {
+		name: string;
+		iataCode: string;
+		slug: string;
+	};
+};
+
+type RouteMeta = {
+	locale: string;
+	currency: string;
+	origin: {
+		iataCode: string;
+		name: string;
+		slug: string;
+	};
+	destination: {
+		iataCode: string;
+		name: string;
+		slug: string;
+	};
+	cacheStatus: string;
+};
+
+type RoutePageData = {
+	pageData: null;
+	pageGlobalData: Record<string, unknown> | null;
+	calendar: {
+		data: any[];
+		stats: {
+			minPrice: number | null;
+			maxPrice: number | null;
+			avgPrice: number | null;
+			minDuration: number | null;
+			avgDuration: number | null;
+			maxDuration: number | null;
+			daysWithPrices: number;
+		};
+	};
+	flights: EnrichedFlight[];
+	facts: RouteFacts;
+	airlines: EnrichedEntity[];
+	airports: RouteAirport[];
+	popularRoutes: EnrichedEntity[];
+};
+
+function createEmptyFacts(): RouteFacts {
+	return {
+		avgFlightTime: null,
+		distance: null,
+		timeDifference: null,
+		flightsPerWeek: 0,
+		minPrice: null,
+		avgPrice: null,
+		earliestDeparture: null,
+		latestDeparture: null,
+	};
+}
+
+function createEmptyDataStructure(): RoutePageData {
+	return {
+		pageData: null,
+		pageGlobalData: null,
+		calendar: createEmptyCalendar(),
+		flights: [],
+		facts: createEmptyFacts(),
+		airlines: [],
+		airports: [],
+		popularRoutes: [],
+	};
 }
 
 function calculateFacts(flights: EnrichedFlight[]): RouteFacts {
 	if (flights.length === 0) {
-		return {};
+		return createEmptyFacts();
 	}
 
 	const prices = flights.map((flight) => flight.price);
 	const durations = flights
 		.map((flight) => flight.duration)
-		.filter((duration): duration is number => duration !== undefined);
-	const departureTimes = flights
+		.filter((duration): duration is number => duration !== undefined && duration > 0);
+	const departureDates = flights
 		.map((flight) => flight.departDate)
-		.filter((departDate): departDate is string => departDate !== undefined)
-		.sort();
+		.filter((departDate): departDate is string => Boolean(departDate));
 
-	const weekMap = new Map<string, number>();
-	for (const flight of flights) {
-		if (!flight.departDate) {
-			continue;
-		}
-
-		const date = new Date(flight.departDate);
-		const weekKey = `${date.getFullYear()}-W${Math.ceil(date.getDate() / 7)}`;
-		weekMap.set(weekKey, (weekMap.get(weekKey) || 0) + 1);
+	const weekBuckets = new Map<string, number>();
+	for (const departDate of departureDates) {
+		const date = new Date(departDate);
+		const bucket = `${date.getFullYear()}-${date.getMonth()}-${Math.ceil(date.getDate() / 7)}`;
+		weekBuckets.set(bucket, (weekBuckets.get(bucket) || 0) + 1);
 	}
+
+	const sortedDepartures = departureDates.slice().sort((left, right) => left.localeCompare(right));
 
 	return {
 		avgFlightTime:
 			durations.length > 0
-				? Math.round(durations.reduce((total, current) => total + current, 0) / durations.length)
-				: undefined,
-		distance: undefined,
-		timeDifference: undefined,
+				? Math.round(durations.reduce((total, value) => total + value, 0) / durations.length)
+				: null,
+		distance: null,
+		timeDifference: null,
 		flightsPerWeek:
-			weekMap.size > 0
+			weekBuckets.size > 0
 				? Math.round(
-						Array.from(weekMap.values()).reduce((total, current) => total + current, 0) /
-							weekMap.size,
-			  )
-				: undefined,
-		minPrice: prices.length > 0 ? Math.min(...prices) : undefined,
+						Array.from(weekBuckets.values()).reduce((total, value) => total + value, 0) /
+							weekBuckets.size,
+				  )
+				: 0,
+		minPrice: prices.length > 0 ? Math.min(...prices) : null,
 		avgPrice:
 			prices.length > 0
-				? Math.round(prices.reduce((total, current) => total + current, 0) / prices.length)
-				: undefined,
-		earliestDeparture: departureTimes.length > 0 ? departureTimes[0] : undefined,
-		latestDeparture: departureTimes.length > 0 ? departureTimes[departureTimes.length - 1] : undefined,
+				? Math.round(prices.reduce((total, value) => total + value, 0) / prices.length)
+				: null,
+		earliestDeparture: sortedDepartures.length > 0 ? sortedDepartures[0] : null,
+		latestDeparture:
+			sortedDepartures.length > 0 ? sortedDepartures[sortedDepartures.length - 1] : null,
 	};
+}
+
+async function getCityMeta(payload: PayloadClient, iataCode: string, locale: string) {
+	const cityResult = await payload.find({
+		collection: 'cities',
+		where: { iataCode: { equals: iataCode } },
+		limit: 1,
+		locale: locale as 'ru' | 'en',
+	});
+
+	const doc = cityResult.docs[0];
+	if (!doc) {
+		return {
+			iataCode,
+			name: iataCode,
+			slug: iataCode.toLowerCase(),
+		};
+	}
+
+	return {
+		iataCode: doc.iataCode || iataCode,
+		name: doc.name || iataCode,
+		slug: doc.slug || iataCode.toLowerCase(),
+	};
+}
+
+function extractAirportMinPriceMap(flights: EnrichedFlight[]) {
+	const airportPrices = new Map<string, number>();
+
+	for (const flight of flights) {
+		const originAirportCode = flight.originAirport?.iataCode;
+		if (originAirportCode) {
+			const prev = airportPrices.get(originAirportCode);
+			if (prev === undefined || flight.price < prev) {
+				airportPrices.set(originAirportCode, flight.price);
+			}
+		}
+
+		const destinationAirportCode = flight.destinationAirport?.iataCode;
+		if (destinationAirportCode) {
+			const prev = airportPrices.get(destinationAirportCode);
+			if (prev === undefined || flight.price < prev) {
+				airportPrices.set(destinationAirportCode, flight.price);
+			}
+		}
+	}
+
+	return airportPrices;
 }
 
 /**
@@ -114,8 +213,8 @@ function calculateFacts(flights: EnrichedFlight[]): RouteFacts {
  * Query params:
  * - origin: IATA код аэропорта отправления (required)
  * - destination: IATA код аэропорта назначения (required)
- * - locale: ru, en, az (default: ru)
- * - currency: RUB, USD, EUR, AZN, KZT, UZS, GEL (default: RUB)
+ * - locale: ru, en (default: ru)
+ * - currency: RUB, USD, EUR... (default: RUB)
  */
 export async function GET(request: NextRequest) {
 	const { searchParams } = new URL(request.url);
@@ -132,40 +231,35 @@ export async function GET(request: NextRequest) {
 		const destination = searchParams.get('destination')?.toUpperCase();
 
 		if (!origin || !destination) {
-		return pageErrorResponse({
-			code: 'INVALID_PARAMETER',
-			message: 'Both origin and destination are required',
-			statusCode: 400,
-			meta: { locale, currency },
-			emptyDataStructure: {
-				pageData: null,
-				pageGlobalData: null,
-				calendar: null,
-				flights: [],
-				facts: null,
-				airlines: [],
-				airports: [],
-				popularRoutes: [],
-			},
-		});
+			return pageErrorResponse({
+				code: 'INVALID_PARAMETER',
+				message: 'Both origin and destination are required',
+				statusCode: 400,
+				meta: { locale, currency },
+				emptyDataStructure: createEmptyDataStructure(),
+			});
 		}
+
+		const originLower = origin.toLowerCase();
+		const destinationLower = destination.toLowerCase();
+		const currencyLower = currency.toLowerCase();
+		const departureMonth = normalizeDepartureMonth(searchParams) || getCurrentMonthString();
 
 		console.log(
 			`[route-page] Request for ${origin} -> ${destination}, locale=${locale}, currency=${currency}`,
 		);
 
-		// Get current month for departure_at
-		const departureMonth = getCurrentMonthString();
+		const [originMeta, destinationMeta, pageGlobalData] = await Promise.all([
+			getCityMeta(payload, origin, locale),
+			getCityMeta(payload, destination, locale),
+			findPageGlobal(payload, 'flights-route-details-page', locale).catch(() => null),
+		]);
 
-		// ============================================
-		// 1. CALENDAR DATA (48h)
-		// ============================================
 		const calendarLayer = await getCachedOrBuild(cacheManager, {
-			key: `route-calendar:${origin}:${destination}:${locale}:${currency}`,
+			key: `route-calendar:${originLower}:${destinationLower}:${locale}:${currencyLower}:${departureMonth}`,
 			ttl: PAGE_CACHE_TTL.CALENDAR,
 			logLabel: 'route-page',
 			onMiss: async () => {
-
 				const calendarResult = await aviasalesProvider.getGroupedPrices({
 					origin,
 					destination,
@@ -175,25 +269,23 @@ export async function GET(request: NextRequest) {
 					market: locale,
 				});
 
-				if (calendarResult.success && calendarResult.data) {
-					return calendarResult.data;
+				if (!calendarResult.success || !calendarResult.data) {
+					console.warn('[route-page] Calendar API error:', calendarResult.error);
+					return createEmptyCalendar();
 				}
 
-				console.warn('[route-page] Calendar API error:', calendarResult.error);
-				return [];
+				return {
+					data: calendarResult.data,
+					stats: calculateCalendarStats(calendarResult.data),
+				};
 			},
 		});
-		const calendar = calendarLayer.data;
 
-		// ============================================
-		// 2. FLIGHTS DATA (48h) - With enrichment
-		// ============================================
 		const flightsLayer = await getCachedOrBuild(cacheManager, {
-			key: `route-flights:${origin}:${destination}:${locale}:${currency}`,
+			key: `route-flights:${originLower}:${destinationLower}:${locale}:${currencyLower}:${departureMonth}`,
 			ttl: PAGE_CACHE_TTL.FLIGHTS,
 			logLabel: 'route-page',
 			onMiss: async () => {
-
 				const flightsResult = await aviasalesProvider.getPricesForDates({
 					origin,
 					destination,
@@ -209,240 +301,192 @@ export async function GET(request: NextRequest) {
 
 				if (!flightsResult.success || !flightsResult.data) {
 					console.warn('[route-page] Flights API error:', flightsResult.error);
-					return [];
+					return [] as EnrichedFlight[];
 				}
 
 				const filteredFlights = filterFlightsByMonth(flightsResult.data, departureMonth);
-
 				if (filteredFlights.length === 0) {
-					return [];
+					return [] as EnrichedFlight[];
 				}
 
-				const enrichedFlights = await enrichFlights(payload, filteredFlights, locale);
-				console.log(`[route-page] Enriched ${enrichedFlights.length} flights`);
-				return enrichedFlights;
+				return enrichFlights(payload, filteredFlights, locale);
 			},
 		});
 		const flights = flightsLayer.data;
+		const hasFlights = flights.length > 0;
 
-		const hasFlights = flights && flights.length > 0;
+		const facts = calculateFacts(flights);
 
-		// ============================================
-		// 3. FACTS - Calculated from flights per request
-		// ============================================
-		const facts: RouteFacts = hasFlights ? calculateFacts(flights) : {};
-
-		// ============================================
-		// 4. AIRLINES (48h) - From flights
-		// ============================================
-		const airlinesCacheKey = `route-airlines:${origin}:${destination}:${locale}:${currency}`;
-		const airlinesCached = await cacheManager.get<RouteAirline[]>({
-			key: airlinesCacheKey,
+		const airlinesLayer = await getCachedOrBuild(cacheManager, {
+			key: `route-airlines:${originLower}:${destinationLower}:${locale}:${currencyLower}:${departureMonth}`,
 			ttl: PAGE_CACHE_TTL.FLIGHT_DERIVATIVES,
-		});
-		let airlinesCacheHit = Boolean(airlinesCached?.data);
-		let airlines: RouteAirline[] = airlinesCached?.data || [];
+			logLabel: 'route-page',
+			onMiss: async () => {
+				if (!hasFlights) return [] as EnrichedEntity[];
 
-		if (!airlinesCacheHit && hasFlights) {
-			console.log('[route-page] Aggregating airlines from flights');
+				const airlineState = new Map<string, { direct: boolean; minPrice: number }>();
+				for (const flight of flights) {
+					const airlineCode = flight.airline?.iataCode;
+					if (!airlineCode) continue;
 
-			// Extract unique airlines from flights
-			const airlineMap = new Map<string, { direct: boolean }>();
-			flights.forEach((flight) => {
-				if (flight.airline) {
-					const code = flight.airline.iataCode;
 					const isDirect = (flight.transfers || 0) === 0;
-					
-					if (!airlineMap.has(code)) {
-						airlineMap.set(code, { direct: isDirect });
-					} else if (isDirect && !airlineMap.get(code)!.direct) {
-						// Update if we found a direct flight for this airline
-						airlineMap.set(code, { direct: true });
+					const existing = airlineState.get(airlineCode);
+					if (!existing) {
+						airlineState.set(airlineCode, { direct: isDirect, minPrice: flight.price });
+						continue;
 					}
-				}
-			});
 
-			// Fetch airline data from CMS
-			if (airlineMap.size > 0) {
-				const airlineCodes = Array.from(airlineMap.keys());
+					existing.direct = existing.direct || isDirect;
+					existing.minPrice = Math.min(existing.minPrice, flight.price);
+				}
+
+				const airlineCodes = Array.from(airlineState.keys());
+				if (airlineCodes.length === 0) return [] as EnrichedEntity[];
+
 				const airlinesResult = await payload.find({
 					collection: 'airlines',
-					where: {
-						iataCode: { in: airlineCodes },
-					},
+					where: { iataCode: { in: airlineCodes } },
 					limit: airlineCodes.length,
 					locale: locale as 'ru' | 'en',
 				});
 
-				airlines = airlinesResult.docs.map((doc) => ({
-					name: doc.name || '',
-					slug: doc.slug || doc.iataCode?.toLowerCase() || '',
+				return airlinesResult.docs.map((doc: any) => ({
 					iataCode: doc.iataCode || '',
-					direct: airlineMap.get(doc.iataCode)?.direct || false,
+					name: doc.name || doc.iataCode || '',
+					slug: doc.slug || doc.iataCode?.toLowerCase() || '',
+					minPrice: airlineState.get(doc.iataCode || '')?.minPrice,
 				}));
-			}
-
-			console.log(`[route-page] Aggregated ${airlines.length} airlines`);
-			await cacheManager.set({ key: airlinesCacheKey, ttl: PAGE_CACHE_TTL.FLIGHT_DERIVATIVES }, airlines);
-			airlinesCacheHit = false;
-		}
-
-		// ============================================
-		// 5. AIRPORTS (48h) - From flights
-		// ============================================
-		const airportsCacheKey = `route-airports:${origin}:${destination}:${locale}:${currency}`;
-		const airportsCached = await cacheManager.get<RouteAirport[]>({
-			key: airportsCacheKey,
-			ttl: PAGE_CACHE_TTL.FLIGHT_DERIVATIVES,
+			},
 		});
-		let airportsCacheHit = Boolean(airportsCached?.data);
-		let airports: RouteAirport[] = airportsCached?.data || [];
 
-		if (!airportsCacheHit && hasFlights) {
-			console.log('[route-page] Aggregating airports from flights');
+		const airportsLayer = await getCachedOrBuild(cacheManager, {
+			key: `route-airports:${originLower}:${destinationLower}:${locale}:${currencyLower}:${departureMonth}`,
+			ttl: PAGE_CACHE_TTL.FLIGHT_DERIVATIVES,
+			logLabel: 'route-page',
+			onMiss: async () => {
+				if (!hasFlights) return [] as RouteAirport[];
 
-			// Extract unique airports from flights (origin and destination airports)
-			const airportCodes = new Set<string>();
-			flights.forEach((flight) => {
-				if (flight.originAirport) {
-					airportCodes.add(flight.originAirport.iataCode);
+				const airportCodes = new Set<string>();
+				for (const flight of flights) {
+					if (flight.originAirport?.iataCode) airportCodes.add(flight.originAirport.iataCode);
+					if (flight.destinationAirport?.iataCode) {
+						airportCodes.add(flight.destinationAirport.iataCode);
+					}
 				}
-				if (flight.destinationAirport) {
-					airportCodes.add(flight.destinationAirport.iataCode);
-				}
-			});
 
-			// Fetch airport data from CMS with city relations
-			if (airportCodes.size > 0) {
+				if (airportCodes.size === 0) return [] as RouteAirport[];
+
+				const airportMinPriceMap = extractAirportMinPriceMap(flights);
+
 				const airportsResult = await payload.find({
 					collection: 'airports',
-					where: {
-						iataCode: { in: Array.from(airportCodes) },
-					},
-					depth: 1, // Include city relation
+					where: { iataCode: { in: Array.from(airportCodes) } },
+					depth: 1,
 					limit: airportCodes.size,
 					locale: locale as 'ru' | 'en',
 				});
 
-				airports = airportsResult.docs
-					.filter((doc) => doc.city && typeof doc.city === 'object')
-					.map((doc) => {
-						const city = doc.city as any;
-						return {
-							name: doc.name,
-							iataCode: doc.iataCode,
-							slug: doc.slug || doc.iataCode?.toLowerCase() || '',
-							distanceToCityCenter: doc.distanceToCityCenter ?? undefined,
-							city: {
-								name: city.name || '',
-								iataCode: city.iataCode || '',
-								slug: city.slug || city.iataCode?.toLowerCase() || '',
-							},
-						};
-					});
-			}
+				return airportsResult.docs
+					.filter((doc: any) => doc.city && typeof doc.city === 'object')
+					.map((doc: any) => ({
+						name: doc.name || '',
+						iataCode: doc.iataCode || '',
+						slug: doc.slug || doc.iataCode?.toLowerCase() || '',
+						distanceToCityCenter: doc.distanceToCityCenter ?? null,
+						minPrice: airportMinPriceMap.get(doc.iataCode || ''),
+						city: {
+							name: doc.city?.name || '',
+							iataCode: doc.city?.iataCode || '',
+							slug: doc.city?.slug || doc.city?.iataCode?.toLowerCase() || '',
+						},
+					}));
+			},
+		});
 
-			console.log(`[route-page] Aggregated ${airports.length} airports`);
-			await cacheManager.set({ key: airportsCacheKey, ttl: PAGE_CACHE_TTL.FLIGHT_DERIVATIVES }, airports);
-			airportsCacheHit = false;
-		}
-
-		// ============================================
-		// 6. POPULAR ROUTES FROM ORIGIN (48h)
-		// ============================================
 		const popularRoutesLayer = await getCachedOrBuild(cacheManager, {
-			key: `route-popular-routes:${origin}:${locale}:${currency}`,
+			key: `route-popular-routes:${originLower}:${locale}:${currencyLower}`,
 			ttl: PAGE_CACHE_TTL.POPULAR_ROUTES,
 			logLabel: 'route-page',
 			onMiss: async () => {
-
-				const popularRoutesResult = await aviasalesProvider.getPopularDirectionsTo({
-					destination: origin,
-					locale,
+				const directionsResult = await aviasalesProvider.getCityDirections({
+					origin,
 					currency,
-					limit: 20,
-					page: 1,
+					market: locale,
 				});
 
-				if (!popularRoutesResult.success || !popularRoutesResult.data) {
-					console.warn('[route-page] Popular routes API error:', popularRoutesResult.error);
-					return [];
+				if (!directionsResult.success || !directionsResult.data) {
+					console.warn('[route-page] Popular routes API error:', directionsResult.error);
+					return [] as EnrichedEntity[];
 				}
 
-				const directions = popularRoutesResult.data;
-				const cityCodes = directions
-					.map((direction) => direction.origin)
-					.filter((code): code is string => Boolean(code) && code.length > 0);
+				const directionsEntries = Object.entries(directionsResult.data)
+					.map(([cityCode, route]) => ({ cityCode, minPrice: route.price || 0 }))
+					.filter((item) => item.cityCode && item.minPrice > 0)
+					.sort((left, right) => left.minPrice - right.minPrice)
+					.slice(0, 20);
+
+				const cityCodes = directionsEntries.map((item) => item.cityCode);
+				if (cityCodes.length === 0) return [] as EnrichedEntity[];
 
 				const citiesResult = await payload.find({
 					collection: 'cities',
-					where: {
-						iataCode: { in: cityCodes },
-					},
+					where: { iataCode: { in: cityCodes } },
 					limit: cityCodes.length,
 					locale: locale as 'ru' | 'en',
 				});
 
-				const cityDataMap = new Map<string, { name: string; slug: string }>();
+				const cityMap = new Map<string, { name: string; slug: string }>();
 				for (const city of citiesResult.docs) {
-					if (!city.iataCode) {
-						continue;
+					if (city.iataCode) {
+						cityMap.set(city.iataCode, {
+							name: city.name || city.iataCode,
+							slug: city.slug || city.iataCode.toLowerCase(),
+						});
 					}
-
-					cityDataMap.set(city.iataCode, {
-						name: city.name || '',
-						slug: city.slug || city.iataCode.toLowerCase() || '',
-					});
 				}
 
-				const popularRoutes = directions.map((direction) => {
-					const cityData = cityDataMap.get(direction.origin) || { name: '', slug: '' };
+				return directionsEntries.map((entry) => {
+					const cityMeta = cityMap.get(entry.cityCode) || {
+						name: entry.cityCode,
+						slug: entry.cityCode.toLowerCase(),
+					};
+
 					return {
-						city: {
-							name: cityData.name,
-							iataCode: direction.origin,
-							slug: cityData.slug,
-						},
-						minPrice: direction.price || 0,
-						currency: direction.currency || currency,
+						iataCode: entry.cityCode,
+						name: cityMeta.name,
+						slug: cityMeta.slug,
+						minPrice: entry.minPrice,
 					};
 				});
-
-				console.log(`[route-page] Fetched ${popularRoutes.length} popular routes`);
-				return popularRoutes;
 			},
 		});
-		const popularRoutes = popularRoutesLayer.data;
 
-		// ============================================
-		// RESPONSE
-		// ============================================
 		const cacheStatus = buildCacheStatus([
 			{ key: 'calendar', value: calendarLayer.hit ? 'hit' : 'miss' },
 			{ key: 'flights', value: flightsLayer.hit ? 'hit' : 'miss' },
 			{ key: 'facts', value: 'n/a' },
-			{ key: 'airlines', value: hasFlights ? (airlinesCacheHit ? 'hit' : 'miss') : 'n/a' },
-			{ key: 'airports', value: hasFlights ? (airportsCacheHit ? 'hit' : 'miss') : 'n/a' },
+			{ key: 'airlines', value: hasFlights ? (airlinesLayer.hit ? 'hit' : 'miss') : 'n/a' },
+			{ key: 'airports', value: hasFlights ? (airportsLayer.hit ? 'hit' : 'miss') : 'n/a' },
 			{ key: 'routes', value: popularRoutesLayer.hit ? 'hit' : 'miss' },
 		]);
 
-		const meta = {
+		const meta: RouteMeta = {
 			locale,
 			currency,
-			origin,
-			destination,
+			origin: originMeta,
+			destination: destinationMeta,
 			cacheStatus,
 		};
 
-		const data = {
+		const data: RoutePageData = {
 			pageData: null,
-			pageGlobalData: null,
-			calendar,
+			pageGlobalData,
+			calendar: calendarLayer.data,
 			flights,
 			facts,
-			airlines,
-			airports,
-			popularRoutes,
+			airlines: airlinesLayer.data,
+			airports: airportsLayer.data,
+			popularRoutes: popularRoutesLayer.data,
 		};
 
 		return pageSuccessResponse(data, {
@@ -457,16 +501,7 @@ export async function GET(request: NextRequest) {
 			message: error instanceof Error ? error.message : 'Unknown error',
 			statusCode: 500,
 			meta: {},
-			emptyDataStructure: {
-				pageData: null,
-				pageGlobalData: null,
-				calendar: null,
-				flights: [],
-				facts: null,
-				airlines: [],
-				airports: [],
-				popularRoutes: [],
-			},
+			emptyDataStructure: createEmptyDataStructure(),
 		});
 	}
 }
