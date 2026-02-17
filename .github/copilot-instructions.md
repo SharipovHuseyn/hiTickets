@@ -207,6 +207,7 @@ cd cms && pnpm lint && pnpm test
 5. **Never** commit `.env` files or hardcode secrets
 6. **Always** run `pnpm generate:types` after changing CMS collections
 7. **Always** use CSS variables from `app.css`, not hardcoded colors
+8. **Single source of truth in API v1**: avoid empty wrappers/proxy functions and duplicated validation/parsing logic (locale/currency/limit/cache contracts). If a helper does not add semantics, remove it and call the canonical utility directly.
 9. **Always** prefer native web standards over adding dependencies
 10. Follow Svelte 5 runes patterns — NO `let:` syntax, use `$state` and `{#snippet}`
 11. **Code Style**: Use Prettier and ESLint configurations in project
