@@ -64,10 +64,10 @@
 					{
 						title: 'Популярные маршруты',
 						items: navigationData.routes.slice(0, 7).map((route) => ({
-							url: `/flights/routes/${route.origin.iataCode.toLowerCase()}-${route.destination.iataCode.toLowerCase()}`,
+							url: `/flights/routes/${route.origin.iataCode.toLowerCase()}/${route.destination.iataCode.toLowerCase()}`,
 							title: `${route.destination.name} — ${route.origin.name}`
 						})),
-						button: { label: 'Все маршруты', url: '/flights' }
+						button: { label: 'Все маршруты', url: '/flights/routes' }
 					}
 				]
 			: []
