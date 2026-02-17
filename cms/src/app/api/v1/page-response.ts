@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { cachedJsonResponse } from './cached-json-response';
 
 interface PageSuccessResponseOptions {
 	meta: Record<string, any>;
@@ -10,23 +11,21 @@ export function pageSuccessResponse<T>(
 	data: T,
 	options: PageSuccessResponseOptions,
 ): NextResponse {
-	const headers: Record<string, string> = {
-		'Cache-Control': `public, s-maxage=${options.ttlSeconds}, stale-while-revalidate=${options.ttlSeconds * 2}`,
+	const extraHeaders: Record<string, string> = {
 		'X-Cache-Status': options.meta.cacheStatus || 'unknown',
 	};
 
 	if (options.vary) {
-		headers['Vary'] = options.vary;
+		extraHeaders['Vary'] = options.vary;
 	}
 
-	return NextResponse.json(
+	return cachedJsonResponse(
 		{
 			success: true,
 			meta: options.meta,
 			data,
 		},
-		{
-			headers,
-		},
+		options.ttlSeconds,
+		extraHeaders,
 	);
 }

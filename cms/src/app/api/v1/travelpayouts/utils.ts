@@ -4,6 +4,7 @@ import { NextResponse } from 'next/server';
 import type { VisitorGeo } from '@/integrations/travelpayouts/types';
 import { parseGeoHeaders, getCityFromGeo } from '@/integrations/travelpayouts/utils/geo';
 import { resolveLocale } from '../locale-utils';
+import { cachedJsonResponse } from '../cached-json-response';
 
 /**
  * Стандартные коды ошибок API
@@ -44,19 +45,13 @@ export function cachedResponse<T>(
   ttlSeconds: number,
   meta?: Record<string, unknown>,
 ): NextResponse {
-  const swrSeconds = ttlSeconds * 2; // stale-while-revalidate = 2x TTL
-
-  return NextResponse.json(
+  return cachedJsonResponse(
     {
       success: true,
       data,
       ...meta,
     },
-    {
-      headers: {
-        'Cache-Control': `public, s-maxage=${ttlSeconds}, stale-while-revalidate=${swrSeconds}`,
-      },
-    },
+    ttlSeconds,
   );
 }
 
