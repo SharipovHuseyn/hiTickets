@@ -23,7 +23,7 @@ export const dynamic = 'force-dynamic';
  * Query params:
  * - origin (required): IATA-код города или аэропорта отправления (2-3 символа)
  * - destination (required): IATA-код города или аэропорта назначения (2-3 символа)
- * - currency: валюта цен (default: rub)
+ * - currency: валюта цен (default: RUB)
  * - group_by: departure_at | month (default: departure_at)
  * - departure_at: дата вылета в формате YYYY-MM или YYYY-MM-DD
  * - return_at: дата возвращения (пусто для билетов в один конец)
@@ -63,7 +63,7 @@ export async function GET(request: NextRequest) {
   const params = {
     origin: origin.toUpperCase(),
     destination: destination.toUpperCase(),
-    currency: searchParams.get('currency') || 'rub',
+    currency: searchParams.get('currency')?.toUpperCase() || 'RUB',
     group_by: (searchParams.get('group_by') as 'departure_at' | 'month') || 'departure_at',
     departure_at: searchParams.get('departure_at') || undefined,
     return_at: searchParams.get('return_at') || undefined,
