@@ -42,7 +42,7 @@ export const GET: RequestHandler = async ({ url, cookies }) => {
 		
 		const direct = url.searchParams.get('direct') === 'true';
 		const currencyParam = url.searchParams.get('currency') || cookies.get('currency') || 'rub';
-		const locale = (url.searchParams.get('locale') || cookies.get('locale') || 'ru') as 'ru' | 'en';
+		const locale = url.searchParams.get('locale') || cookies.get('locale') || 'ru';
 		const market = url.searchParams.get('market') || locale; // market параметр для CMS
 
 		// Параметры для round-trip

@@ -10,6 +10,7 @@
 	import { SeoHead } from '$lib/components/seo';
 	import Breadcrumbs from '$lib/components/ui/Breadcrumbs.svelte';
 	import { anchorsButtons } from '$lib/placeholder.data';
+	import type { CmsLocale } from '$lib/server/cms/locale-types';
 	import { mediaUrlBuilder } from '$lib/utils';
 	import { buildBreadcrumbSchema, buildPlaceSchema } from '$lib/utils/schema-builders';
 	import type { PageProps } from './$types';
@@ -97,7 +98,7 @@
 			origin={data.userGeo?.iataCode}
 			destination={data.pageData.isoCode || ''}
 			currency={data.userPrefs?.currency}
-			locale={data.userPrefs?.locale as 'ru' | 'en'}
+			locale={data.userPrefs?.locale as CmsLocale | undefined}
 			flightsData={pageData.calendar}
 			title={`Цены на авиабилеты в ${country?.name}`}
 		/>

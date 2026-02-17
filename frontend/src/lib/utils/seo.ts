@@ -4,6 +4,7 @@
  */
 
 import type { SiteGlobal } from '$lib/server/cms/payload-types';
+import type { CmsLocale } from '$lib/server/cms/locale-types';
 import type { SeoMeta } from '$lib/types/seo';
 import { interpolate, type RecordValue } from './template';
 
@@ -100,11 +101,12 @@ export function buildCanonicalUrl(path: string, origin: string): string {
  * @param locale - Локаль из userPrefs (ru, en, или другие)
  * @returns Валидный код языка для schema.org
  */
-export function mapLocaleToLanguage(locale: string): 'ru' | 'en' {
+export function mapLocaleToLanguage(locale: string): CmsLocale {
 	const normalized = locale.toLowerCase().trim();
-	if (normalized === 'ru' || normalized.startsWith('ru-')) {
+	const baseLocale = normalized.split('-')[0];
+	if (!baseLocale) {
 		return 'ru';
 	}
-	// Default to English for all other locales
-	return 'en';
+
+	return baseLocale as CmsLocale;
 }

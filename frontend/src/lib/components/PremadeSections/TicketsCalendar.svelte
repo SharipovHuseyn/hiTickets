@@ -2,6 +2,7 @@
 	import { browser } from '$app/environment';
 	import { fetchCalendarPrices } from '$lib/api/calendar-client';
 	import * as Section from '$lib/components/Section';
+	import type { CmsLocale } from '$lib/server/cms/locale-types';
 	import type { DayPrice, FilterType, CalendarStats } from '$lib/types/tickets-calendar';
 	import TicketsPriceCalendar from '../TicketsPriceCalendar.svelte';
 
@@ -18,7 +19,7 @@
 		origin?: string;
 		destination?: string;
 		currency?: string;
-		locale?: 'ru' | 'en';
+		locale?: CmsLocale;
 		/** Calendar data from SSR (loaded in +page.server.ts) */
 		calendarPrices?: CalendarPrices | undefined;
 		flightsData?: CalendarPrices;

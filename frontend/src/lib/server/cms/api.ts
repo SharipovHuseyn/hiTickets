@@ -1,16 +1,16 @@
 import type { PaginatedDocs } from './custom-types';
 import cms from './payload';
 import type { Config } from './payload-types';
+import type { CmsLocale, CmsLocaleOption } from './locale-types';
 
 type FindOptions = Omit<Parameters<typeof cms.find>[0], 'collection'>;
 type Collections = Config['collections'];
 type Globals = Config['globals'];
-type TypedLocale = Config['locale'];
-type LocaleOption = 'all' | TypedLocale | undefined;
+type LocaleOption = CmsLocaleOption;
 
 type FindGlobalOptions = {
 	locale?: LocaleOption;
-	fallbackLocale?: TypedLocale;
+	fallbackLocale?: CmsLocale;
 	draft?: boolean;
 };
 
@@ -62,4 +62,4 @@ async function findGlobal<K extends keyof Globals>(
 	}
 }
 
-export { findInCollection, findGlobal, type LocaleOption };
+export { findInCollection, findGlobal, type LocaleOption, type CmsLocale };

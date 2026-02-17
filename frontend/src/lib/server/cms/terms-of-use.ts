@@ -1,6 +1,7 @@
 import { findGlobal } from './api';
+import type { LocaleOption } from './api';
 
-async function getTermsOfUse(locale?: string) {
+async function getTermsOfUse(locale?: LocaleOption) {
 	const terms = await findGlobal('terms-of-use', {
 		locale
 	});

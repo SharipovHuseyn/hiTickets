@@ -4,6 +4,7 @@
  */
 
 import type { SiteGlobal } from '$lib/server/cms/payload-types';
+import type { CmsLocale } from '$lib/server/cms/locale-types';
 
 // Re-export SiteGlobal for convenience
 export type { SiteGlobal };
@@ -44,7 +45,7 @@ export type JsonLdPlacement = 'head' | 'body';
  */
 interface SchemaBase {
 	'@context': 'https://schema.org';
-	inLanguage: 'ru' | 'en';
+	inLanguage: CmsLocale;
 }
 
 /**

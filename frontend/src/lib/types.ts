@@ -1,4 +1,5 @@
 import type { Component } from 'svelte';
+import type { CmsLocale } from '$lib/server/cms/locale-types';
 
 export type Currency = {
 	name: string;
@@ -9,7 +10,7 @@ export type Currency = {
 
 export type Locale = {
 	name: string;
-	code: 'ru' | 'en';
+	code: CmsLocale;
 };
 
 export interface DirectRoute {

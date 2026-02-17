@@ -8,6 +8,7 @@
 	import * as Section from '$lib/components/Section';
 	import { SeoHead } from '$lib/components/seo';
 	import { anchorsButtons } from '$lib/placeholder.data';
+	import type { CmsLocale } from '$lib/server/cms/locale-types';
 	import { buildBreadcrumbSchema, buildPlaceSchema } from '$lib/utils/schema-builders';
 	import type { PageProps } from './$types';
 
@@ -133,7 +134,7 @@
 			origin={data.meta?.origin || userGeo?.iataCode || ''}
 			destination={cityIataCode}
 			currency={data.meta?.currency}
-			locale={data.meta?.locale as 'ru' | 'en' | undefined}
+			locale={data.meta?.locale as CmsLocale | undefined}
 			title={cityName ? `Цены на авиабилеты в ${cityName}` : 'Цены на авиабилеты'}
 			flightsData={calendarData}
 		/>

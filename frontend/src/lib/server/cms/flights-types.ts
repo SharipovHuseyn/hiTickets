@@ -1,4 +1,5 @@
 // frontend/src/lib/server/cms/flights-types.ts
+import type { CmsLocale } from './locale-types';
 
 /**
  * Типы бейджей (маркеров) билетов
@@ -152,7 +153,7 @@ export interface FlightSearchParams {
 	departDate?: string;
 	returnDate?: string;
 	currency?: string;
-	locale?: 'ru' | 'en';
+	locale?: CmsLocale;
 	direct?: boolean;
 	oneWay?: boolean;
 	sorting?: 'price' | 'route' | 'distance_unit_price';
@@ -162,7 +163,7 @@ export interface FlightSearchParams {
 export interface DirectionsParams {
 	origin?: string;
 	destination?: string;
-	locale?: 'ru' | 'en';
+	locale?: CmsLocale;
 	currency?: string;
 	limit?: number;
 	direct?: boolean;
@@ -187,7 +188,7 @@ export interface CalendarParams {
 export interface SpecialOffersParams {
 	origin?: string;
 	destination?: string;
-	locale?: 'ru' | 'en';
+	locale?: CmsLocale;
 	currency?: string;
 }
 
@@ -199,7 +200,7 @@ export interface PriceRangeParams {
 	one_way?: boolean;
 	direct?: boolean;
 	currency?: string;
-	locale?: 'ru' | 'en';
+	locale?: CmsLocale;
 	limit?: number;
 }
 
@@ -238,7 +239,7 @@ export interface FlightNavigationData {
 export interface NavigationParams {
 	origin?: string;
 	currency?: string;
-	locale?: 'ru' | 'en';
+	locale?: CmsLocale;
 	limit?: number;
 }
 

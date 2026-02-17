@@ -1,5 +1,6 @@
 import { createCache } from '$lib/utils/cache.svelte';
 import type { ApiResponse, CalendarPrice } from '$lib/server/cms/flights-types';
+import type { CmsLocale } from '$lib/server/cms/locale-types';
 import type { FilterType } from '$lib/types/tickets-calendar';
 
 /**
@@ -13,7 +14,7 @@ export interface CalendarFetchParams {
 	/** Filter type: one-way, round-trip, direct-only */
 	filterType?: FilterType;
 	currency?: string;
-	locale?: 'ru' | 'en';
+	locale?: CmsLocale;
 }
 
 /**
