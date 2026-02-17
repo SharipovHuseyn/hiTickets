@@ -8,141 +8,131 @@
 	import * as Section from '$lib/components/Section';
 	import { SeoHead } from '$lib/components/seo';
 	import { anchorsButtons } from '$lib/placeholder.data';
-	import { buildBreadcrumbSchema, buildPlaceSchema } from '$lib/utils/schema-builders';
+	import { buildBreadcrumbSchema } from '$lib/utils/schema-builders';
 	import type { PageProps } from './$types';
+	import type { EnrichedEntity, EnrichedFlightTicket } from '$lib/server/cms/flights-types';
+	import type { CmsLocale } from '$lib/server/cms/locale-types';
+	import type { RouteFacts, RouteAirport, RoutePageMeta } from '$lib/server/cms/route-page-types';
+	import type { CalendarPrices } from '$lib/types/tickets-calendar';
+	import type { SiteGlobal } from '$lib/server/cms/payload-types';
 
-	const { data }: PageProps = $props();
+	type RoutePageViewData = PageProps['data'] & {
+		meta: RoutePageMeta;
+		calendar: CalendarPrices;
+		flights: EnrichedFlightTicket[];
+		facts: RouteFacts;
+		airlines: EnrichedEntity[];
+		airports: RouteAirport[];
+		popularRoutes: EnrichedEntity[];
+		pageGlobalData: Record<string, unknown> | null;
+		siteGlobals: SiteGlobal | null;
+	};
 
-	// City info from unified endpoint
-	const city = $derived(data.pageData || null);
-	const cityName = $derived(city?.name || '');
-	const cityIataCode = $derived(city?.iataCode || '');
+	const { data }: { data: RoutePageViewData } = $props();
 
-	// Facts
-	const facts = $derived((data.pageData as any)?.statistics || {});
+	const routeMeta = $derived(data.meta);
+	const origin = $derived(routeMeta?.origin || { iataCode: '', name: '' });
+	const destination = $derived(routeMeta?.destination || { iataCode: '', name: '' });
+	const routeTitle = $derived(
+		`${origin.name || origin.iataCode} — ${destination.name || destination.iataCode}`
+	);
 
-	// User geo
-	const userGeo = $derived(data.userGeo || null);
-	const hasOrigin = $derived(Boolean(data.meta?.origin || userGeo?.iataCode));
-
-	// Get airlines - just map codes to { code, name } format
+	const flights = $derived(data.flights || []);
+	const facts = $derived(data.facts || {});
 	const airlines = $derived(data.airlines || []);
-
-	// Flights data for TicketsToDirection - pass raw array for client-side filtering
-	const allFlights = $derived(() => {
-		if (!hasOrigin || !data.flights) {
-			return { success: false, data: [] };
-		}
-
-		return { success: true, data: data.flights };
-	});
-
-	// Calendar data
+	const airports = $derived(data.airports || []);
+	const popularRoutes = $derived(data.popularRoutes || []);
 	const calendarData = $derived(
 		data.calendar || {
 			data: [],
 			meta: {},
-			stats: {
-				minPrice: 0,
-				maxPrice: 0,
-				avgPrice: 0,
-				daysWithPrices: 0,
-				groupBy: 'departure_at'
-			}
+			stats: { minPrice: 0, maxPrice: 0, avgPrice: 0, daysWithPrices: 0 }
 		}
 	);
 
-	// Top airlines for description (take first 3)
-	const popularAirlines = $derived(
-		airlines
-			.slice(0, 3)
-			.map((a: any) => a.name || a.iataCode)
-			.join(', ')
+	const breadcrumbSchema = $derived(
+		buildBreadcrumbSchema(
+			[
+				{ name: 'Главная', path: '/' },
+				{ name: 'Авиабилеты', path: '/flights' },
+				{ name: 'Маршруты', path: '/flights/routes' },
+				{ name: routeTitle }
+			],
+			page.url.origin,
+			data.meta?.locale || 'ru'
+		)
 	);
 
-	// Breadcrumbs - must be $derived to capture reactive values
-	const breadcrumbs = $derived([
-		{ label: 'Главная', href: '/flights', current: false },
-		{ label: 'Города', href: '/cities', current: false },
+	const cityLikeTarget = $derived({
+		iataCode: destination.iataCode,
+		name: destination.name,
+		slug: destination.slug || destination.iataCode?.toLowerCase()
+	});
+
+	const factsItems = $derived([
 		{
-			label: cityName,
-			href: `/cities/${city?.slug || cityIataCode.toLowerCase()}/flights`,
-			current: true
+			Icon: Icons.IconClocks45,
+			title: `${facts.avgFlightTime ?? '-'}`,
+			subtitle: 'Среднее время перелёта, мин'
+		},
+		{
+			Icon: Icons.IconCurrencySymbolCircle,
+			title: `${facts.minPrice ?? '-'}`,
+			subtitle: 'Самая низкая цена'
+		},
+		{
+			Icon: Icons.IconArrowDownWithPercent,
+			title: `${facts.avgPrice ?? '-'}`,
+			subtitle: 'Средняя цена авиабилета'
+		},
+		{
+			Icon: Icons.IconAirplane45,
+			title: `${facts.flightsPerWeek ?? 0}`,
+			subtitle: 'Рейсов в неделю'
+		},
+		{
+			Icon: Icons.IconSunFilled45,
+			title: `${facts.earliestDeparture ? new Date(facts.earliestDeparture).toLocaleDateString('ru-RU') : '-'}`,
+			subtitle: 'Самый ранний вылет'
+		},
+		{
+			Icon: Icons.IconMoonFilled45,
+			title: `${facts.latestDeparture ? new Date(facts.latestDeparture).toLocaleDateString('ru-RU') : '-'}`,
+			subtitle: 'Самый поздний вылет'
 		}
 	]);
-
-	// SEO schemas
-	const breadcrumbSchema = $derived(
-		city
-			? buildBreadcrumbSchema(
-					[
-						{ name: 'Главная', path: '/' },
-						{ name: 'Авиабилеты', path: '/flights' },
-						{ name: 'Города', path: '/cities' },
-						{ name: cityName }
-					],
-					page.url.origin,
-					data.meta?.locale || 'ru'
-				)
-			: null
-	);
-
-	const citySchema = $derived(
-		city
-			? buildPlaceSchema(
-					city as import('$lib/server/cms/payload-types').City,
-					'City',
-					data.meta?.locale || 'ru'
-				)
-			: null
-	);
 </script>
 
-{#if city}
-	<SeoHead
-		meta={{
-			title: `Авиабилеты в ${cityName}`,
-			description: `Авиабилеты в ${cityName}. Календарь цен, прямые рейсы, список авиакомпаний и аэропортов`
-		}}
-		siteGlobals={data.siteGlobals || data.pageGlobalData}
-		locale={data.meta?.locale || 'ru'}
-		schemas={[
-			...(breadcrumbSchema ? [{ schema: breadcrumbSchema }] : []),
-			...(citySchema ? [{ schema: citySchema }] : [])
-		]}
-	/>
-{/if}
+<SeoHead
+	meta={{
+		title: `Авиабилеты ${routeTitle}`,
+		description: `Цены на авиабилеты по маршруту ${routeTitle}. Календарь цен, рейсы, авиакомпании и аэропорты.`
+	}}
+	siteGlobals={data.siteGlobals}
+	locale={data.meta?.locale || 'ru'}
+	schemas={[{ schema: breadcrumbSchema }]}
+/>
 
 <svelte:boundary onerror={(error) => console.error(error)}>
 	<MainRoot>
 		<Section.Root className="grid grid-cols-1 mb-0">
-			<Section.NavGroup menuItems={anchorsButtons.cities} />
+			<Section.NavGroup menuItems={anchorsButtons.routes} />
 		</Section.Root>
 
-		{#if !hasOrigin}
-			<div
-				class="alert alert-warning mb-5 rounded-default border border-yellow-200 bg-yellow-50 p-5"
-			>
-				<p class="text-base">Не удалось определить ваше местоположение</p>
-			</div>
-		{/if}
-
-		<!-- Календарь рейсов -->
 		<Sections.TicketsCalendar
 			sectionId="price-calendar"
-			origin={data.meta?.origin || userGeo?.iataCode || ''}
-			destination={cityIataCode}
+			origin={origin.iataCode}
+			destination={destination.iataCode}
 			currency={data.meta?.currency}
-			locale={data.meta?.locale as 'ru' | 'en' | undefined}
-			title={cityName ? `Цены на авиабилеты в ${cityName}` : 'Цены на авиабилеты'}
+			locale={data.meta?.locale as CmsLocale | undefined}
+			title={`Цены на авиабилеты ${routeTitle}`}
 			flightsData={calendarData}
 		/>
 
-		<!-- Рейсы в город -->
 		<Sections.FlightsTickets
 			sectionId="flight-tickets"
-			title={cityName ? `Билеты на самолет в ${cityName}` : 'Билеты на самолет'}
-			{city}
+			title={`Билеты на самолет <span class="text-accent-blue">${routeTitle}</span>`}
+			city={cityLikeTarget}
 			userPrefs={{ currency: data.meta?.currency || 'RUB', locale: data.meta?.locale || 'ru' }}
 			filters={{ mode: 'upcoming' }}
 			filterButtons={[
@@ -150,81 +140,60 @@
 				{ label: 'Самые дешевые', value: 'cheapest' },
 				{ label: 'Прямые рейсы', value: 'direct' }
 			]}
-			flightsData={allFlights().data as any}
-		/>
-
-		<!-- Рейсы с расписанием с указанием дня недели -->
-		<Sections.FlightsSchedule
-			flights={data.aggregatedFlightsByDayOfWeek}
-			sectionId="flight-schedule"
-			title={`Расписание самолётов в ${cityName} на сегодня и завтра`}
-			subtitle={`Здесь представлено актуальное расписание рейсов в ${cityName} на сегодня и завтра. Вы также можете выбрать любую другую дату, чтобы заранее спланировать поездку.`}
+			flightsData={flights as any}
 		/>
 
 		<CondensedSectionGrid>
-			<!-- Факты о городе -->
 			<Sections.Facts
 				sectionId="facts"
-				title={`Дешевые авиабилеты в ${cityName}`}
-				items={[
-					{
-						Icon: Icons.IconAirplane45,
-						title: `${facts.directFlightsToCity || 0}`,
-						subtitle: `Кол-во прямых рейсов в ${cityName}`
-					},
-					{
-						Icon: Icons.IconRouteAndPoints,
-						title: `${facts.citiesToCity || 0}`,
-						subtitle: `Кол-во городов с прямыми рейсами в ${cityName}`
-					},
-					{
-						Icon: Icons.IconClocks45,
-						title: `${facts.airportsCount || 0}`,
-						subtitle: `Количество аэропортов ${cityName}`
-					}
-				]}
+				title={`Факты о маршруте ${routeTitle}`}
+				items={factsItems}
 			/>
 
-            <!-- Список авиакомпаний летающих в город -->
-            <Sections.AirlinesList
-                sectionId="airlines"
-                title={`В ${cityName} летает <span class="text-accent-blue">${airlines.length} авиакомпаний</span>`}
-                subtitle={data.airlines.length > 0 && popularAirlines
-                    ? `На ${cityName} можно добраться рейсами более чем ${data.airlines.length} авиакомпаний. Среди наиболее востребованных — ${popularAirlines}.`
-                    : `Загрузка данных об авиакомпаниях...`}
-                airlines={data.airlines}
-            />
+			<Sections.AirlinesList
+				sectionId="airlines"
+				title={`На маршруте <span class="text-accent-blue">${routeTitle}</span> летает ${airlines.length} авиакомпаний`}
+				subtitle={airlines.length > 0
+					? 'Список авиакомпаний, выполняющих рейсы по данному направлению.'
+					: 'Данные об авиакомпаниях недоступны.'}
+				{airlines}
+			/>
 
-            <!-- Список аэропортов города отправления (origin) и города прибытия (destination) -->
-            <Sections.AirportsList
-                sectionId="airports"
-                title={cityName ? `Аэропорты ${cityName}` : 'Аэропорты'}
-                airports={data.airports}
-            />
-			<!-- Популярные направления из города отправления (origin) -->
-			<!-- {JSON.stringify(directRoutes)} --- IGNORE --- -->
+			<Sections.AirportsList
+				sectionId="airports"
+				title={`Аэропорты маршрута ${routeTitle}`}
+				airports={airports as any}
+			/>
+
 			<Sections.CitiesList
-				title={`Прямые рейсы в ${cityName} летают <span class="text-accent-blue">из ${data.directFlightsToCity.length} городов</span>`}
-				cities={data.directFlightsToCity}
+				title={`Популярные направления из ${origin.name || origin.iataCode}`}
+				cities={popularRoutes}
 			/>
 		</CondensedSectionGrid>
 
-		<!-- SEO блок для города -->
 		<Section.Root>
 			<PictureSeoBlock
 				layout="image-top"
-				title={data.pageData?.about?.title || `Самое интересное о городе ${cityName}`}
-				content={(data.pageData as any)?.about?.descriptionHtml ||
-					`Ищете дешевые авиабилеты в ${cityName} или из ${cityName}? На нашем сайте вы найдете лучшие предложения на рейсы в ${cityName} от ведущих авиакомпаний.`}
-				imgUrl={'https://www.sourcesplash.com/i/random?q=city'}
-				imgAlt={`Авиабилеты в ${cityName} и из ${cityName}`}
+				title={`Полезная информация о маршруте ${routeTitle}`}
+				content={`Сравните цены и выберите оптимальный рейс по маршруту ${routeTitle}. Используйте календарь цен, чтобы найти самые выгодные даты перелёта.`}
+				imgUrl={'https://www.sourcesplash.com/i/random?q=airline'}
+				imgAlt={`Маршрут ${routeTitle}`}
 			/>
 		</Section.Root>
 
-		<!-- Меню навигации по маршрутам -->
-		<Sections.FlightsNavigationMenu navigationData={page.data.flightNavigation} />
-
-		<!-- Хлебные крошки -->
-		<Sections.Breadcrumbs items={breadcrumbs} />
+		<Sections.FlightsNavigationMenu
+			navigationData={data.flightNavigation || page.data.flightNavigation}
+		/>
+		<Sections.Breadcrumbs
+			items={[
+				{ label: 'Главная', href: '/flights', current: false },
+				{ label: 'Маршруты', href: '/flights/routes', current: false },
+				{
+					label: routeTitle,
+					href: `/flights/routes/${origin.iataCode.toLowerCase()}/${destination.iataCode.toLowerCase()}`,
+					current: true
+				}
+			]}
+		/>
 	</MainRoot>
 </svelte:boundary>
