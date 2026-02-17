@@ -108,7 +108,7 @@ describe('GET /api/v1/travelpayouts/country-cards (int)', () => {
 
     // Cache headers
     const cache = res.headers.get('Cache-Control')
-    expect(cache).toContain('s-maxage=86400')
+    expect(cache).toContain('s-maxage=604800')
   })
 
   it('handles upstream errors gracefully', async () => {

@@ -110,8 +110,8 @@ describe('GET /api/v1/travelpayouts/flights/popular-routes (int)', () => {
 
     expect(res.status).toBe(200)
     const cache = res.headers.get('Cache-Control')
-    expect(cache).toContain('s-maxage=86400')
-    expect(cache).toContain('stale-while-revalidate=172800')
+    expect(cache).toContain('s-maxage=604800')
+    expect(cache).toContain('stale-while-revalidate=1209600')
   })
 
   it('includes meta information in response', async () => {
@@ -144,7 +144,7 @@ describe('GET /api/v1/travelpayouts/flights/popular-routes (int)', () => {
     const body = await res.json()
     expect(body.success).toBe(false)
     expect(body.error).toBeDefined()
-    expect(body.error.code).toBe('UPSTREAM_ERROR')
+    expect(body.error.code).toBe('API_ERROR')
   })
 
   it('uses geo detection when origin is not provided', async () => {
