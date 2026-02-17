@@ -1,5 +1,16 @@
-type PayloadClient = any;
+import type { Payload } from 'payload';
 import type { CmsLocale } from './locale-utils';
+
+type PayloadClient = Payload;
+
+interface CountryAirportRelation {
+	iataCode?: string | null;
+}
+
+interface CountryDocWithAirports {
+	id: string;
+	airports?: Array<string | CountryAirportRelation | null>;
+}
 
 export async function findAirlineByCode(
 	payload: PayloadClient,
@@ -63,7 +74,7 @@ export async function findPageGlobal(
 
 export async function getCountryAirportIataCodes(
 	payload: PayloadClient,
-	countryDoc: any,
+	countryDoc: CountryDocWithAirports,
 	locale: CmsLocale,
 ) {
 	const airportsByCountry = await payload.find({
@@ -79,21 +90,22 @@ export async function getCountryAirportIataCodes(
 	let airportIataCodes = Array.from(
 		new Set(
 			airportsByCountry.docs
-				.map((airport: any) => airport.iataCode)
+				.map((airport) => airport.iataCode)
 				.filter((code: string | null | undefined): code is string => Boolean(code)),
 		),
 	);
 
 	if (airportIataCodes.length === 0) {
-		const airportsArray: any[] = Array.isArray(countryDoc.airports) ? countryDoc.airports : [];
+		const airportsArray = Array.isArray(countryDoc.airports) ? countryDoc.airports : [];
 		const airportIataFromObjects = airportsArray
-			.map((airport: any) =>
-				typeof airport === 'object' && airport !== null ? (airport as any).iataCode : null,
+			.map((airport) =>
+				typeof airport === 'object' && airport !== null
+					? (airport as CountryAirportRelation).iataCode
+					: null,
 			)
 			.filter((code: unknown): code is string => Boolean(code));
 		const airportIds = airportsArray
-			.filter((airport: any) => typeof airport === 'string')
-			.map((airport: any) => airport as string);
+			.filter((airport): airport is string => typeof airport === 'string');
 
 		let airportsById: Array<{ iataCode?: string }> = [];
 		if (airportIds.length > 0) {

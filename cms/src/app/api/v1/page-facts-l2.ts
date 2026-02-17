@@ -19,7 +19,7 @@ export interface FactsL2Result<TFacts> {
 	/**
 	 * Flights данные из API (если source === 'api'), для повторного использования
 	 */
-	apiFlights?: any[];
+	apiFlights?: unknown[];
 }
 
 /**
@@ -39,33 +39,33 @@ export interface GetFactsWithL2Options<TFacts> {
 	/**
 	 * Where clause для Payload find запроса
 	 */
-	where: any;
+	where: Record<string, unknown>;
 
 	/**
 	 * Функция для извлечения statistics из документа MongoDB
 	 */
-	getStatistics: (doc: any) => TFacts;
+	getStatistics: (doc: Record<string, unknown>) => TFacts;
 
 	/**
 	 * Проверка свежести statistics в документе
 	 */
-	isStatisticsFresh: (doc: any) => boolean;
+	isStatisticsFresh: (doc: Record<string, unknown>) => boolean;
 
 	/**
 	 * Функция для получения данных из API
-	 * Возвращает { success: boolean; flights?: any[]; error?: any }
+	 * Возвращает { success: boolean; flights?: unknown[]; error?: unknown }
 	 */
-	fetchFromAPI: () => Promise<{ success: boolean; flights?: any[]; error?: any }>;
+	fetchFromAPI: () => Promise<{ success: boolean; flights?: unknown[]; error?: unknown }>;
 
 	/**
 	 * Функция для расчета facts из flights
 	 */
-	calculateFacts: (flights: any[]) => TFacts;
+	calculateFacts: (flights: unknown[]) => TFacts;
 
 	/**
 	 * Функция для обновления statistics в MongoDB
 	 */
-	updateStatistics: (doc: any, facts: TFacts) => Promise<void>;
+	updateStatistics: (doc: Record<string, unknown>, facts: TFacts) => Promise<void>;
 
 	/**
 	 * Label для логирования
@@ -144,7 +144,7 @@ export async function getFactsWithL2<TFacts>(
 	// 1. Проверить MongoDB statistics
 	// ============================================
 	const result = await payload.find({
-		collection: collection as any,
+		collection: collection as never,
 		where,
 		limit: 1,
 	});
@@ -157,7 +157,7 @@ export async function getFactsWithL2<TFacts>(
 		};
 	}
 
-	const doc = result.docs[0];
+	const doc = result.docs[0] as Record<string, unknown>;
 
 	// Проверить свежесть statistics
 	const isFresh = isStatisticsFresh(doc);
