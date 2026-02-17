@@ -39,7 +39,7 @@ export async function GET(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams;
 
   // Парсинг общих параметров
-  const commonParams = parseCommonFlightParams(searchParams);
+  const commonParams = parseCommonFlightParams(searchParams, config);
   if ('error' in commonParams) {
     return commonParams.error;
   }

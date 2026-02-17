@@ -278,7 +278,7 @@ export async function GET(request: NextRequest, context: CountryPageContext) {
 				collection: 'airlines',
 				where: { iataCode: { in: airlineCodes } },
 				limit: airlineCodes.length,
-				locale: locale as 'ru' | 'en',
+				locale,
 			});
 			
 			airlines = airlinesResult.docs.map(airline => ({

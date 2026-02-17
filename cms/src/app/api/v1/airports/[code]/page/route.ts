@@ -12,6 +12,7 @@ import { getCachedOrBuild, PAGE_CACHE_TTL } from '../../../page-cache-utils';
 import { extractUniqueAirlineCodes } from '../../../flight-aggregations';
 import { getCurrentMonthString } from '../../../flight-date-utils';
 import { findPageGlobal } from '../../../page-static';
+import type { CmsLocale } from '../../../locale-utils';
 
 type PayloadClient = any;
 
@@ -55,7 +56,7 @@ function createEmptyDataStructure() {
 	};
 }
 
-async function findAirportByCodeOrSlug(payload: PayloadClient, code: string, locale: string) {
+async function findAirportByCodeOrSlug(payload: PayloadClient, code: string, locale: CmsLocale) {
 	const normalized = code.trim();
 	const iataCode = normalized.toUpperCase();
 	const slug = normalized.toLowerCase();
@@ -67,7 +68,7 @@ async function findAirportByCodeOrSlug(payload: PayloadClient, code: string, loc
 		},
 		limit: 1,
 		depth: 2,
-		locale: locale as 'ru' | 'en',
+		locale,
 	});
 
 	return airportResult.docs[0] ?? null;
@@ -356,7 +357,7 @@ export async function GET(request: NextRequest, context: AirportPageContext) {
 					collection: 'airlines',
 					where: { iataCode: { in: airlineCodes } },
 					limit: airlineCodes.length,
-					locale: locale as 'ru' | 'en',
+					locale,
 				});
 
 				return airlinesResult.docs

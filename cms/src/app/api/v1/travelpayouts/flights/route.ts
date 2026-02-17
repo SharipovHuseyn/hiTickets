@@ -1,6 +1,7 @@
 // cms/src/app/api/v1/travelpayouts/flights/route.ts
 
 import { NextRequest } from 'next/server';
+import config from '@payload-config';
 import { aviasalesProvider } from '@/integrations/travelpayouts/providers/aviasales';
 import { parseGeoHeaders } from '@/integrations/travelpayouts/utils/geo';
 import {
@@ -37,7 +38,7 @@ export async function GET(request: NextRequest) {
   }
 
   // Парсинг общих параметров
-  const commonParams = parseCommonFlightParams(searchParams);
+  const commonParams = parseCommonFlightParams(searchParams, config);
   if ('error' in commonParams) {
     return commonParams.error;
   }

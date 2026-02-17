@@ -2,11 +2,13 @@
 
 import { NextRequest } from 'next/server';
 import { aviasalesProvider } from '@/integrations/travelpayouts/providers/aviasales';
+import config from '@payload-config';
 import {
   errorResponse,
   cachedResponse,
   HTTP_CACHE_TTL,
 } from '../../utils';
+import { resolveLocale } from '../../../locale-utils';
 
 export const dynamic = 'force-dynamic';
 
@@ -48,6 +50,15 @@ export async function GET(request: NextRequest) {
     return errorResponse('INVALID_PARAMS', 'Trip duration parameters must be numbers', 400);
   }
 
+  const marketResult = resolveLocale(searchParams.get('market'), config, 'ru');
+  if (marketResult.invalidLocale) {
+    return errorResponse(
+      'INVALID_PARAMS',
+      `Invalid market "${marketResult.invalidLocale}". Allowed: ${marketResult.validLocales.join(', ')}`,
+      400,
+    );
+  }
+
   const params = {
     origin: origin.toUpperCase(),
     destination: destination.toUpperCase(),
@@ -55,7 +66,7 @@ export async function GET(request: NextRequest) {
     group_by: (searchParams.get('group_by') as 'departure_at' | 'month') || 'departure_at',
     departure_at: searchParams.get('departure_at') || undefined,
     return_at: searchParams.get('return_at') || undefined,
-    market: searchParams.get('market') || 'ru',
+    market: marketResult.locale,
     direct: searchParams.get('direct') === 'true' || undefined,
     min_trip_duration: minTripDuration,
     max_trip_duration: maxTripDuration,

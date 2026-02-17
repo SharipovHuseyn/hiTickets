@@ -3,6 +3,7 @@
 import type { Payload } from 'payload'
 import type { CountryPageRefs } from '../types'
 import type { NormalizedFlight } from '@/integrations/travelpayouts/providers/aviasales/types'
+import type { CmsLocale } from '../../locale-utils'
 
 /**
  * Build reference data (_refs) for Hybrid Enrichment Strategy
@@ -17,7 +18,7 @@ import type { NormalizedFlight } from '@/integrations/travelpayouts/providers/av
  */
 export async function buildRefs(
 	payload: Payload,
-	locale: string,
+	locale: CmsLocale,
 	flights: NormalizedFlight[],
 	countryIsoCode: string
 ): Promise<{
@@ -52,7 +53,7 @@ export async function buildRefs(
 			collection: 'cities',
 			where: { iataCode: { in: Array.from(cityCodes) } },
 			limit: 1000,
-			locale: locale as 'ru' | 'en',
+			locale,
 			depth: 1, // Get country relationship
 		})
 
@@ -82,7 +83,7 @@ export async function buildRefs(
 				collection: 'countries',
 				where: { isoCode: { in: Array.from(countryIds) } },
 				limit: 100,
-				locale: locale as 'ru' | 'en',
+				locale,
 			})
 
 			// Build countries map
@@ -96,7 +97,7 @@ export async function buildRefs(
 			collection: 'countries',
 			where: { isoCode: { equals: countryIsoCode } },
 			limit: 1,
-			locale: locale as 'ru' | 'en',
+			locale,
 		})
 		if (countryResult.docs.length > 0) {
 			refs.countries[countryIsoCode] = countryResult.docs[0].name
@@ -109,7 +110,7 @@ export async function buildRefs(
 			collection: 'airports',
 			where: { iataCode: { in: Array.from(airportCodes) } },
 			limit: 1000,
-			locale: locale as 'ru' | 'en',
+			locale,
 		})
 
 		// Build airports map
@@ -124,7 +125,7 @@ export async function buildRefs(
 			collection: 'airlines',
 			where: { iataCode: { in: Array.from(airlineCodes) } },
 			limit: 100,
-			locale: locale as 'ru' | 'en',
+			locale,
 		})
 
 		// Build airlines map

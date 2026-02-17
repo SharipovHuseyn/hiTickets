@@ -2,6 +2,7 @@
 
 import type { Payload } from 'payload'
 import type { NormalizedFlight, NormalizedDirection } from './providers/aviasales/types'
+import type { CmsLocale } from '@/app/api/v1/locale-utils'
 
 /**
  * Обогащённая информация об аэропорте
@@ -118,6 +119,7 @@ async function getCityName(
   payload: Payload,
   iataCode: string,
   cache: EnrichmentCache,
+  locale: CmsLocale,
 ): Promise<string | null> {
   const cityData = cache.cities.get(iataCode) as any
   if (cityData) {
@@ -129,7 +131,7 @@ async function getCityName(
       collection: 'cities',
       where: { iataCode: { equals: iataCode } },
       limit: 1,
-      locale: 'ru', // Используем русскую локаль по умолчанию
+      locale,
     })
 
     const city = result.docs[0]
@@ -167,6 +169,7 @@ async function getAirportName(
   payload: Payload,
   iataCode: string,
   cache: EnrichmentCache,
+  locale: CmsLocale,
 ): Promise<string | null> {
   if (cache.airports.has(iataCode)) {
     return cache.airports.get(iataCode)!
@@ -177,7 +180,7 @@ async function getAirportName(
       collection: 'airports',
       where: { iataCode: { equals: iataCode } },
       limit: 1,
-      locale: 'ru',
+      locale,
     })
 
     const name = result.docs[0]?.name || null
@@ -197,6 +200,7 @@ async function getAirlineData(
   payload: Payload,
   iataCode: string,
   cache: EnrichmentCache,
+  locale: CmsLocale,
 ): Promise<{ name: string | null; slug: string | null } | null> {
   if (cache.airlines.has(iataCode)) {
     return cache.airlines.get(iataCode)!
@@ -207,7 +211,7 @@ async function getAirlineData(
       collection: 'airlines',
       where: { iataCode: { equals: iataCode } },
       limit: 1,
-      locale: 'ru',
+      locale,
     })
 
     const data = {
@@ -230,7 +234,7 @@ async function getAirlineData(
 export async function enrichFlights(
   payload: Payload,
   flights: NormalizedFlight[],
-  locale: string = 'ru',
+  locale: CmsLocale = 'ru',
 ): Promise<EnrichedFlight[]> {  console.log('[ENRICHMENT] Starting enrichment for', flights.length, 'flights', 'locale:', locale);
     const cache: EnrichmentCache = {
     airports: new Map(),
@@ -258,7 +262,7 @@ export async function enrichFlights(
       collection: 'cities',
       where: { iataCode: { in: Array.from(cityCodes) } },
       limit: cityCodes.size,
-      locale: locale as 'ru' | 'en',
+      locale,
     });
     console.log('[ENRICHMENT] Found cities:', citiesResult.docs.length);
     citiesResult.docs.forEach((city) => {
@@ -279,7 +283,7 @@ export async function enrichFlights(
       collection: 'airports',
       where: { iataCode: { in: Array.from(airportCodes) } },
       limit: airportCodes.size,
-      locale: locale as 'ru' | 'en',
+      locale,
     })
     airportsResult.docs.forEach((airport) => {
       if (airport.iataCode) {
@@ -295,7 +299,7 @@ export async function enrichFlights(
       collection: 'airlines',
       where: { iataCode: { in: Array.from(airlineCodes) } },
       limit: airlineCodes.size,
-      locale: locale as 'ru' | 'en',
+      locale,
     })
     airlinesResult.docs.forEach((airline) => {
       if (airline.iataCode) {
@@ -315,31 +319,31 @@ export async function enrichFlights(
         ...flight,
         origin: {
           iataCode: flight.origin,
-          name: await getCityName(payload, flight.origin, cache),
+          name: await getCityName(payload, flight.origin, cache, locale),
         },
         origin_country_code: getCityCountryCode(flight.origin, cache),
         destination: {
           iataCode: flight.destination,
-          name: await getCityName(payload, flight.destination, cache),
+          name: await getCityName(payload, flight.destination, cache, locale),
         },
       }
 
       if (flight.originAirport) {
         enriched.originAirport = {
           iataCode: flight.originAirport,
-          name: await getAirportName(payload, flight.originAirport, cache),
+          name: await getAirportName(payload, flight.originAirport, cache, locale),
         }
       }
 
       if (flight.destinationAirport) {
         enriched.destinationAirport = {
           iataCode: flight.destinationAirport,
-          name: await getAirportName(payload, flight.destinationAirport, cache),
+          name: await getAirportName(payload, flight.destinationAirport, cache, locale),
         }
       }
 
       if (flight.airline) {
-        const airlineData = await getAirlineData(payload, flight.airline, cache)
+        const airlineData = await getAirlineData(payload, flight.airline, cache, locale)
         enriched.airline = {
           iataCode: flight.airline,
           name: airlineData?.name || null,
@@ -360,6 +364,7 @@ export async function enrichFlights(
 export async function enrichDirections(
   payload: Payload,
   directions: NormalizedDirection[],
+  locale: CmsLocale = 'ru',
 ): Promise<EnrichedDirection[]> {
   const cache: EnrichmentCache = {
     airports: new Map(),
@@ -383,7 +388,7 @@ export async function enrichDirections(
       collection: 'cities',
       where: { iataCode: { in: Array.from(cityCodes) } },
       limit: cityCodes.size,
-      locale: 'ru',
+      locale,
     })
     citiesResult.docs.forEach((city) => {
       if (city.iataCode) {
@@ -398,7 +403,7 @@ export async function enrichDirections(
       collection: 'airlines',
       where: { iataCode: { in: Array.from(airlineCodes) } },
       limit: airlineCodes.size,
-      locale: 'ru',
+      locale,
     })
     airlinesResult.docs.forEach((airline) => {
       if (airline.iataCode) {
@@ -418,16 +423,16 @@ export async function enrichDirections(
         ...dir,
         origin: {
           iataCode: dir.origin,
-          name: await getCityName(payload, dir.origin, cache),
+          name: await getCityName(payload, dir.origin, cache, locale),
         },
         destination: {
           iataCode: dir.destination,
-          name: await getCityName(payload, dir.destination, cache),
+          name: await getCityName(payload, dir.destination, cache, locale),
         },
       }
 
       if (dir.airline) {
-        const airlineData = await getAirlineData(payload, dir.airline, cache)
+        const airlineData = await getAirlineData(payload, dir.airline, cache, locale)
         enriched.airline = {
           iataCode: dir.airline,
           name: airlineData?.name || null,
@@ -457,7 +462,7 @@ export async function buildFlightNavigationData(
   payload: Payload,
   directions: Record<string, { price?: number; airline?: string; destination?: string }>,
   originIataCode: string,
-  locale: string = 'ru',
+  locale: CmsLocale = 'ru',
   limit: number = 7,
   currency: string = 'RUB',
 ): Promise<FlightNavigationData> {
@@ -475,7 +480,7 @@ export async function buildFlightNavigationData(
       iataCode: { in: Array.from(destinationCodes) },
     },
     limit: destinationCodes.size,
-    locale: locale as 'ru' | 'en',
+    locale,
     depth: 2, // Загружаем связанные данные country
   });
 
@@ -545,7 +550,7 @@ export async function buildFlightNavigationData(
       iataCode: { in: Array.from(uniqueAirlines) },
     },
     limit: uniqueAirlines.size,
-    locale: locale as 'ru' | 'en',
+    locale,
   });
 
   console.log('[NAVIGATION] Loaded airlines:', airlinesData.docs.length);
@@ -564,7 +569,7 @@ export async function buildFlightNavigationData(
       iataCode: { in: Array.from(destinationCodes) },
     },
     limit: destinationCodes.size,
-    locale: locale as 'ru' | 'en',
+    locale,
   });
 
   console.log('[NAVIGATION] Loaded airports:', airportsData.docs.length);
@@ -583,7 +588,7 @@ export async function buildFlightNavigationData(
       collection: 'cities',
       where: { iataCode: { equals: originIataCode } },
       limit: 1,
-      locale: locale as 'ru' | 'en',
+      locale,
     });
     if (originCityData.docs.length > 0) {
       originCityName = originCityData.docs[0].name || originIataCode;
@@ -671,7 +676,7 @@ export async function buildPopularRoutesData(
   directions: Record<string, { price?: number; origin?: string; destination?: string }>,
   originIataCode: string,
   currency: string = 'RUB',
-  locale: string = 'ru',
+  locale: CmsLocale = 'ru',
 ): Promise<PopularRoute[]> {
   console.log('[POPULAR_ROUTES] Building popular routes for', Object.keys(directions).length, 'directions from', originIataCode);
 
@@ -686,7 +691,7 @@ export async function buildPopularRoutesData(
       iataCode: { in: Array.from(allCityCodes) },
     },
     limit: allCityCodes.size,
-    locale: locale as 'ru' | 'en',
+    locale,
   });
 
   console.log('[POPULAR_ROUTES] Loaded cities:', citiesData.docs.length);

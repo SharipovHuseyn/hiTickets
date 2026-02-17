@@ -7,12 +7,14 @@
 
 import { NextRequest } from 'next/server';
 import { aviasalesProvider } from '@/integrations/travelpayouts/providers/aviasales';
+import config from '@payload-config';
 import {
   errorResponse,
   cachedResponse,
   parseOriginFromRequest,
   HTTP_CACHE_TTL,
 } from '../../utils';
+import { resolveLocale } from '../../../locale-utils';
 
 export const dynamic = 'force-dynamic';
 
@@ -31,7 +33,15 @@ export async function GET(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams;
 
   const currency = searchParams.get('currency') || 'RUB';
-  const market = searchParams.get('market') || 'ru';
+  const marketResult = resolveLocale(searchParams.get('market'), config, 'ru');
+  if (marketResult.invalidLocale) {
+    return errorResponse(
+      'INVALID_PARAMS',
+      `Invalid market "${marketResult.invalidLocale}". Allowed: ${marketResult.validLocales.join(', ')}`,
+      400,
+    );
+  }
+  const market = marketResult.locale;
 
   const { origin, isExplicit, geo } = parseOriginFromRequest(searchParams, request.headers);
 

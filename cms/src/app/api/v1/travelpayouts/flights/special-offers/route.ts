@@ -2,12 +2,14 @@
 
 import { NextRequest } from 'next/server';
 import { aviasalesProvider } from '@/integrations/travelpayouts/providers/aviasales';
+import config from '@payload-config';
 import {
   errorResponse,
   cachedResponse,
   parseOriginFromRequest,
   HTTP_CACHE_TTL,
 } from '../../utils';
+import { resolveLocale } from '../../../locale-utils';
 
 export const dynamic = 'force-dynamic';
 
@@ -27,10 +29,18 @@ export async function GET(request: NextRequest) {
 
   const { origin, geo } = parseOriginFromRequest(searchParams, request.headers);
 
+  const localeResult = resolveLocale(searchParams.get('locale'), config, 'ru');
+  if (localeResult.invalidLocale) {
+    return errorResponse(
+      'INVALID_PARAMS',
+      `Invalid locale "${localeResult.invalidLocale}". Allowed: ${localeResult.validLocales.join(', ')}`,
+      400,
+    );
+  }
   const params = {
     origin,
     destination: searchParams.get('destination')?.toUpperCase(),
-    locale: (searchParams.get('locale') as 'ru' | 'en') || 'ru',
+    locale: localeResult.locale,
     currency: searchParams.get('currency') || 'RUB',
   };
 

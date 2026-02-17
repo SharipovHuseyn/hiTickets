@@ -3,6 +3,7 @@
 import type { Payload } from 'payload';
 import type { NormalizedFlight } from '@/integrations/travelpayouts/providers/aviasales/types';
 import type { CityWithPrice, CountryWithPrice, AirportWithPrice } from '../types';
+import type { CmsLocale } from '../../locale-utils';
 
 /**
  * Aggregates destinations from flights filtered by airline
@@ -16,7 +17,7 @@ import type { CityWithPrice, CountryWithPrice, AirportWithPrice } from '../types
 export async function aggregateDestinations(
 	payload: Payload,
 	flights: NormalizedFlight[],
-	locale: string,
+	locale: CmsLocale,
 ): Promise<{
 	cities: CityWithPrice[];
 	countries: CountryWithPrice[];
@@ -57,7 +58,7 @@ export async function aggregateDestinations(
 					},
 				},
 				limit: cityCodesArray.length,
-				locale: locale as 'ru' | 'en',
+				locale,
 		  })
 		: { docs: [] };
 
@@ -102,7 +103,7 @@ export async function aggregateDestinations(
 					},
 				},
 				limit: countryCodesArray.length,
-				locale: locale as 'ru' | 'en',
+				locale,
 		  })
 		: { docs: [] };
 
@@ -132,7 +133,7 @@ export async function aggregateDestinations(
 					},
 				},
 				limit: airportCodesArray.length,
-				locale: locale as 'ru' | 'en',
+				locale,
 		  })
 		: { docs: [] };
 

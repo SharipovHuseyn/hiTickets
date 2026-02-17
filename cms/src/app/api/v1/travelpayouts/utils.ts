@@ -3,6 +3,7 @@
 import { NextResponse } from 'next/server';
 import type { VisitorGeo } from '@/integrations/travelpayouts/types';
 import { parseGeoHeaders, getCityFromGeo } from '@/integrations/travelpayouts/utils/geo';
+import { resolveLocale } from '../locale-utils';
 
 /**
  * Стандартные коды ошибок API
@@ -99,11 +100,23 @@ export interface CommonFlightParams {
 
 export function parseCommonFlightParams(
   searchParams: URLSearchParams,
+  payloadConfig?: any,
 ): CommonFlightParams | { error: NextResponse } {
   const currency = searchParams.get('currency') || 'RUB';
-  const locale = searchParams.get('locale')?.toLowerCase() || 'ru';
+  const localeResult = resolveLocale(searchParams.get('locale'), payloadConfig, 'ru');
+  const { locale, validLocales, invalidLocale } = localeResult;
   const limitParam = searchParams.get('limit');
   const limit = limitParam ? parseInt(limitParam, 10) : 30;
+
+  if (invalidLocale) {
+    return {
+      error: errorResponse(
+        'INVALID_PARAMS',
+        `Invalid locale "${invalidLocale}". Allowed: ${validLocales.join(', ')}`,
+        400,
+      ),
+    };
+  }
 
   if (Number.isNaN(limit) || limit < 1 || limit > 1000) {
     return {

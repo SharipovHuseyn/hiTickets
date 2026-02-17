@@ -3,6 +3,7 @@
 import type { Payload } from 'payload';
 import type { NormalizedFlight } from '@/integrations/travelpayouts/providers/aviasales/types';
 import type { RefsData, DirectFlightCity, AirportWithPrice, AirlineData } from '../types';
+import type { CmsLocale } from '../../locale-utils';
 
 /**
  * Построение справочных данных (_refs) для client-side enrichment
@@ -24,7 +25,7 @@ export async function buildRefs(
 	directFlights: DirectFlightCity[],
 	airports: AirportWithPrice[],
 	airlines: AirlineData[],
-	locale: string,
+	locale: CmsLocale,
 ): Promise<RefsData> {
 	// ============================================
 	// 1. Извлечение уникальных IATA кодов
@@ -80,7 +81,7 @@ export async function buildRefs(
 			collection: 'cities',
 			where: { iataCode: { in: Array.from(cityCodes) } },
 			limit: cityCodes.size,
-			locale: locale as 'ru' | 'en',
+			locale,
 		});
 
 		citiesResult.docs.forEach((city) => {
@@ -98,7 +99,7 @@ export async function buildRefs(
 			collection: 'airports',
 			where: { iataCode: { in: Array.from(airportCodes) } },
 			limit: airportCodes.size,
-			locale: locale as 'ru' | 'en',
+			locale,
 		});
 
 		airportsResult.docs.forEach((airport) => {
@@ -116,7 +117,7 @@ export async function buildRefs(
 			collection: 'airlines',
 			where: { iataCode: { in: Array.from(airlineCodes) } },
 			limit: airlineCodes.size,
-			locale: locale as 'ru' | 'en',
+			locale,
 		});
 
 		airlinesResult.docs.forEach((airline) => {

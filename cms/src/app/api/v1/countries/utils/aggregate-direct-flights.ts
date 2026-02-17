@@ -3,6 +3,7 @@
 import type { Payload } from 'payload';
 import type { EnrichedFlight } from '@/integrations/travelpayouts/enrichment';
 import type { DirectFlightCountry } from '../types';
+import type { CmsLocale } from '../../locale-utils';
 
 /**
  * Aggregate direct flights to country from different origin countries
@@ -15,7 +16,7 @@ import type { DirectFlightCountry } from '../types';
  */
 export async function aggregateDirectFlights(
 	payload: Payload,
-	locale: string,
+	locale: CmsLocale,
 	flights: EnrichedFlight[],
 ): Promise<DirectFlightCountry[]> {
 	// Filter only direct flights
@@ -52,7 +53,7 @@ export async function aggregateDirectFlights(
 		collection: 'countries',
 		where: { isoCode: { in: countryCodes } },
 		limit: countryCodes.length,
-		locale: locale as 'ru' | 'en',
+		locale,
 	});
 	
 	// Build enriched result

@@ -3,6 +3,7 @@
 import type { Payload } from 'payload';
 import type { NormalizedFlight } from '@/integrations/travelpayouts/providers/aviasales/types';
 import type { SecondaryData, DirectFlightCity, AirportWithPrice } from '../types';
+import type { CmsLocale } from '../../locale-utils';
 
 /**
  * Aggregate secondary data with CMS enrichment (server-side)
@@ -18,7 +19,7 @@ export async function aggregateSecondary(
 	payload: Payload,
 	flights: NormalizedFlight[],
 	destinationCityCode: string,
-	locale: string,
+	locale: CmsLocale,
 ): Promise<SecondaryData> {
 	// Filter direct flights only
 	const directFlights = flights.filter((f) => f.transfers === 0);
@@ -60,7 +61,7 @@ export async function aggregateSecondary(
 					},
 				},
 				limit: cityCodesArray.length,
-				locale: locale as 'ru' | 'en',
+				locale,
 		  })
 		: { docs: [] };
 
@@ -84,7 +85,7 @@ export async function aggregateSecondary(
 		collection: 'airports',
 		where: { cityCode: { equals: destinationCityCode } },
 		limit: 100,
-		locale: locale as 'ru' | 'en',
+		locale,
 	});
 
 	// Build enriched airports array (include all city airports, even without flights)

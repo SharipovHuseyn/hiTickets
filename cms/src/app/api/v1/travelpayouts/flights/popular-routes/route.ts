@@ -19,6 +19,7 @@ import {
   parseOriginFromRequest,
   HTTP_CACHE_TTL,
 } from '../../utils';
+import { resolveLocale } from '../../../locale-utils';
 
 export const dynamic = 'force-dynamic';
 
@@ -47,8 +48,15 @@ export async function GET(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams;
 
   const currency = searchParams.get('currency') || 'RUB';
-  const localeParam = searchParams.get('locale')?.toLowerCase();
-  const locale = localeParam === 'en' ? 'en' : 'ru';
+  const localeResult = resolveLocale(searchParams.get('locale'), config, 'ru');
+  if (localeResult.invalidLocale) {
+    return errorResponse(
+      'INVALID_PARAMS',
+      `Invalid locale "${localeResult.invalidLocale}". Allowed: ${localeResult.validLocales.join(', ')}`,
+      400,
+    );
+  }
+  const locale = localeResult.locale;
 
   const { origin, isExplicit, geo } = parseOriginFromRequest(searchParams, request.headers);
 

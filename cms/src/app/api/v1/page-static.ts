@@ -1,15 +1,16 @@
 type PayloadClient = any;
+import type { CmsLocale } from './locale-utils';
 
 export async function findAirlineByCode(
 	payload: PayloadClient,
 	airlineCode: string,
-	locale: string,
+	locale: CmsLocale,
 ) {
 	const airlineResult = await payload.find({
 		collection: 'airlines',
 		where: { iataCode: { equals: airlineCode } },
 		limit: 1,
-		locale: locale as 'ru' | 'en',
+		locale,
 	});
 
 	return airlineResult.docs[0] ?? null;
@@ -18,13 +19,13 @@ export async function findAirlineByCode(
 export async function findCityByCode(
 	payload: PayloadClient,
 	cityCode: string,
-	locale: string,
+	locale: CmsLocale,
 ) {
 	const cityResult = await payload.find({
 		collection: 'cities',
 		where: { iataCode: { equals: cityCode } },
 		limit: 1,
-		locale: locale as 'ru' | 'en',
+		locale,
 	});
 
 	return cityResult.docs[0] ?? null;
@@ -33,7 +34,7 @@ export async function findCityByCode(
 export async function findCountryByCode(
 	payload: PayloadClient,
 	countryCode: string,
-	locale: string,
+	locale: CmsLocale,
 	depth = 2,
 ) {
 	const countryResult = await payload.find({
@@ -42,7 +43,7 @@ export async function findCountryByCode(
 			or: [{ slug: { equals: countryCode.toLowerCase() } }, { isoCode: { equals: countryCode } }],
 		},
 		limit: 1,
-		locale: locale as 'ru' | 'en',
+		locale,
 		depth,
 	});
 
@@ -52,18 +53,18 @@ export async function findCountryByCode(
 export async function findPageGlobal(
 	payload: PayloadClient,
 	slug: string,
-	locale: string,
+	locale: CmsLocale,
 ) {
 	return payload.findGlobal({
 		slug,
-		locale: locale as 'ru' | 'en',
+		locale,
 	});
 }
 
 export async function getCountryAirportIataCodes(
 	payload: PayloadClient,
 	countryDoc: any,
-	locale: string,
+	locale: CmsLocale,
 ) {
 	const airportsByCountry = await payload.find({
 		collection: 'airports',
@@ -72,7 +73,7 @@ export async function getCountryAirportIataCodes(
 		},
 		limit: 1000,
 		depth: 0,
-		locale: locale as 'ru' | 'en',
+		locale,
 	});
 
 	let airportIataCodes = Array.from(

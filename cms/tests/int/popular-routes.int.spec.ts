@@ -116,7 +116,7 @@ describe('GET /api/v1/travelpayouts/flights/popular-routes (int)', () => {
 
   it('includes meta information in response', async () => {
     const { GET: getPopularRoutes } = await import('@/app/api/v1/travelpayouts/flights/popular-routes/route')
-    const req = makeRequest('http://localhost/api/v1/travelpayouts/flights/popular-routes?origin=MOW&currency=USD&locale=en')
+    const req = makeRequest('http://localhost/api/v1/travelpayouts/flights/popular-routes?origin=MOW&currency=USD&locale=ru')
     const res = await getPopularRoutes(req)
 
     expect(res.status).toBe(200)
@@ -125,7 +125,7 @@ describe('GET /api/v1/travelpayouts/flights/popular-routes (int)', () => {
     expect(body.meta).toBeDefined()
     expect(body.meta.origin).toBe('MOW')
     expect(body.meta.currency).toBe('USD')
-    expect(body.meta.locale).toBe('en')
+    expect(body.meta.locale).toBe('ru')
     expect(body.meta.count).toBe(3)
   })
 

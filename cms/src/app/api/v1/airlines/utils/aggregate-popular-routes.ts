@@ -3,6 +3,7 @@
 import type { Payload } from 'payload';
 import type { NormalizedFlight } from '@/integrations/travelpayouts/providers/aviasales/types';
 import type { PopularRoute } from '../types';
+import type { CmsLocale } from '../../locale-utils';
 
 /**
  * Aggregates popular routes from flights grouped by destination cities
@@ -17,7 +18,7 @@ import type { PopularRoute } from '../types';
 export async function aggregatePopularRoutes(
 	payload: Payload,
 	flights: NormalizedFlight[],
-	locale: string,
+	locale: CmsLocale,
 ): Promise<PopularRoute[]> {
 	// Group flights by origin-destination pair
 	const routesMap = new Map<
@@ -69,7 +70,7 @@ export async function aggregatePopularRoutes(
 					},
 				},
 				limit: cityCodesArray.length,
-				locale: locale as 'ru' | 'en',
+				locale,
 		  })
 		: { docs: [] };
 

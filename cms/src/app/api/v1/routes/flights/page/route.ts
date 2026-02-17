@@ -13,6 +13,7 @@ import { getCurrentMonthString, filterFlightsByMonth, normalizeDepartureMonth } 
 import { calculateCalendarStats, createEmptyCalendar } from '../../../page-calendar-fetch';
 import { findPageGlobal } from '../../../page-static';
 import type { EnrichedFlight } from '@/integrations/travelpayouts/enrichment';
+import type { CmsLocale } from '../../../locale-utils';
 
 export const dynamic = 'force-dynamic';
 
@@ -159,12 +160,12 @@ function calculateFacts(flights: EnrichedFlight[]): RouteFacts {
 	};
 }
 
-async function getCityMeta(payload: PayloadClient, iataCode: string, locale: string) {
+async function getCityMeta(payload: PayloadClient, iataCode: string, locale: CmsLocale) {
 	const cityResult = await payload.find({
 		collection: 'cities',
 		where: { iataCode: { equals: iataCode } },
 		limit: 1,
-		locale: locale as 'ru' | 'en',
+		locale,
 	});
 
 	const doc = cityResult.docs[0];
@@ -347,7 +348,7 @@ export async function GET(request: NextRequest) {
 					collection: 'airlines',
 					where: { iataCode: { in: airlineCodes } },
 					limit: airlineCodes.length,
-					locale: locale as 'ru' | 'en',
+					locale,
 				});
 
 				return airlinesResult.docs.map((doc: any) => ({
@@ -383,7 +384,7 @@ export async function GET(request: NextRequest) {
 					where: { iataCode: { in: Array.from(airportCodes) } },
 					depth: 1,
 					limit: airportCodes.size,
-					locale: locale as 'ru' | 'en',
+					locale,
 				});
 
 				return airportsResult.docs
@@ -432,7 +433,7 @@ export async function GET(request: NextRequest) {
 					collection: 'cities',
 					where: { iataCode: { in: cityCodes } },
 					limit: cityCodes.length,
-					locale: locale as 'ru' | 'en',
+					locale,
 				});
 
 				const cityMap = new Map<string, { name: string; slug: string }>();

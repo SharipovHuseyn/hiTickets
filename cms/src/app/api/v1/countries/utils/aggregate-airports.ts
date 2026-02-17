@@ -3,6 +3,7 @@
 import type { Payload } from 'payload';
 import type { EnrichedFlight } from '@/integrations/travelpayouts/enrichment';
 import type { CountryAirportInfo } from '../types';
+import type { CmsLocale } from '../../locale-utils';
 
 /**
  * Aggregate airports in the country with minimum price
@@ -16,7 +17,7 @@ import type { CountryAirportInfo } from '../types';
  */
 export async function aggregateAirports(
 	payload: Payload,
-	locale: string,
+	locale: CmsLocale,
 	flights: EnrichedFlight[],
 	countryAirportCodes: string[],
 ): Promise<CountryAirportInfo[]> {
@@ -48,7 +49,7 @@ export async function aggregateAirports(
 			collection: 'airports',
 			where: { iataCode: { in: airportCodes } },
 			limit: airportCodes.length,
-			locale: locale as 'ru' | 'en',
+			locale,
 		});
 		
 		// Build result
@@ -86,7 +87,7 @@ export async function aggregateAirports(
 		collection: 'airports',
 		where: { iataCode: { in: countryAirportCodes } },
 		limit: countryAirportCodes.length,
-		locale: locale as 'ru' | 'en',
+		locale,
 	});
 	
 	// Build result with all airports
