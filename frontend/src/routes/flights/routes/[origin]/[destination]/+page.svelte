@@ -92,12 +92,12 @@
 		},
 		{
 			Icon: Icons.IconSunFilled45,
-			title: `${facts.earliestDeparture ? new Date(facts.earliestDeparture).toLocaleDateString('ru-RU') : '-'}`,
+			title: `${facts.earliestDeparture ?? '-'}`,
 			subtitle: 'Самый ранний вылет'
 		},
 		{
 			Icon: Icons.IconMoonFilled45,
-			title: `${facts.latestDeparture ? new Date(facts.latestDeparture).toLocaleDateString('ru-RU') : '-'}`,
+			title: `${facts.latestDeparture ?? '-'}`,
 			subtitle: 'Самый поздний вылет'
 		}
 	]);

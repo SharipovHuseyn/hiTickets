@@ -125,6 +125,9 @@ function calculateFacts(flights: EnrichedFlight[]): RouteFacts {
 	const departureDates = flights
 		.map((flight) => flight.departDate)
 		.filter((departDate): departDate is string => Boolean(departDate));
+	const departureTimes = flights
+		.map((flight) => extractDepartureTime(flight.departDate))
+		.filter((time): time is string => Boolean(time));
 
 	const weekBuckets = new Map<string, number>();
 	for (const departDate of departureDates) {
@@ -133,7 +136,9 @@ function calculateFacts(flights: EnrichedFlight[]): RouteFacts {
 		weekBuckets.set(bucket, (weekBuckets.get(bucket) || 0) + 1);
 	}
 
-	const sortedDepartures = departureDates.slice().sort((left, right) => left.localeCompare(right));
+	const sortedDepartureTimes = departureTimes
+		.slice()
+		.sort((left, right) => parseTimeToMinutes(left) - parseTimeToMinutes(right));
 
 	return {
 		avgFlightTime:
@@ -154,10 +159,31 @@ function calculateFacts(flights: EnrichedFlight[]): RouteFacts {
 			prices.length > 0
 				? Math.round(prices.reduce((total, value) => total + value, 0) / prices.length)
 				: null,
-		earliestDeparture: sortedDepartures.length > 0 ? sortedDepartures[0] : null,
+		earliestDeparture: sortedDepartureTimes.length > 0 ? sortedDepartureTimes[0] : null,
 		latestDeparture:
-			sortedDepartures.length > 0 ? sortedDepartures[sortedDepartures.length - 1] : null,
+			sortedDepartureTimes.length > 0
+				? sortedDepartureTimes[sortedDepartureTimes.length - 1]
+				: null,
 	};
+}
+
+function extractDepartureTime(value: string): string | null {
+	const match = value.match(/T(\d{2}:\d{2})/);
+	if (match) {
+		return match[1];
+	}
+
+	const parsedDate = new Date(value);
+	if (Number.isNaN(parsedDate.getTime())) {
+		return null;
+	}
+
+	return `${String(parsedDate.getHours()).padStart(2, '0')}:${String(parsedDate.getMinutes()).padStart(2, '0')}`;
+}
+
+function parseTimeToMinutes(time: string): number {
+	const [hours, minutes] = time.split(':').map(Number);
+	return hours * 60 + minutes;
 }
 
 async function getCityMeta(payload: PayloadClient, iataCode: string, locale: CmsLocale) {
