@@ -3,7 +3,6 @@ import { getValidCurrencies, isValidCurrency } from './currencies';
 import { errorResponse } from './travelpayouts/utils';
 import {
 	CmsLocale,
-	getValidLocales as getValidLocalesFromConfig,
 	resolveLocale,
 } from './locale-utils';
 
@@ -22,10 +21,6 @@ export interface PageRequestParams {
 export interface ParsePageRequestResult {
 	params?: PageRequestParams;
 	error?: NextResponse;
-}
-
-export function getValidLocales(payloadConfig: any): CmsLocale[] {
-	return getValidLocalesFromConfig(payloadConfig);
 }
 
 export function parseAndValidatePageRequest(
