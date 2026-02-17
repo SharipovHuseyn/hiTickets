@@ -12,8 +12,6 @@ export const load: PageServerLoad = async ({ params, locals, fetch }) => {
 	const { origin, destination } = params;
 	const locale = locals.userPrefs?.locale ?? 'ru';
 	const currency = locals.userPrefs?.currency ?? 'RUB';
-	const localeForGlobal = locale as LocaleOption;
-	const localeForNavigation = locale as NavigationParams['locale'];
 
 	const endpointUrl = new URL(`${PAYLOAD_API_URL}/v1/routes/flights/page`);
 	endpointUrl.searchParams.set('origin', origin.toUpperCase());
@@ -23,11 +21,11 @@ export const load: PageServerLoad = async ({ params, locals, fetch }) => {
 
 	const [response, siteGlobals, navigationResponse] = await Promise.all([
 		fetch(endpointUrl.toString()),
-		findGlobal('site-globals', { locale: localeForGlobal }).catch(() => null),
+		findGlobal('site-globals', { locale: locale as LocaleOption }).catch(() => null),
 		getFlightNavigationData({
 			origin: origin.toUpperCase(),
 			currency,
-			locale: localeForNavigation,
+			locale: locale as NavigationParams['locale'],
 			limit: 30
 		}).catch(() => ({ success: false as const, data: null }))
 	]);
