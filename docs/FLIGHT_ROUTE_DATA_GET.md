@@ -131,8 +131,9 @@ HTTP Cache-Control — s-maxage + stale-while-revalidate для CDN
 
 ### Popular routes from origin airport
 
-- массив популярных направлений от данного аэропорта, формируется на основе запроса get_popular_directions. Пример - <http://api.travelpayouts.com/aviasales/v3/get_popular_directions?destination=MOW&locale=ru&currency=RUB&limit=20&page=1>
-  - данные обогащаются данными из CMS: cities.slug
+- массив популярных направлений от данного аэропорта, формируется на основе запроса get_popular_directions. Пример - <http://api.travelpayouts.com/aviasales/v3/get_popular_directions?origin=MOW&locale=ru&currency=RUB&limit=20&page=1>
+  - origin = request-origin
+  - данные обогащаются данными из CMS: city.name, city.iataCode, city.slug
   - формат данных для каждого направления:
 
     ```json
