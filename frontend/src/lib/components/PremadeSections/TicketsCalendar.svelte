@@ -5,15 +5,9 @@
 	import type { CalendarResponse } from '$lib/api/calendar-client';
 	import * as Section from '$lib/components/Section';
 	import type { CmsLocale } from '$lib/server/cms/locale-types';
-	import type { DayPrice, FilterType, CalendarStats } from '$lib/types/tickets-calendar';
+	import type { CalendarPrices, DayPrice, FilterType } from '$lib/types/tickets-calendar';
 	import { buildCalendarFetchParams } from './tickets-calendar-request';
 	import TicketsPriceCalendar from '../TicketsPriceCalendar.svelte';
-
-	interface CalendarPrices {
-		data: DayPrice[];
-		meta?: CalendarResponse['meta'];
-		stats: CalendarStats;
-	}
 
 	interface Props {
 		title: string;
@@ -43,25 +37,21 @@
 	let loading = $state<boolean>(false);
 	let error = $state<string | null>(null);
 	let filterType = $state<FilterType>('one-way');
-	let prevDestination = $state(destination);
 
 	$effect(() => {
-		if (destination && destination !== prevDestination) {
-			loadPrices = flightsData;
-			currentDate = getInitialDate();
-			prevDestination = destination; // Обновляем предыдущий пункт назначения
-		}
+		loadPrices = flightsData;
+		currentDate = getInitialDate(flightsData);
 	});
 
 	// Текущий месяц для отображения
-	function getInitialDate(): SvelteDate {
-		if (prices?.data?.[0]?.date) {
-			const [year, month] = prices.data[0].date.split('-');
+	function getInitialDate(calendarData: CalendarPrices | undefined = prices): SvelteDate {
+		if (calendarData?.data?.[0]?.date) {
+			const [year, month] = calendarData.data[0].date.split('-');
 			return new SvelteDate(+year, +month - 1, 1);
 		}
 		return new SvelteDate();
 	}
-	let currentDate = $state(getInitialDate());
+	let currentDate = $state(getInitialDate(flightsData));
 	let currentMonthName = $derived(
 		currentDate.toLocaleString('ru-RU', { month: 'long', year: 'numeric' }).replace('г.', '').trim()
 	);
