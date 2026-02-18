@@ -86,8 +86,8 @@
 	/>
 {/if}
 
-<svelte:boundary onerror={(error) => console.error(error)}>
-	<MainRoot>
+<MainRoot>
+	<svelte:boundary onerror={(error) => console.error(error)}>
 		<!-- Группа навигации по странице -->
 		<Section.Root className="grid grid-cols-1">
 			<Section.NavGroup menuItems={anchorsButtons.countries} />
@@ -127,14 +127,12 @@
 		{/if}
 
 		<!-- Рейсы с группировкой по дням недели -->
-		{#if data?.aggregatedFlightsByDayOfWeek?.length > 0}
-			<Sections.FlightsSchedule
-				flights={data.aggregatedFlightsByDayOfWeek}
-				sectionId="flight-schedule"
-				title={`Расписание самолётов в ${country?.name || ''}`}
-				subtitle={`Здесь представлено актуальное расписание рейсов в ${country?.name || ''}. Вы также можете выбрать любую другую дату, чтобы заранее спланировать поездку. В расписании указано точное время вылета и прибытия, а также авиакомпании, выполняющие рейсы в ${country?.name || ''} в ближайшие дни. Все данные обновляются автоматически и отражают текущее состояние рейсов, включая изменения, задержки и отмены.`}
-			/>
-		{/if}
+		<Sections.FlightsSchedule
+			flights={data.aggregatedFlightsByDayOfWeek}
+			sectionId="flight-schedule"
+			title={`Расписание самолётов в ${country?.name || ''}`}
+			subtitle={`Здесь представлено актуальное расписание рейсов в ${country?.name || ''}. Вы также можете выбрать любую другую дату, чтобы заранее спланировать поездку. В расписании указано точное время вылета и прибытия, а также авиакомпании, выполняющие рейсы в ${country?.name || ''} в ближайшие дни. Все данные обновляются автоматически и отражают текущее состояние рейсов, включая изменения, задержки и отмены.`}
+		/>
 
 		<CondensedSectionGrid>
 			<!-- Факты о стране -->
@@ -210,5 +208,5 @@
 				]}
 			/>
 		</Section.Root>
-	</MainRoot>
-</svelte:boundary>
+	</svelte:boundary>
+</MainRoot>
