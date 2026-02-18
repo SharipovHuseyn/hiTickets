@@ -10,6 +10,7 @@ import type { LayoutServerLoad } from './$types';
 export const load: LayoutServerLoad = async ({ locals }) => {
 	const userGeo = locals.userGeo;
 	const userLocale = (locals.userPrefs.locale as LocaleOption) || 'ru';
+	const userCurrency = locals.userPrefs.currency || 'RUB';
 
 	// Загрузить данные для навигационного меню
 	let flightNavigation = null;
@@ -19,7 +20,7 @@ export const load: LayoutServerLoad = async ({ locals }) => {
 			const navigationResponse = await getFlightNavigationData({
 				origin: userGeo.iataCode,
 				locale: userLocale,
-				currency: 'RUB',
+				currency: userCurrency,
 				limit: 7
 			});
 			if (navigationResponse.success && navigationResponse.data) {
@@ -45,7 +46,7 @@ export const load: LayoutServerLoad = async ({ locals }) => {
 	let siteGlobals = null;
 	try {
 		siteGlobals = await findGlobal('site-globals', {
-			locale: 'ru' // Локаль будет позже доступна через locals
+			locale: userLocale
 		});
 		console.log('[+layout.server] Site globals loaded');
 	} catch (error) {
