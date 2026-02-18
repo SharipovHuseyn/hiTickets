@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { browser } from '$app/environment';
+	import { SvelteDate } from 'svelte/reactivity';
 	import { fetchCalendarPrices } from '$lib/api/calendar-client';
 	import type { CalendarResponse } from '$lib/api/calendar-client';
 	import * as Section from '$lib/components/Section';
@@ -10,7 +11,7 @@
 
 	interface CalendarPrices {
 		data: DayPrice[];
-		meta: any;
+		meta?: CalendarResponse['meta'];
 		stats: CalendarStats;
 	}
 
@@ -53,12 +54,12 @@
 	});
 
 	// Текущий месяц для отображения
-	function getInitialDate(): Date {
+	function getInitialDate(): SvelteDate {
 		if (prices?.data?.[0]?.date) {
 			const [year, month] = prices.data[0].date.split('-');
-			return new Date(+year, +month - 1, 1);
+			return new SvelteDate(+year, +month - 1, 1);
 		}
-		return new Date();
+		return new SvelteDate();
 	}
 	let currentDate = $state(getInitialDate());
 	let currentMonthName = $derived(
@@ -116,17 +117,13 @@
 
 	// Переход к следующему месяцу
 	async function onNextMonth() {
-		const nextDate = new Date(currentDate);
-		nextDate.setMonth(nextDate.getMonth() + 1);
-		currentDate = nextDate;
+		currentDate.setMonth(currentDate.getMonth() + 1, 1);
 		loadPrices = toCalendarPrices(await loadCalendarData());
 	}
 
 	// Переход к предыдущему месяцу
 	async function onPrevMonth() {
-		const prevDate = new Date(currentDate);
-		prevDate.setMonth(prevDate.getMonth() - 1);
-		currentDate = prevDate;
+		currentDate.setMonth(currentDate.getMonth() - 1, 1);
 		loadPrices = toCalendarPrices(await loadCalendarData());
 	}
 </script>
