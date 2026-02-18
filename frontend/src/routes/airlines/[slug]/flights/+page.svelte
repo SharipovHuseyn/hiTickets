@@ -29,13 +29,13 @@
 
 	// SEO schemas
 	const breadcrumbSchema = $derived(
-		data.airline
+		data.pageData
 			? buildBreadcrumbSchema(
 					[
 						{ name: 'Главная', path: '/' },
 						{ name: 'Авиабилеты', path: '/flights' },
 						{ name: 'Авиакомпании', path: '/airlines' },
-						{ name: data.airline.name || '' }
+						{ name: data.pageData.name || '' }
 					],
 					page.url.origin,
 					data.userPrefs?.locale || 'ru'
@@ -44,17 +44,17 @@
 	);
 
 	const airlineSchema = $derived(
-		data.airline ? buildAirlineSchema(data.airline as any, data.userPrefs?.locale || 'ru') : null
+		data.pageData ? buildAirlineSchema(data.pageData as any, data.userPrefs?.locale || 'ru') : null
 	);
 	const airlineContact = $derived(data.pageData?.airlineContact ?? null);
 	let expandedTextBlock = $state<Record<string, boolean>>({ rules: false, luggage: false });
 </script>
 
-{#if data.airline}
+{#if data.pageData}
 	<SeoHead
 		meta={{
-			title: `Билеты на самолеты авиакомпании ${data.airline.name}`,
-			description: `Выбирайте авиабилеты авиакомпании ${data.airline.name} онлайн — прямые рейсы и маршруты с пересадками`
+			title: `Билеты на самолеты авиакомпании ${data.pageData.name}`,
+			description: `Выбирайте авиабилеты авиакомпании ${data.pageData.name} онлайн — прямые рейсы и маршруты с пересадками`
 		}}
 		siteGlobals={data.siteGlobals}
 		locale={data.userPrefs?.locale || 'ru'}
@@ -75,8 +75,8 @@
 		</Section.Root>
 		<Sections.FlightsTickets
 			title={`Билеты на самолет ${data.pageData?.name}`}
-			subtitle={`Выбирайте авиабилеты ${data.pageData?.name} онлайн — прямые рейсы и маршруты с пересадками доступны ниже. Сравните цены, время в пути и выберите оптимальный вариант перелёта без комиссии. При необходимости вы можете оформить покупку билетов на официальном сайте ${data.airline?.name} на русском языке или связаться с поддержкой по контактам ниже.`}
-			city={{ name: data.airline?.name || '', iataCode: data.airline?.iataCode || '' }}
+			subtitle={`Выбирайте авиабилеты ${data.pageData?.name} онлайн — прямые рейсы и маршруты с пересадками доступны ниже. Сравните цены, время в пути и выберите оптимальный вариант перелёта без комиссии. При необходимости вы можете оформить покупку билетов на официальном сайте ${data.pageData?.name} на русском языке или связаться с поддержкой по контактам ниже.`}
+			city={{ name: data.pageData?.name || '', iataCode: data.pageData?.iataCode || '' }}
 			flightsData={data.flights}
 			filters={{ mode: selectedButtonState }}
 			userPrefs={data.userPrefs}
@@ -89,7 +89,7 @@
 		<CondensedSectionGrid>
 			<Sections.Facts
 				sectionId="facts"
-				title={`Статистика по ${data.airline?.name || 'авиакомпании'}`}
+				title={`Статистика по ${data.pageData?.name || 'авиакомпании'}`}
 				items={[
 					{
 						Icon: Icons.IconAirplane45,
@@ -115,12 +115,12 @@
 			/>
 
 			<Sections.CitiesList
-				title={`Города, в которые летает ${data.airline?.name || 'авиакомпания'} <span class="text-accent-blue">(${data.cities?.length || 0} городов)</span>`}
+				title={`Города, в которые летает ${data.pageData?.name || 'авиакомпания'} <span class="text-accent-blue">(${data.cities?.length || 0} городов)</span>`}
 				cities={data.cities || []}
 			/>
 
 			<Sections.CountriesList
-				title={`Страны, в которые летает ${data.airline?.name || 'авиакомпания'} <span class="text-accent-blue">(${data.countries?.length || 0} стран)</span>`}
+				title={`Страны, в которые летает ${data.pageData?.name || 'авиакомпания'} <span class="text-accent-blue">(${data.countries?.length || 0} стран)</span>`}
 				countries={(data.countries || []) as any}
 			/>
 			<Sections.AirportsList
