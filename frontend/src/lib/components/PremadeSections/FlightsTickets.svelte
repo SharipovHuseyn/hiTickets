@@ -10,14 +10,14 @@
 	import SelectorButtonGroup from '../ui/SelectorButtonGroup.svelte';
 
 	interface Props {
-		sectionId: string;
 		title: string;
-		subtitle?: string;
 		city: any;
 		userPrefs: UserPrefs | undefined;
 		filters: { mode: string } | undefined;
 		flightsData: EnrichedFlightTicket[] | undefined;
 		filterButtons: { label: string; value: string }[];
+		subtitle?: string;
+		sectionId?: string;
 	}
 
 	let {
@@ -26,11 +26,12 @@
 		city,
 		filters,
 		flightsData,
-		sectionId = 'flights-tickets',
+		sectionId = 'flight-tickets',
 		filterButtons
 	}: Props = $props();
 
-	let visibleCount = $state<number>(10);
+	const DEFAUL_VISIBLE_COUNT = 4;
+	let visibleCount = $state<number>(DEFAUL_VISIBLE_COUNT);
 
 	// Текущий режим фильтрации
 	let currentMode = $state<'upcoming' | 'cheapest' | 'direct' | 'transfer'>(
@@ -119,16 +120,24 @@
 				</li>
 			{/each}
 		</ul>
-		{#if flights.length > visibleCount}
+		{#if flights.length > DEFAUL_VISIBLE_COUNT}
 			<button
-				onclick={() => (visibleCount += 10)}
+				onclick={() => {
+					if (visibleCount >= flights.length) {
+						visibleCount = DEFAUL_VISIBLE_COUNT;
+					} else {
+						visibleCount += DEFAUL_VISIBLE_COUNT;
+					}
+				}}
 				class={cn(
 					'inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-default',
 					'transition-default border border-gray-200 font-medium',
 					'bg-white hover:bg-selected-blue hover:text-accent-blue'
 				)}
 			>
-				<span>Показать ещё</span><IconChevronDown />
+				<span>{visibleCount >= flights.length ? 'Свернуть' : 'Показать ещё'}</span><IconChevronDown
+					class={cn('text-accent-blue', visibleCount >= flights.length && 'rotate-180')}
+				/>
 			</button>
 		{/if}
 	{/if}

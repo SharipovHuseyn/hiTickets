@@ -1,6 +1,7 @@
 <script lang="ts">
 	import * as Section from '$lib/components/Section';
 	import type { AggregatedFlight } from '$lib/server/cms/city-page-types';
+	import { cn } from '$lib/utils';
 	import { IconChevronDown } from '../icons';
 	import TicketPreviewCompactWeek from '../TicketPreviewCompactWeek.svelte';
 
@@ -12,7 +13,8 @@
 	}
 	let { title, subtitle, sectionId, flights }: Props = $props();
 
-	let visibleCount = $state<number>(6);
+	const DEFAUL_VISIBLE_COUNT = 6;
+	let visibleCount = $state<number>(DEFAUL_VISIBLE_COUNT);
 </script>
 
 <Section.Root id={sectionId}>
@@ -23,12 +25,25 @@
 				<TicketPreviewCompactWeek {flight}></TicketPreviewCompactWeek>
 			{/each}
 		</div>
-		{#if flights.length > visibleCount}
+
+		{#if flights.length > DEFAUL_VISIBLE_COUNT}
 			<button
-				onclick={() => (visibleCount += 10)}
-				class="transition-default mt-2.5 inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-default border border-gray-200 bg-white font-medium hover:bg-selected-blue hover:text-accent-blue"
+				onclick={() => {
+					if (visibleCount >= flights.length) {
+						visibleCount = DEFAUL_VISIBLE_COUNT;
+					} else {
+						visibleCount += DEFAUL_VISIBLE_COUNT;
+					}
+				}}
+				class={cn(
+					'inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-default mt-2.5',
+					'transition-default border border-gray-200 font-medium',
+					'bg-white hover:bg-selected-blue hover:text-accent-blue'
+				)}
 			>
-				<span>Показать ещё</span><IconChevronDown />
+				<span>{visibleCount >= flights.length ? 'Свернуть' : 'Показать ещё'}</span><IconChevronDown
+					class={cn('text-accent-blue', visibleCount >= flights.length && 'rotate-180')}
+				/>
 			</button>
 		{/if}
 	{:else}
