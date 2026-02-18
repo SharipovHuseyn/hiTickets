@@ -1,9 +1,11 @@
 <script lang="ts">
 	import { browser } from '$app/environment';
 	import { fetchCalendarPrices } from '$lib/api/calendar-client';
+	import type { CalendarResponse } from '$lib/api/calendar-client';
 	import * as Section from '$lib/components/Section';
 	import type { CmsLocale } from '$lib/server/cms/locale-types';
 	import type { DayPrice, FilterType, CalendarStats } from '$lib/types/tickets-calendar';
+	import { buildCalendarFetchParams } from './tickets-calendar-request';
 	import TicketsPriceCalendar from '../TicketsPriceCalendar.svelte';
 
 	interface CalendarPrices {
@@ -20,8 +22,6 @@
 		destination?: string;
 		currency?: string;
 		locale?: CmsLocale;
-		/** Calendar data from SSR (loaded in +page.server.ts) */
-		calendarPrices?: CalendarPrices | undefined;
 		flightsData?: CalendarPrices;
 	}
 
@@ -33,7 +33,6 @@
 		destination,
 		currency,
 		locale,
-		calendarPrices,
 		flightsData
 	}: Props = $props();
 
@@ -43,15 +42,12 @@
 	let loading = $state<boolean>(false);
 	let error = $state<string | null>(null);
 	let filterType = $state<FilterType>('one-way');
-	// Флаг для отслеживания первого рендера
-	let isInitialRender = $state(true);
 	let prevDestination = $state(destination);
 
 	$effect(() => {
 		if (destination && destination !== prevDestination) {
 			loadPrices = flightsData;
 			currentDate = getInitialDate();
-			isInitialRender = false;
 			prevDestination = destination; // Обновляем предыдущий пункт назначения
 		}
 	});
@@ -68,40 +64,44 @@
 	let currentMonthName = $derived(
 		currentDate.toLocaleString('ru-RU', { month: 'long', year: 'numeric' }).replace('г.', '').trim()
 	);
-	let currentMonth = $derived.by(() => {
-		const year = currentDate.getFullYear();
-		const month = String(currentDate.getMonth() + 1).padStart(2, '0');
-		return `${year}-${month}`;
-	});
+	function toCalendarPrices(apiResponse: CalendarResponse | undefined): CalendarPrices | undefined {
+		if (!apiResponse) {
+			return undefined;
+		}
+
+		const data = (apiResponse.data ?? []) as DayPrice[];
+
+		return {
+			data,
+			meta: apiResponse.meta,
+			stats: {
+				minPrice: apiResponse.stats?.minPrice ?? null,
+				maxPrice: apiResponse.stats?.maxPrice ?? null,
+				avgPrice: apiResponse.stats?.avgPrice ?? null,
+				daysWithPrices: data.length,
+				groupBy: 'departure_at'
+			}
+		};
+	}
 
 	// Загрузка данных при изменении параметров
-	async function loadCalendarData(forceRefresh = false) {
+	async function loadCalendarData(): Promise<CalendarResponse | undefined> {
 		if (!browser || !origin || !destination) return;
-
-		// Пропускаем первый запрос если есть SSR данные
-		if (
-			isInitialRender &&
-			calendarPrices?.data &&
-			calendarPrices?.data?.length > 0 &&
-			!forceRefresh
-		) {
-			isInitialRender = false;
-			return;
-		}
-		isInitialRender = false;
 
 		loading = true;
 		error = null;
 		let apiResponse;
 		try {
-			apiResponse = await fetchCalendarPrices({
-				origin,
-				destination,
-				month: currentMonth,
-				filterType,
-				currency,
-				locale
-			});
+			apiResponse = await fetchCalendarPrices(
+				buildCalendarFetchParams({
+					origin,
+					destination,
+					currentDate,
+					filterType,
+					currency,
+					locale
+				})
+			);
 
 			console.debug('[LOAD NEXT MONTH] Results data:', apiResponse);
 		} catch (err) {
@@ -119,7 +119,7 @@
 		const nextDate = new Date(currentDate);
 		nextDate.setMonth(nextDate.getMonth() + 1);
 		currentDate = nextDate;
-		loadPrices = await loadCalendarData(true);
+		loadPrices = toCalendarPrices(await loadCalendarData());
 	}
 
 	// Переход к предыдущему месяцу
@@ -127,7 +127,7 @@
 		const prevDate = new Date(currentDate);
 		prevDate.setMonth(prevDate.getMonth() - 1);
 		currentDate = prevDate;
-		loadPrices = await loadCalendarData(true);
+		loadPrices = toCalendarPrices(await loadCalendarData());
 	}
 </script>
 

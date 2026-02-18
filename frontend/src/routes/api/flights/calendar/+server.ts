@@ -3,6 +3,65 @@ import type { RequestHandler } from './$types';
 import { getCalendarPrices } from '$lib/server/cms/flights';
 import { CACHE_TTL, buildCacheControl } from '$lib/api/cache-constants';
 
+const MONTH_FORMAT = /^\d{4}-(0[1-9]|1[0-2])$/;
+
+function formatMonth(year: string | null, monthNumber: string | null): string | undefined {
+	if (!year || !monthNumber) {
+		return undefined;
+	}
+
+	const parsedYear = Number(year);
+	const parsedMonthNumber = Number(monthNumber);
+
+	if (
+		!Number.isInteger(parsedYear) ||
+		!Number.isInteger(parsedMonthNumber) ||
+		parsedMonthNumber < 1 ||
+		parsedMonthNumber > 12
+	) {
+		return undefined;
+	}
+
+	return `${parsedYear}-${String(parsedMonthNumber).padStart(2, '0')}`;
+}
+
+type CalendarPayload = {
+	data: unknown[];
+	stats?: unknown;
+	meta?: unknown;
+};
+
+function normalizeCalendarPayload(result: {
+	data?: unknown;
+	stats?: unknown;
+	meta?: unknown;
+}): CalendarPayload {
+	if (Array.isArray(result.data)) {
+		return {
+			data: result.data,
+			stats: result.stats,
+			meta: result.meta
+		};
+	}
+
+	if (result.data && typeof result.data === 'object') {
+		const nested = result.data as Record<string, unknown>;
+		if (Array.isArray(nested.data)) {
+			return {
+				data: nested.data,
+				stats: nested.stats,
+				meta: nested.meta ?? result.meta
+			};
+		}
+	}
+
+	return {
+		data: [],
+		stats: result.stats,
+		meta: result.meta
+	};
+}
+
 /**
  * BFF API endpoint для получения календаря цен
  * Преобразует параметры frontend→CMS (month→departure_at, locale→market)
@@ -37,7 +96,10 @@ export const GET: RequestHandler = async ({ url, cookies }) => {
 		// Извлекаем параметры с обратной совместимостью
 		// month → departure_at, locale → market для CMS API
 		const month = url.searchParams.get('month'); // YYYY-MM или YYYY-MM-DD
-		const departureat = url.searchParams.get('departure_at') || month;
+		const formattedMonth = MONTH_FORMAT.test(month || '')
+			? month || undefined
+			: formatMonth(url.searchParams.get('year'), url.searchParams.get('monthNumber'));
+		const departureat = url.searchParams.get('departure_at') || formattedMonth || month;
 		const groupBy = (url.searchParams.get('group_by') || 'departure_at') as 'departure_at' | 'month';
 		
 		const direct = url.searchParams.get('direct') === 'true';
@@ -79,12 +141,15 @@ export const GET: RequestHandler = async ({ url, cookies }) => {
 			);
 		}
 
+		const normalized = normalizeCalendarPayload(result);
+
 		// Возвращаем результат с кэшированием
 		return json(
 			{
 				success: true,
-				data: result.data,
-				stats: result.stats
+				data: normalized.data,
+				stats: normalized.stats,
+				meta: normalized.meta
 			},
 			{
 				headers: {

@@ -3,6 +3,7 @@ import {
 	fetchCalendarPrices,
 	clearCalendarCache,
 	getCalendarCacheInfo,
+	resolveCalendarMonth,
 	type CalendarFetchParams
 } from './calendar-client';
 import type { CalendarPrice } from '$lib/server/cms/flights-types';
@@ -241,6 +242,61 @@ describe('calendar-client', () => {
 			expect(result.data?.[0]).not.toHaveProperty('category');
 			expect(result.data?.[0].date).toBe('2026-02-01');
 			expect(result.data?.[1].date).toBe('2026-02-15');
+		});
+
+		it('should normalize nested API data contract', async () => {
+			mockFetch.mockResolvedValueOnce({
+				ok: true,
+				json: async () => ({
+					success: true,
+					data: {
+						success: true,
+						data: mockApiResponse.data,
+						stats: mockApiResponse.stats
+					}
+				})
+			});
+
+			const result = await fetchCalendarPrices({
+				origin: 'MOW',
+				destination: 'LED',
+				month: '2026-02'
+			});
+
+			expect(result.success).toBe(true);
+			expect(result.data).toHaveLength(2);
+			expect(result.stats?.minPrice).toBe(1000);
+		});
+
+		it('should build month from year and monthNumber', async () => {
+			mockFetch.mockResolvedValueOnce({
+				ok: true,
+				json: async () => mockApiResponse
+			});
+
+			await fetchCalendarPrices({
+				origin: 'MOW',
+				destination: 'LED',
+				year: 2027,
+				monthNumber: 4
+			});
+
+			const callUrl = mockFetch.mock.calls[0][0] as string;
+			expect(callUrl).toContain('month=2027-04');
+			expect(callUrl).toContain('year=2027');
+			expect(callUrl).toContain('monthNumber=4');
+		});
+
+		it('should prefer explicit month over year/monthNumber', () => {
+			const month = resolveCalendarMonth({
+				origin: 'MOW',
+				destination: 'LED',
+				month: '2028-11',
+				year: 2027,
+				monthNumber: 4
+			});
+
+			expect(month).toBe('2028-11');
 		});
 	});
 
