@@ -129,6 +129,7 @@
 			/>
 		</CondensedSectionGrid>
 
+		<!-- Секция правил провоза багажа авиакомпании -->
 		<Section.Root>
 			{@render airlineRules(
 				`Правила провоза багажа и ручной клади в ${data.pageData?.name || 'авиакомпании'}`,
@@ -136,6 +137,7 @@
 				'luggage'
 			)}
 		</Section.Root>
+		<!-- Секция правил авиакомпании -->
 		<Section.Root>
 			{@render airlineRules(
 				`Подробнее об авиакомпании ${data.pageData?.name || 'авиакомпании'}`,
@@ -148,81 +150,12 @@
 			className="bg-section-bg rounded-default p-5 tablet:p-7.5 desktop:py-11.25 desktop:px-10.5 flex flex-col items-center"
 		>
 			<Section.TitleGroup title={`Контакты авиакомпании ${data.pageData?.name || ''}`} />
-			<div
-				class="grid w-full grid-cols-1 place-items-center gap-2.5 tablet:grid-cols-2 desktop:grid-cols-4"
-			>
-				<!-- website -->
-				<div
-					class="grid w-full grid-cols-[auto_1fr] tablet:grid-cols-1 place-items-start gap-6.5 rounded-default border border-gray-100 bg-white px-7 py-5"
-				>
-					<!-- svg icon -->
-					<div class="size-[26px] tablet:size-[35px]">
-						<IconGlobe class="h-full w-full" />
-					</div>
-					<!-- title -->
-					<div class="flex flex-col items-start justify-center">
-						<span class="font-bold">Официальный сайт</span>
-						<!-- data from cms -->
-						<a
-							href={data.pageData?.airlineContact?.website || '#'}
-							target="_blank"
-							class="text-accent-blue hover:underline"
-							>{data.pageData?.airlineContact?.website || '-'}</a
-						>
-					</div>
-				</div>
-				<!-- Phone -->
-				<div
-					class="grid w-full grid-cols-[auto_1fr] tablet:grid-cols-1 place-items-start gap-6.5 rounded-default border border-gray-100 bg-white px-7 py-5"
-				>
-					<!-- svg icon -->
-					<div class="size-[26px] tablet:size-[35px]">
-						<IconPhone class="h-full w-full" />
-					</div>
-					<div class="flex flex-col items-start justify-center">
-						<!-- title -->
-						<span class="font-bold">Телефон</span>
-						<!-- data from cms -->
-						<a
-							href={`tel:${data.pageData?.airlineContact?.phone || ''}`}
-							class="text-accent-blue hover:underline"
-							>{data.pageData?.airlineContact?.phone || '-'}</a
-						>
-					</div>
-				</div>
-				<!-- Address -->
-				<div
-					class="grid w-full grid-cols-[auto_1fr] tablet:grid-cols-1 place-items-start gap-6.5 rounded-default border border-gray-100 bg-white px-7 py-5"
-				>
-					<!-- svg icon -->
-					<div class="size-[26px] tablet:size-[35px]">
-						<IconPinPoint class="h-full w-full" />
-					</div>
-					<!-- title -->
-					<div class="flex flex-col items-start justify-center">
-						<span class="font-bold">Адрес</span>
-						<!-- data from cms -->
-						<p class="text-accent-blue">{data.pageData?.airlineContact?.address || '-'}</p>
-					</div>
-				</div>
-				<!-- Airplanes Count -->
-				<div
-					class="grid w-full grid-cols-[auto_1fr] tablet:grid-cols-1 place-items-start gap-6.5 rounded-default border border-gray-100 bg-white px-7 py-5"
-				>
-					<!-- svg icon -->
-					<div class="size-[26px] tablet:size-[35px]">
-						<IconAirplane class="h-full w-full" />
-					</div>
-					<!-- title -->
-					<div class="flex flex-col items-start justify-center">
-						<span class="font-bold">Имеет в авиапарке</span>
-						<!-- data from cms -->
-						<p class="text-accent-blue">
-							{data.pageData?.airlineContact?.fleet || '-'} единиц техники
-						</p>
-					</div>
-				</div>
-			</div>
+			{@render airlineContacts(
+				data.pageData?.airlineContact?.website || '',
+				data.pageData?.airlineContact?.phone || '',
+				data.pageData?.airlineContact?.address || '',
+				data.pageData?.airlineContact?.fleet || '0'
+			)}
 		</Section.Root>
 		<Section.Root>
 			<FlightsNavigationBlock navigationData={data?.flightNavigation}></FlightsNavigationBlock>
@@ -247,7 +180,7 @@
 	<div class="grid grid-cols-1 overflow-hidden rounded-default">
 		<div class="rounded-default bg-white">
 			<div
-				class="grid h-[94px] p-4 place-content-center rounded-b-default bg-accent-blue text-center text-[20px] font-medium text-white tablet:h-[102px] tablet:text-23 desktop:text-29"
+				class="grid h-[94px] place-content-center rounded-b-default bg-accent-blue p-4 text-center text-[20px] font-medium text-white tablet:h-[102px] tablet:text-23 desktop:text-29"
 			>
 				{title}
 			</div>
@@ -277,5 +210,76 @@
 				</button>
 			</div>
 		{/if}
+	</div>
+{/snippet}
+
+{#snippet airlineContacts(website: string, phone: string, address: string, fleet: string)}
+	<div
+		class="grid w-full grid-cols-1 place-items-center gap-2.5 tablet:grid-cols-2 desktop:grid-cols-4"
+	>
+		<!-- website -->
+		<div
+			class="grid w-full grid-cols-[auto_1fr] place-items-start gap-6.5 rounded-default border border-gray-100 bg-white px-7 py-5 tablet:grid-cols-1"
+		>
+			<!-- svg icon -->
+			<div class="size-[26px] tablet:size-[35px]">
+				<IconGlobe class="h-full w-full" />
+			</div>
+			<!-- title -->
+			<div class="flex flex-col items-start justify-center">
+				<span class="font-bold">Официальный сайт</span>
+				<!-- data from cms -->
+				<a href={website || '#'} target="_blank" class="text-accent-blue hover:underline"
+					>{website || '-'}</a
+				>
+			</div>
+		</div>
+		<!-- Phone -->
+		<div
+			class="grid w-full grid-cols-[auto_1fr] place-items-start gap-6.5 rounded-default border border-gray-100 bg-white px-7 py-5 tablet:grid-cols-1"
+		>
+			<!-- svg icon -->
+			<div class="size-[26px] tablet:size-[35px]">
+				<IconPhone class="h-full w-full" />
+			</div>
+			<div class="flex flex-col items-start justify-center">
+				<!-- title -->
+				<span class="font-bold">Телефон</span>
+				<!-- data from cms -->
+				<a href={`tel:${phone}`} class="text-accent-blue hover:underline">{phone}</a>
+			</div>
+		</div>
+		<!-- Address -->
+		<div
+			class="grid w-full grid-cols-[auto_1fr] place-items-start gap-6.5 rounded-default border border-gray-100 bg-white px-7 py-5 tablet:grid-cols-1"
+		>
+			<!-- svg icon -->
+			<div class="size-[26px] tablet:size-[35px]">
+				<IconPinPoint class="h-full w-full" />
+			</div>
+			<!-- title -->
+			<div class="flex flex-col items-start justify-center">
+				<span class="font-bold">Адрес</span>
+				<!-- data from cms -->
+				<p class="text-accent-blue">{address}</p>
+			</div>
+		</div>
+		<!-- Airplanes Count -->
+		<div
+			class="grid w-full grid-cols-[auto_1fr] place-items-start gap-6.5 rounded-default border border-gray-100 bg-white px-7 py-5 tablet:grid-cols-1"
+		>
+			<!-- svg icon -->
+			<div class="size-[26px] tablet:size-[35px]">
+				<IconAirplane class="h-full w-full" />
+			</div>
+			<!-- title -->
+			<div class="flex flex-col items-start justify-center">
+				<span class="font-bold">Имеет в авиапарке</span>
+				<!-- data from cms -->
+				<p class="text-accent-blue">
+					{fleet} единиц техники
+				</p>
+			</div>
+		</div>
 	</div>
 {/snippet}
