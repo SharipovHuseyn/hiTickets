@@ -1,13 +1,16 @@
 <script lang="ts">
 	import { browser } from '$app/environment';
-	import { SvelteDate } from 'svelte/reactivity';
 	import { fetchCalendarPrices } from '$lib/api/calendar-client';
-	import type { CalendarResponse } from '$lib/api/calendar-client';
 	import * as Section from '$lib/components/Section';
 	import type { CmsLocale } from '$lib/server/cms/locale-types';
-	import type { CalendarPrices, DayPrice, FilterType } from '$lib/types/tickets-calendar';
-	import { buildCalendarFetchParams } from './tickets-calendar-request';
+	import type { DayPrice, FilterType, CalendarStats } from '$lib/types/tickets-calendar';
 	import TicketsPriceCalendar from '../TicketsPriceCalendar.svelte';
+
+	interface CalendarPrices {
+		data: DayPrice[];
+		meta: any;
+		stats: CalendarStats;
+	}
 
 	interface Props {
 		title: string;
@@ -17,6 +20,8 @@
 		destination?: string;
 		currency?: string;
 		locale?: CmsLocale;
+		/** Calendar data from SSR (loaded in +page.server.ts) */
+		calendarPrices?: CalendarPrices | undefined;
 		flightsData?: CalendarPrices;
 	}
 
@@ -28,6 +33,7 @@
 		destination,
 		currency,
 		locale,
+		calendarPrices,
 		flightsData
 	}: Props = $props();
 
@@ -37,62 +43,77 @@
 	let loading = $state<boolean>(false);
 	let error = $state<string | null>(null);
 	let filterType = $state<FilterType>('one-way');
+	$inspect('filterType', filterType);
+	// Флаг для отслеживания первого рендера
+	let isInitialRender = $state(true);
+	let prevDestination = $state(destination);
 
 	$effect(() => {
-		loadPrices = flightsData;
-		currentDate = getInitialDate(flightsData);
+		if (filterType) {
+			// При изменении filterType, если уже есть данные, перезагружаем их с новым фильтром
+			loadCalendarData(true).then((data) => {
+				if (data) {
+					loadPrices = data;
+				}
+			});
+		}
+	});
+
+	$effect(() => {
+		if (destination && destination !== prevDestination) {
+			loadPrices = flightsData;
+			currentDate = getInitialDate();
+			isInitialRender = false;
+			prevDestination = destination; // Обновляем предыдущий пункт назначения
+		}
 	});
 
 	// Текущий месяц для отображения
-	function getInitialDate(calendarData: CalendarPrices | undefined = prices): SvelteDate {
-		if (calendarData?.data?.[0]?.date) {
-			const [year, month] = calendarData.data[0].date.split('-');
-			return new SvelteDate(+year, +month - 1, 1);
+	function getInitialDate(): Date {
+		if (prices?.data?.[0]?.date) {
+			const [year, month] = prices.data[0].date.split('-');
+			return new Date(+year, +month - 1, 1);
 		}
-		return new SvelteDate();
+		return new Date();
 	}
-	let currentDate = $state(getInitialDate(flightsData));
+	let currentDate = $state(getInitialDate());
 	let currentMonthName = $derived(
 		currentDate.toLocaleString('ru-RU', { month: 'long', year: 'numeric' }).replace('г.', '').trim()
 	);
-	function toCalendarPrices(apiResponse: CalendarResponse | undefined): CalendarPrices | undefined {
-		if (!apiResponse) {
-			return undefined;
-		}
-
-		const data = (apiResponse.data ?? []) as DayPrice[];
-
-		return {
-			data,
-			meta: apiResponse.meta,
-			stats: {
-				minPrice: apiResponse.stats?.minPrice ?? null,
-				maxPrice: apiResponse.stats?.maxPrice ?? null,
-				avgPrice: apiResponse.stats?.avgPrice ?? null,
-				daysWithPrices: data.length,
-				groupBy: 'departure_at'
-			}
-		};
-	}
+	let currentMonth = $derived.by(() => {
+		const year = currentDate.getFullYear();
+		const month = String(currentDate.getMonth() + 1).padStart(2, '0');
+		return `${year}-${month}`;
+	});
 
 	// Загрузка данных при изменении параметров
-	async function loadCalendarData(): Promise<CalendarResponse | undefined> {
+	async function loadCalendarData(forceRefresh = false) {
 		if (!browser || !origin || !destination) return;
+
+		// Пропускаем первый запрос если есть SSR данные
+		if (
+			isInitialRender &&
+			calendarPrices?.data &&
+			calendarPrices?.data?.length > 0 &&
+			!forceRefresh
+		) {
+			isInitialRender = false;
+			return;
+		}
+		isInitialRender = false;
 
 		loading = true;
 		error = null;
 		let apiResponse;
 		try {
-			apiResponse = await fetchCalendarPrices(
-				buildCalendarFetchParams({
-					origin,
-					destination,
-					currentDate,
-					filterType,
-					currency,
-					locale
-				})
-			);
+			apiResponse = await fetchCalendarPrices({
+				origin,
+				destination,
+				month: currentMonth,
+				filterType,
+				currency,
+				locale
+			});
 
 			console.debug('[LOAD NEXT MONTH] Results data:', apiResponse);
 		} catch (err) {
@@ -107,14 +128,18 @@
 
 	// Переход к следующему месяцу
 	async function onNextMonth() {
-		currentDate.setMonth(currentDate.getMonth() + 1, 1);
-		loadPrices = toCalendarPrices(await loadCalendarData());
+		const nextDate = new Date(currentDate);
+		nextDate.setMonth(nextDate.getMonth() + 1);
+		currentDate = nextDate;
+		loadPrices = await loadCalendarData(true);
 	}
 
 	// Переход к предыдущему месяцу
 	async function onPrevMonth() {
-		currentDate.setMonth(currentDate.getMonth() - 1, 1);
-		loadPrices = toCalendarPrices(await loadCalendarData());
+		const prevDate = new Date(currentDate);
+		prevDate.setMonth(prevDate.getMonth() - 1);
+		currentDate = prevDate;
+		loadPrices = await loadCalendarData(true);
 	}
 </script>
 

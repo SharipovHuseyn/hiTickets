@@ -125,7 +125,7 @@ function getFilterParams(filterType: FilterType): {
 		case 'direct-only':
 			return { direct: true };
 		case 'round-trip':
-			return { min_trip_duration: 1, max_trip_duration: 30 };
+			return { min_trip_duration: 1, max_trip_duration: 2 };
 		case 'one-way':
 		default:
 			return {};

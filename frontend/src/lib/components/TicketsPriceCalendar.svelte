@@ -25,15 +25,17 @@
 		/** Current filter selection */
 		filterType?: FilterType;
 		skeleton?: boolean;
+		onFilterTypeChange?: (filter: FilterType) => void;
 	}
 
 	let {
 		monthName = '',
 		flightsData = [],
+		onFilterTypeChange,
 		onNextMonth = () => {},
 		onPrevMonth = () => {},
 		filterType = $bindable<FilterType>('one-way'),
-		skeleton = false
+		skeleton = false,
 	}: Props = $props();
 
 	const ticketDate = $derived(
@@ -60,6 +62,13 @@
 		});
 		return map;
 	});
+
+	$effect(() => {
+		if (onFilterTypeChange) {
+			onFilterTypeChange(filterType);
+		}
+	});
+
 </script>
 
 <div class="grid-rows-auto grid gap-[9px] desktop:grid-cols-[241px_1fr] desktop:grid-rows-1">
