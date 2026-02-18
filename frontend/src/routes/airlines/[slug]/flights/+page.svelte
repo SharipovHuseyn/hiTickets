@@ -80,7 +80,6 @@
 			flightsData={data.flights}
 			filters={{ mode: selectedButtonState }}
 			userPrefs={data.userPrefs}
-			sectionId="flights-tickets"
 			filterButtons={[
 				{ label: 'Прямой рейс', value: 'direct' },
 				{ label: 'С пересадкой', value: 'transfer' }
