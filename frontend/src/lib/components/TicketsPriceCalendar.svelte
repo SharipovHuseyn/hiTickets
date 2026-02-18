@@ -229,25 +229,3 @@
 		</div>
 	</div>
 </div>
-
-<!-- 
-
-			{#each { length: 5 } as _, weekIndex}
-				<div class={cn('flex gap-[9px]', skeleton && '[&>div]:animate-pulse [&>div]:bg-white')}>
-					{#each { length: 7 } as _, dayIndex}
-						{@const cellIndex = weekIndex * 7 + dayIndex}
-						{@const dayData = calendarGrid()[cellIndex]}
-						{@const day = dayData ? new Date(dayData.date).getDate() : null}
-
-						<Calendar.DayCell
-							dayNumber={day!}
-							price={dayData?.price || 0}
-							ticketCategory={dayData}
-							ticketCategory={dayD}
-							{skeleton}
-						/>
-					{/each}
-				</div>
-			{/each}
-
--->
