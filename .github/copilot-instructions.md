@@ -140,6 +140,8 @@ cd cms && pnpm lint && pnpm test
   - Always use Runes: $state, $derived, $effect, $props
   - Use {#snippet} instead of slots
   - Keep logic in .svelte.ts modules when shared
+  - In $effect, avoid manual previous-value diffing for reactive props/state; prefer direct dependency tracking and idempotent sync. 
+  - Never create effect cycles by reading and writing the same state in one effect path.
 22. **Testing**: Write unit tests for util functions and integration tests for critical user flows
 23. **Security**: Use a Secret Manager for production secrets. Never log PII (Personal Identifiable Information)
 
