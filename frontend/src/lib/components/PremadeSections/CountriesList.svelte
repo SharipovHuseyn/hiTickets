@@ -2,7 +2,8 @@
 	import type { EnrichedEntity } from '$lib/api/flights';
 	import GhostButton from '$lib/components/GhostButton.svelte';
 	import * as Section from '$lib/components/Section';
-	import { cn } from '$lib/utils';
+	import { activeCurrency } from '$lib/share.svelte';
+	import { cn, currencyData } from '$lib/utils';
 
 	interface Props {
 		countries: EnrichedEntity[];
@@ -16,7 +17,9 @@
 	let visibleCount = $state<number>(15);
 </script>
 
-<Section.Root className="bg-section-bg rounded-default p-5 tablet:p-7.5 desktop:py-11.25 desktop:px-10.5 flex flex-col items-center">
+<Section.Root
+	className="bg-section-bg rounded-default p-5 tablet:p-7.5 desktop:py-11.25 desktop:px-10.5 flex flex-col items-center"
+>
 	<Section.TitleGroup {title} {subtitle} />
 	{#if !countries || countries.length === 0}
 		<p class="mb-3 text-center text-gray-500">Ничего не удалось найти.</p>
@@ -42,9 +45,10 @@
 							{route?.iataCode}
 						</p>
 					{:else}
-						<p class="text-lg text-accent-blue desktop:text-base">
-							от {route?.minPrice?.toLocaleString('ru-RU')} ₽
-						</p>
+						<span class="text-lg text-accent-blue desktop:text-base"
+							>от {route?.minPrice?.toLocaleString('ru-RU') || 0}
+							{currencyData.find((c) => c.code === activeCurrency.value?.code)?.symbol}</span
+						>
 					{/if}
 				</a>
 			{/each}
