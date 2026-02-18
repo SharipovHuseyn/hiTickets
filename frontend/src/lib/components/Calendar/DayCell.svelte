@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { cn } from '$lib/utils';
+	import { activeCurrency } from '$lib/share.svelte';
+	import { cn, currencyData } from '$lib/utils';
 
 	interface Props {
 		dayNumber: number;
@@ -26,7 +27,8 @@
 		</div>
 		{#if price}
 			<div class="mt-1.5 text-[15px] font-medium" id="day-price">
-				от {price.toLocaleString('ru-RU')} ₽
+				от {price.toLocaleString('ru-RU')}
+				{currencyData.find((c) => c.code === activeCurrency.value?.code)?.symbol}
 			</div>
 		{/if}
 	{/if}
