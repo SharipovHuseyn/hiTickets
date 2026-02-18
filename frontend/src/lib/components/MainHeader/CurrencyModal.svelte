@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { invalidateAll } from '$app/navigation';
 	import { activeCurrency, activeLocale, modalWindowsState } from '$lib/share.svelte';
 	import type { Currency, Locale } from '$lib/types';
 	import { languageData, localStorageKeys } from '$lib/utils';
@@ -9,7 +10,7 @@
 	import IconWIndowDragLine from '../icons/IconWIndowDragLine.svelte';
 
 	interface Props {
-		currencies: { name: string; code: string; Icon: Component }[];
+		currencies: (Currency & { Icon: Component })[];
 	}
 
 	let { currencies }: Props = $props();
@@ -21,19 +22,21 @@
 		document.cookie = `${name}=${encodeURIComponent(value)}; Path=/; Max-Age=31536000; SameSite=Lax${secure}`;
 	};
 
-	function handleSelectCurrency(currency: Currency) {
+	async function handleSelectCurrency(currency: Currency) {
 		if (!currency) return;
 		activeCurrency.value = currency;
 		modalWindowsState.currency.show = false;
 		localStorage.setItem(localStorageKeys.currency, activeCurrency.value.code);
 		setPrefCookie('currency', activeCurrency.value.code);
+		await invalidateAll();
 	}
 
-	function handleSelectLocale(locale: Locale) {
+	async function handleSelectLocale(locale: Locale) {
 		if (!locale) return;
 		activeLocale.value = locale;
 		localStorage.setItem(localStorageKeys.locale, activeLocale.value.code);
 		setPrefCookie('locale', activeLocale.value.code);
+		await invalidateAll();
 	}
 </script>
 
