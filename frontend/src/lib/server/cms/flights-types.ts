@@ -1,5 +1,5 @@
 // frontend/src/lib/server/cms/flights-types.ts
-import type { CmsLocale } from './locale-types';
+import type { CmsLocale, CmsLocaleOption } from './locale-types';
 
 /**
  * Типы бейджей (маркеров) билетов
@@ -239,7 +239,7 @@ export interface FlightNavigationData {
 export interface NavigationParams {
 	origin?: string;
 	currency?: string;
-	locale?: CmsLocale;
+	locale?: CmsLocaleOption;
 	limit?: number;
 }
 
