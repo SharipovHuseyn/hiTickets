@@ -55,7 +55,6 @@
 		);
 		heroSectionState.image.alt = data.pageData?.hero.backgroundImage?.alt || '';
 	});
-	$inspect(heroSectionState, 'heroSectionState');
 </script>
 
 <SeoHead

@@ -43,7 +43,6 @@
 	let loading = $state<boolean>(false);
 	let error = $state<string | null>(null);
 	let filterType = $state<FilterType>('one-way');
-	$inspect('filterType', filterType);
 	// Флаг для отслеживания первого рендера
 	let isInitialRender = $state(true);
 	let prevDestination = $state(destination);

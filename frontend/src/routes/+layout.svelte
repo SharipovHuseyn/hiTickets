@@ -15,7 +15,7 @@
 	import { searchFormState } from '$lib/states/search-form.svelte';
 
 	let { children, data }: { children: any; data: LayoutData } = $props();
-	$inspect(data, 'layoutData');
+	
 	// Organization Schema для footer
 	const organizationSchema = $derived(
 		buildOrganizationSchema(data.siteGlobals, data.userPrefs?.locale || 'ru')
