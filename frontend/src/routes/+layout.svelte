@@ -34,7 +34,6 @@
 		};
 
 		const lsActiveCurrencyCode = localStorage.getItem(localStorageKeys.currency);
-		console.log('lsActiveCurrencyCode', lsActiveCurrencyCode);
 		if (lsActiveCurrencyCode) {
 			activeCurrency.value = currencyData.find((i) => lsActiveCurrencyCode === i.code);
 		} else {
