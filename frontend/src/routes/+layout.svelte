@@ -5,14 +5,13 @@
 	import HeroSection from '$lib/components/HeroSection.svelte';
 	import { JsonLd } from '$lib/components/seo';
 	import { heroSectionState } from '$lib/states/hero-section.svelte';
+	import { searchFormState } from '$lib/states/search-form.svelte';
 	import { buildOrganizationSchema } from '$lib/utils/schema-builders';
 	import { ModeWatcher } from 'mode-watcher';
 	import { onMount } from 'svelte';
 	import '../app.css';
 	import type { LayoutData } from './$types';
 	import { initializeLayout } from './layout.svelte';
-	import SearchForm from '$lib/components/SearchForm/SearchForm.svelte';
-	import { searchFormState } from '$lib/states/search-form.svelte';
 
 	let { children, data }: { children: any; data: LayoutData } = $props();
 	
