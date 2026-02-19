@@ -120,7 +120,7 @@
 		</Section.Root>
 
 		<!-- Авиакомпании -->
-		<Section.Root aria-labelledby="title-airlines">
+		<Section.Root aria-labelledby="title-airlines" className="bg-white rounded-default p-5 tablet:p-7.5 desktop:py-11.25 desktop:px-10.5">
 			<Airlines
 				airlines={data.flightNavigation?.airlines}
 				onShowAll={() => {
