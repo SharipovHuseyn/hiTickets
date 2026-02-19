@@ -25,15 +25,11 @@ export const load: LayoutServerLoad = async ({ locals }) => {
 			});
 			if (navigationResponse.success && navigationResponse.data) {
 				flightNavigation = navigationResponse.data;
-				console.log('[+layout.server] Flight navigation data loaded:', {
-					countries: flightNavigation.countries.length,
-					cities: flightNavigation.cities.length,
-					airlines: flightNavigation.airlines.length,
-					airports: flightNavigation.airports.length,
-					routes: flightNavigation.routes.length
-				});
 			} else {
-				console.error('[+layout.server] Failed to load flight navigation:', navigationResponse.error);
+				console.error(
+					'[+layout.server] Failed to load flight navigation:',
+					navigationResponse.error
+				);
 			}
 		} catch (error) {
 			console.error('[+layout.server] Error loading flight navigation:', error);

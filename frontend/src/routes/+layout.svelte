@@ -4,59 +4,45 @@
 	import Header from '$lib/components/Header.svelte';
 	import HeroSection from '$lib/components/HeroSection.svelte';
 	import { JsonLd } from '$lib/components/seo';
+	import { heroSectionState } from '$lib/states/hero-section.svelte';
 	import { buildOrganizationSchema } from '$lib/utils/schema-builders';
-	import { activeCurrency, activeLocale } from '$lib/share.svelte';
-	import {
-		currencyData,
-		initialCurrency,
-		initialLocale,
-		languageData,
-		localStorageKeys
-	} from '$lib/utils';
 	import { ModeWatcher } from 'mode-watcher';
 	import { onMount } from 'svelte';
-	import type { LayoutData } from './$types';
 	import '../app.css';
+	import type { LayoutData } from './$types';
+	import { initializeLayout } from './layout.svelte';
+	import SearchForm from '$lib/components/SearchForm/SearchForm.svelte';
+	import { searchFormState } from '$lib/states/search-form.svelte';
 
 	let { children, data }: { children: any; data: LayoutData } = $props();
-
+	$inspect(data, 'layoutData');
 	// Organization Schema для footer
 	const organizationSchema = $derived(
 		buildOrganizationSchema(data.siteGlobals, data.userPrefs?.locale || 'ru')
 	);
 
-	// on first load check if there any local vars set up
-	// if now ls values set new ones
-	onMount(() => {
-		const setCookie = (name: string, value: string) => {
-			const secure = location.protocol === 'https:' ? '; Secure' : '';
-			document.cookie = `${name}=${encodeURIComponent(value)}; Path=/; Max-Age=31536000; SameSite=Lax${secure}`;
-		};
-
-		const lsActiveCurrencyCode = localStorage.getItem(localStorageKeys.currency);
-		if (lsActiveCurrencyCode) {
-			activeCurrency.value = currencyData.find((i) => lsActiveCurrencyCode === i.code);
-		} else {
-			activeCurrency.value = initialCurrency;
-			localStorage.setItem(localStorageKeys.currency, activeCurrency.value.code);
-		}
-
-		const lsActiveLocaleCode = localStorage.getItem(localStorageKeys.locale);
-		if (lsActiveLocaleCode) {
-			activeLocale.value = languageData.find((i) => i.code === lsActiveLocaleCode) || initialLocale;
-		} else {
-			activeLocale.value = initialLocale;
-			localStorage.setItem(localStorageKeys.locale, activeLocale.value.code);
-		}
-
-		setCookie('currency', activeCurrency.value?.code || initialCurrency.code);
-		setCookie('locale', activeLocale.value?.code || initialLocale.code);
-	});
+	onMount(() => initializeLayout(data));
+	if (data.flightNavigation?.routes) {
+		heroSectionState.popularRoutes = data.flightNavigation.routes;
+	} else {
+		console.error(
+			'[+layout] No flight navigation data available to set popular routes',
+			data.flightNavigation?.routes
+		);
+	}
+	if (data.siteGlobals?.searchSettings) {
+		searchFormState.checkOnAviasales =
+			data.siteGlobals.searchSettings.checkAviasalesAvailability ?? false;
+	} else {
+		console.error(
+			'No search settings data available to set hero section search settings',
+			data.siteGlobals?.searchSettings
+		);
+	}
 </script>
 
 <svelte:head>
 	<link rel="icon" href={favicon} />
-
 </svelte:head>
 
 <ModeWatcher />
@@ -67,8 +53,8 @@
 		<picture class="absolute inset-0 z-0 h-full w-full">
 			<img
 				srcset=""
-				src="header-placeholder.webp"
-				alt=""
+				src={heroSectionState.image.url}
+				alt={heroSectionState.image.alt}
 				aria-hidden="true"
 				fetchpriority="high"
 				decoding="async"
@@ -82,7 +68,8 @@
 	<!-- content -->
 	<div class="relative z-20">
 		<Header></Header>
-		<HeroSection></HeroSection>
+		<HeroSection title={heroSectionState.title} subtitle={heroSectionState.description}
+		></HeroSection>
 	</div>
 </div>
 {@render children?.()}

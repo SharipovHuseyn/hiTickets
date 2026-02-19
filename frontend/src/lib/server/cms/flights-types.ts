@@ -204,15 +204,18 @@ export interface PriceRangeParams {
 	limit?: number;
 }
 
+// export interface NavigationMenuItem {
+	// 	iataCode: string;
+	// 	name: string;
+	// 	minPrice?: number;
+	// 	currency?: string;
+	// }
+	
 /**
  * Элемент навигационного меню
  */
-export interface NavigationMenuItem {
-	iataCode: string;
-	name: string;
-	minPrice?: number;
-	currency?: string;
-}
+export type NavigationMenuItem = Partial<Pick<EnrichedEntity, 'iataCode' | 'name' | 'slug'>>
+export type RoutesNavigationItem = {destination: NavigationMenuItem; origin: NavigationMenuItem}
 
 /**
  * Популярный маршрут с destination и origin
@@ -222,6 +225,7 @@ export interface NavigationRoute {
 	origin: NavigationMenuItem;
 }
 
+
 /**
  * Данные для блока навигации FlightsNavigationBlock
  */
@@ -230,7 +234,7 @@ export interface FlightNavigationData {
 	cities: NavigationMenuItem[];
 	airlines: NavigationMenuItem[];
 	airports: NavigationMenuItem[];
-	routes: NavigationRoute[]; // Маршруты с destination и origin
+	routes: RoutesNavigationItem[]; // Маршруты с destination и origin
 }
 
 /**

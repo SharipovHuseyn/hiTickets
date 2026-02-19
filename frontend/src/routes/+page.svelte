@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { SearchForm } from '$lib';
 	import BoundaryError from '$lib/components/BoundaryError.svelte';
 </script>
 

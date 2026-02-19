@@ -1,27 +1,26 @@
 <script lang="ts">
-	import SearchInput from './SearchInput.svelte';
+	import { browser } from '$app/environment';
+	import type { AutocompleteResult } from '$lib/api/autocomplete-client';
+	import SwithCircleHorizontalArrows from '$lib/components/icons/SwithCircleHorizontalArrows.svelte';
+	import { searchFormState } from '$lib/states/search-form.svelte';
+	import { cn } from '$lib/utils';
+	import { createAutocomplete } from '$lib/utils/autocomplete.svelte';
+	import { clickOutside } from '$lib/utils/clickOutside';
+	import { formatDateDisplay } from '$lib/utils/dateFormat';
+	import { getLocalTimeZone, today } from '@internationalized/date';
+	import type { DateRange } from 'bits-ui';
+	import AutocompleteDropdown from './AutocompleteDropdown.svelte';
 	import DateInput from './DateInput.svelte';
+	import DateRangeCalendar from './DateRangeCalendar.svelte';
 	import PassengerSelector from './PassengerSelector.svelte';
 	import PassengerSelectorDropdown from './PassengerSelectorDropdown.svelte';
-	import AutocompleteDropdown from './AutocompleteDropdown.svelte';
-	import DateRangeCalendar from './DateRangeCalendar.svelte';
-	import SwithCircleHorizontalArrows from '$lib/components/icons/SwithCircleHorizontalArrows.svelte';
-	import IconToggle from '$lib/assets/figma/icons/IconToggle.svelte';
-	import { cn } from '$lib/utils';
-	import { clickOutside } from '$lib/utils/clickOutside';
-	import { createAutocomplete } from '$lib/utils/autocomplete.svelte';
-	import { formatDateDisplay } from '$lib/utils/dateFormat';
-	import { searchFormState } from '$lib/states/search-form.svelte';
-	import type { AutocompleteResult } from '$lib/api/autocomplete-client';
-	import type { DateRange } from 'bits-ui';
-	import { today, getLocalTimeZone } from '@internationalized/date';
-	import { browser } from '$app/environment';
+	import SearchInput from './SearchInput.svelte';
 
 	interface Props {
-		class?: string;
+		className?: string;
 	}
 
-	let { class: className = '' }: Props = $props();
+	let { className = '' }: Props = $props();
 	let showPassengerSelector = $state(false);
 
 	// Autocomplete instances
@@ -55,13 +54,6 @@
 				}
 			: undefined
 	);
-
-	// Популярные направления
-	const popularRoutes = [
-		{ label: 'Москва — Астана' },
-		{ label: 'Москва — Бангкок' },
-		{ label: 'Москва — Париж' }
-	];
 
 	// Автоматический пересчет passengers
 	$effect(() => {
@@ -99,10 +91,6 @@
 		});
 	}
 
-	function handlePopularRouteClick(route: string) {
-		console.log('Popular route clicked:', route);
-		// TODO: Implement route parsing and search
-	}
 
 	// Calendar handlers
 	function handleOpenCalendar(initiator: 'departure' | 'return') {
@@ -380,43 +368,6 @@
 					</button>
 				</div>
 			</div>
-		</div>
-	</div>
-
-	<div class="mt-5 flex w-full items-center justify-between">
-		<!-- Popular Routes -->
-		<div class="hidden items-center gap-[11px] tablet:flex">
-			<p class="text-base leading-[1.2] font-medium text-white">Часто ищут</p>
-			<div class="flex items-center gap-2">
-				{#each popularRoutes as route}
-					<button
-						type="button"
-						onclick={() => handlePopularRouteClick(route.label)}
-						class="rounded-full border border-white/20 px-2.5 py-1 text-sm leading-[22px] font-normal text-white transition-all hover:border-white/40 hover:bg-white/10"
-					>
-						{route.label}
-					</button>
-				{/each}
-			</div>
-		</div>
-
-		<!-- Aviasales Toggle -->
-		<div class="flex items-center gap-3">
-			<button
-				type="button"
-				id="aviasales-toggle"
-				onclick={() => (searchFormState.checkOnAviasales = !searchFormState.checkOnAviasales)}
-				class="flex items-center gap-3 transition-opacity hover:opacity-80"
-				aria-label="Проверить на Aviasales"
-			>
-				<IconToggle
-					className="h-[25px] w-12 tablet:h-[18px] tablet:w-[34px]"
-					active={searchFormState.checkOnAviasales}
-				/>
-			</button>
-			<label for="aviasales-toggle" class="text-sm text-white md:text-base"
-				>Проверить на Aviasales</label
-			>
 		</div>
 	</div>
 </div>

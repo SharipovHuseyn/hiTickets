@@ -29,6 +29,9 @@
 		seoDataFlights
 	} from '$lib/placeholder.data';
 	import type { PageData } from './$types';
+	import { onMount } from 'svelte';
+	import { heroSectionState } from '$lib/states/hero-section.svelte';
+	import { mediaUrlBuilder } from '$lib/utils';
 
 	const { data }: { data: PageData } = $props();
 
@@ -43,6 +46,16 @@
 			data.userPrefs?.locale || 'ru'
 		)
 	);
+	onMount(() => {
+		heroSectionState.title = data.pageData?.hero.title || 'Ошибка при загрузке данных';
+		heroSectionState.description = data.pageData?.hero.subtitle || 'Ошибка при загрузке данных';
+		heroSectionState.image.url = mediaUrlBuilder(
+			data.pageData?.hero.backgroundImage?.src?.prefix,
+			data.pageData?.hero.backgroundImage?.src?.filename
+		);
+		heroSectionState.image.alt = data.pageData?.hero.backgroundImage?.alt || '';
+	});
+	$inspect(heroSectionState, 'heroSectionState');
 </script>
 
 <SeoHead
@@ -120,7 +133,10 @@
 		</Section.Root>
 
 		<!-- Авиакомпании -->
-		<Section.Root aria-labelledby="title-airlines" className="bg-white rounded-default p-5 tablet:p-7.5 desktop:py-11.25 desktop:px-10.5">
+		<Section.Root
+			aria-labelledby="title-airlines"
+			className="bg-white rounded-default p-5 tablet:p-7.5 desktop:py-11.25 desktop:px-10.5"
+		>
 			<Airlines
 				airlines={data.flightNavigation?.airlines}
 				onShowAll={() => {
