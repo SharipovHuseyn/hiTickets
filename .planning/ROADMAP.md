@@ -28,7 +28,11 @@
   1. `EtgHttpClient` sends POST JSON with HTTP Basic Auth (KEY_ID:API_KEY) and a manual `curl`/test call against sandbox returns a non-auth-error response
   2. All four ETG env vars (`ETG_KEY_ID`, `ETG_API_KEY`, `ETG_BASE_URL`, `ETG_MARKER`) are read from environment and missing vars throw a clear startup error
   3. A developer can swap `ETG_BASE_URL` to the production URL without code changes
-**Plans**: TBD
+**Plans**: 2 plans
+
+Plans:
+- [ ] 01-01-PLAN.md — ETG config module (EtgConfig type, getEtgConfig(), etgConfig singleton, unit tests)
+- [ ] 01-02-PLAN.md — ETG HTTP client (EtgHttpClient class, test-connection.ts script, manual sandbox verification)
 
 ### Phase 2: ETG Provider + Transformers
 **Goal**: HotelProvider can fetch SERP and hotel page data from ETG, cached in Redis, returning typed results
@@ -132,7 +136,7 @@
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. ETG Core Setup | 0/? | Not started | - |
+| 1. ETG Core Setup | 0/2 | Not started | - |
 | 2. ETG Provider + Transformers | 0/? | Not started | - |
 | 3. Payload Collection Schema | 0/? | Not started | - |
 | 4. Region Mapping | 0/? | Not started | - |
