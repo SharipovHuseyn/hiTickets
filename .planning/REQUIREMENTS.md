@@ -86,38 +86,36 @@
 
 ## Traceability
 
-Populated during roadmap creation.
-
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| ETG-01 | TBD | Pending |
-| ETG-02 | TBD | Pending |
-| ETG-03 | TBD | Pending |
-| ETG-04 | TBD | Pending |
-| ETG-05 | TBD | Pending |
-| ETG-06 | TBD | Pending |
-| REGION-01 | TBD | Pending |
-| REGION-02 | TBD | Pending |
-| REGION-03 | TBD | Pending |
-| DATA-01 | TBD | Pending |
-| DATA-02 | TBD | Pending |
-| DATA-03 | TBD | Pending |
-| DATA-04 | TBD | Pending |
-| API-01 | TBD | Pending |
-| API-02 | TBD | Pending |
-| API-03 | TBD | Pending |
-| API-04 | TBD | Pending |
-| TEST-01 | TBD | Pending |
-| TEST-02 | TBD | Pending |
-| TEST-03 | TBD | Pending |
-| TEST-04 | TBD | Pending |
-| FRONT-01 | TBD | Pending |
-| FRONT-02 | TBD | Pending |
+| ETG-01 | Phase 1 | Pending |
+| ETG-02 | Phase 1 | Pending |
+| ETG-03 | Phase 2 | Pending |
+| ETG-04 | Phase 2 | Pending |
+| ETG-05 | Phase 2 | Pending |
+| ETG-06 | Phase 2 | Pending |
+| REGION-01 | Phase 3 | Pending |
+| REGION-02 | Phase 3 | Pending |
+| REGION-03 | Phase 4 | Pending |
+| DATA-01 | Phase 3 | Pending |
+| DATA-02 | Phase 5 | Pending |
+| DATA-03 | Phase 6 | Pending |
+| DATA-04 | Phase 6 | Pending |
+| API-01 | Phase 7 | Pending |
+| API-02 | Phase 8 | Pending |
+| API-03 | Phase 7 | Pending |
+| API-04 | Phase 8 | Pending |
+| TEST-01 | Phase 2 | Pending |
+| TEST-02 | Phase 2 | Pending |
+| TEST-03 | Phase 7 | Pending |
+| TEST-04 | Phase 8 | Pending |
+| FRONT-01 | Phase 9 | Pending |
+| FRONT-02 | Phase 10 | Pending |
 
 **Coverage:**
 - v1 requirements: 23 total
-- Mapped to phases: 0 (pending roadmap)
-- Unmapped: 23 ⚠️ (will be resolved by roadmapper)
+- Mapped to phases: 23 mapped ✓
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-03-08*
