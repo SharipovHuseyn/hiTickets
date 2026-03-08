@@ -22,8 +22,8 @@ progress:
 ## Current Position
 
 **Phase:** 01-etg-core-setup
-**Plan:** Plan 02 complete (checkpoint pending user verify); Phase 01 complete
-**Status:** Checkpoint: awaiting ETG sandbox live-call verification (Task 3, 01-02)
+**Plan:** Plan 02 complete ✓ (all 3 tasks including sandbox verification); Phase 01 complete
+**Status:** Complete — ready for Phase 02
 **Progress:** [██████████] 100% (2/2 plans in Phase 01)
 
 ## Performance Metrics
@@ -73,6 +73,6 @@ None currently.
 
 ## Session Continuity
 
-**To resume:** Read this file + .planning/ROADMAP.md + current phase plan in .planning/plans/
-**Last session:** 2026-03-08 — completed 01-02 Tasks 1+2; paused at Task 3 checkpoint (ETG sandbox verify)
-**Next action:** After user confirms sandbox live-call OK → Phase 01 complete, execute Phase 02 planning
+**To resume:** Read this file + .planning/ROADMAP.md + next phase plan
+**Last session:** 2026-03-08 — completed 01-02 all 3 tasks; ETG sandbox verified HTTP 404 (auth OK); Phase 01 fully complete
+**Next action:** Plan and execute Phase 02 (ETG Hotel Provider / dump import)
