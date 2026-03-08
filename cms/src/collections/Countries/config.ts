@@ -201,5 +201,25 @@ export const Countries: CollectionConfig = {
       },
       hasMany: true,
     },
+
+    // ETG integration metadata
+    {
+      type: 'collapsible',
+      label: 'ETG',
+      admin: {
+        initCollapsed: true,
+      },
+      fields: [
+        {
+          name: 'etgRegionId',
+          type: 'number',
+          label: 'ETG Region ID',
+          index: true,
+          admin: {
+            description: 'Идентификатор региона в ETG/Ostrovok. Заполняется скриптом сопоставления регионов (Phase 4).',
+          },
+        },
+      ],
+    },
   ],
 }
