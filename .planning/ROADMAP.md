@@ -43,7 +43,12 @@ Plans:
   2. Calling `HotelProvider.getHotelPage()` with a valid hid returns a `HotelPageResult` object with normalized rate options
   3. A second identical SERP call within 15 minutes hits Redis cache (no ETG request made); HP cache expires at 10 minutes
   4. Unit tests pass: SERP transformer handles `hotels_not_found` → empty array; HP transformer handles `sold_out` and non-included taxes
-**Plans**: TBD
+**Plans**: 3 plans
+
+Plans:
+- [ ] 02-01-PLAN.md — Wave 0: failing test stubs (transformers.spec.ts, provider.spec.ts) + types.ts
+- [ ] 02-02-PLAN.md — Wave 1: implement transformers.ts (ETG-05, ETG-06, TEST-01, TEST-02)
+- [ ] 02-03-PLAN.md — Wave 1: implement HotelProvider + update etg/index.ts barrel (ETG-03, ETG-04)
 
 ### Phase 3: Payload Collection Schema
 **Goal**: Payload CMS has the correct schema for hotel data — etgRegionId on Cities/Countries and the Hotels collection — before any data is loaded
