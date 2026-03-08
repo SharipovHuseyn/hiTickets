@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: planning
-last_updated: "2026-03-08T13:17:13.088Z"
+last_updated: "2026-03-08T13:21:04.982Z"
 progress:
   total_phases: 10
-  completed_phases: 2
+  completed_phases: 3
   total_plans: 8
-  completed_plans: 6
-  percent: 75
+  completed_plans: 8
+  percent: 100
 ---
 
 # Project State
@@ -24,7 +24,7 @@ progress:
 **Phase:** 03-payload-collection-schema
 **Plan:** Context gathered ✓ — ready to plan
 **Status:** Ready to plan
-**Progress:** [████████░░] 75%
+**Progress:** [██████████] 100%
 
 ## Performance Metrics
 
@@ -40,6 +40,8 @@ progress:
 | 02-etg-provider-transformers | 02 | 1 min | 1 | 1 |
 | 02-etg-provider-transformers | 03 | 2 min | 2 | 3 |
 | Phase 03-payload-collection-schema P01 | 1 min | 1 tasks | 3 files |
+| Phase 03-payload-collection-schema P02 | 1 min | 2 tasks | 3 files |
+| Phase 03-payload-collection-schema P03 | 1 min | 2 tasks | 2 files |
 
 ## Accumulated Context
 
@@ -77,6 +79,8 @@ progress:
 - [02-03] EtgHttpClient JSON parsing: text() + JSON.parse() fallback — ETG API is JSON-only, content-type sniffing was incorrect
 - [02-03] hotelProvider singleton exported from etg/index.ts barrel — Phases 7/8 consume via @/integrations/etg
 
+- [03-02] ETG metadata uses collapsible (not group) — stored at document root, query: WHERE etgRegionId = N (not etg.etgRegionId = N)
+
 ### Open Todos
 - [ ] Obtain ETG affiliate marker ID (partner_slug) from ETG ЛК key 16463 (needed for Phase 8 / API-04 affiliate link generation)
 - [x] Confirm Ostrovok deep-link URL format with ETG account manager — DONE (see .planning/etg-affiliate-spec.md)
@@ -89,5 +93,5 @@ None currently.
 ## Session Continuity
 
 **To resume:** Read this file + .planning/ROADMAP.md + next phase plan
-**Last session:** 2026-03-08T13:17:13.087Z
+**Last session:** 2026-03-08T13:20:38.232Z
 **Next action:** Plan Phase 3 (`/gsd-plan-phase 3`)
