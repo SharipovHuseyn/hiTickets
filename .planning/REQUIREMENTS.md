@@ -18,7 +18,7 @@
 
 - [x] **REGION-01**: `etgRegionId` field (number, indexed) added to `Cities` Payload collection via migration
 - [x] **REGION-02**: `etgRegionId` field (number, indexed) added to `Countries` Payload collection via migration
-- [ ] **REGION-03**: Region dump script downloads ETG regions dump (Zstd → NDJSON), matches ETG regions to existing `Cities` and `Countries` by name + coordinate proximity (haversine < 15km), and populates `etgRegionId` on matched records; unmatched are logged for manual curation
+- [x] **REGION-03**: Region dump script downloads ETG regions dump (Zstd → NDJSON), matches ETG regions to existing `Cities` and `Countries` by name + coordinate proximity (haversine < 15km), and populates `etgRegionId` on matched records; unmatched are logged for manual curation
 
 ### Hotel Data (Static)
 
@@ -96,7 +96,7 @@
 | ETG-06 | Phase 2 | Complete |
 | REGION-01 | Phase 3 | Complete |
 | REGION-02 | Phase 3 | Complete |
-| REGION-03 | Phase 4 | Pending |
+| REGION-03 | Phase 4 | Complete |
 | DATA-01 | Phase 3 | Complete |
 | DATA-02 | Phase 5 | Pending |
 | DATA-03 | Phase 6 | Pending |

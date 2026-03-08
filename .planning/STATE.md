@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: planning
-last_updated: "2026-03-08T18:10:05.209Z"
+last_updated: "2026-03-08T18:43:52.427Z"
 progress:
   total_phases: 10
   completed_phases: 3
-  total_plans: 8
-  completed_plans: 8
-  percent: 100
+  total_plans: 10
+  completed_plans: 9
+  percent: 90
 ---
 
 # Project State
@@ -21,10 +21,10 @@ progress:
 
 ## Current Position
 
-**Phase:** 03-payload-collection-schema
-**Plan:** Context gathered ✓ — ready to plan
-**Status:** Ready to plan
-**Progress:** [██████████] 100%
+**Phase:** 04-region-mapping
+**Plan:** 01 complete — ready for Plan 02 (Wave 1: implement map-regions.ts)
+**Status:** In Progress
+**Progress:** [█████████░] 90%
 
 ## Performance Metrics
 
@@ -42,6 +42,7 @@ progress:
 | Phase 03-payload-collection-schema P01 | 1 min | 1 tasks | 3 files |
 | Phase 03-payload-collection-schema P02 | 1 min | 2 tasks | 3 files |
 | Phase 03-payload-collection-schema P03 | 1 min | 2 tasks | 2 files |
+| Phase 04-region-mapping P01 | 3 min | 2 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -81,6 +82,9 @@ progress:
 
 - [03-02] ETG metadata uses collapsible (not group) — stored at document root, query: WHERE etgRegionId = N (not etg.etgRegionId = N)
 
+- [04-01] fzstd@0.1.1 confirmed as Zstd library (pure JS, no native build) — installed in cms workspace
+- [04-01] TDD RED stubs pin haversineKm/matchByName/applyOverrides signatures; cities-first precedence for applyOverrides
+
 ### Open Todos
 - [ ] Obtain ETG affiliate marker ID (partner_slug) from ETG ЛК key 16463 (needed for Phase 8 / API-04 affiliate link generation)
 - [x] Confirm Ostrovok deep-link URL format with ETG account manager — DONE (see .planning/etg-affiliate-spec.md)
@@ -93,5 +97,5 @@ None currently.
 ## Session Continuity
 
 **To resume:** Read this file + .planning/ROADMAP.md + next phase plan
-**Last session:** 2026-03-08T18:10:05.197Z
-**Next action:** Plan Phase 3 (`/gsd-plan-phase 3`)
+**Last session:** 2026-03-08T18:43:52.426Z
+**Next action:** Execute Phase 4 Plan 02 (`/gsd-execute-phase 04`)
