@@ -78,7 +78,7 @@ Plans:
 
 Plans:
 - [ ] 04-01-PLAN.md — Wave 0: install fzstd + failing unit test stubs (haversineKm, matchByName, applyOverrides)
-- [ ] 04-02-PLAN.md — Wave 1: implement map-regions.ts script + make tests GREEN + region-overrides.json template
+- [ ] 04-02-PLAN.md — Wave 1: implement map-regions.ts script + make unit tests GREEN + region-overrides.json template
 
 ### Phase 5: Full Hotel Dump Import
 **Goal**: The Hotels collection in MongoDB is fully populated from the ETG full hotel dump
@@ -153,7 +153,7 @@ Plans:
 | 1. ETG Core Setup | 2/2 | ✅ Complete | 2026-03-08 |
 | 2. ETG Provider + Transformers | 3/3 | ✅ Complete | 2026-03-08 |
 | 3. Payload Collection Schema | 0/? | Not started | - |
-| 4. Region Mapping | 0/? | Not started | - |
+| 4. Region Mapping | 0/2 | Planned | - |
 | 5. Full Hotel Dump Import | 0/? | Not started | - |
 | 6. Incremental Dump + Scheduling | 0/? | Not started | - |
 | 7. Hotel Search API Route | 0/? | Not started | - |
