@@ -1,3 +1,17 @@
+---
+gsd_state_version: 1.0
+milestone: v1.0
+milestone_name: milestone
+status: planning
+last_updated: "2026-03-08T09:15:13.897Z"
+progress:
+  total_phases: 10
+  completed_phases: 0
+  total_plans: 2
+  completed_plans: 1
+  percent: 50
+---
+
 # Project State
 
 **Project:** RAMIS — Hotel Integration (ETG Affiliate API)
@@ -7,16 +21,20 @@
 
 ## Current Position
 
-**Phase:** Not started
-**Plan:** -
-**Status:** Planning complete, ready to execute
-**Progress:** ░░░░░░░░░░ 0%
+**Phase:** 01-etg-core-setup
+**Plan:** Plan 01 complete, Plan 02 next
+**Status:** Executing
+**Progress:** [█████░░░░░] 50% (1/2 plans in Phase 01)
 
 ## Performance Metrics
 
 **Phases complete:** 0 / 10
-**Plans complete:** 0 / ?
-**Requirements done:** 0 / 23
+**Plans complete:** 1 / ?
+**Requirements done:** 1 / 23
+
+| Phase | Plan | Duration | Tasks | Files |
+|-------|------|----------|-------|-------|
+| 01-etg-core-setup | 01 | 5 min | 2 | 4 |
 
 ## Accumulated Context
 
@@ -30,6 +48,8 @@
 - Region matching: exact name → coordinate proximity (haversine < 15km) → manual JSON override
 - IP whitelist required for ETG production API — develop with sandbox until whitelist confirmed
 - EtgHttpClient is standalone (not subclass of existing HttpClient) — different auth + POST-only
+- [01-01] etgConfig singleton throws at module load time — tests use rejects.toThrow() not expect(() => fn()).toThrow()
+- [01-01] Error message format: 'Missing required env: {VAR_NAME}' — tests assert on var name substring
 
 ### Open Todos
 - [ ] Obtain ETG affiliate marker ID from account manager (needed for Phase 10 / FRONT-02)
@@ -43,4 +63,5 @@ None currently.
 ## Session Continuity
 
 **To resume:** Read this file + .planning/ROADMAP.md + current phase plan in .planning/plans/
-**Next action:** Run /gsd-plan-phase 1 to create Phase 1 execution plan
+**Last session:** Completed 01-01-PLAN.md (ETG config module, TDD)
+**Next action:** Execute Plan 02 (01-02-PLAN.md) — ETG HTTP client
