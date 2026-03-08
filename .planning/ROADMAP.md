@@ -9,9 +9,9 @@
 
 - [x] **Phase 1: ETG Core Setup** - HTTP client + config wired and verifiable against sandbox
 - [x] **Phase 2: ETG Provider + Transformers** - HotelProvider with SERP/HP endpoints, transformers, unit tests
-- [ ] **Phase 3: Payload Collection Schema** - etgRegionId fields on Cities/Countries + Hotels collection schema
-- [ ] **Phase 4: Region Mapping** - ETG region dump script populates etgRegionId on Cities/Countries
-- [ ] **Phase 5: Full Hotel Dump Import** - Full hotel dump streaming import populates Hotels collection
+- [x] **Phase 3: Payload Collection Schema** - etgRegionId fields on Cities/Countries + Hotels collection schema
+- [x] **Phase 4: Region Mapping** - ETG region dump script populates etgRegionId on Cities/Countries
+- [x] **Phase 5: Full Hotel Dump Import** - Full hotel dump streaming import populates Hotels collection
 - [ ] **Phase 6: Incremental Dump + Scheduling** - Daily incremental script, cron-schedulable, missed-run recovery
 - [ ] **Phase 7: Hotel Search API Route** - /api/v1/hotels/search with enrichment + integration tests
 - [ ] **Phase 8: Hotel Page API Route** - /api/v1/hotels/[hid]/page with affiliate links + integration tests
@@ -156,9 +156,9 @@ Plans:
 |-------|----------------|--------|-----------|
 | 1. ETG Core Setup | 2/2 | ✅ Complete | 2026-03-08 |
 | 2. ETG Provider + Transformers | 3/3 | ✅ Complete | 2026-03-08 |
-| 3. Payload Collection Schema | 0/? | Not started | - |
-| 4. Region Mapping | 0/2 | Planned | - |
-| 5. Full Hotel Dump Import | 0/2 | Planned | - |
+| 3. Payload Collection Schema | 3/3 | ✅ Complete | 2026-03-08 |
+| 4. Region Mapping | 2/2 | ✅ Complete | 2026-03-08 |
+| 5. Full Hotel Dump Import | 2/2 | ✅ Complete | 2026-03-08 |
 | 6. Incremental Dump + Scheduling | 0/? | Not started | - |
 | 7. Hotel Search API Route | 0/? | Not started | - |
 | 8. Hotel Page API Route | 0/? | Not started | - |

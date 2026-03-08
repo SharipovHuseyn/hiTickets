@@ -2,15 +2,15 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: executing
-stopped_at: Completed 05-02-PLAN.md
-last_updated: "2026-03-08T19:31:59.786Z"
+status: planning
+stopped_at: Phase 05 verified, planning Phase 06
+last_updated: "2026-03-08T23:36:00.000Z"
 progress:
   total_phases: 10
   completed_phases: 5
   total_plans: 12
   completed_plans: 12
-  percent: 100
+  percent: 50
 ---
 
 # Project State
@@ -22,16 +22,16 @@ progress:
 
 ## Current Position
 
-**Phase:** 05-full-hotel-dump-import
-**Plan:** 02 complete (Wave 1 GREEN — all 28 tests pass, importHotels() implemented)
-**Status:** Phase 05 complete — ready for Phase 06
-**Progress:** [██████████] 100%
+**Phase:** 06-incremental-dump-scheduling (planning)
+**Plan:** Not yet created
+**Status:** Phase 05 verified ✅ — planning Phase 06
+**Progress:** [█████░░░░░] 50% (5/10 phases complete)
 
 ## Performance Metrics
 
 **Phases complete:** 5 / 10
-**Plans complete:** 12 / 12
-**Requirements done:** 7 / 23
+**Plans complete:** 12 / 12 (phases 1-5)
+**Requirements done:** 9 / 23
 
 | Phase | Plan | Duration | Tasks | Files |
 |-------|------|----------|-------|-------|
@@ -98,6 +98,7 @@ progress:
 - [05-02] fzstd.Decompress callback fires synchronously inside .push() — collect flushPromises[] inside callback, await Promise.all(flushPromises) after reader loop completes
 - [05-02] importHotels() validates --language flag before getPayload() call — avoids unnecessary DB connection on bad args
 - [05-02] BATCH_SIZE=500 for bulkWrite batches; ordered:false on every batch for partial-failure resilience
+- [05-fix] import-hotels.ts top-level invocation must be guarded by ESM isMain check — prevents process.exit during vitest import
 
 ### Open Todos
 - [ ] Obtain ETG affiliate marker ID (partner_slug) from ETG ЛК key 16463 (needed for Phase 8 / API-04 affiliate link generation)
@@ -111,6 +112,6 @@ None currently.
 ## Session Continuity
 
 **To resume:** Read this file + .planning/ROADMAP.md + next phase plan
-**Last session:** 2026-03-08T19:31:59.784Z
-**Stopped at:** Completed 05-02-PLAN.md
-**Next action:** Execute Phase 05 (`/gsd-execute-phase 05`)
+**Last session:** 2026-03-08T23:36:00.000Z
+**Stopped at:** Phase 05 verified, ROADMAP updated
+**Next action:** Plan Phase 06 (`/gsd-plan-phase 06`)
