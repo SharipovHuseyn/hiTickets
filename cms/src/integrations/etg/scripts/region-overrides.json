@@ -1,0 +1,5 @@
+{
+  "_comment": "Manual ETG region ID → Payload document ID mappings. Keys are ETG region IDs (strings). Run map-regions.ts to get unmatched region JSONL, then add overrides here.",
+  "cities": {},
+  "countries": {}
+}

@@ -111,26 +111,32 @@ async function mapRegions(): Promise<void> {
     collection: 'cities',
     limit: 50_000,
     locale: 'en',
-    select: { id: true, name: true, 'coordinates.lat': true, 'coordinates.lon': true } as never,
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    select: { id: true, name: true, 'coordinates.lat': true, 'coordinates.lon': true } as any,
   })
-  const cityNameIndex = new Map<string, (typeof citiesResult.docs)[0]>()
-  for (const city of citiesResult.docs) {
+  // Cast docs to a known shape — Payload's select narrows TS type to never when using dot-notation keys
+  const citiesResult2 = citiesResult as unknown as { docs: Array<{ id: string; name?: string | null; coordinates?: { lat?: number; lon?: number } }> }
+  const cityNameIndex = new Map<string, (typeof citiesResult2.docs)[0]>()
+  for (const city of citiesResult2.docs) {
     if (city.name) cityNameIndex.set(String(city.name).toLowerCase().trim(), city)
   }
-  console.log(`[map-regions] Loaded ${citiesResult.docs.length} cities`)
+  console.log(`[map-regions] Loaded ${citiesResult2.docs.length} cities`)
 
   // 3. Load all CMS Countries (locale: 'en', no coordinates)
   const countriesResult = await payload.find({
     collection: 'countries',
     limit: 1_000,
     locale: 'en',
-    select: { id: true, name: true } as never,
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    select: { id: true, name: true } as any,
   })
-  const countryNameIndex = new Map<string, (typeof countriesResult.docs)[0]>()
-  for (const country of countriesResult.docs) {
+  // Cast docs to a known shape — same Payload select TS narrowing issue
+  const countriesResult2 = countriesResult as unknown as { docs: Array<{ id: string; name?: string | null }> }
+  const countryNameIndex = new Map<string, (typeof countriesResult2.docs)[0]>()
+  for (const country of countriesResult2.docs) {
     if (country.name) countryNameIndex.set(String(country.name).toLowerCase().trim(), country)
   }
-  console.log(`[map-regions] Loaded ${countriesResult.docs.length} countries`)
+  console.log(`[map-regions] Loaded ${countriesResult2.docs.length} countries`)
 
   // 4. Load region-overrides.json (co-located with script) — optional
   let overrides: Overrides = { cities: {}, countries: {} }
@@ -182,9 +188,9 @@ async function mapRegions(): Promise<void> {
 
     // Step 2: Haversine proximity (Cities only — countries have no coordinates)
     if (region.latitude != null && region.longitude != null) {
-      let closestCity: (typeof citiesResult.docs)[0] | undefined
+      let closestCity: (typeof citiesResult2.docs)[0] | undefined
       let closestDist = Infinity
-      for (const city of citiesResult.docs) {
+      for (const city of citiesResult2.docs) {
         const coords = city.coordinates as { lat?: number; lon?: number } | undefined
         if (!coords?.lat || !coords?.lon) continue
         const dist = haversineKm(region.latitude, region.longitude, coords.lat, coords.lon)
