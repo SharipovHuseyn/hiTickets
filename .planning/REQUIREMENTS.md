@@ -7,7 +7,7 @@
 
 ### ETG Integration Layer
 
-- [ ] **ETG-01**: `EtgHttpClient` exists — sends POST JSON requests with HTTP Basic Auth (`KEY_ID:API_KEY`), configurable timeout (default 120s for SERP), retries disabled for SERP endpoint
+- [x] **ETG-01**: `EtgHttpClient` exists — sends POST JSON requests with HTTP Basic Auth (`KEY_ID:API_KEY`), configurable timeout (default 120s for SERP), retries disabled for SERP endpoint
 - [x] **ETG-02**: ETG config module reads `ETG_KEY_ID`, `ETG_API_KEY`, `ETG_BASE_URL` (default: `https://api-sandbox.worldota.net`), and `ETG_MARKER` from env vars
 - [ ] **ETG-03**: `HotelProvider` implements hotel SERP search (`POST /api/b2b/v3/search/serp/region/`) with Redis L1 cache (TTL: 15 min, no MongoDB L2)
 - [ ] **ETG-04**: `HotelProvider` implements hotel page fetch (`POST /api/b2b/v3/hotel/page/`) with Redis L1 cache (TTL: 10 min, no MongoDB L2)
@@ -88,7 +88,7 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| ETG-01 | Phase 1 | Pending |
+| ETG-01 | Phase 1 | Complete |
 | ETG-02 | Phase 1 | Complete |
 | ETG-03 | Phase 2 | Pending |
 | ETG-04 | Phase 2 | Pending |
