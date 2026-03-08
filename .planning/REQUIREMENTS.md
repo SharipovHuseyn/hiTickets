@@ -16,13 +16,13 @@
 
 ### Region Mapping
 
-- [ ] **REGION-01**: `etgRegionId` field (number, indexed) added to `Cities` Payload collection via migration
-- [ ] **REGION-02**: `etgRegionId` field (number, indexed) added to `Countries` Payload collection via migration
+- [x] **REGION-01**: `etgRegionId` field (number, indexed) added to `Cities` Payload collection via migration
+- [x] **REGION-02**: `etgRegionId` field (number, indexed) added to `Countries` Payload collection via migration
 - [ ] **REGION-03**: Region dump script downloads ETG regions dump (Zstd → NDJSON), matches ETG regions to existing `Cities` and `Countries` by name + coordinate proximity (haversine < 15km), and populates `etgRegionId` on matched records; unmatched are logged for manual curation
 
 ### Hotel Data (Static)
 
-- [ ] **DATA-01**: `Hotels` Payload collection exists with fields: `etgHotelId` (string, unique index), `name` (localized ru/en), `starRating` (number), `regionId` (number, indexed), `countryCode` (string, indexed), `coordinates` (lat/lng), `photos` (array of URLs), `amenities` (array of strings), `isClosed` (boolean, indexed)
+- [x] **DATA-01**: `Hotels` Payload collection exists with fields: `etgHotelId` (string, unique index), `name` (localized ru/en), `starRating` (number), `regionId` (number, indexed), `countryCode` (string, indexed), `coordinates` (lat/lng), `photos` (array of URLs), `amenities` (array of strings), `isClosed` (boolean, indexed)
 - [ ] **DATA-02**: Full hotel dump import script streams ETG hotel dump (Zstd-compressed NDJSON via `fzstd`) and bulk-upserts records into MongoDB via `bulkWrite` (not Payload ORM) in batches of 500; reports progress and handles partial failures
 - [ ] **DATA-03**: Daily incremental dump update script applies ETG incremental dump (same streaming approach), upserts changed hotels, sets `isClosed: true` on hotels marked as deleted
 - [ ] **DATA-04**: Incremental dump script is schedulable via cron (accepts date argument for missed-run recovery) and logs completion with counts (added, updated, closed)
@@ -94,10 +94,10 @@
 | ETG-04 | Phase 2 | Complete |
 | ETG-05 | Phase 2 | Complete |
 | ETG-06 | Phase 2 | Complete |
-| REGION-01 | Phase 3 | Pending |
-| REGION-02 | Phase 3 | Pending |
+| REGION-01 | Phase 3 | Complete |
+| REGION-02 | Phase 3 | Complete |
 | REGION-03 | Phase 4 | Pending |
-| DATA-01 | Phase 3 | Pending |
+| DATA-01 | Phase 3 | Complete |
 | DATA-02 | Phase 5 | Pending |
 | DATA-03 | Phase 6 | Pending |
 | DATA-04 | Phase 6 | Pending |
