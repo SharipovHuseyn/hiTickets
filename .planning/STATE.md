@@ -2,14 +2,14 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: planning
-last_updated: "2026-03-08T18:43:52.427Z"
+status: executing
+last_updated: "2026-03-08T18:50:19.360Z"
 progress:
   total_phases: 10
-  completed_phases: 3
+  completed_phases: 4
   total_plans: 10
-  completed_plans: 9
-  percent: 90
+  completed_plans: 10
+  percent: 100
 ---
 
 # Project State
@@ -22,9 +22,9 @@ progress:
 ## Current Position
 
 **Phase:** 04-region-mapping
-**Plan:** 01 complete — ready for Plan 02 (Wave 1: implement map-regions.ts)
-**Status:** In Progress
-**Progress:** [█████████░] 90%
+**Plan:** 02 complete — Phase 04 done; ready for Phase 05
+**Status:** Complete
+**Progress:** [██████████] 100%
 
 ## Performance Metrics
 
@@ -43,6 +43,7 @@ progress:
 | Phase 03-payload-collection-schema P02 | 1 min | 2 tasks | 3 files |
 | Phase 03-payload-collection-schema P03 | 1 min | 2 tasks | 2 files |
 | Phase 04-region-mapping P01 | 3 min | 2 tasks | 3 files |
+| Phase 04-region-mapping P02 | 3min | 2 tasks | 2 files |
 
 ## Accumulated Context
 
@@ -85,6 +86,9 @@ progress:
 - [04-01] fzstd@0.1.1 confirmed as Zstd library (pure JS, no native build) — installed in cms workspace
 - [04-01] TDD RED stubs pin haversineKm/matchByName/applyOverrides signatures; cities-first precedence for applyOverrides
 
+- [04-02] Payload select TS narrowing: 'as never' on select input collapses docs array to never[] — use 'as unknown as { docs: Array<...> }' shaped assertion on the result instead
+- [04-02] map-regions.ts: native fetch() required for binary dump (NOT EtgHttpClient.request() which calls .text()+JSON.parse()); unmatched regions printed to stdout JSONL for curation
+
 ### Open Todos
 - [ ] Obtain ETG affiliate marker ID (partner_slug) from ETG ЛК key 16463 (needed for Phase 8 / API-04 affiliate link generation)
 - [x] Confirm Ostrovok deep-link URL format with ETG account manager — DONE (see .planning/etg-affiliate-spec.md)
@@ -97,5 +101,6 @@ None currently.
 ## Session Continuity
 
 **To resume:** Read this file + .planning/ROADMAP.md + next phase plan
-**Last session:** 2026-03-08T18:43:52.426Z
-**Next action:** Execute Phase 4 Plan 02 (`/gsd-execute-phase 04`)
+**Last session:** 2026-03-08T18:49:03Z
+**Stopped at:** Completed 04-02-PLAN.md
+**Next action:** Execute Phase 05 (`/gsd-execute-phase 05`)
