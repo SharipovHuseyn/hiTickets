@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 05-01-PLAN.md
-last_updated: "2026-03-08T19:27:28.910Z"
+stopped_at: Completed 05-02-PLAN.md
+last_updated: "2026-03-08T19:31:59.786Z"
 progress:
   total_phases: 10
-  completed_phases: 4
+  completed_phases: 5
   total_plans: 12
-  completed_plans: 11
-  percent: 92
+  completed_plans: 12
+  percent: 100
 ---
 
 # Project State
@@ -23,14 +23,14 @@ progress:
 ## Current Position
 
 **Phase:** 05-full-hotel-dump-import
-**Plan:** 01 complete (Wave 0 RED), 02 next (Wave 1 GREEN implementation)
-**Status:** In progress — 05-01 done, 05-02 ready to execute
-**Progress:** [█████████░] 92%
+**Plan:** 02 complete (Wave 1 GREEN — all 28 tests pass, importHotels() implemented)
+**Status:** Phase 05 complete — ready for Phase 06
+**Progress:** [██████████] 100%
 
 ## Performance Metrics
 
-**Phases complete:** 4 / 10
-**Plans complete:** 10 / 12
+**Phases complete:** 5 / 10
+**Plans complete:** 12 / 12
 **Requirements done:** 7 / 23
 
 | Phase | Plan | Duration | Tasks | Files |
@@ -46,6 +46,7 @@ progress:
 | Phase 04-region-mapping P01 | 3 min | 2 tasks | 3 files |
 | Phase 04-region-mapping P02 | 3min | 2 tasks | 2 files |
 | Phase 05-full-hotel-dump-import P01 | 5min | 3 tasks | 3 files |
+| Phase 05-full-hotel-dump-import P02 | 1min | 2 tasks | 1 files |
 
 ## Accumulated Context
 
@@ -94,6 +95,10 @@ progress:
 - [05-01] import type { AnyBulkWriteOperation } from 'mongodb' — type-only import, vite strips at bundle time, no direct mongodb dep needed in cms package.json
 - [05-01] buildHotelDocument $set keys: locale fields use dot-notation suffix (name.en, amenities.ru), photos is NOT locale-suffixed, coordinates use coordinates.lat/coordinates.lng (Payload group notation)
 
+- [05-02] fzstd.Decompress callback fires synchronously inside .push() — collect flushPromises[] inside callback, await Promise.all(flushPromises) after reader loop completes
+- [05-02] importHotels() validates --language flag before getPayload() call — avoids unnecessary DB connection on bad args
+- [05-02] BATCH_SIZE=500 for bulkWrite batches; ordered:false on every batch for partial-failure resilience
+
 ### Open Todos
 - [ ] Obtain ETG affiliate marker ID (partner_slug) from ETG ЛК key 16463 (needed for Phase 8 / API-04 affiliate link generation)
 - [x] Confirm Ostrovok deep-link URL format with ETG account manager — DONE (see .planning/etg-affiliate-spec.md)
@@ -106,6 +111,6 @@ None currently.
 ## Session Continuity
 
 **To resume:** Read this file + .planning/ROADMAP.md + next phase plan
-**Last session:** 2026-03-08T19:27:28.908Z
-**Stopped at:** Completed 05-01-PLAN.md
+**Last session:** 2026-03-08T19:31:59.784Z
+**Stopped at:** Completed 05-02-PLAN.md
 **Next action:** Execute Phase 05 (`/gsd-execute-phase 05`)
