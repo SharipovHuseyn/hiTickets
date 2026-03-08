@@ -2,15 +2,15 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: planning
-stopped_at: Created 05-01-PLAN.md and 05-02-PLAN.md
-last_updated: "2026-03-08T19:15:00.000Z"
+status: executing
+stopped_at: Completed 05-01-PLAN.md
+last_updated: "2026-03-08T19:27:28.910Z"
 progress:
   total_phases: 10
   completed_phases: 4
   total_plans: 12
-  completed_plans: 10
-  percent: 83
+  completed_plans: 11
+  percent: 92
 ---
 
 # Project State
@@ -23,15 +23,15 @@ progress:
 ## Current Position
 
 **Phase:** 05-full-hotel-dump-import
-**Plan:** Plans created; ready to execute
-**Status:** Ready to execute
-**Progress:** [████████░░] 83%
+**Plan:** 01 complete (Wave 0 RED), 02 next (Wave 1 GREEN implementation)
+**Status:** In progress — 05-01 done, 05-02 ready to execute
+**Progress:** [█████████░] 92%
 
 ## Performance Metrics
 
 **Phases complete:** 4 / 10
 **Plans complete:** 10 / 12
-**Requirements done:** 6 / 23
+**Requirements done:** 7 / 23
 
 | Phase | Plan | Duration | Tasks | Files |
 |-------|------|----------|-------|-------|
@@ -45,6 +45,7 @@ progress:
 | Phase 03-payload-collection-schema P03 | 1 min | 2 tasks | 2 files |
 | Phase 04-region-mapping P01 | 3 min | 2 tasks | 3 files |
 | Phase 04-region-mapping P02 | 3min | 2 tasks | 2 files |
+| Phase 05-full-hotel-dump-import P01 | 5min | 3 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -90,6 +91,9 @@ progress:
 - [04-02] Payload select TS narrowing: 'as never' on select input collapses docs array to never[] — use 'as unknown as { docs: Array<...> }' shaped assertion on the result instead
 - [04-02] map-regions.ts: native fetch() required for binary dump (NOT EtgHttpClient.request() which calls .text()+JSON.parse()); unmatched regions printed to stdout JSONL for curation
 
+- [05-01] import type { AnyBulkWriteOperation } from 'mongodb' — type-only import, vite strips at bundle time, no direct mongodb dep needed in cms package.json
+- [05-01] buildHotelDocument $set keys: locale fields use dot-notation suffix (name.en, amenities.ru), photos is NOT locale-suffixed, coordinates use coordinates.lat/coordinates.lng (Payload group notation)
+
 ### Open Todos
 - [ ] Obtain ETG affiliate marker ID (partner_slug) from ETG ЛК key 16463 (needed for Phase 8 / API-04 affiliate link generation)
 - [x] Confirm Ostrovok deep-link URL format with ETG account manager — DONE (see .planning/etg-affiliate-spec.md)
@@ -102,6 +106,6 @@ None currently.
 ## Session Continuity
 
 **To resume:** Read this file + .planning/ROADMAP.md + next phase plan
-**Last session:** 2026-03-08T19:15:00Z
-**Stopped at:** Created 05-01-PLAN.md and 05-02-PLAN.md
+**Last session:** 2026-03-08T19:27:28.908Z
+**Stopped at:** Completed 05-01-PLAN.md
 **Next action:** Execute Phase 05 (`/gsd-execute-phase 05`)

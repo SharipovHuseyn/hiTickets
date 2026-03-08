@@ -23,7 +23,7 @@
 ### Hotel Data (Static)
 
 - [x] **DATA-01**: `Hotels` Payload collection exists with fields: `etgHotelId` (string, unique index), `name` (localized ru/en), `starRating` (number), `regionId` (number, indexed), `countryCode` (string, indexed), `coordinates` (lat/lng), `photos` (array of URLs), `amenities` (array of strings), `isClosed` (boolean, indexed)
-- [ ] **DATA-02**: Full hotel dump import script streams ETG hotel dump (Zstd-compressed NDJSON via `fzstd`) and bulk-upserts records into MongoDB via `bulkWrite` (not Payload ORM) in batches of 500; reports progress and handles partial failures
+- [x] **DATA-02**: Full hotel dump import script streams ETG hotel dump (Zstd-compressed NDJSON via `fzstd`) and bulk-upserts records into MongoDB via `bulkWrite` (not Payload ORM) in batches of 500; reports progress and handles partial failures
 - [ ] **DATA-03**: Daily incremental dump update script applies ETG incremental dump (same streaming approach), upserts changed hotels, sets `isClosed: true` on hotels marked as deleted
 - [ ] **DATA-04**: Incremental dump script is schedulable via cron (accepts date argument for missed-run recovery) and logs completion with counts (added, updated, closed)
 
@@ -98,7 +98,7 @@
 | REGION-02 | Phase 3 | Complete |
 | REGION-03 | Phase 4 | Complete |
 | DATA-01 | Phase 3 | Complete |
-| DATA-02 | Phase 5 | Pending |
+| DATA-02 | Phase 5 | Complete |
 | DATA-03 | Phase 6 | Pending |
 | DATA-04 | Phase 6 | Pending |
 | API-01 | Phase 7 | Pending |
