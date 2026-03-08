@@ -142,7 +142,7 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. ETG Core Setup | 0/2 | Not started | - |
-| 2. ETG Provider + Transformers | 0/? | Not started | - |
+| 2. ETG Provider + Transformers | 0/3 | Not started | - |
 | 3. Payload Collection Schema | 0/? | Not started | - |
 | 4. Region Mapping | 0/? | Not started | - |
 | 5. Full Hotel Dump Import | 0/? | Not started | - |
