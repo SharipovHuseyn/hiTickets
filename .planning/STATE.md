@@ -54,10 +54,17 @@ progress:
 - [01-02] EtgHttpClient uses Buffer.from().toString('base64') not btoa() for Node.js compatibility
 - [01-02] Auth header pre-computed in constructor (not per-request) — credentials are immutable
 - [01-02] No retry logic in EtgHttpClient — ETG-01 explicit requirement; retries deferred to higher layers
+- **[CONFIRMED] ETG integration model = affiliate links only** — search API + hotel DB + affiliate link generation; NO booking flow, NO payment processing. Booking happens entirely in Ostrovok's interface. (Confirmed by ETG account manager — see .planning/etg-affiliate-spec.md)
+- Affiliate SERP base URL: `https://www.ostrovok.ru/hotels/?q={region_id}` — Phase 8 builds on this
+- Affiliate Hotel Page base URL: `https://www.ostrovok.ru/rooms/{hotel_id}/` — Phase 10 deep-links here
+- `partner_slug` and `utm_source` = same value (affiliate contract ID from ETG ЛК, key 16463)
+- `partner_extra` = optional per-request attribution string, visible in ETG dashboard for order filtering
+- Guests param encoding: `2`=2 adults, `2-2`=2 rooms 2 adults each, `2and9`=2 adults + child age 9, `2and9.12`=2 adults + children ages 9 and 12, rooms separated by `-` (e.g. `2and9.12-2`)
+- Sandbox test hotels (use in all dev/test calls): `test_hotel` (full feature set incl. all tax types, board types, cancellation policies) and `test_hotel_do_not_book` (avoids accidental bookings)
 
 ### Open Todos
-- [ ] Obtain ETG affiliate marker ID from account manager (needed for Phase 10 / FRONT-02)
-- [ ] Confirm Ostrovok deep-link URL format with ETG account manager (needed for Phase 8 / API-04)
+- [ ] Obtain ETG affiliate marker ID (partner_slug) from ETG ЛК key 16463 (needed for Phase 8 / API-04 affiliate link generation)
+- [x] Confirm Ostrovok deep-link URL format with ETG account manager — DONE (see .planning/etg-affiliate-spec.md)
 - [ ] Submit IP whitelist request to ETG for production API access
 - [ ] Decide cron mechanism for incremental dump (system cron vs Payload scheduled job)
 

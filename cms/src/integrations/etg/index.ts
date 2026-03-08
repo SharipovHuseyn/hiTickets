@@ -1,8 +1,18 @@
 // cms/src/integrations/etg/index.ts
-// Phase 1: config + core HTTP client.
+// Phase 1: config + core HTTP client + constants.
 
 export type { EtgConfig } from './config';
 export { getEtgConfig, etgConfig } from './config';
 
 export type { EtgRequestOptions, EtgHttpResponse } from './core/http-client';
 export { EtgHttpClient } from './core/http-client';
+
+export type { EtgLang } from './constants';
+export {
+  ETG_TEST_HOTEL_ID,
+  ETG_TEST_HOTEL_DO_NOT_BOOK,
+  ETG_AFFILIATE_SERP_BASE,
+  ETG_AFFILIATE_HP_BASE,
+  ETG_UTM_MEDIUM,
+  ETG_SUPPORTED_LANGS,
+} from './constants';
