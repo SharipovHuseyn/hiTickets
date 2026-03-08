@@ -21,8 +21,8 @@ progress:
 
 ## Current Position
 
-**Phase:** 02-etg-provider-transformers ✓ COMPLETE
-**Plan:** Plan 03 complete ✓ (HotelProvider GREEN — all 13 ETG tests pass; Phase 2 done)
+**Phase:** 03-payload-collection-schema
+**Plan:** Context gathered ✓ — ready to plan
 **Status:** Ready to plan
 **Progress:** [██░░░░░░░░░░░░░░░░░░] 20% (2/10 phases complete)
 
@@ -88,5 +88,5 @@ None currently.
 ## Session Continuity
 
 **To resume:** Read this file + .planning/ROADMAP.md + next phase plan
-**Last session:** 2026-03-08 — completed 02-03 Wave 1: HotelProvider GREEN (13/13 ETG tests pass); Phase 2 complete
-**Next action:** Execute Phase 3 (Payload Collection Schema — etgRegionId on Cities/Countries + Hotels collection)
+**Last session:** 2026-03-08 — completed 02-03 Wave 1: HotelProvider GREEN (13/13 ETG tests pass); Phase 2 complete; Phase 3 context gathered
+**Next action:** Plan Phase 3 (`/gsd-plan-phase 3`)
