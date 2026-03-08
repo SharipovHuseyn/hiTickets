@@ -7,8 +7,8 @@
 
 ## Phases
 
-- [ ] **Phase 1: ETG Core Setup** - HTTP client + config wired and verifiable against sandbox
-- [ ] **Phase 2: ETG Provider + Transformers** - HotelProvider with SERP/HP endpoints, transformers, unit tests
+- [x] **Phase 1: ETG Core Setup** - HTTP client + config wired and verifiable against sandbox
+- [x] **Phase 2: ETG Provider + Transformers** - HotelProvider with SERP/HP endpoints, transformers, unit tests
 - [ ] **Phase 3: Payload Collection Schema** - etgRegionId fields on Cities/Countries + Hotels collection schema
 - [ ] **Phase 4: Region Mapping** - ETG region dump script populates etgRegionId on Cities/Countries
 - [ ] **Phase 5: Full Hotel Dump Import** - Full hotel dump streaming import populates Hotels collection
@@ -31,8 +31,8 @@
 **Plans**: 2 plans
 
 Plans:
-- [ ] 01-01-PLAN.md — ETG config module (EtgConfig type, getEtgConfig(), etgConfig singleton, unit tests)
-- [ ] 01-02-PLAN.md — ETG HTTP client (EtgHttpClient class, test-connection.ts script, manual sandbox verification)
+- [x] 01-01-PLAN.md — ETG config module (EtgConfig type, getEtgConfig(), etgConfig singleton, unit tests)
+- [x] 01-02-PLAN.md — ETG HTTP client (EtgHttpClient class, test-connection.ts script, manual sandbox verification)
 
 ### Phase 2: ETG Provider + Transformers
 **Goal**: HotelProvider can fetch SERP and hotel page data from ETG, cached in Redis, returning typed results
@@ -46,9 +46,9 @@ Plans:
 **Plans**: 3 plans
 
 Plans:
-- [ ] 02-01-PLAN.md — Wave 0: failing test stubs (transformers.spec.ts, provider.spec.ts) + types.ts
-- [ ] 02-02-PLAN.md — Wave 1: implement transformers.ts (ETG-05, ETG-06, TEST-01, TEST-02)
-- [ ] 02-03-PLAN.md — Wave 1: implement HotelProvider + update etg/index.ts barrel (ETG-03, ETG-04)
+- [x] 02-01-PLAN.md — Wave 0: failing test stubs (transformers.spec.ts, provider.spec.ts) + types.ts
+- [x] 02-02-PLAN.md — Wave 1: implement transformers.ts (ETG-05, ETG-06, TEST-01, TEST-02)
+- [x] 02-03-PLAN.md — Wave 1: implement HotelProvider + update etg/index.ts barrel (ETG-03, ETG-04)
 
 ### Phase 3: Payload Collection Schema
 **Goal**: Payload CMS has the correct schema for hotel data — etgRegionId on Cities/Countries and the Hotels collection — before any data is loaded
@@ -141,8 +141,8 @@ Plans:
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. ETG Core Setup | 0/2 | Not started | - |
-| 2. ETG Provider + Transformers | 0/3 | Not started | - |
+| 1. ETG Core Setup | 2/2 | ✅ Complete | 2026-03-08 |
+| 2. ETG Provider + Transformers | 3/3 | ✅ Complete | 2026-03-08 |
 | 3. Payload Collection Schema | 0/? | Not started | - |
 | 4. Region Mapping | 0/? | Not started | - |
 | 5. Full Hotel Dump Import | 0/? | Not started | - |

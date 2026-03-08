@@ -3,12 +3,12 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-last_updated: "2026-03-08T11:18:38.671Z"
+last_updated: "2026-03-08T11:24:09.432Z"
 progress:
   total_phases: 10
-  completed_phases: 1
+  completed_phases: 2
   total_plans: 5
-  completed_plans: 4
+  completed_plans: 5
   percent: 80
 ---
 
@@ -21,16 +21,16 @@ progress:
 
 ## Current Position
 
-**Phase:** 02-etg-provider-transformers
-**Plan:** Plan 02 complete ✓ (transformers.ts GREEN — all 9 tests pass)
-**Status:** In progress — ready for Wave 1 plan 03 (HotelProvider implementation)
-**Progress:** [████████░░] 80%
+**Phase:** 02-etg-provider-transformers ✓ COMPLETE
+**Plan:** Plan 03 complete ✓ (HotelProvider GREEN — all 13 ETG tests pass; Phase 2 done)
+**Status:** Phase 2 complete — ready for Phase 3 (Payload Collection Schema)
+**Progress:** [██░░░░░░░░░░░░░░░░░░] 20% (2/10 phases complete)
 
 ## Performance Metrics
 
-**Phases complete:** 1 / 10
-**Plans complete:** 2 / ?
-**Requirements done:** 2 / 23
+**Phases complete:** 2 / 10
+**Plans complete:** 5 / ?
+**Requirements done:** 6 / 23
 
 | Phase | Plan | Duration | Tasks | Files |
 |-------|------|----------|-------|-------|
@@ -38,6 +38,7 @@ progress:
 | 01-etg-core-setup | 02 | 3 min | 2 | 4 |
 | 02-etg-provider-transformers | 01 | 2 min | 2 | 3 |
 | 02-etg-provider-transformers | 02 | 1 min | 1 | 1 |
+| 02-etg-provider-transformers | 03 | 2 min | 2 | 3 |
 
 ## Accumulated Context
 
@@ -70,6 +71,11 @@ progress:
 - [02-02] transformSerpResponse uses show_amount (total stay) NOT daily_prices[0] (per-night) for price field
 - [02-02] taxesIncluded defaults to true when tax_data absent — no extra taxes = included by default
 
+- [02-03] SERP TTL = 900s, HP TTL = 600s — locked per ETG-03/ETG-04
+- [02-03] Cache key format: etg:{type}:{base64(sortedJSON).slice(0,24)} — matches test assertions exactly
+- [02-03] EtgHttpClient JSON parsing: text() + JSON.parse() fallback — ETG API is JSON-only, content-type sniffing was incorrect
+- [02-03] hotelProvider singleton exported from etg/index.ts barrel — Phases 7/8 consume via @/integrations/etg
+
 ### Open Todos
 - [ ] Obtain ETG affiliate marker ID (partner_slug) from ETG ЛК key 16463 (needed for Phase 8 / API-04 affiliate link generation)
 - [x] Confirm Ostrovok deep-link URL format with ETG account manager — DONE (see .planning/etg-affiliate-spec.md)
@@ -82,5 +88,5 @@ None currently.
 ## Session Continuity
 
 **To resume:** Read this file + .planning/ROADMAP.md + next phase plan
-**Last session:** 2026-03-08 — completed 02-02 Wave 1: transformers.ts GREEN state (9/9 tests pass)
-**Next action:** Execute 02-03 (HotelProvider implementation)
+**Last session:** 2026-03-08 — completed 02-03 Wave 1: HotelProvider GREEN (13/13 ETG tests pass); Phase 2 complete
+**Next action:** Execute Phase 3 (Payload Collection Schema — etgRegionId on Cities/Countries + Hotels collection)
