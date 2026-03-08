@@ -281,5 +281,25 @@ export const Cities: CollectionConfig = {
 			relationTo: 'media',
 			label: 'Изображение города',
 		},
+
+		// ETG integration metadata
+		{
+			type: 'collapsible',
+			label: 'ETG',
+			admin: {
+				initCollapsed: true,
+			},
+			fields: [
+				{
+					name: 'etgRegionId',
+					type: 'number',
+					label: 'ETG Region ID',
+					index: true,
+					admin: {
+						description: 'Идентификатор региона в ETG/Ostrovok. Заполняется скриптом сопоставления регионов (Phase 4).',
+					},
+				},
+			],
+		},
 	],
 }
