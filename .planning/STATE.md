@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 06-02-PLAN.md
-last_updated: "2026-03-08T23:45:00.000Z"
+stopped_at: Completed 07-02-PLAN.md
+last_updated: "2026-03-09T00:30:00.000Z"
 progress:
   total_phases: 10
-  completed_phases: 6
-  total_plans: 14
-  completed_plans: 14
-  percent: 60
+  completed_phases: 7
+  total_plans: 16
+  completed_plans: 16
+  percent: 70
 ---
 
 # Project State
@@ -18,20 +18,20 @@ progress:
 **Project:** RAMIS — Hotel Integration (ETG Affiliate API)
 **Milestone:** Hotel Integration
 **Started:** 2026-03-08
-**Last Updated:** 2026-03-08
+**Last Updated:** 2026-03-09
 
 ## Current Position
 
-**Phase:** 06-incremental-dump-scheduling ✅ COMPLETE
-**Plan:** 02 complete (all 8 tests GREEN, importHotelsIncremental() implemented)
-**Status:** Phase 06 complete — ready for Phase 07
-**Progress:** [██████░░░░] 60% (6/10 phases complete)
+**Phase:** 07-hotel-search-api ✅ COMPLETE
+**Plan:** 02 complete (3/3 integration tests GREEN, route implemented)
+**Status:** Phase 07 complete — ready for Phase 08
+**Progress:** [███████░░░] 70% (7/10 phases complete)
 
 ## Performance Metrics
 
-**Phases complete:** 6 / 10
-**Plans complete:** 14 / 14 (phases 1-6)
-**Requirements done:** 11 / 23
+**Phases complete:** 7 / 10
+**Plans complete:** 16 / 16 (phases 1-7)
+**Requirements done:** 14 / 23
 
 | Phase | Plan | Duration | Tasks | Files |
 |-------|------|----------|-------|-------|
@@ -47,6 +47,8 @@ progress:
 | Phase 04-region-mapping P02 | 3min | 2 tasks | 2 files |
 | Phase 05-full-hotel-dump-import P01 | 5min | 3 tasks | 3 files |
 | Phase 05-full-hotel-dump-import P02 | 1min | 2 tasks | 1 files |
+| Phase 07-hotel-search-api P01 | 2min | 1 task | 1 file |
+| Phase 07-hotel-search-api P02 | 3min | 2 tasks | 1 file |
 
 ## Accumulated Context
 
@@ -104,12 +106,17 @@ progress:
 - [06-02] buildIncrementalOps: deleted records use upsert:false + $set:{isClosed:true} only; active records use upsert:true + full hotel $set
 - [06-02] resolveTargetDate: `new Date('not-a-date').getTime()` is NaN — use isNaN() check to detect bad dates
 - [06-02] flushIncrementalBatch tracks closedCount at parse time (before bulkWrite), not from bulkWrite result
+- [06-cron] **Cron mechanism = ofelia** (Docker image `mcuadros/ofelia`) — separate container in docker-compose.yml, communicates with cms container via Docker socket (/var/run/docker.sock), triggers `docker exec cms pnpm etg:import-hotels-incremental` via labels on the cms service. Payload built-in jobs queue rejected: runs inside Next.js process (not suitable for long-running tasks), not recommended for dedicated servers with streaming workloads. System crontab rejected: not Docker-native, couples host to container internals. Two nightly runs: ru at 02:00, en at 03:00 to avoid MongoDB contention.
+
+- [07-02] etgHotelId in Hotels collection is a number, ETG SERP hids are strings — use String(h.etgHotelId) as map key for hotelMap
+- [07-02] Hotels not in CMS → hotel: null in HotelCard (not filtered out)
+- [07-02] cachedJsonResponse sets Cache-Control: public, s-maxage=900, stale-while-revalidate=1800 — tests assert on s-maxage=900
 
 ### Open Todos
 - [ ] Obtain ETG affiliate marker ID (partner_slug) from ETG ЛК key 16463 (needed for Phase 8 / API-04 affiliate link generation)
 - [x] Confirm Ostrovok deep-link URL format with ETG account manager — DONE (see .planning/etg-affiliate-spec.md)
 - [ ] Submit IP whitelist request to ETG for production API access
-- [ ] Decide cron mechanism for incremental dump (system cron vs Payload scheduled job)
+- [x] Decide cron mechanism for incremental dump — DONE: ofelia in docker-compose.yml (see Key Decisions)
 
 ### Blockers
 None currently.
@@ -117,6 +124,6 @@ None currently.
 ## Session Continuity
 
 **To resume:** Read this file + .planning/ROADMAP.md + next phase plan
-**Last session:** 2026-03-08T23:45:00.000Z
-**Stopped at:** Phase 06 complete — planning and execution done
-**Next action:** Plan Phase 07 (`/gsd-plan-phase 07`) — Hotel Search API Route
+**Last session:** 2026-03-09T00:30:00.000Z
+**Stopped at:** Phase 07 complete — hotel search API route implemented, 153 tests passing
+**Next action:** Plan Phase 08 (`/gsd-plan-phase 08`) — Hotel Page API Route

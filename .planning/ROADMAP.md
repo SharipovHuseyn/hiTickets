@@ -122,8 +122,8 @@ Plans:
 **Plans**: 2 plans
 
 Plans:
-- [ ] 07-01-PLAN.md — Wave 1: RED integration test stubs for hotels/search (400, 200 shape, s-maxage header)
-- [ ] 07-02-PLAN.md — Wave 2: Implement GET /api/v1/hotels/search route (param validation, city lookup, SERP, Hotels enrichment)
+- [x] 07-01-PLAN.md — Wave 1: RED integration test stubs for hotels/search (400, 200 shape, s-maxage header)
+- [x] 07-02-PLAN.md — Wave 2: Implement GET /api/v1/hotels/search route (param validation, city lookup, SERP, Hotels enrichment)
 
 ### Phase 8: Hotel Page API Route
 **Goal**: The CMS exposes a working /api/v1/hotels/[hid]/page endpoint that returns merged static + live rate data with an affiliate link
@@ -167,7 +167,7 @@ Plans:
 | 4. Region Mapping | 2/2 | ✅ Complete | 2026-03-08 |
 | 5. Full Hotel Dump Import | 2/2 | ✅ Complete | 2026-03-08 |
 | 6. Incremental Dump + Scheduling | 2/2 | ✅ Complete | 2026-03-08 |
-| 7. Hotel Search API Route | 0/? | Not started | - |
+| 7. Hotel Search API Route | 2/2 | ✅ Complete | 2026-03-09 |
 | 8. Hotel Page API Route | 0/? | Not started | - |
 | 9. Frontend Hotel Search | 0/? | Not started | - |
 | 10. Frontend Hotel Detail | 0/? | Not started | - |
