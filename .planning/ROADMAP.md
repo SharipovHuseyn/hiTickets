@@ -12,7 +12,7 @@
 - [x] **Phase 3: Payload Collection Schema** - etgRegionId fields on Cities/Countries + Hotels collection schema
 - [x] **Phase 4: Region Mapping** - ETG region dump script populates etgRegionId on Cities/Countries
 - [x] **Phase 5: Full Hotel Dump Import** - Full hotel dump streaming import populates Hotels collection
-- [ ] **Phase 6: Incremental Dump + Scheduling** - Daily incremental script, cron-schedulable, missed-run recovery
+- [x] **Phase 6: Incremental Dump + Scheduling** - Daily incremental script, cron-schedulable, missed-run recovery
 - [ ] **Phase 7: Hotel Search API Route** - /api/v1/hotels/search with enrichment + integration tests
 - [ ] **Phase 8: Hotel Page API Route** - /api/v1/hotels/[hid]/page with affiliate links + integration tests
 - [ ] **Phase 9: Frontend Hotel Search** - SvelteKit /hotels search page with SERP results
@@ -107,8 +107,8 @@ Plans:
 **Plans**: 2 plans
 
 Plans:
-- [ ] 06-01-PLAN.md — Wave 0: failing test stubs (incremental-import.spec.ts) + package.json script entry
-- [ ] 06-02-PLAN.md — Wave 1: implement import-hotels-incremental.ts (pure functions GREEN + streaming pipeline)
+- [x] 06-01-PLAN.md — Wave 0: failing test stubs (incremental-import.spec.ts) + package.json script entry
+- [x] 06-02-PLAN.md — Wave 1: implement import-hotels-incremental.ts (pure functions GREEN + streaming pipeline)
 **Goal**: The CMS exposes a working /api/v1/hotels/search endpoint that returns enriched hotel results from ETG
 **Depends on**: Phase 2, Phase 4, Phase 5
 **Requirements**: API-01, API-03, TEST-03
@@ -161,7 +161,7 @@ Plans:
 | 3. Payload Collection Schema | 3/3 | ✅ Complete | 2026-03-08 |
 | 4. Region Mapping | 2/2 | ✅ Complete | 2026-03-08 |
 | 5. Full Hotel Dump Import | 2/2 | ✅ Complete | 2026-03-08 |
-| 6. Incremental Dump + Scheduling | 0/? | Not started | - |
+| 6. Incremental Dump + Scheduling | 2/2 | ✅ Complete | 2026-03-08 |
 | 7. Hotel Search API Route | 0/? | Not started | - |
 | 8. Hotel Page API Route | 0/? | Not started | - |
 | 9. Frontend Hotel Search | 0/? | Not started | - |

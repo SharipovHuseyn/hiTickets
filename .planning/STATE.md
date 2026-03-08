@@ -2,15 +2,15 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: planning
-stopped_at: Phase 05 verified, planning Phase 06
-last_updated: "2026-03-08T23:36:00.000Z"
+status: executing
+stopped_at: Completed 06-02-PLAN.md
+last_updated: "2026-03-08T23:45:00.000Z"
 progress:
   total_phases: 10
-  completed_phases: 5
-  total_plans: 12
-  completed_plans: 12
-  percent: 50
+  completed_phases: 6
+  total_plans: 14
+  completed_plans: 14
+  percent: 60
 ---
 
 # Project State
@@ -22,16 +22,16 @@ progress:
 
 ## Current Position
 
-**Phase:** 06-incremental-dump-scheduling (planning)
-**Plan:** Not yet created
-**Status:** Phase 05 verified ✅ — planning Phase 06
-**Progress:** [█████░░░░░] 50% (5/10 phases complete)
+**Phase:** 06-incremental-dump-scheduling ✅ COMPLETE
+**Plan:** 02 complete (all 8 tests GREEN, importHotelsIncremental() implemented)
+**Status:** Phase 06 complete — ready for Phase 07
+**Progress:** [██████░░░░] 60% (6/10 phases complete)
 
 ## Performance Metrics
 
-**Phases complete:** 5 / 10
-**Plans complete:** 12 / 12 (phases 1-5)
-**Requirements done:** 9 / 23
+**Phases complete:** 6 / 10
+**Plans complete:** 14 / 14 (phases 1-6)
+**Requirements done:** 11 / 23
 
 | Phase | Plan | Duration | Tasks | Files |
 |-------|------|----------|-------|-------|
@@ -100,6 +100,11 @@ progress:
 - [05-02] BATCH_SIZE=500 for bulkWrite batches; ordered:false on every batch for partial-failure resilience
 - [05-fix] import-hotels.ts top-level invocation must be guarded by ESM isMain check — prevents process.exit during vitest import
 
+- [06-01] incremental dump uses same ETG endpoint as full dump — date in POST body switches to incremental mode
+- [06-02] buildIncrementalOps: deleted records use upsert:false + $set:{isClosed:true} only; active records use upsert:true + full hotel $set
+- [06-02] resolveTargetDate: `new Date('not-a-date').getTime()` is NaN — use isNaN() check to detect bad dates
+- [06-02] flushIncrementalBatch tracks closedCount at parse time (before bulkWrite), not from bulkWrite result
+
 ### Open Todos
 - [ ] Obtain ETG affiliate marker ID (partner_slug) from ETG ЛК key 16463 (needed for Phase 8 / API-04 affiliate link generation)
 - [x] Confirm Ostrovok deep-link URL format with ETG account manager — DONE (see .planning/etg-affiliate-spec.md)
@@ -112,6 +117,6 @@ None currently.
 ## Session Continuity
 
 **To resume:** Read this file + .planning/ROADMAP.md + next phase plan
-**Last session:** 2026-03-08T23:36:00.000Z
-**Stopped at:** Phase 05 verified, ROADMAP updated
-**Next action:** Plan Phase 06 (`/gsd-plan-phase 06`)
+**Last session:** 2026-03-08T23:45:00.000Z
+**Stopped at:** Phase 06 complete — planning and execution done
+**Next action:** Plan Phase 07 (`/gsd-plan-phase 07`) — Hotel Search API Route
