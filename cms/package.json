@@ -17,6 +17,7 @@
     "match:collections": "cross-env NODE_OPTIONS=--no-deprecation tsx src/scripts/fix-relations.ts",
     "etg:map-regions": "cross-env NODE_OPTIONS=--no-deprecation tsx src/integrations/etg/scripts/map-regions.ts",
     "etg:import-hotels": "cross-env NODE_OPTIONS=--no-deprecation tsx src/integrations/etg/scripts/import-hotels.ts",
+    "etg:import-hotels-incremental": "cross-env NODE_OPTIONS=--no-deprecation tsx src/integrations/etg/scripts/import-hotels-incremental.ts",
     "start": "cross-env NODE_OPTIONS=--no-deprecation next start",
     "test": "pnpm run test:int && pnpm run test:e2e",
     "test:e2e": "cross-env NODE_OPTIONS=\"--no-deprecation --no-experimental-strip-types\" pnpm exec playwright test",
