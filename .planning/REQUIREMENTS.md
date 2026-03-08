@@ -9,10 +9,10 @@
 
 - [x] **ETG-01**: `EtgHttpClient` exists — sends POST JSON requests with HTTP Basic Auth (`KEY_ID:API_KEY`), configurable timeout (default 120s for SERP), retries disabled for SERP endpoint
 - [x] **ETG-02**: ETG config module reads `ETG_KEY_ID`, `ETG_API_KEY`, `ETG_BASE_URL` (default: `https://api-sandbox.worldota.net`), and `ETG_MARKER` from env vars
-- [ ] **ETG-03**: `HotelProvider` implements hotel SERP search (`POST /api/b2b/v3/search/serp/region/`) with Redis L1 cache (TTL: 15 min, no MongoDB L2)
-- [ ] **ETG-04**: `HotelProvider` implements hotel page fetch (`POST /api/b2b/v3/hotel/page/`) with Redis L1 cache (TTL: 10 min, no MongoDB L2)
-- [ ] **ETG-05**: ETG SERP response transformer converts raw API response to normalized `HotelSearchResult[]` TypeScript type
-- [ ] **ETG-06**: ETG hotel page response transformer converts raw API response to normalized `HotelPageResult` TypeScript type
+- [x] **ETG-03**: `HotelProvider` implements hotel SERP search (`POST /api/b2b/v3/search/serp/region/`) with Redis L1 cache (TTL: 15 min, no MongoDB L2)
+- [x] **ETG-04**: `HotelProvider` implements hotel page fetch (`POST /api/b2b/v3/hotel/page/`) with Redis L1 cache (TTL: 10 min, no MongoDB L2)
+- [x] **ETG-05**: ETG SERP response transformer converts raw API response to normalized `HotelSearchResult[]` TypeScript type
+- [x] **ETG-06**: ETG hotel page response transformer converts raw API response to normalized `HotelPageResult` TypeScript type
 
 ### Region Mapping
 
@@ -36,8 +36,8 @@
 
 ### Tests
 
-- [ ] **TEST-01**: Unit tests for ETG SERP transformer — validates normalized output shape, handles empty results (`hotels_not_found` → empty array), handles missing optional fields
-- [ ] **TEST-02**: Unit tests for ETG hotel page transformer — validates rate structure, handles `sold_out`, handles non-included taxes
+- [x] **TEST-01**: Unit tests for ETG SERP transformer — validates normalized output shape, handles empty results (`hotels_not_found` → empty array), handles missing optional fields
+- [x] **TEST-02**: Unit tests for ETG hotel page transformer — validates rate structure, handles `sold_out`, handles non-included taxes
 - [ ] **TEST-03**: Integration tests for `/api/v1/hotels/search` — 400 when required params missing, 200 with correct `success/meta/data` contract, cache headers present, enrichment applied
 - [ ] **TEST-04**: Integration tests for `/api/v1/hotels/[hid]/page` — 404 when `hid` not found, 200 with merged static + live data, cache headers present
 
@@ -90,10 +90,10 @@
 |-------------|-------|--------|
 | ETG-01 | Phase 1 | Complete |
 | ETG-02 | Phase 1 | Complete |
-| ETG-03 | Phase 2 | Pending |
-| ETG-04 | Phase 2 | Pending |
-| ETG-05 | Phase 2 | Pending |
-| ETG-06 | Phase 2 | Pending |
+| ETG-03 | Phase 2 | Complete |
+| ETG-04 | Phase 2 | Complete |
+| ETG-05 | Phase 2 | Complete |
+| ETG-06 | Phase 2 | Complete |
 | REGION-01 | Phase 3 | Pending |
 | REGION-02 | Phase 3 | Pending |
 | REGION-03 | Phase 4 | Pending |
@@ -105,8 +105,8 @@
 | API-02 | Phase 8 | Pending |
 | API-03 | Phase 7 | Pending |
 | API-04 | Phase 8 | Pending |
-| TEST-01 | Phase 2 | Pending |
-| TEST-02 | Phase 2 | Pending |
+| TEST-01 | Phase 2 | Complete |
+| TEST-02 | Phase 2 | Complete |
 | TEST-03 | Phase 7 | Pending |
 | TEST-04 | Phase 8 | Pending |
 | FRONT-01 | Phase 9 | Pending |

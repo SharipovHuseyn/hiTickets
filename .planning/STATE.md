@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: planning
-last_updated: "2026-03-08T10:29:50.606Z"
+last_updated: "2026-03-08T11:15:12.745Z"
 progress:
   total_phases: 10
   completed_phases: 1
-  total_plans: 2
-  completed_plans: 2
-  percent: 100
+  total_plans: 5
+  completed_plans: 3
+  percent: 60
 ---
 
 # Project State
@@ -21,10 +21,10 @@ progress:
 
 ## Current Position
 
-**Phase:** 01-etg-core-setup
-**Plan:** Plan 02 complete ✓ (all 3 tasks including sandbox verification); Phase 01 complete
-**Status:** Ready to plan
-**Progress:** [██████████] 100% (2/2 plans in Phase 01)
+**Phase:** 02-etg-provider-transformers
+**Plan:** Plan 01 complete ✓ (Wave 0 failing test stubs + types.ts)
+**Status:** In progress — ready for Wave 1 (plans 02 and 03)
+**Progress:** [██████░░░░] 60%
 
 ## Performance Metrics
 
@@ -36,6 +36,7 @@ progress:
 |-------|------|----------|-------|-------|
 | 01-etg-core-setup | 01 | 5 min | 2 | 4 |
 | 01-etg-core-setup | 02 | 3 min | 2 | 4 |
+| 02-etg-provider-transformers | 01 | 2 min | 2 | 3 |
 
 ## Accumulated Context
 
@@ -62,6 +63,10 @@ progress:
 - Guests param encoding: `2`=2 adults, `2-2`=2 rooms 2 adults each, `2and9`=2 adults + child age 9, `2and9.12`=2 adults + children ages 9 and 12, rooms separated by `-` (e.g. `2and9.12-2`)
 - Sandbox test hotels (use in all dev/test calls): `test_hotel` (full feature set incl. all tax types, board types, cancellation policies) and `test_hotel_do_not_book` (avoids accidental bookings)
 
+- [02-01] NormalizedRate.matchHash is '' empty string placeholder — hotel page response lacks match_hash; carried from SERP in Phase 8
+- [02-01] Cache key prefixes: etg:serp:* / etg:hp:* — encoded in test assertions; Wave 1 must match exactly
+- [02-01] boardType maps raw meal values (ro/breakfast/bb/hb/fb/ai) — Wave 1 transformer must implement mapping
+
 ### Open Todos
 - [ ] Obtain ETG affiliate marker ID (partner_slug) from ETG ЛК key 16463 (needed for Phase 8 / API-04 affiliate link generation)
 - [x] Confirm Ostrovok deep-link URL format with ETG account manager — DONE (see .planning/etg-affiliate-spec.md)
@@ -74,5 +79,5 @@ None currently.
 ## Session Continuity
 
 **To resume:** Read this file + .planning/ROADMAP.md + next phase plan
-**Last session:** 2026-03-08 — completed 01-02 all 3 tasks; ETG sandbox verified HTTP 404 (auth OK); Phase 01 fully complete
-**Next action:** Plan and execute Phase 02 (ETG Hotel Provider / dump import)
+**Last session:** 2026-03-08 — completed 02-01 Wave 0: failing test stubs for transformers and provider, types.ts; RED state confirmed
+**Next action:** Execute 02-02 (transformers implementation) and 02-03 (HotelProvider implementation)
