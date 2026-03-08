@@ -99,11 +99,12 @@ Plans:
 **Goal**: Hotel data stays current — daily incremental dumps can be applied automatically or on-demand for missed runs
 **Depends on**: Phase 5
 **Requirements**: DATA-03, DATA-04
+**Cron mechanism**: ofelia (`mcuadros/ofelia`) — separate container in docker-compose.yml, triggers via Docker socket + labels on cms service. ru at 02:00, en at 03:00.
 **Success Criteria** (what must be TRUE):
   1. Running the incremental script with a date argument applies only that day's ETG incremental dump, upserts changed records, and sets `isClosed: true` on deleted hotels
   2. The script accepts a `--date YYYY-MM-DD` argument for missed-run recovery and processes the correct dump file
   3. Script completes with a log line showing counts: `added: N, updated: N, closed: N`
-  4. The script can be invoked directly by a cron entry (no interactive prompts, exits with code 0 on success)
+  4. The script can be invoked directly by ofelia via `docker exec` (no interactive prompts, exits with code 0 on success)
 **Plans**: 2 plans
 
 Plans:
@@ -116,9 +117,13 @@ Plans:
   1. `GET /api/v1/hotels/search?cityCode=MSK&checkin=2026-06-01&checkout=2026-06-03&adults=2` returns HTTP 200 with `{ success: true, meta: {...}, data: { hotels: [...], total: N, currency: "..." } }`
   2. Missing required params (`cityCode`, `checkin`, `checkout`, `adults`) returns HTTP 400 with a descriptive error
   3. Each hotel card in the response includes static enrichment fields (name, stars, primary photo) from the Hotels collection; hotels missing from the collection still appear with rates intact and static fields `null`
-  4. Response includes cache headers (`Cache-Control: max-age=900` or equivalent); a second identical request within 15 min is served from Redis cache
+  4. Response includes cache headers (`Cache-Control: s-maxage=900`); a second identical request within 15 min is served from Redis cache
   5. Integration tests pass for 400 (missing params), 200 contract shape, and cache header presence
-**Plans**: TBD
+**Plans**: 2 plans
+
+Plans:
+- [ ] 07-01-PLAN.md — Wave 1: RED integration test stubs for hotels/search (400, 200 shape, s-maxage header)
+- [ ] 07-02-PLAN.md — Wave 2: Implement GET /api/v1/hotels/search route (param validation, city lookup, SERP, Hotels enrichment)
 
 ### Phase 8: Hotel Page API Route
 **Goal**: The CMS exposes a working /api/v1/hotels/[hid]/page endpoint that returns merged static + live rate data with an affiliate link
