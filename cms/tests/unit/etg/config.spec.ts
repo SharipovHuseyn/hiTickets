@@ -37,19 +37,17 @@ describe('getEtgConfig()', () => {
 
   it('throws when ETG_KEY_ID is missing', async () => {
     delete process.env.ETG_KEY_ID;
-    const { getEtgConfig } = await import('@/integrations/etg/config');
-    expect(() => getEtgConfig()).toThrow('ETG_KEY_ID');
+    // The singleton (etgConfig) throws at module load time when required vars are missing
+    await expect(import('@/integrations/etg/config')).rejects.toThrow('ETG_KEY_ID');
   });
 
   it('throws when ETG_API_KEY is missing', async () => {
     delete process.env.ETG_API_KEY;
-    const { getEtgConfig } = await import('@/integrations/etg/config');
-    expect(() => getEtgConfig()).toThrow('ETG_API_KEY');
+    await expect(import('@/integrations/etg/config')).rejects.toThrow('ETG_API_KEY');
   });
 
   it('throws when ETG_MARKER is missing', async () => {
     delete process.env.ETG_MARKER;
-    const { getEtgConfig } = await import('@/integrations/etg/config');
-    expect(() => getEtgConfig()).toThrow('ETG_MARKER');
+    await expect(import('@/integrations/etg/config')).rejects.toThrow('ETG_MARKER');
   });
 });
