@@ -104,9 +104,11 @@ Plans:
   2. The script accepts a `--date YYYY-MM-DD` argument for missed-run recovery and processes the correct dump file
   3. Script completes with a log line showing counts: `added: N, updated: N, closed: N`
   4. The script can be invoked directly by a cron entry (no interactive prompts, exits with code 0 on success)
-**Plans**: TBD
+**Plans**: 2 plans
 
-### Phase 7: Hotel Search API Route
+Plans:
+- [ ] 06-01-PLAN.md — Wave 0: failing test stubs (incremental-import.spec.ts) + package.json script entry
+- [ ] 06-02-PLAN.md — Wave 1: implement import-hotels-incremental.ts (pure functions GREEN + streaming pipeline)
 **Goal**: The CMS exposes a working /api/v1/hotels/search endpoint that returns enriched hotel results from ETG
 **Depends on**: Phase 2, Phase 4, Phase 5
 **Requirements**: API-01, API-03, TEST-03
