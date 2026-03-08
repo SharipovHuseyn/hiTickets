@@ -250,7 +250,15 @@ async function importHotels(): Promise<void> {
   process.exit(0)
 }
 
-importHotels().catch((err: unknown) => {
-  console.error('[import-hotels] Fatal error:', err)
-  process.exit(1)
-})
+// Only run when executed directly (not when imported by tests)
+const isMain =
+  typeof process !== 'undefined' &&
+  process.argv[1] != null &&
+  import.meta.url === new URL(process.argv[1], 'file://').href
+
+if (isMain) {
+  importHotels().catch((err: unknown) => {
+    console.error('[import-hotels] Fatal error:', err)
+    process.exit(1)
+  })
+}
