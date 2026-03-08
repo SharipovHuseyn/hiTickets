@@ -16,3 +16,14 @@ export {
   ETG_UTM_MEDIUM,
   ETG_SUPPORTED_LANGS,
 } from './constants';
+
+// Phase 2: HotelProvider + types
+export type {
+  HotelSearchResult,
+  HotelPageResult,
+  NormalizedRate,
+  SerpRequestParams,
+  HotelPageRequestParams,
+} from './providers/hotel/types';
+export { HotelProvider, hotelProvider } from './providers/hotel/index';
+export { transformSerpResponse, transformHotelPageResponse } from './providers/hotel/transformers';

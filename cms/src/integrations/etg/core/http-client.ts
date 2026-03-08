@@ -52,12 +52,15 @@ export class EtgHttpClient {
       clearTimeout(timeoutId);
       const duration = Date.now() - startTime;
 
+      // ETG API is JSON-only (we always send Accept: application/json).
+      // Parse body as JSON regardless of content-type header —
+      // test mocks return text/plain by default, real API returns application/json.
       let data: T;
-      const contentType = response.headers.get('content-type');
-      if (contentType?.includes('application/json')) {
-        data = await response.json() as T;
-      } else {
-        data = await response.text() as unknown as T;
+      const text = await response.text();
+      try {
+        data = JSON.parse(text) as T;
+      } catch {
+        data = text as unknown as T;
       }
 
       console.log(`[EtgHttpClient] Response ${response.status} in ${duration}ms`);
