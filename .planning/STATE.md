@@ -2,14 +2,14 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: planning
-last_updated: "2026-03-08T11:15:12.745Z"
+status: executing
+last_updated: "2026-03-08T11:18:38.671Z"
 progress:
   total_phases: 10
   completed_phases: 1
   total_plans: 5
-  completed_plans: 3
-  percent: 60
+  completed_plans: 4
+  percent: 80
 ---
 
 # Project State
@@ -22,9 +22,9 @@ progress:
 ## Current Position
 
 **Phase:** 02-etg-provider-transformers
-**Plan:** Plan 01 complete ✓ (Wave 0 failing test stubs + types.ts)
-**Status:** In progress — ready for Wave 1 (plans 02 and 03)
-**Progress:** [██████░░░░] 60%
+**Plan:** Plan 02 complete ✓ (transformers.ts GREEN — all 9 tests pass)
+**Status:** In progress — ready for Wave 1 plan 03 (HotelProvider implementation)
+**Progress:** [████████░░] 80%
 
 ## Performance Metrics
 
@@ -37,6 +37,7 @@ progress:
 | 01-etg-core-setup | 01 | 5 min | 2 | 4 |
 | 01-etg-core-setup | 02 | 3 min | 2 | 4 |
 | 02-etg-provider-transformers | 01 | 2 min | 2 | 3 |
+| 02-etg-provider-transformers | 02 | 1 min | 1 | 1 |
 
 ## Accumulated Context
 
@@ -66,6 +67,8 @@ progress:
 - [02-01] NormalizedRate.matchHash is '' empty string placeholder — hotel page response lacks match_hash; carried from SERP in Phase 8
 - [02-01] Cache key prefixes: etg:serp:* / etg:hp:* — encoded in test assertions; Wave 1 must match exactly
 - [02-01] boardType maps raw meal values (ro/breakfast/bb/hb/fb/ai) — Wave 1 transformer must implement mapping
+- [02-02] transformSerpResponse uses show_amount (total stay) NOT daily_prices[0] (per-night) for price field
+- [02-02] taxesIncluded defaults to true when tax_data absent — no extra taxes = included by default
 
 ### Open Todos
 - [ ] Obtain ETG affiliate marker ID (partner_slug) from ETG ЛК key 16463 (needed for Phase 8 / API-04 affiliate link generation)
@@ -79,5 +82,5 @@ None currently.
 ## Session Continuity
 
 **To resume:** Read this file + .planning/ROADMAP.md + next phase plan
-**Last session:** 2026-03-08 — completed 02-01 Wave 0: failing test stubs for transformers and provider, types.ts; RED state confirmed
-**Next action:** Execute 02-02 (transformers implementation) and 02-03 (HotelProvider implementation)
+**Last session:** 2026-03-08 — completed 02-02 Wave 1: transformers.ts GREEN state (9/9 tests pass)
+**Next action:** Execute 02-03 (HotelProvider implementation)
