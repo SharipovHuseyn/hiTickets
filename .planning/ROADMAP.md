@@ -74,7 +74,11 @@ Plans:
   2. Cities and Countries with exact name matches have `etgRegionId` populated in MongoDB after the script runs
   3. Cities/Countries matched only by coordinate proximity (haversine < 15km) are also populated, with a distinct log line per match
   4. Unmatched ETG regions are logged to stdout (or a file) for manual curation — no silent failures
-**Plans**: TBD
+**Plans**: 2 plans
+
+Plans:
+- [ ] 04-01-PLAN.md — Wave 0: install fzstd + failing unit test stubs (haversineKm, matchByName, applyOverrides)
+- [ ] 04-02-PLAN.md — Wave 1: implement map-regions.ts script + make tests GREEN + region-overrides.json template
 
 ### Phase 5: Full Hotel Dump Import
 **Goal**: The Hotels collection in MongoDB is fully populated from the ETG full hotel dump
