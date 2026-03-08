@@ -37,7 +37,6 @@ describe('getEtgConfig()', () => {
 
   it('throws when ETG_KEY_ID is missing', async () => {
     delete process.env.ETG_KEY_ID;
-    // The singleton (etgConfig) throws at module load time when required vars are missing
     await expect(import('@/integrations/etg/config')).rejects.toThrow('ETG_KEY_ID');
   });
 
@@ -46,8 +45,12 @@ describe('getEtgConfig()', () => {
     await expect(import('@/integrations/etg/config')).rejects.toThrow('ETG_API_KEY');
   });
 
-  it('throws when ETG_MARKER is missing', async () => {
+  it('returns empty string for marker when ETG_MARKER is not set', async () => {
     delete process.env.ETG_MARKER;
-    await expect(import('@/integrations/etg/config')).rejects.toThrow('ETG_MARKER');
+    const { getEtgConfig } = await import('@/integrations/etg/config');
+    const config = getEtgConfig();
+    // ETG_MARKER is optional at config level — not needed for API requests.
+    // Validated in Phase 8 affiliate link builder when actually used.
+    expect(config.marker).toBe('');
   });
 });
