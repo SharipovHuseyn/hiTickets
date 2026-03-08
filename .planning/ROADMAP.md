@@ -89,7 +89,11 @@ Plans:
   2. Hotels are upserted via MongoDB `bulkWrite` in batches of 500 — confirmed by checking batch-size log output
   3. A hotel already in the collection is updated (not duplicated) when the script is re-run
   4. Partial batch failures are caught and logged without aborting the entire import
-**Plans**: TBD
+**Plans**: 2 plans
+
+Plans:
+- [ ] 05-01-PLAN.md — Wave 0: failing test stubs (hotel-import.spec.ts) + script skeleton + package.json entry
+- [ ] 05-02-PLAN.md — Wave 1: implement pure functions (GREEN tests) + full importHotels() streaming pipeline
 
 ### Phase 6: Incremental Dump + Scheduling
 **Goal**: Hotel data stays current — daily incremental dumps can be applied automatically or on-demand for missed runs
@@ -154,7 +158,7 @@ Plans:
 | 2. ETG Provider + Transformers | 3/3 | ✅ Complete | 2026-03-08 |
 | 3. Payload Collection Schema | 0/? | Not started | - |
 | 4. Region Mapping | 0/2 | Planned | - |
-| 5. Full Hotel Dump Import | 0/? | Not started | - |
+| 5. Full Hotel Dump Import | 0/2 | Planned | - |
 | 6. Incremental Dump + Scheduling | 0/? | Not started | - |
 | 7. Hotel Search API Route | 0/? | Not started | - |
 | 8. Hotel Page API Route | 0/? | Not started | - |
