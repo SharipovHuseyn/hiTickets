@@ -58,7 +58,12 @@ Plans:
   1. `Cities` collection has an indexed `etgRegionId` (number) field visible in Payload admin and queryable via `payload.find()`
   2. `Countries` collection has an indexed `etgRegionId` (number) field visible in Payload admin and queryable via `payload.find()`
   3. `Hotels` collection exists in Payload admin with all required fields: `etgHotelId` (unique), `name` (ru/en localized), `starRating`, `regionId`, `countryCode`, `coordinates`, `photos`, `amenities`, `isClosed`
-**Plans**: TBD
+**Plans**: 3 plans
+
+Plans:
+- [ ] 03-01-PLAN.md — Wave 0: failing schema test stubs (cities, countries, hotels spec files)
+- [ ] 03-02-PLAN.md — Wave 1: add etgRegionId to Cities + Countries configs (REGION-01, REGION-02)
+- [ ] 03-03-PLAN.md — Wave 1: create Hotels collection + register in payload.config.ts (DATA-01)
 
 ### Phase 4: Region Mapping
 **Goal**: Every City and Country in the CMS that has a matching ETG region has its etgRegionId populated
