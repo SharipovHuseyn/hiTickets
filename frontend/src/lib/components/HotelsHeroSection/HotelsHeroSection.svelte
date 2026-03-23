@@ -112,16 +112,20 @@
 						<button
 							type="button"
 							onclick={() => (showGuestsDropdown = !showGuestsDropdown)}
-							class="flex h-[65px] w-full items-center justify-between rounded-sm border-2 border-transparent bg-white px-5 py-4 transition-all hover:bg-gray-100 focus:border-accent-blue focus:outline-none active:bg-gray-200"
+							class="flex h-[65px] w-full items-center rounded-sm border-2 border-transparent bg-white px-5 py-4 transition-all hover:bg-gray-100 focus:border-accent-blue focus:outline-none active:bg-gray-200"
 						>
-							<span class="text-base font-normal text-black">{guestsLabel}</span>
-							<IconChevronRight
-								class={cn(
-									'size-6 text-accent-blue transition-transform',
-									showGuestsDropdown && 'rotate-90'
-								)}
-								aria-hidden="true"
-							/>
+							<div class="flex items-center gap-[7px]">
+								<span class="text-base font-normal whitespace-nowrap text-black"
+									>{guestsLabel}</span
+								>
+								<IconChevronRight
+									class={cn(
+										'size-6 text-accent-blue transition-transform',
+										showGuestsDropdown && 'rotate-90'
+									)}
+									aria-hidden="true"
+								/>
+							</div>
 						</button>
 						<!-- TODO: guests dropdown (adults/children selector) -->
 					</div>
