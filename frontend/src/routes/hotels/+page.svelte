@@ -1,4 +1,5 @@
 <script lang="ts">
+	import BenefitsCard from '$lib/components/BenefitsCard.svelte';
 	import FilterCategoryButton from '$lib/components/FilterCategoryButton.svelte';
 	import HotelCountryCard from '$lib/components/Hotels/HotelCountryCard.svelte';
 	import HotelDestinationCard from '$lib/components/Hotels/HotelDestinationCard.svelte';
@@ -8,7 +9,8 @@
 		hotelBlogCategories,
 		hotelBookingSteps,
 		hotelCountryGroups,
-		hotelDestinationCards
+		hotelDestinationCards,
+		hotelServiceCards
 	} from '$lib/placeholder.data';
 
 	let blogFilter = $state<string | null>(null);
@@ -21,6 +23,25 @@
 <main
 	class="mx-auto flex flex-col space-y-20 px-4 pt-12 tablet:space-y-13.75 tablet:px-5 desktop:px-0 desktop:pt-20"
 >
+	<!-- О сервисе -->
+	<Section.Root aria-labelledby="title-service">
+		<div class="mb-[25px] flex flex-col gap-[13px] text-center">
+			<h2 id="title-service">Отели в любой точке мира — быстро и без переплат</h2>
+			<p>Умный сервис для бронирования отелей</p>
+		</div>
+		<div class="flex flex-col gap-2 desktop:flex-row">
+			{#each hotelServiceCards as card}
+				<BenefitsCard
+					title={card.title}
+					description={card.description}
+					SvgIcon={card.icon}
+					link={{ url: card.link.url, title: card.link.title }}
+					className="h-60 tablet:h-[260px] desktop:h-[280px]"
+				/>
+			{/each}
+		</div>
+	</Section.Root>
+
 	<!-- Рекомендации: Откройте для себя Россию -->
 	<Section.Root aria-labelledby="title-recommendations">
 		<div class="mb-5 flex flex-col gap-[13px]">

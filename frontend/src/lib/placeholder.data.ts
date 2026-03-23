@@ -166,6 +166,36 @@ export const mainMenuData = [
 	}
 ];
 
+// ----- HOTELS PAGE: SERVICE CARDS (О сервисе) -----
+import IconHotelBig from '$lib/components/icons/IconHotelBig.svelte';
+import IconPhoneBig from '$lib/components/icons/IconPhoneBig.svelte';
+export const hotelServiceCards = [
+	{
+		title: 'Проверенные отели от партнёров',
+		description: 'Широкий выбор от эконом до люкс — по всей России и за рубежом',
+		icon: IconHotelBig,
+		link: { title: 'Найти отель', url: '/hotels/search' }
+	},
+	{
+		title: 'Всё прозрачно — никаких неожиданностей',
+		description: 'Условия проживания: цена, завтрак, отмена бронирования — сразу в описании',
+		icon: IconBreifcaseBig,
+		link: { title: null, url: null }
+	},
+	{
+		title: 'Честные цены без переплат',
+		description: 'Финальная стоимость известна сразу — мы не добавляем скрытых комиссий',
+		icon: IconStarWithMark,
+		link: { title: null, url: null }
+	},
+	{
+		title: 'Поддержка 24/7',
+		description: 'Наша команда всегда доступна и готова помочь вам до и во время поездки',
+		icon: IconPhoneBig,
+		link: { title: null, url: null }
+	}
+];
+
 // ----- HOTELS PAGE: DESTINATION CARDS -----
 export const hotelDestinationCards = [
 	{
