@@ -18,6 +18,10 @@
 	let { children, data }: { children: any; data: LayoutData } = $props();
 
 	const isHotelsPage = $derived(page.url.pathname.startsWith('/hotels'));
+	const heroImageUrl = $derived(isHotelsPage ? '/hotels-hero-bg.png' : heroSectionState.image.url);
+	const heroImageAlt = $derived(
+		isHotelsPage ? 'Отели — найдётся жильё для каждого' : heroSectionState.image.alt
+	);
 
 	// Organization Schema для footer
 	const organizationSchema = $derived(
@@ -56,8 +60,8 @@
 		<picture class="absolute inset-0 z-0 h-full w-full">
 			<img
 				srcset=""
-				src={heroSectionState.image.url}
-				alt={heroSectionState.image.alt}
+				src={heroImageUrl}
+				alt={heroImageAlt}
 				aria-hidden="true"
 				fetchpriority="high"
 				decoding="async"
