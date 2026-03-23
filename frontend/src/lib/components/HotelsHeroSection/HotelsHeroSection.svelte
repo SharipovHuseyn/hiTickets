@@ -104,7 +104,7 @@
 
 					<!-- Guests: flex-1 на desktop -->
 					<div
-						class="relative w-full desktop:flex-1"
+						class="relative w-full desktop:w-auto desktop:flex-1"
 						use:clickOutside={() => {
 							showGuestsDropdown = false;
 						}}
