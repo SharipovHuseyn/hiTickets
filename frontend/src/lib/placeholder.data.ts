@@ -166,6 +166,151 @@ export const mainMenuData = [
 	}
 ];
 
+// ----- HOTELS PAGE: DESTINATION CARDS -----
+export const hotelDestinationCards = [
+	{
+		id: 'moscow',
+		name: 'Москва',
+		img: '/country-placeholder.png',
+		href: '/hotels/search?destination=moscow'
+	},
+	{
+		id: 'spb',
+		name: 'Санкт-Петербург',
+		img: '/country-placeholder.png',
+		href: '/hotels/search?destination=spb'
+	},
+	{
+		id: 'kaliningrad',
+		name: 'Калининград',
+		img: '/country-placeholder.png',
+		href: '/hotels/search?destination=kaliningrad'
+	},
+	{
+		id: 'kazan',
+		name: 'Казань',
+		img: '/country-placeholder.png',
+		href: '/hotels/search?destination=kazan'
+	}
+];
+
+// ----- HOTELS PAGE: BOOKING STEPS -----
+export const hotelBookingSteps = [
+	{
+		id: '01',
+		title: 'Поиск отеля',
+		description:
+			'Укажите город, даты заезда и выезда и количество гостей, чтобы увидеть доступные варианты'
+	},
+	{
+		id: '02',
+		title: 'Выбор варианта',
+		description: 'Сравните отели по цене, расположению и отзывам и выберите подходящий вариант'
+	},
+	{
+		id: '03',
+		title: 'Бронирование и оплата',
+		description: 'Заполните данные гостей и оплатите бронирование — безопасно и без скрытых комиссий'
+	},
+	{
+		id: '04',
+		title: 'Подтверждение',
+		description:
+			'Получите подтверждение бронирования на почту и отправляйтесь в путешествие!'
+	}
+];
+
+// ----- HOTELS PAGE: COUNTRIES WITH CITIES -----
+export const hotelCountryGroups = [
+	{
+		id: 'turkey',
+		name: 'Турция',
+		img: '/country-placeholder.png',
+		href: '/hotels/search?country=turkey',
+		cities: [
+			{ name: 'Стамбул', href: '/hotels/search?destination=istanbul' },
+			{ name: 'Сиде', href: '/hotels/search?destination=side' },
+			{ name: 'Анталия', href: '/hotels/search?destination=antalya' },
+			{ name: 'Бодрум', href: '/hotels/search?destination=bodrum' },
+			{ name: 'Мармарис', href: '/hotels/search?destination=marmaris' }
+		]
+	},
+	{
+		id: 'georgia',
+		name: 'Грузия',
+		img: '/country-placeholder.png',
+		href: '/hotels/search?country=georgia',
+		cities: [
+			{ name: 'Тбилиси', href: '/hotels/search?destination=tbilisi' },
+			{ name: 'Батуми', href: '/hotels/search?destination=batumi' },
+			{ name: 'Кутаиси', href: '/hotels/search?destination=kutaisi' },
+			{ name: 'Сигнаги', href: '/hotels/search?destination=signagi' },
+			{ name: 'Боржоми', href: '/hotels/search?destination=borjomi' }
+		]
+	},
+	{
+		id: 'uae',
+		name: 'ОАЭ',
+		img: '/country-placeholder.png',
+		href: '/hotels/search?country=uae',
+		cities: [
+			{ name: 'Дубай', href: '/hotels/search?destination=dubai' },
+			{ name: 'Абу-Даби', href: '/hotels/search?destination=abudhabi' },
+			{ name: 'Шарджа', href: '/hotels/search?destination=sharjah' },
+			{ name: 'Рас-эль-Хайма', href: '/hotels/search?destination=rak' },
+			{ name: 'Фуджейра', href: '/hotels/search?destination=fujairah' }
+		]
+	},
+	{
+		id: 'russia',
+		name: 'Россия',
+		img: '/country-placeholder.png',
+		href: '/hotels/search?country=russia',
+		cities: [
+			{ name: 'Москва', href: '/hotels/search?destination=moscow' },
+			{ name: 'Сочи', href: '/hotels/search?destination=sochi' },
+			{ name: 'Санкт-Петербург', href: '/hotels/search?destination=spb' },
+			{ name: 'Казань', href: '/hotels/search?destination=kazan' },
+			{ name: 'Карелия', href: '/hotels/search?destination=karelia' }
+		]
+	}
+];
+
+// ----- HOTELS PAGE: BLOG CATEGORIES -----
+export const hotelBlogCategories = ['Отели', 'Визы', 'Куда поехать', 'Новости', 'Советы'];
+
+// ----- HOTELS PAGE: BLOG ARTICLES -----
+export const hotelBlogArticles = [
+	{
+		id: 1,
+		title: 'Лучшие бюджетные отели Стамбула в 2024 году',
+		category: 'Отели',
+		img: '/seo-placeholder.png',
+		href: '/blog/istanbul-budget-hotels'
+	},
+	{
+		id: 2,
+		title: 'Как выбрать отель у моря: советы опытных путешественников',
+		category: 'Советы',
+		img: '/seo-placeholder.png',
+		href: '/blog/beach-hotel-tips'
+	},
+	{
+		id: 3,
+		title: 'ОАЭ без визы: что нужно знать перед поездкой',
+		category: 'Визы',
+		img: '/seo-placeholder.png',
+		href: '/blog/uae-visa-free'
+	},
+	{
+		id: 4,
+		title: 'Куда поехать этой осенью: 5 неожиданных направлений',
+		category: 'Куда поехать',
+		img: '/seo-placeholder.png',
+		href: '/blog/autumn-destinations'
+	}
+];
+
 // ANCHORS
 
 export const anchorsButtons = {
