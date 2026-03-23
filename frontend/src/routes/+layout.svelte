@@ -1,8 +1,10 @@
 <script lang="ts">
+	import { page } from '$app/state';
 	import favicon from '$lib/assets/favicon.svg';
 	import Footer from '$lib/components/Footer/Footer.svelte';
 	import Header from '$lib/components/Header.svelte';
 	import HeroSection from '$lib/components/HeroSection.svelte';
+	import HotelsHeroSection from '$lib/components/HotelsHeroSection/HotelsHeroSection.svelte';
 	import { JsonLd } from '$lib/components/seo';
 	import { heroSectionState } from '$lib/states/hero-section.svelte';
 	import { searchFormState } from '$lib/states/search-form.svelte';
@@ -14,7 +16,9 @@
 	import { initializeLayout } from './layout.svelte';
 
 	let { children, data }: { children: any; data: LayoutData } = $props();
-	
+
+	const isHotelsPage = $derived(page.url.pathname.startsWith('/hotels'));
+
 	// Organization Schema для footer
 	const organizationSchema = $derived(
 		buildOrganizationSchema(data.siteGlobals, data.userPrefs?.locale || 'ru')
@@ -67,8 +71,12 @@
 	<!-- content -->
 	<div class="relative z-20">
 		<Header></Header>
-		<HeroSection title={heroSectionState.title} subtitle={heroSectionState.description}
-		></HeroSection>
+		{#if isHotelsPage}
+			<HotelsHeroSection />
+		{:else}
+			<HeroSection title={heroSectionState.title} subtitle={heroSectionState.description}
+			></HeroSection>
+		{/if}
 	</div>
 </div>
 {@render children?.()}
