@@ -159,7 +159,7 @@
 		</div>
 
 		<!-- Фильтр по городам -->
-		<div class="mb-5 flex w-full gap-[11px] overflow-x-auto" style="scrollbar-width: none">
+		<div class="mb-5 flex w-full justify-center gap-[11px] overflow-x-auto" style="scrollbar-width: none">
 			{#each hotelPopularCities as city}
 				<FilterCategoryButton
 					onclick={() => (activeCity = city)}
