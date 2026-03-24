@@ -7,14 +7,19 @@
 	import HotelDestinationCard from '$lib/components/Hotels/HotelDestinationCard.svelte';
 	import * as Section from '$lib/components/Section';
 	import ScrollRow from '$lib/components/ScrollRow.svelte';
+	import HotelCard from '$lib/components/Hotels/HotelCard.svelte';
 	import {
 		hotelBlogArticles,
 		hotelBlogCategories,
 		hotelBookingSteps,
 		hotelCountryGroups,
 		hotelDestinationCards,
-		hotelServiceCards
+		hotelServiceCards,
+		hotelPopularCities,
+		hotelPopularByCity
 	} from '$lib/placeholder.data';
+
+	let activeCity = $state('Москва');
 
 	let blogFilter = $state<string | null>(null);
 	let openStep = $state<number | null>(0);
@@ -140,6 +145,44 @@
 					imgSrc={country.img}
 					cities={country.cities}
 					className="w-[288px] shrink-0"
+				/>
+			{/each}
+		</ScrollRow>
+	</Section.Root>
+
+	<!-- Популярные отели -->
+	<Section.Root aria-labelledby="title-popular-hotels">
+		<div class="mb-5 flex flex-col gap-[13px] text-center">
+			<h2 id="title-popular-hotels">
+				Популярные отели <span class="text-accent-blue">в России</span>
+			</h2>
+		</div>
+
+		<!-- Фильтр по городам -->
+		<div class="mb-5 flex w-full gap-[11px] overflow-x-auto" style="scrollbar-width: none">
+			{#each hotelPopularCities as city}
+				<FilterCategoryButton
+					onclick={() => (activeCity = city)}
+					selected={activeCity === city}
+				>
+					{city}
+				</FilterCategoryButton>
+			{/each}
+		</div>
+
+		<!-- Карточки -->
+		<ScrollRow>
+			{#each hotelPopularByCity[activeCity] ?? [] as hotel}
+				<HotelCard
+					name={hotel.name}
+					href={hotel.href}
+					location={hotel.location}
+					stars={hotel.stars}
+					rating={hotel.rating}
+					ratingLabel={hotel.ratingLabel}
+					amenities={hotel.amenities}
+					price={hotel.price}
+					images={hotel.images}
 				/>
 			{/each}
 		</ScrollRow>
