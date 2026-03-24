@@ -373,6 +373,7 @@ export interface HotelCardData {
 	stars: number;
 	rating: number;
 	ratingLabel: string;
+	reviews?: string;
 	amenities: string[];
 	price: number;
 	images: string[];
@@ -390,6 +391,7 @@ function makeHotels(city: string, country: string): HotelCardData[] {
 			stars: 5,
 			rating: 8.7,
 			ratingLabel: 'Очень хорошо',
+			reviews: '1,1k отзывов',
 			amenities: ALL_AMENITIES,
 			price: 6500,
 			images: ['/country-placeholder.png']
@@ -400,8 +402,9 @@ function makeHotels(city: string, country: string): HotelCardData[] {
 			href: '/hotels/city-center-inn',
 			location: `${city}, ${country}`,
 			stars: 4,
-			rating: 8.2,
-			ratingLabel: 'Отлично',
+			rating: 7.9,
+			ratingLabel: 'Хорошо',
+			reviews: '843 отзыва',
 			amenities: ['Wi-Fi', 'ТВ', 'Парковка', 'Ресторан'],
 			price: 4000,
 			images: ['/country-placeholder.png']
@@ -412,9 +415,10 @@ function makeHotels(city: string, country: string): HotelCardData[] {
 			href: '/hotels/boutique-hotel-luxe',
 			location: `${city}, ${country}`,
 			stars: 4,
-			rating: 7.9,
-			ratingLabel: 'Хорошо',
-			amenities: ['Wi-Fi', 'ТВ', 'Бассейн'],
+			rating: 8.5,
+			ratingLabel: 'Превосходно',
+			reviews: '2,3k отзывов',
+			amenities: ['Wi-Fi', 'ТВ', 'Бассейн', 'Спа'],
 			price: 3200,
 			images: ['/country-placeholder.png']
 		},
@@ -424,8 +428,9 @@ function makeHotels(city: string, country: string): HotelCardData[] {
 			href: '/hotels/apart-hotel-comfort',
 			location: `${city}, ${country}`,
 			stars: 3,
-			rating: 8.5,
-			ratingLabel: 'Превосходно',
+			rating: 8.2,
+			ratingLabel: 'Отлично',
+			reviews: '512 отзывов',
 			amenities: ['Wi-Fi', 'ТВ', 'Парковка'],
 			price: 2800,
 			images: ['/country-placeholder.png']
@@ -438,6 +443,7 @@ function makeHotels(city: string, country: string): HotelCardData[] {
 			stars: 5,
 			rating: 9.1,
 			ratingLabel: 'Превосходно',
+			reviews: '4,7k отзывов',
 			amenities: ALL_AMENITIES,
 			price: 8900,
 			images: ['/country-placeholder.png']

@@ -180,6 +180,7 @@
 					stars={hotel.stars}
 					rating={hotel.rating}
 					ratingLabel={hotel.ratingLabel}
+					reviews={hotel.reviews}
 					amenities={hotel.amenities}
 					price={hotel.price}
 					images={hotel.images}
