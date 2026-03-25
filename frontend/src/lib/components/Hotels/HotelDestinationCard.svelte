@@ -12,11 +12,9 @@
 	let { name, href, imgSrc, imgAlt, className = '' }: Props = $props();
 </script>
 
-<a
-	{href}
-	aria-label={`Отели — ${name}`}
+<div
 	class={cn(
-		'group relative flex h-[220px] w-full flex-col items-start justify-end overflow-hidden rounded-default bg-white bg-cover bg-center px-[14px] py-[14px] text-white tablet:h-[260px]',
+		'group relative flex h-[220px] w-full flex-col items-start justify-end overflow-hidden rounded-default bg-section-bg bg-cover bg-center px-3.5 py-3.5 text-white tablet:h-[260px]',
 		className
 	)}
 >
@@ -26,14 +24,15 @@
 		class="transition-default absolute inset-0 z-0 h-full w-full object-cover group-hover:scale-110"
 	/>
 	<!-- dark overlay -->
-	<div class="absolute inset-0 z-1 bg-gradient-to-t from-black/60 to-transparent"></div>
+	<div class="absolute inset-0 z-1 bg-linear-to-t from-black/60 to-transparent"></div>
 
-	<div class="z-2 flex w-full flex-col gap-2">
-		<h4 class="text-left text-white">{name}</h4>
-		<span
-			class="transition-default inline-flex w-fit items-center rounded-default border border-white/60 px-3 py-1 text-sm text-white group-hover:bg-white/20"
+	<div class="z-2 flex w-full flex-col items-center gap-3">
+		<h4 class="w-full text-left text-white">{name}</h4>
+		<a
+			{href}
+			class="transition-default flex h-[43px] w-[256px] items-center justify-center rounded-[9px] bg-white/40 px-7 p3 text-white hover:bg-white/50"
 		>
 			Подробнее
-		</span>
+		</a>
 	</div>
-</a>
+</div>

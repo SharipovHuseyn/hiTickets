@@ -39,6 +39,16 @@
 	--ticket-fastest: #dc8407;
 	--ticket-expensive: #d72c19;
 
+	/* Hotel rating badge colors */
+	--rating-good: #4d9e53;
+	--rating-average: #dc8407;
+
+	/* Hotel star color */
+	--star-color: #e27618;
+
+	/* Hotel amenity chip */
+	--chip-bg: #f3f9ff;
+
 	--base-text-color: var(--black);
 	--section-bg: var(--white);
 	--accordion-bg: #f6f6f6;
@@ -91,6 +101,9 @@
 	--hover-lang-selector-bg: #3c3c3c;
 	--active-lang-selector-bg: #3c3c3c;
 
+	/* Hotel amenity chip dark override */
+	--chip-bg: rgba(26, 99, 255, 0.12);
+
 	/* Инвертируем градации серого для темной темы */
 	--gray-100: #2a2a2a;
 	--gray-200: #333333;
@@ -137,6 +150,14 @@
 	--color-accordion-bg: var(--accordion-bg);
 	--color-active-light-blue: var(--active-light-blue);
 	--color-hover-strong-blue: var(--hover-strong-blue);
+
+	/* Hotel rating badge */
+	--color-rating-good: var(--rating-good);
+	--color-rating-average: var(--rating-average);
+	--color-star-color: var(--star-color);
+
+	/* Hotel amenity chip */
+	--color-chip-bg: var(--chip-bg);
 
 	--color-footer-bg: var(--footer-bg);
 	--color-footer-section-bg: var(--footer-section-bg);
@@ -389,6 +410,12 @@
 			font-size: 14px;
 			line-height: 157%;
 		}
+	}
+
+	/* Shared "floating bottom action" button style used in hotel cards */
+	.card-bottom-action {
+		box-shadow: 0px 7px 29px rgba(100, 100, 111, 0.2);
+		clip-path: inset(-40px 0 0 0);
 	}
 
 	.transition-default {

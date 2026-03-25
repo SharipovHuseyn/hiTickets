@@ -4,6 +4,7 @@
 	import IconTv from '$lib/components/icons/IconTv.svelte';
 	import IconParking from '$lib/components/icons/IconParking.svelte';
 	import IconKidStar from '$lib/components/icons/IconKidStar.svelte';
+	import HotelRatingBadge from '$lib/components/Hotels/HotelRatingBadge.svelte';
 	import type { Component } from 'svelte';
 
 	interface Props {
@@ -46,8 +47,6 @@
 		currentImg = (currentImg + 1) % images.length;
 	}
 
-	const badgeColor = $derived(rating >= 8 ? '#4D9E53' : '#DC8407');
-
 	function formatPrice(n: number): string {
 		return n.toLocaleString('ru-RU');
 	}
@@ -62,10 +61,10 @@
 	const extraCount = $derived(amenities.length > 3 ? amenities.length - 3 : 0);
 </script>
 
-<div class={cn('relative h-[392px] w-[288px] shrink-0 rounded-[13px] bg-white', className)}>
+<div class={cn('relative h-[392px] w-[288px] shrink-0 rounded-[13px] bg-section-bg', className)}>
 
 	<!-- Изображение -->
-	<div class="absolute inset-x-0 top-0 h-[216px] overflow-hidden rounded-t-[13px] bg-[#515151]">
+	<div class="absolute inset-x-0 top-0 h-[216px] overflow-hidden rounded-t-[13px] bg-gray-600">
 		<img
 			src={images[currentImg] ?? '/country-placeholder.png'}
 			alt={name}
@@ -73,68 +72,57 @@
 		/>
 
 		<!-- Рейтинг-бейдж -->
-		<div class="absolute left-[5px] top-[5px] rounded-[9px] bg-white p-1">
-			<div class="flex items-center gap-[6px] pr-[6px]">
-				<!-- Цветной бейдж со счётом -->
-				<div
-					class="flex items-center gap-[2px] rounded-[6px] px-[6px] py-[3px]"
-					style="background-color: {badgeColor}"
-				>
-					<span class="text-[12px] font-medium leading-[140%] text-white">{rating}</span>
-					<IconKidStar class="size-[9px] text-white" />
-				</div>
-				<!-- Подпись -->
-				<div class="flex flex-col">
-					<span
-						class="text-[10px] font-semibold leading-[14px]"
-						style="color: {badgeColor}"
-					>{ratingLabel}</span>
-					{#if reviews}
-						<span class="text-[9px] leading-[12px] text-[#989898]">{reviews}</span>
-					{/if}
-				</div>
-			</div>
+		<div class="absolute left-[5px] top-[5px]">
+			<HotelRatingBadge {rating} {ratingLabel} {reviews} />
 		</div>
 
-		<!-- Карусель: точки (только если > 1 фото) -->
+		<!-- Карусель: точки и стрелки (только если > 1 фото) -->
 		{#if images.length > 1}
 			<div class="absolute bottom-[33px] left-1/2 flex -translate-x-1/2 items-center gap-[7px]">
 				{#each images as _, i}
 					<div
-						class="size-[6px] rounded-full"
-						style="background-color: {i === currentImg ? '#FFFFFF' : 'rgba(255,255,255,0.6)'}"
+						class={cn('size-1.5 rounded-full transition-colors', i === currentImg ? 'bg-white' : 'bg-white/60')}
 					></div>
 				{/each}
 			</div>
+			<!-- Стрелка назад -->
+			<button
+				onclick={prevImg}
+				class="absolute left-[15px] top-[calc(50%-24px)] flex size-7 items-center justify-center rounded-full bg-white text-accent-blue shadow-sm"
+				aria-label="Предыдущее фото"
+			>
+				<svg width="12" height="12" viewBox="0 0 20 20" fill="none">
+					<path d="M12.5 15L7.5 10L12.5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+				</svg>
+			</button>
 			<!-- Стрелка вправо -->
 			<button
 				onclick={nextImg}
-				class="absolute right-[15px] flex size-[28px] items-center justify-center rounded-full bg-white shadow"
-				style="top: calc(50% - 24px)"
+				class="absolute right-[15px] top-[calc(50%-24px)] flex size-7 items-center justify-center rounded-full bg-white text-accent-blue shadow-sm"
 				aria-label="Следующее фото"
 			>
 				<svg width="12" height="12" viewBox="0 0 20 20" fill="none">
-					<path d="M7.5 5L12.5 10L7.5 15" stroke="#1A63FF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+					<path d="M7.5 5L12.5 10L7.5 15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
 				</svg>
 			</button>
 		{/if}
 	</div>
 
 	<!-- Контент-зона (перекрывает изображение снизу) -->
-	<div class="absolute inset-x-0 top-[191px] h-[152px] rounded-[15px_15px_0_0] bg-white px-[15px] pt-[15px]">
+	<div class="absolute inset-x-0 top-[191px] h-[152px] rounded-[15px_15px_0_0] bg-section-bg px-[15px] pt-[15px]">
 
 		<!-- Строка: звёзды + локация -->
 		<div class="flex items-center justify-between">
 			<div class="flex items-center gap-[5px]">
 				{#each { length: stars } as _}
-					<IconKidStar class="size-[13px] text-[#E27618]" />
+					<IconKidStar class="size-[13px] text-star-color" />
 				{/each}
 			</div>
-			<span class="text-[13px] leading-[15px] text-[#989898]">{location}</span>
+			<span class="p4 text-gray-500">{location}</span>
 		</div>
 
 		<!-- Название отеля -->
-		<a {href} class="mt-[7px] block text-[17px] font-semibold leading-[22px] text-[#1D1D1B] hover:text-accent-blue">
+		<a {href} class="mt-[7px] block p1 font-semibold text-base-text-color hover:text-accent-blue">
 			{name}
 		</a>
 
@@ -142,32 +130,31 @@
 		<div class="mt-[10px] flex items-center gap-[7px]">
 			{#each visibleAmenities as amenity}
 				{@const Icon = amenityIconMap[amenity]}
-				<div class="flex items-center gap-[5px] rounded-[7px] bg-[#F3F9FF] px-[7px] py-[4px]">
+				<div class="flex items-center gap-[5px] rounded-[7px] bg-chip-bg px-[7px] py-[4px]">
 					{#if Icon}
 						<Icon class="shrink-0 text-accent-blue" />
 					{/if}
-					<span class="text-[12px] leading-[14px] text-[#696969]">{amenity}</span>
+					<span class="p4 text-gray-500">{amenity}</span>
 				</div>
 			{/each}
 			{#if extraCount > 0}
-				<div class="rounded-[7px] bg-[#F3F9FF] px-[7px] py-[4px]">
-					<span class="text-[12px] leading-[14px] text-[#696969]">+{extraCount}</span>
+				<div class="rounded-[7px] bg-chip-bg px-[7px] py-[4px]">
+					<span class="p4 text-gray-500">+{extraCount}</span>
 				</div>
 			{/if}
 		</div>
 
 		<!-- Цена -->
 		<div class="mt-[10px] flex items-center gap-[10px]">
-			<span class="text-[18px] font-medium leading-[22px] text-[#1D1D1B]">от {formatPrice(price)} ₽</span>
-			<span class="text-[14px] leading-[16px] text-[#515151]">за ночь</span>
+			<span class="p1-medium text-base-text-color">от {formatPrice(price)} ₽</span>
+			<span class="p4 text-gray-600 dark:text-gray-400">за ночь</span>
 		</div>
 	</div>
 
 	<!-- Кнопка "Выбрать даты" -->
 	<a
 		{href}
-		class="absolute inset-x-0 top-[343px] flex h-[49px] items-center justify-center rounded-[9px] bg-white"
-		style="box-shadow: 0px 7px 29px rgba(100, 100, 111, 0.2); clip-path: inset(-40px 0 0 0)"
+		class="card-bottom-action absolute inset-x-0 top-[343px] flex h-[49px] items-center justify-center rounded-[9px] bg-section-bg"
 	>
 		<span class="text-[16px] font-medium leading-[140%] text-accent-blue">Выбрать даты</span>
 	</a>
