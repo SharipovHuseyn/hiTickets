@@ -56,7 +56,7 @@
 					description={card.description}
 					SvgIcon={card.icon}
 					link={{ url: card.link.url, title: card.link.title }}
-					className="h-[306px] w-[288px] shrink-0 pb-[120px]"
+					className="h-[306px] w-[288px] shrink-0 pb-[120px] desktop:h-[306px]"
 				/>
 			{/each}
 		</ScrollRow>
@@ -145,10 +145,7 @@
 		<!-- Фильтр по городам -->
 		<ChipRow class="mb-5 tablet:justify-center">
 			{#each hotelPopularCities as city}
-				<FilterCategoryButton
-					onclick={() => (activeCity = city)}
-					selected={activeCity === city}
-				>
+				<FilterCategoryButton onclick={() => (activeCity = city)} selected={activeCity === city}>
 					{city}
 				</FilterCategoryButton>
 			{/each}
@@ -234,7 +231,7 @@
 		<div class="mt-[25px] flex justify-center">
 			<a
 				href="/blog"
-				class="flex items-center justify-center rounded-[13px] border border-accent-blue px-[18px] py-[9px] p3 font-medium text-accent-blue transition-colors hover:bg-selected-blue"
+				class="p3 flex items-center justify-center rounded-[13px] border border-accent-blue px-[18px] py-[9px] font-medium text-accent-blue transition-colors hover:bg-selected-blue"
 			>
 				Перейти в журнал
 			</a>
