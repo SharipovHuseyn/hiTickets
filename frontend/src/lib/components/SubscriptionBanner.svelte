@@ -31,7 +31,6 @@
 </script>
 
 <div class="relative overflow-hidden rounded-[13px] bg-accent-blue">
-
 	<!-- Фоновое изображение -->
 	<img
 		src="/hotels-hero-bg.png"
@@ -44,26 +43,27 @@
 	<div class="absolute inset-0 bg-black/50"></div>
 
 	<!-- Контент -->
-	<div class="relative z-10 flex flex-col gap-5 px-5 py-5 tablet:max-w-[65%] tablet:px-[35px] tablet:py-[30px]">
-
+	<div
+		class="relative z-10 flex flex-col gap-5 px-5 py-5 tablet:max-w-[65%] tablet:px-[35px] tablet:py-[30px]"
+	>
 		<!-- Заголовок + подзаголовок -->
 		<div class="flex flex-col gap-2.5">
 			<h2 class="text-white">Промокоды, скидки, акции и идеи для путешествий</h2>
-			<p class="p3 text-white">
-				Узнавайте первыми о выгодных ценах и спецпредложениях
-			</p>
+			<p class="p3 text-white">Узнавайте первыми о выгодных ценах и спецпредложениях</p>
 		</div>
 
 		<!-- Email + соцсети -->
 		<div class="flex flex-col gap-2.5 tablet:flex-row tablet:items-center tablet:gap-[34px]">
-
 			<!-- Поле ввода email с кнопкой отправки -->
-			<form onsubmit={handleSubmit} class="flex h-[59px] w-full flex-1 items-center rounded-[13px] bg-white py-[7px] pl-[25px] pr-[7px] dark:bg-section-bg tablet:max-w-[582px]">
+			<form
+				onsubmit={handleSubmit}
+				class="flex h-[59px] w-full flex-1 items-center rounded-[13px] bg-white py-[7px] pr-[7px] pl-[25px] tablet:max-w-[582px] dark:bg-section-bg"
+			>
 				<input
 					type="email"
 					bind:value={email}
 					placeholder="Введите ваш email"
-					class="min-w-0 flex-1 border-0 bg-transparent p2 text-black placeholder-gray-400 outline-none dark:text-white"
+					class="p2 min-w-0 flex-1 border-0 bg-transparent text-black placeholder-gray-400 outline-none dark:text-white"
 				/>
 				<button
 					type="submit"
@@ -79,11 +79,11 @@
 				{#each socialLinks as social}
 					<a
 						href={social.href}
-						class="flex shrink-0 items-center justify-center rounded-full bg-white size-[35px] tablet:size-[42px]"
+						class="flex size-[35px] shrink-0 items-center justify-center rounded-full bg-white tablet:size-[42px]"
 						aria-label={social.label}
 					>
-						<svg class="size-5 tablet:size-6 text-accent-blue" viewBox={social.viewBox} fill="none">
-							<path d={social.path} fill="currentColor"/>
+						<svg class="size-5 text-accent-blue tablet:size-6" viewBox={social.viewBox} fill="none">
+							<path d={social.path} fill="currentColor" />
 						</svg>
 					</a>
 				{/each}
@@ -102,12 +102,17 @@
 			>
 				{#if agreed}
 					<svg width="10" height="8" viewBox="0 0 10 8" fill="none">
-						<path d="M1 3.5L3.5 6.5L9 1" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+						<path
+							d="M1 3.5L3.5 6.5L9 1"
+							stroke="white"
+							stroke-width="1.5"
+							stroke-linecap="round"
+							stroke-linejoin="round"
+						/>
 					</svg>
 				{/if}
 			</div>
 			<span class="p4 text-white">Согласен с политикой конфиденциальности</span>
 		</label>
-
 	</div>
 </div>

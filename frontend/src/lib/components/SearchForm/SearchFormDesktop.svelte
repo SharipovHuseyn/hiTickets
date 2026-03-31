@@ -91,7 +91,6 @@
 		});
 	}
 
-
 	// Calendar handlers
 	function handleOpenCalendar(initiator: 'departure' | 'return') {
 		calendarInitiator = initiator;

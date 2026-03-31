@@ -32,17 +32,17 @@
 	}: Props = $props();
 </script>
 
-<div class={cn('relative h-[353px] w-[288px] shrink-0 rounded-[13px] bg-section-bg p-[15px]', className)}>
-
+<div
+	class={cn(
+		'relative h-[353px] w-[288px] shrink-0 rounded-[13px] bg-section-bg p-[15px]',
+		className
+	)}
+>
 	<!-- Шапка: миниатюра отеля + информация -->
 	<div class="flex gap-2.5">
-		<img
-			src={hotelImg}
-			alt={hotelName}
-			class="h-[74px] w-24 shrink-0 rounded-[7px] object-cover"
-		/>
+		<img src={hotelImg} alt={hotelName} class="h-[74px] w-24 shrink-0 rounded-[7px] object-cover" />
 		<div class="flex min-w-0 flex-col gap-[5px]">
-			<p class="truncate text-13 font-semibold leading-4 text-base-text-color">{hotelName}</p>
+			<p class="truncate text-13 leading-4 font-semibold text-base-text-color">{hotelName}</p>
 			<p class="p4 text-gray-500">{location}</p>
 			<HotelRatingBadge {rating} {ratingLabel} {reviews} className="w-fit" />
 		</div>
@@ -59,7 +59,7 @@
 	</div>
 
 	<!-- Текст отзыва -->
-	<p class="mt-2.5 line-clamp-5 p3 text-gray-600 dark:text-gray-400">{reviewText}</p>
+	<p class="p3 mt-2.5 line-clamp-5 text-gray-600 dark:text-gray-400">{reviewText}</p>
 
 	<!-- Кнопка «Подробнее» -->
 	<a

@@ -17,7 +17,8 @@
 
 	let { children, data }: { children: any; data: LayoutData } = $props();
 
-	const isHotelsPage = $derived(page.url.pathname.startsWith('/hotels'));
+	const isHotelsPage = $derived(page.url.pathname === '/hotels');
+	const isHotelsSubPage = $derived(page.url.pathname.startsWith('/hotels/'));
 	const heroImageUrl = $derived(isHotelsPage ? '/hotels-hero-bg.png' : heroSectionState.image.url);
 	const heroImageAlt = $derived(
 		isHotelsPage ? 'Отели — найдётся жильё для каждого' : heroSectionState.image.alt
@@ -54,35 +55,41 @@
 
 <ModeWatcher />
 
-<div class="relative desktop:h-[660px]">
-	<!-- bg picture -->
-	<div class="overflow-hidden rounded-b-default">
-		<picture class="absolute inset-0 z-0 h-full w-full">
-			<img
-				srcset=""
-				src={heroImageUrl}
-				alt={heroImageAlt}
-				aria-hidden="true"
-				fetchpriority="high"
-				decoding="async"
-				class="inset-0 h-full w-full object-cover"
-			/>
-		</picture>
-	</div>
-	<!-- darkness overlay -->
-	<div class="pointer-events-none absolute inset-0 z-10 bg-black/80"></div>
-
-	<!-- content -->
-	<div class="relative z-20">
+{#if isHotelsSubPage}
+	<div class="bg-accent-blue [&_header]:border-b-0">
 		<Header></Header>
-		{#if isHotelsPage}
-			<HotelsHeroSection />
-		{:else}
-			<HeroSection title={heroSectionState.title} subtitle={heroSectionState.description}
-			></HeroSection>
-		{/if}
 	</div>
-</div>
+{:else}
+	<div class="relative desktop:h-[660px]">
+		<!-- bg picture -->
+		<div class="overflow-hidden rounded-b-default">
+			<picture class="absolute inset-0 z-0 h-full w-full">
+				<img
+					srcset=""
+					src={heroImageUrl}
+					alt={heroImageAlt}
+					aria-hidden="true"
+					fetchpriority="high"
+					decoding="async"
+					class="inset-0 h-full w-full object-cover"
+				/>
+			</picture>
+		</div>
+		<!-- darkness overlay -->
+		<div class="pointer-events-none absolute inset-0 z-10 bg-black/80"></div>
+
+		<!-- content -->
+		<div class="relative z-20">
+			<Header></Header>
+			{#if isHotelsPage}
+				<HotelsHeroSection />
+			{:else}
+				<HeroSection title={heroSectionState.title} subtitle={heroSectionState.description}
+				></HeroSection>
+			{/if}
+		</div>
+	</div>
+{/if}
 {@render children?.()}
 <Footer data={data.siteGlobals?.footer}></Footer>
 

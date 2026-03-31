@@ -43,7 +43,7 @@
 
 <section
 	class={cn(
-		'relative mx-auto flex w-full rounded-b-default px-4 desktop:max-w-[1200px]',
+		'relative mx-auto flex w-full rounded-b-default px-4 desktop:max-w-[1200px] desktop:px-0',
 		className
 	)}
 >
@@ -53,9 +53,7 @@
 			<h1 class="mb-[15px] text-[26px] font-semibold tablet:text-[50px]">
 				Найдётся жильё для каждого
 			</h1>
-			<p>
-				Квартиры, отели, гостевые дома — 390 тысяч вариантов для поездок по России и зарубежью
-			</p>
+			<p>Квартиры, отели, гостевые дома — 390 тысяч вариантов для поездок по России и зарубежью</p>
 		</div>
 
 		<!-- Search Form -->
@@ -115,8 +113,7 @@
 							class="flex h-[65px] w-full items-center rounded-sm border-2 border-transparent bg-white px-5 py-4 transition-all hover:bg-gray-100 focus:border-accent-blue focus:outline-none active:bg-gray-200"
 						>
 							<div class="flex items-center gap-[7px]">
-								<span class="text-base font-normal whitespace-nowrap text-black"
-									>{guestsLabel}</span
+								<span class="text-base font-normal whitespace-nowrap text-black">{guestsLabel}</span
 								>
 								<IconChevronRight
 									class={cn(
@@ -133,7 +130,7 @@
 					<!-- Search Button: 163px fixed на desktop -->
 					<button
 						onclick={handleSearch}
-						class="flex w-full cursor-pointer items-center justify-center rounded-sm border border-accent-blue bg-accent-blue px-7 py-[21px] text-base leading-[1.4] font-medium whitespace-nowrap text-white transition-all hover:bg-hover-blue active:bg-active-blue desktop:w-[163px] desktop:shrink-0"
+						class="flex h-[65px] w-full cursor-pointer items-center justify-center rounded-[9px] border border-accent-blue bg-accent-blue px-7 text-base font-medium whitespace-nowrap text-white transition-all hover:bg-hover-blue active:bg-active-blue desktop:w-[163px] desktop:shrink-0"
 					>
 						Найти
 					</button>

@@ -4,7 +4,6 @@ import type { LocaleOption } from '$lib/server/cms/api';
 import { findGlobal } from '$lib/server/cms/api';
 import { lexicalConverter } from 'lexical-html-converter';
 
-
 export const load: PageServerLoad = async (event) => {
 	const userLocale = (event.locals.userPrefs.locale as LocaleOption) || 'ru';
 	const slugs = await getCountriesSlugs(userLocale);

@@ -45,17 +45,14 @@
 					<ol
 						class={cn(
 							'space-y-4.5',
-							section.twoColumns
-								? 'grid grid-cols-2 gap-x-8 gap-y-4.5 space-y-0'
-								: ''
+							section.twoColumns ? 'grid grid-cols-2 space-y-0 gap-x-8 gap-y-4.5' : ''
 						)}
 					>
 						{#each section.items as item}
 							<li>
-								<a
-									href={item.url}
-									class="font-normal text-accent-blue hover:text-active-blue"
-								>{item.title}</a>
+								<a href={item.url} class="font-normal text-accent-blue hover:text-active-blue"
+									>{item.title}</a
+								>
 							</li>
 						{/each}
 					</ol>
@@ -89,16 +86,13 @@
 							{#each section.items as item, i}
 								<li
 									class={cn(
-										'py-[17px] p2',
-										i < section.items.length - 1
-											? 'border-b border-accent-blue/10'
-											: ''
+										'p2 py-[17px]',
+										i < section.items.length - 1 ? 'border-b border-accent-blue/10' : ''
 									)}
 								>
-									<a
-										href={item.url}
-										class="font-normal text-accent-blue hover:text-active-blue"
-									>{item.title}</a>
+									<a href={item.url} class="font-normal text-accent-blue hover:text-active-blue"
+										>{item.title}</a
+									>
 								</li>
 							{/each}
 						</ol>

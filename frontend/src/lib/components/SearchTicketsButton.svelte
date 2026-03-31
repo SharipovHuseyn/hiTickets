@@ -9,7 +9,13 @@
 		isLoading = false,
 		href,
 		ariaLabel
-	}: { children: Snippet; className?: string; isLoading?: boolean; href?: string; ariaLabel?: string } = $props();
+	}: {
+		children: Snippet;
+		className?: string;
+		isLoading?: boolean;
+		href?: string;
+		ariaLabel?: string;
+	} = $props();
 </script>
 
 {#if href}

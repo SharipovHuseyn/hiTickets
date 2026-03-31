@@ -91,7 +91,9 @@ describe('/api/flights/calendar +server', () => {
 		});
 
 		const response = await GET(
-			createEvent('https://example.com/api/flights/calendar?origin=MOW&destination=LED&month=2026-03')
+			createEvent(
+				'https://example.com/api/flights/calendar?origin=MOW&destination=LED&month=2026-03'
+			)
 		);
 		const body = (await response.json()) as {
 			success: boolean;

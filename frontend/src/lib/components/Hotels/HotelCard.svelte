@@ -53,8 +53,8 @@
 
 	const amenityIconMap: Record<string, Component<{ class?: string }>> = {
 		'Wi-Fi': IconWifi,
-		'ТВ': IconTv,
-		'Парковка': IconParking
+		ТВ: IconTv,
+		Парковка: IconParking
 	};
 
 	const visibleAmenities = $derived(amenities.slice(0, 3));
@@ -62,7 +62,6 @@
 </script>
 
 <div class={cn('relative h-[392px] w-[288px] shrink-0 rounded-[13px] bg-section-bg', className)}>
-
 	<!-- Изображение -->
 	<div class="absolute inset-x-0 top-0 h-[216px] overflow-hidden rounded-t-[13px] bg-gray-600">
 		<img
@@ -72,7 +71,7 @@
 		/>
 
 		<!-- Рейтинг-бейдж -->
-		<div class="absolute left-[5px] top-[5px]">
+		<div class="absolute top-[5px] left-[5px]">
 			<HotelRatingBadge {rating} {ratingLabel} {reviews} />
 		</div>
 
@@ -81,36 +80,52 @@
 			<div class="absolute bottom-[33px] left-1/2 flex -translate-x-1/2 items-center gap-[7px]">
 				{#each images as _, i}
 					<div
-						class={cn('size-1.5 rounded-full transition-colors', i === currentImg ? 'bg-white' : 'bg-white/60')}
+						class={cn(
+							'size-1.5 rounded-full transition-colors',
+							i === currentImg ? 'bg-white' : 'bg-white/60'
+						)}
 					></div>
 				{/each}
 			</div>
 			<!-- Стрелка назад -->
 			<button
 				onclick={prevImg}
-				class="absolute left-[15px] top-[calc(50%-24px)] flex size-7 items-center justify-center rounded-full bg-white text-accent-blue shadow-sm"
+				class="absolute top-[calc(50%-24px)] left-[15px] flex size-7 items-center justify-center rounded-full bg-white text-accent-blue shadow-sm"
 				aria-label="Предыдущее фото"
 			>
 				<svg width="12" height="12" viewBox="0 0 20 20" fill="none">
-					<path d="M12.5 15L7.5 10L12.5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+					<path
+						d="M12.5 15L7.5 10L12.5 5"
+						stroke="currentColor"
+						stroke-width="1.5"
+						stroke-linecap="round"
+						stroke-linejoin="round"
+					/>
 				</svg>
 			</button>
 			<!-- Стрелка вправо -->
 			<button
 				onclick={nextImg}
-				class="absolute right-[15px] top-[calc(50%-24px)] flex size-7 items-center justify-center rounded-full bg-white text-accent-blue shadow-sm"
+				class="absolute top-[calc(50%-24px)] right-[15px] flex size-7 items-center justify-center rounded-full bg-white text-accent-blue shadow-sm"
 				aria-label="Следующее фото"
 			>
 				<svg width="12" height="12" viewBox="0 0 20 20" fill="none">
-					<path d="M7.5 5L12.5 10L7.5 15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+					<path
+						d="M7.5 5L12.5 10L7.5 15"
+						stroke="currentColor"
+						stroke-width="1.5"
+						stroke-linecap="round"
+						stroke-linejoin="round"
+					/>
 				</svg>
 			</button>
 		{/if}
 	</div>
 
 	<!-- Контент-зона (перекрывает изображение снизу) -->
-	<div class="absolute inset-x-0 top-[191px] h-[152px] rounded-[15px_15px_0_0] bg-section-bg px-[15px] pt-[15px]">
-
+	<div
+		class="absolute inset-x-0 top-[191px] h-[152px] rounded-[15px_15px_0_0] bg-section-bg px-[15px] pt-[15px]"
+	>
 		<!-- Строка: звёзды + локация -->
 		<div class="flex items-center justify-between">
 			<div class="flex items-center gap-[5px]">
@@ -122,7 +137,7 @@
 		</div>
 
 		<!-- Название отеля -->
-		<a {href} class="mt-[7px] block p1 font-semibold text-base-text-color hover:text-accent-blue">
+		<a {href} class="p1 mt-[7px] block font-semibold text-base-text-color hover:text-accent-blue">
 			{name}
 		</a>
 
@@ -156,6 +171,6 @@
 		{href}
 		class="card-bottom-action absolute inset-x-0 top-[343px] flex h-[49px] items-center justify-center rounded-[9px] bg-section-bg"
 	>
-		<span class="text-[16px] font-medium leading-[140%] text-accent-blue">Выбрать даты</span>
+		<span class="text-[16px] leading-[140%] font-medium text-accent-blue">Выбрать даты</span>
 	</a>
 </div>

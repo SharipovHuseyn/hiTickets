@@ -30,7 +30,7 @@
 		<h4 class="w-full text-left text-white">{name}</h4>
 		<a
 			{href}
-			class="transition-default flex h-[43px] w-[256px] items-center justify-center rounded-[9px] bg-white/40 px-7 p3 text-white hover:bg-white/50"
+			class="transition-default p3 flex h-[43px] w-[256px] items-center justify-center rounded-[9px] bg-white/40 px-7 text-white hover:bg-white/50"
 		>
 			Подробнее
 		</a>

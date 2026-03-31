@@ -14,7 +14,7 @@ export interface CountryCard {
  */
 export const load: PageServerLoad = async ({ parent, cookies, fetch: serverFetch, locals }) => {
 	const { userGeo } = await parent();
-	const userLocale = locals.userPrefs.locale as LocaleOption || 'ru';
+	const userLocale = (locals.userPrefs.locale as LocaleOption) || 'ru';
 	let countryCards: CountryCard[] = [];
 
 	try {
@@ -57,7 +57,7 @@ export const load: PageServerLoad = async ({ parent, cookies, fetch: serverFetch
 	// Загрузить данные страницы flights-page для hero и SEO блока
 	let pageData = null;
 	try {
-		pageData = await findGlobal('flights-page', { locale:userLocale });
+		pageData = await findGlobal('flights-page', { locale: userLocale });
 	} catch (error) {
 		console.error('[flights +page.server] Error loading page data:', error);
 	}

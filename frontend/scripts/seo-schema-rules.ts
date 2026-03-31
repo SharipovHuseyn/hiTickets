@@ -116,9 +116,7 @@ export function validateSchema(schema: unknown): {
 
 	// Проверка inLanguage
 	if (schemaObj.inLanguage && !['ru', 'en'].includes(schemaObj.inLanguage as string)) {
-		warnings.push(
-			`Invalid inLanguage value: "${schemaObj.inLanguage}" (expected "ru" or "en")`
-		);
+		warnings.push(`Invalid inLanguage value: "${schemaObj.inLanguage}" (expected "ru" or "en")`);
 	}
 
 	// Специфичные проверки для разных типов

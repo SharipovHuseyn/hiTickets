@@ -37,10 +37,10 @@
 
 <div class={cn('overflow-hidden px-5 tablet:px-6.25 desktop:px-[35px]')}>
 	<div
-		class="grid w-full grid-cols-1 tablet:grid-cols-[1fr_auto_1fr] items-center border-b border-b-gray-100 py-5 tablet:py-6.25 desktop:grid-cols-[1.2fr_0.8fr_2.5fr_0.5fr_1fr] desktop:py-[17px]"
+		class="grid w-full grid-cols-1 items-center border-b border-b-gray-100 py-5 tablet:grid-cols-[1fr_auto_1fr] tablet:py-6.25 desktop:grid-cols-[1.2fr_0.8fr_2.5fr_0.5fr_1fr] desktop:py-[17px]"
 	>
 		<!-- Airline Logo and Info -->
-		<div class="min-w-0 flex justify-between">
+		<div class="flex min-w-0 justify-between">
 			<div class="mr-1 flex gap-5">
 				{#if imgUrl}
 					<div class="aspect-square h-10 w-10 overflow-hidden rounded-full">
@@ -49,16 +49,16 @@
 				{:else}
 					<span>ЛОГО</span>
 				{/if}
-				<div class="flex flex-col min-w-0 gap-0.5 overflow-hidden text-sm">
+				<div class="flex min-w-0 flex-col gap-0.5 overflow-hidden text-sm">
 					<span class="truncate font-medium text-nowrap">{airlineName}</span>
 					<span class="text-[#898F9A]">{airlineCode}</span>
 				</div>
 			</div>
 
 			<!-- mobile only week days -->
-			<div class="grid grid-cols-5 grid-rows-2 gap-2 tablet:hidden text-xs place-content-end">
+			<div class="grid grid-cols-5 grid-rows-2 place-content-end gap-2 text-xs tablet:hidden">
 				{#each weekDays as day, i}
-					<p class="text-center size-6">{selectedDays.has(day.toLowerCase()) ? day : '-'}</p>
+					<p class="size-6 text-center">{selectedDays.has(day.toLowerCase()) ? day : '-'}</p>
 				{/each}
 			</div>
 		</div>
@@ -95,7 +95,7 @@
 		<!-- TABLET LAYOUT -->
 		<div class="grid grid-cols-1 gap-2 tablet:grid desktop:hidden">
 			<!-- DEPARTURE TIME - ARRIVAL TIME -->
-			<div class="place-items-start text-sm tablet:text-xl font-medium tablet:block desktop:hidden">
+			<div class="place-items-start text-sm font-medium tablet:block tablet:text-xl desktop:hidden">
 				<div class="flex items-center justify-between gap-2.5 text-[19px] font-semibold">
 					<span class="text-[20px]">{departTime}</span><IconArrowTailBlue /><span
 						class="text-[20px]">{arrivalTime}</span
@@ -104,9 +104,7 @@
 			</div>
 
 			<!-- CITY START - END DESKTOP -->
-			<div
-				class="grid-cols-[1fr_auto_1fr] items-center gap-2.5 text-xs tablet:grid desktop:hidden"
-			>
+			<div class="grid-cols-[1fr_auto_1fr] items-center gap-2.5 text-xs tablet:grid desktop:hidden">
 				<span class="text-right"
 					>{originCity}, <span class="text-gray-500">{originAirport}</span></span
 				>
@@ -125,10 +123,10 @@
 		</div>
 
 		<!-- Кнопка "Найти билеты" -->
-		<div class="text-start mt-5 tablet:mt-0 tablet:text-end">
+		<div class="mt-5 text-start tablet:mt-0 tablet:text-end">
 			<a
 				href={bookingUrl}
-				class="text-nowrap text-sm tablet:text-base"
+				class="text-sm text-nowrap tablet:text-base"
 				target="_blank"
 				rel="external nofollow noopener noreferrer"
 				referrerpolicy="strict-origin-when-cross-origin"

@@ -9,14 +9,18 @@
 	import { slide } from 'svelte/transition';
 	import { quintOut } from 'svelte/easing';
 
-	let { qa, sectionId = 'faq' }: { qa: { id: string | number; title: string; content: string }[]; sectionId?: string } = $props();
+	let {
+		qa,
+		sectionId = 'faq'
+	}: { qa: { id: string | number; title: string; content: string }[]; sectionId?: string } =
+		$props();
 
 	let visibleQuestion = $state<string | number | null>(null);
 </script>
 
 <Section.Root
 	className="bg-accent-blue rounded-default overflow-hidden"
-    id={sectionId}
+	id={sectionId}
 	aria-labelledby="title-faq"
 >
 	<div

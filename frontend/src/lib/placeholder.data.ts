@@ -178,19 +178,22 @@ export const hotelServiceCards = [
 	},
 	{
 		title: 'Всё прозрачно — никаких неожиданностей',
-		description: 'Условия бронирования: питание, отмена, важные правила — чётко указаны на странице отеля',
+		description:
+			'Условия бронирования: питание, отмена, важные правила — чётко указаны на странице отеля',
 		icon: IconBreifcaseBig,
 		link: { title: null, url: null }
 	},
 	{
 		title: 'Честные цены без переплат',
-		description: 'Планируйте проживание легко — финальная стоимость известна сразу, без скрытых комиссий',
+		description:
+			'Планируйте проживание легко — финальная стоимость известна сразу, без скрытых комиссий',
 		icon: IconStarWithMark,
 		link: { title: null, url: null }
 	},
 	{
 		title: 'Поддержка 24/7',
-		description: 'Ваш персональный менеджер доступен круглосуточно. Мы помогаем вам на всех этапах отдыха: спланируем идеальный тур и будем на связи.',
+		description:
+			'Ваш персональный менеджер доступен круглосуточно. Мы помогаем вам на всех этапах отдыха: спланируем идеальный тур и будем на связи.',
 		icon: IconPhoneBig,
 		link: { title: null, url: null }
 	}
@@ -198,13 +201,48 @@ export const hotelServiceCards = [
 
 // ----- HOTELS PAGE: DESTINATION CARDS -----
 export const hotelDestinationCards = [
-	{ id: 'moscow', name: 'Москва', img: '/country-placeholder.png', href: '/hotels/search?destination=moscow' },
-	{ id: 'spb', name: 'Санкт-Петербург', img: '/country-placeholder.png', href: '/hotels/search?destination=spb' },
-	{ id: 'kaliningrad', name: 'Калининград', img: '/country-placeholder.png', href: '/hotels/search?destination=kaliningrad' },
-	{ id: 'kazan', name: 'Казань', img: '/country-placeholder.png', href: '/hotels/search?destination=kazan' },
-	{ id: 'sochi', name: 'Сочи', img: '/country-placeholder.png', href: '/hotels/search?destination=sochi' },
-	{ id: 'karelia', name: 'Карелия', img: '/country-placeholder.png', href: '/hotels/search?destination=karelia' },
-	{ id: 'altai', name: 'Алтай', img: '/country-placeholder.png', href: '/hotels/search?destination=altai' }
+	{
+		id: 'moscow',
+		name: 'Москва',
+		img: '/country-placeholder.png',
+		href: '/hotels/search?destination=moscow'
+	},
+	{
+		id: 'spb',
+		name: 'Санкт-Петербург',
+		img: '/country-placeholder.png',
+		href: '/hotels/search?destination=spb'
+	},
+	{
+		id: 'kaliningrad',
+		name: 'Калининград',
+		img: '/country-placeholder.png',
+		href: '/hotels/search?destination=kaliningrad'
+	},
+	{
+		id: 'kazan',
+		name: 'Казань',
+		img: '/country-placeholder.png',
+		href: '/hotels/search?destination=kazan'
+	},
+	{
+		id: 'sochi',
+		name: 'Сочи',
+		img: '/country-placeholder.png',
+		href: '/hotels/search?destination=sochi'
+	},
+	{
+		id: 'karelia',
+		name: 'Карелия',
+		img: '/country-placeholder.png',
+		href: '/hotels/search?destination=karelia'
+	},
+	{
+		id: 'altai',
+		name: 'Алтай',
+		img: '/country-placeholder.png',
+		href: '/hotels/search?destination=altai'
+	}
 ];
 
 // ----- HOTELS PAGE: BOOKING STEPS -----
@@ -225,14 +263,14 @@ export const hotelBookingSteps = [
 	{
 		id: '03',
 		title: 'Бронирование и оплата',
-		description: 'Заполните данные гостей и оплатите бронирование — безопасно и без скрытых комиссий',
+		description:
+			'Заполните данные гостей и оплатите бронирование — безопасно и без скрытых комиссий',
 		link: null
 	},
 	{
 		id: '04',
 		title: 'Подтверждение',
-		description:
-			'Получите подтверждение бронирования на почту и отправляйтесь в путешествие!',
+		description: 'Получите подтверждение бронирования на почту и отправляйтесь в путешествие!',
 		link: null
 	}
 ];
@@ -540,13 +578,13 @@ function makeHotels(city: string, country: string): HotelCardData[] {
 }
 
 export const hotelPopularByCity: Record<string, HotelCardData[]> = {
-	'Москва': makeHotels('Москва', 'Россия'),
+	Москва: makeHotels('Москва', 'Россия'),
 	'Санкт-Петербург': makeHotels('Санкт-Петербург', 'Россия'),
-	'Казань': makeHotels('Казань', 'Россия'),
-	'Екатеринбург': makeHotels('Екатеринбург', 'Россия'),
-	'Тула': makeHotels('Тула', 'Россия'),
-	'Архангельск': makeHotels('Архангельск', 'Россия'),
-	'Сочи': makeHotels('Сочи', 'Россия')
+	Казань: makeHotels('Казань', 'Россия'),
+	Екатеринбург: makeHotels('Екатеринбург', 'Россия'),
+	Тула: makeHotels('Тула', 'Россия'),
+	Архангельск: makeHotels('Архангельск', 'Россия'),
+	Сочи: makeHotels('Сочи', 'Россия')
 };
 
 // ----- HOTEL REVIEWS -----
@@ -712,9 +750,15 @@ export const hotelNavigationData: HotelNavSection[] = [
 	{
 		title: 'Отели рядом с достопримечательностями',
 		items: [
-			{ url: '/hotels/wyndham-grand-plaza-royale-hangzhou', title: 'Wyndham Grand Plaza Royale Hangzhou' },
+			{
+				url: '/hotels/wyndham-grand-plaza-royale-hangzhou',
+				title: 'Wyndham Grand Plaza Royale Hangzhou'
+			},
 			{ url: '/hotels/wyndham-grand-tbilisi', title: 'Wyndham Grand Tbilisi' },
-			{ url: '/hotels/ramada-wyndham-tbilisi-old-city', title: 'Ramada by Wyndham Tbilisi Old City' },
+			{
+				url: '/hotels/ramada-wyndham-tbilisi-old-city',
+				title: 'Ramada by Wyndham Tbilisi Old City'
+			},
 			{ url: '/hotels/ramada-wyndham-tbilisi', title: 'Ramada by Wyndham Tbilisi' },
 			{ url: '/hotels/microtel-wyndham-tbilisi', title: 'Microtel by Wyndham Tbilisi' },
 			{ url: '/hotels/la-quinta-tbilisi', title: 'La Quinta by Wyndham Tbilisi' }
@@ -748,12 +792,7 @@ export interface HotelSearchResultData extends HotelCardData {
 	paymentPolicy: string;
 }
 
-export const hotelSearchSortOptions = [
-	'Рекомендуемые',
-	'По цене ↑',
-	'По цене ↓',
-	'По рейтингу'
-];
+export const hotelSearchSortOptions = ['Рекомендуемые', 'По цене ↑', 'По цене ↓', 'По рейтингу'];
 
 export const hotelSearchAmenityFilters = [
 	'Wi-Fi',
