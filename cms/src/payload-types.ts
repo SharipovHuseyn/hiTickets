@@ -79,6 +79,7 @@ export interface Config {
     airlines: Airline;
     'flights-route-pages': FlightsRoutePage;
     'travelpayouts-cache': TravelpayoutsCache;
+    hotels: Hotel;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
     'payload-migrations': PayloadMigration;
@@ -97,6 +98,7 @@ export interface Config {
     airlines: AirlinesSelect<false> | AirlinesSelect<true>;
     'flights-route-pages': FlightsRoutePagesSelect<false> | FlightsRoutePagesSelect<true>;
     'travelpayouts-cache': TravelpayoutsCacheSelect<false> | TravelpayoutsCacheSelect<true>;
+    hotels: HotelsSelect<false> | HotelsSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
     'payload-migrations': PayloadMigrationsSelect<false> | PayloadMigrationsSelect<true>;
@@ -491,6 +493,10 @@ export interface City {
     } | null;
   };
   image?: (string | null) | Media;
+  /**
+   * Идентификатор региона в ETG/Ostrovok. Заполняется скриптом сопоставления регионов (Phase 4).
+   */
+  etgRegionId?: number | null;
   meta?: {
     title?: string | null;
     description?: string | null;
@@ -612,6 +618,10 @@ export interface Country {
    * Аэропорты отслеживания для билетов в эту страну, не более 5
    */
   airports?: (string | Airport)[] | null;
+  /**
+   * Идентификатор региона в ETG/Ostrovok. Заполняется скриптом сопоставления регионов (Phase 4).
+   */
+  etgRegionId?: number | null;
   meta?: {
     title?: string | null;
     description?: string | null;
@@ -915,6 +925,81 @@ export interface TravelpayoutsCache {
   createdAt: string;
 }
 /**
+ * Данные об отелях из ETG/Ostrovok. Только для просмотра — данные загружаются скриптами.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "hotels".
+ */
+export interface Hotel {
+  id: string;
+  /**
+   * Уникальный идентификатор отеля в системе ETG/Ostrovok
+   */
+  etgHotelId?: number | null;
+  /**
+   * Если перевод на русский отсутствует в дампе ETG, сохраняется английское название
+   */
+  name?: string | null;
+  /**
+   * Рейтинг звёзд (float). Например: 3.5, 4.0
+   */
+  starRating?: number | null;
+  /**
+   * ETG region ID города, в котором находится отель
+   */
+  regionId?: number | null;
+  /**
+   * ISO 2-буквенный код страны. Например: RU, TR
+   */
+  countryCode?: string | null;
+  coordinates?: {
+    lat?: number | null;
+    lng?: number | null;
+  };
+  /**
+   * Массив объектов { url, tmpl } из дампа ETG. tmpl используется для запроса фото разных размеров.
+   */
+  photos?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * Сгруппированные удобства из дампа ETG. Локализованы: каждый язык получает свой массив.
+   */
+  amenities?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * Структурированное описание из дампа ETG. Локализовано.
+   */
+  description?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * true = отель удалён из инкрементального дампа ETG
+   */
+  isClosed?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-locked-documents".
  */
@@ -968,6 +1053,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'travelpayouts-cache';
         value: string | TravelpayoutsCache;
+      } | null)
+    | ({
+        relationTo: 'hotels';
+        value: string | Hotel;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -1188,6 +1277,7 @@ export interface CitiesSelect<T extends boolean = true> {
         description?: T;
       };
   image?: T;
+  etgRegionId?: T;
   meta?:
     | T
     | {
@@ -1242,6 +1332,7 @@ export interface CountriesSelect<T extends boolean = true> {
       };
   cities?: T;
   airports?: T;
+  etgRegionId?: T;
   meta?:
     | T
     | {
@@ -1398,6 +1489,29 @@ export interface TravelpayoutsCacheSelect<T extends boolean = true> {
   provider?: T;
   data?: T;
   expiresAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "hotels_select".
+ */
+export interface HotelsSelect<T extends boolean = true> {
+  etgHotelId?: T;
+  name?: T;
+  starRating?: T;
+  regionId?: T;
+  countryCode?: T;
+  coordinates?:
+    | T
+    | {
+        lat?: T;
+        lng?: T;
+      };
+  photos?: T;
+  amenities?: T;
+  description?: T;
+  isClosed?: T;
   updatedAt?: T;
   createdAt?: T;
 }

@@ -48,8 +48,8 @@ Total: 137 unit tests passing across 16 files — no regressions
 | Item | Status |
 |------|--------|
 | Live smoke test against ETG sandbox incremental dump for a past date | ⏳ PENDING (requires ETG API credentials + IP whitelist) |
-| Cron entry setup (system cron or Payload scheduled job) | ⏳ DEFERRED — open todo in STATE.md |
+| Cron entry setup | ✅ DECIDED — ofelia in docker-compose.yml (see STATE.md Key Decisions) |
 
 ## Summary
 
-Phase 06 automated verification: **PASSED**. All 4 success criteria implemented and covered by unit tests. Cron mechanism decision deferred (open todo).
+Phase 06 automated verification: **PASSED**. All 4 success criteria implemented and covered by unit tests. Cron mechanism decided: ofelia. docker-compose.yml integration deferred to infrastructure phase.
