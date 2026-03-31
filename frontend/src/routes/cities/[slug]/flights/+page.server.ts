@@ -31,8 +31,8 @@ export const load: PageServerLoad = async ({ params, locals, fetch }) => {
 			origin: userGeo || undefined,
 			currency: requestedCurrency,
 			locale: requestedLocale,
-			limit: 30,
-		}).catch(() => ({ success: false as const, data: null })),
+			limit: 30
+		}).catch(() => ({ success: false as const, data: null }))
 	]);
 
 	if (!response.ok) {
@@ -58,16 +58,16 @@ export const load: PageServerLoad = async ({ params, locals, fetch }) => {
 
 	const payloadData = endpointPayload.data;
 	const descriptionHtml = await lexicalBlockToHtml(
-		(payloadData?.pageData?.about?.description ?? null) as LexicalBlock | null,
+		(payloadData?.pageData?.about?.description ?? null) as LexicalBlock | null
 	);
 	const pageDataWithHtml = {
 		...payloadData?.pageData,
 		...(payloadData?.pageData?.about && {
 			about: {
 				...payloadData.pageData.about,
-				descriptionHtml,
-			},
-		}),
+				descriptionHtml
+			}
+		})
 	};
 
 	console.log('[CITY_PAGE] Data loaded successfully:', {
@@ -76,7 +76,7 @@ export const load: PageServerLoad = async ({ params, locals, fetch }) => {
 		factsCount: Object.keys(payloadData?.pageData?.statistics || {}).length,
 		flightsCount: payloadData?.flights?.length || 0,
 		calendarDays: payloadData?.calendar?.data?.length || 0,
-		cacheStatus: payloadData?.meta?.cacheStatus,
+		cacheStatus: payloadData?.meta?.cacheStatus
 	});
 
 	const flightNavigation = navigationResponse.success ? (navigationResponse.data ?? null) : null;
@@ -92,9 +92,9 @@ export const load: PageServerLoad = async ({ params, locals, fetch }) => {
 		airlines: payloadData?.airlines || [],
 		calendar: payloadData?.calendar || null,
 		userGeo: {
-			...locals.userGeo,
+			...locals.userGeo
 		},
 		userPrefs: locals.userPrefs,
-		meta: payloadData?.meta,
+		meta: payloadData?.meta
 	};
 };

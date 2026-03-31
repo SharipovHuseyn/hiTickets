@@ -3,13 +3,7 @@
  * Билдеры для создания JSON-LD схем согласно schema.org
  */
 
-import type {
-	SiteGlobal,
-	Airline,
-	Airport,
-	City,
-	Country
-} from '$lib/server/cms/payload-types';
+import type { SiteGlobal, Airline, Airport, City, Country } from '$lib/server/cms/payload-types';
 import type {
 	OrganizationSchema,
 	BreadcrumbListSchema,

@@ -36,7 +36,7 @@
 					}
 				}}
 				class={cn(
-					'inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-default mt-2.5',
+					'mt-2.5 inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-default',
 					'transition-default border border-gray-200 font-medium',
 					'bg-white hover:bg-selected-blue hover:text-accent-blue'
 				)}

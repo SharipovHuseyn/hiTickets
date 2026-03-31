@@ -27,7 +27,7 @@
 	{...restProps}
 	class={cn(
 		'transition-default h-10 rounded-default border px-4.5 text-sm text-nowrap hover:text-accent-blue active:text-active-blue',
-		`${selected ? ' border border-active-blue bg-selected-blue text-accent-blue dark:border-gray-500 dark:bg-section-bg' : 'border-white bg-white dark:border-section-bg dark:bg-section-bg'}`
+		`${selected ? ' border border-active-blue bg-selected-blue text-accent-blue dark:border-gray-500 dark:bg-gray-600 dark:text-white' : 'border-white bg-white dark:border-section-bg dark:bg-section-bg'}`
 	)}
 >
 	{@render children?.()}

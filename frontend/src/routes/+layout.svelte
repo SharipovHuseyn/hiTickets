@@ -1,8 +1,10 @@
 <script lang="ts">
+	import { page } from '$app/state';
 	import favicon from '$lib/assets/favicon.svg';
 	import Footer from '$lib/components/Footer/Footer.svelte';
 	import Header from '$lib/components/Header.svelte';
 	import HeroSection from '$lib/components/HeroSection.svelte';
+	import HotelsHeroSection from '$lib/components/HotelsHeroSection/HotelsHeroSection.svelte';
 	import { JsonLd } from '$lib/components/seo';
 	import { heroSectionState } from '$lib/states/hero-section.svelte';
 	import { searchFormState } from '$lib/states/search-form.svelte';
@@ -14,7 +16,14 @@
 	import { initializeLayout } from './layout.svelte';
 
 	let { children, data }: { children: any; data: LayoutData } = $props();
-	
+
+	const isHotelsPage = $derived(page.url.pathname === '/hotels');
+	const isHotelsSubPage = $derived(page.url.pathname.startsWith('/hotels/'));
+	const heroImageUrl = $derived(isHotelsPage ? '/hotels-hero-bg.png' : heroSectionState.image.url);
+	const heroImageAlt = $derived(
+		isHotelsPage ? 'Отели — найдётся жильё для каждого' : heroSectionState.image.alt
+	);
+
 	// Organization Schema для footer
 	const organizationSchema = $derived(
 		buildOrganizationSchema(data.siteGlobals, data.userPrefs?.locale || 'ru')
@@ -46,31 +55,41 @@
 
 <ModeWatcher />
 
-<div class="relative desktop:h-[660px]">
-	<!-- bg picture -->
-	<div class="overflow-hidden rounded-b-default">
-		<picture class="absolute inset-0 z-0 h-full w-full">
-			<img
-				srcset=""
-				src={heroSectionState.image.url}
-				alt={heroSectionState.image.alt}
-				aria-hidden="true"
-				fetchpriority="high"
-				decoding="async"
-				class="inset-0 h-full w-full object-cover"
-			/>
-		</picture>
-	</div>
-	<!-- darkness overlay -->
-	<div class="pointer-events-none absolute inset-0 z-10 bg-black/80"></div>
-
-	<!-- content -->
-	<div class="relative z-20">
+{#if isHotelsSubPage}
+	<div class="bg-accent-blue [&_header]:border-b-0">
 		<Header></Header>
-		<HeroSection title={heroSectionState.title} subtitle={heroSectionState.description}
-		></HeroSection>
 	</div>
-</div>
+{:else}
+	<div class="relative desktop:h-[660px]">
+		<!-- bg picture -->
+		<div class="overflow-hidden rounded-b-default">
+			<picture class="absolute inset-0 z-0 h-full w-full">
+				<img
+					srcset=""
+					src={heroImageUrl}
+					alt={heroImageAlt}
+					aria-hidden="true"
+					fetchpriority="high"
+					decoding="async"
+					class="inset-0 h-full w-full object-cover"
+				/>
+			</picture>
+		</div>
+		<!-- darkness overlay -->
+		<div class="pointer-events-none absolute inset-0 z-10 bg-black/80"></div>
+
+		<!-- content -->
+		<div class="relative z-20">
+			<Header></Header>
+			{#if isHotelsPage}
+				<HotelsHeroSection />
+			{:else}
+				<HeroSection title={heroSectionState.title} subtitle={heroSectionState.description}
+				></HeroSection>
+			{/if}
+		</div>
+	</div>
+{/if}
 {@render children?.()}
 <Footer data={data.siteGlobals?.footer}></Footer>
 

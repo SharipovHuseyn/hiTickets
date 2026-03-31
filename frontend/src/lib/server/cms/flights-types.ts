@@ -205,17 +205,17 @@ export interface PriceRangeParams {
 }
 
 // export interface NavigationMenuItem {
-	// 	iataCode: string;
-	// 	name: string;
-	// 	minPrice?: number;
-	// 	currency?: string;
-	// }
-	
+// 	iataCode: string;
+// 	name: string;
+// 	minPrice?: number;
+// 	currency?: string;
+// }
+
 /**
  * Элемент навигационного меню
  */
-export type NavigationMenuItem = Partial<Pick<EnrichedEntity, 'iataCode' | 'name' | 'slug'>>
-export type RoutesNavigationItem = {destination: NavigationMenuItem; origin: NavigationMenuItem}
+export type NavigationMenuItem = Partial<Pick<EnrichedEntity, 'iataCode' | 'name' | 'slug'>>;
+export type RoutesNavigationItem = { destination: NavigationMenuItem; origin: NavigationMenuItem };
 
 /**
  * Популярный маршрут с destination и origin
@@ -224,7 +224,6 @@ export interface NavigationRoute {
 	destination: NavigationMenuItem;
 	origin: NavigationMenuItem;
 }
-
 
 /**
  * Данные для блока навигации FlightsNavigationBlock

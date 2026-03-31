@@ -2,11 +2,7 @@
 	import IconCalendar from '$lib/assets/figma/icons/IconCalendar.svelte';
 	import IconChevronRight from '$lib/assets/figma/icons/IconChevronRight.svelte';
 	import * as Calendar from '$lib/components/Calendar';
-	import type {
-		CalendarPrices,
-		DayPrice,
-		FilterType
-	} from '$lib/types/tickets-calendar';
+	import type { CalendarPrices, DayPrice, FilterType } from '$lib/types/tickets-calendar';
 	import { cn } from '$lib/utils';
 	import { getCalendarDays } from '$lib/utils/calendar';
 	import { Label, RadioGroup } from 'bits-ui';
@@ -35,7 +31,7 @@
 		onNextMonth = () => {},
 		onPrevMonth = () => {},
 		filterType = $bindable<FilterType>('one-way'),
-		skeleton = false,
+		skeleton = false
 	}: Props = $props();
 
 	const ticketDate = $derived(
@@ -43,8 +39,14 @@
 	);
 	const days = $derived(getCalendarDays(ticketDate));
 
-	const minDuration = $derived(Math.min(...flightsData?.data?.map((f) => f.duration).filter((d): d is number => d !== undefined) ?? [Infinity]));
-	
+	const minDuration = $derived(
+		Math.min(
+			...(flightsData?.data?.map((f) => f.duration).filter((d): d is number => d !== undefined) ?? [
+				Infinity
+			])
+		)
+	);
+
 	const flightsByDate = $derived.by(() => {
 		const map = new Map<string, DayPrice & { tag: FlightTag | undefined }>();
 		flightsData?.data?.forEach((f) => {
@@ -68,7 +70,6 @@
 			onFilterTypeChange(filterType);
 		}
 	});
-
 </script>
 
 <div class="grid-rows-auto grid gap-[9px] desktop:grid-cols-[241px_1fr] desktop:grid-rows-1">
@@ -190,7 +191,7 @@
 
 	<!-- Second Column: Calendar Grid -->
 	<div
-		class="grid w-full grid-cols-1 place-items-center overflow-x-auto tablet:block tablet:overflow-x-auto scrollbar-custom"
+		class="scrollbar-custom grid w-full grid-cols-1 place-items-center overflow-x-auto tablet:block tablet:overflow-x-auto"
 	>
 		<div class="grid grid-cols-1 gap-[9px]">
 			<!-- Week Day Headers -->
@@ -199,7 +200,7 @@
 			<!-- Calendar Cells -->
 			<div
 				class={cn(
-					'grid grid-cols-[repeat(7,75px)] tablet:grid-cols-[repeat(7,128px)] gap-[9px]',
+					'grid grid-cols-[repeat(7,75px)] gap-[9px] tablet:grid-cols-[repeat(7,128px)]',
 					skeleton && '[&>div]:animate-pulse [&>div]:bg-white'
 				)}
 			>

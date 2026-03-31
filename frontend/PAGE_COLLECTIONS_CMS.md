@@ -79,22 +79,22 @@
   - author
   - publisher
   - og fields group
-    - og:title                (auto-generated from title)
-    - og:description          (auto-generated from description)
-    - og:image                (подсказа для поля "рекомендуемый размер 1200x630px")
-    - og:image:alt            (auto-generated from meta image alt)
-    - og:url                  (auto-generated from meta image src)
-    - og:site_name            (auto-generated from SiteGlobals global singletone)
+    - og:title (auto-generated from title)
+    - og:description (auto-generated from description)
+    - og:image (подсказа для поля "рекомендуемый размер 1200x630px")
+    - og:image:alt (auto-generated from meta image alt)
+    - og:url (auto-generated from meta image src)
+    - og:site_name (auto-generated from SiteGlobals global singletone)
     - og:locale
     - og:locale:alternate
 
   - twitter fields group
-    - twitter:card          (value: summary_large_image)
-    - twitter:title         (auto-generated from title)
-    - twitter:description   (auto-generated from description)
-    - twitter:image         (auto-generated from meta image src)
-    - twitter:site          (auto-generated from SiteGlobals global singletone)
-    - twitter:creator       (auto-generated from SiteGlobals global singletone)
+    - twitter:card (value: summary_large_image)
+    - twitter:title (auto-generated from title)
+    - twitter:description (auto-generated from description)
+    - twitter:image (auto-generated from meta image src)
+    - twitter:site (auto-generated from SiteGlobals global singletone)
+    - twitter:creator (auto-generated from SiteGlobals global singletone)
 
 - **hero блок**
   - title

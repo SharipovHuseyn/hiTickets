@@ -67,10 +67,7 @@
 	}}
 	siteGlobals={data.siteGlobals}
 	locale={data.userPrefs?.locale || 'ru'}
-	schemas={[
-		{ schema: breadcrumbSchema },
-		{ schema: itemListSchema }
-	]}
+	schemas={[{ schema: breadcrumbSchema }, { schema: itemListSchema }]}
 />
 
 <svelte:boundary>

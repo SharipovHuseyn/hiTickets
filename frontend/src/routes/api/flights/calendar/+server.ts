@@ -66,7 +66,7 @@ function normalizeCalendarPayload(result: {
  * BFF API endpoint для получения календаря цен
  * Преобразует параметры frontend→CMS (month→departure_at, locale→market)
  * GET /api/flights/calendar?origin=MOW&destination=LED&month=2026-02&direct=true
- * 
+ *
  * Поддерживаемые параметры:
  * - origin, destination (required)
  * - month или departure_at: YYYY-MM или YYYY-MM-DD
@@ -100,8 +100,10 @@ export const GET: RequestHandler = async ({ url, cookies }) => {
 			? month || undefined
 			: formatMonth(url.searchParams.get('year'), url.searchParams.get('monthNumber'));
 		const departureat = url.searchParams.get('departure_at') || formattedMonth || month;
-		const groupBy = (url.searchParams.get('group_by') || 'departure_at') as 'departure_at' | 'month';
-		
+		const groupBy = (url.searchParams.get('group_by') || 'departure_at') as
+			| 'departure_at'
+			| 'month';
+
 		const direct = url.searchParams.get('direct') === 'true';
 		const currencyParam = url.searchParams.get('currency') || cookies.get('currency') || 'rub';
 		const locale = url.searchParams.get('locale') || cookies.get('locale') || 'ru';

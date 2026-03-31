@@ -188,9 +188,7 @@
 						<ul class="mb-3 flex flex-col gap-3">
 							{#each flights.slice(0, visibleCount) as flight (flight.id)}
 								<li>
-									<TicketPreviewItem
-										ticket={flight as unknown as EnrichedFlightTicket}
-									/>
+									<TicketPreviewItem ticket={flight as unknown as EnrichedFlightTicket} />
 								</li>
 							{/each}
 						</ul>
@@ -218,12 +216,12 @@
 					items={[
 						{
 							Icon: Icons.IconAirplane45,
-							title: `${typeof airport?.country === 'object' ? ((airport?.country as { name?: string })?.name || '-') : '-'}`,
+							title: `${typeof airport?.country === 'object' ? (airport?.country as { name?: string })?.name || '-' : '-'}`,
 							subtitle: 'Страна аэропорта'
 						},
 						{
 							Icon: Icons.IconRouteAndPoints,
-							title: `${typeof airport?.city === 'object' ? ((airport?.city as { name?: string })?.name || '-') : '-'}`,
+							title: `${typeof airport?.city === 'object' ? (airport?.city as { name?: string })?.name || '-' : '-'}`,
 							subtitle: 'Город аэропорта'
 						},
 						{

@@ -11,14 +11,7 @@
 		layout?: 'image-left' | 'image-top';
 	}
 
-	let {
-		className,
-		title,
-		content,
-		imgAlt,
-		imgUrl,
-		layout = 'image-left'
-	}: Props = $props();
+	let { className, title, content, imgAlt, imgUrl, layout = 'image-left' }: Props = $props();
 	let isTextExpanded = $state<boolean>(false);
 </script>
 

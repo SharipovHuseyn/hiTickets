@@ -10,7 +10,7 @@
 	let { locale = 'ru', skeleton = false }: Props = $props();
 </script>
 
-<div class="grid grid-cols-[repeat(7,75px)] tablet:grid-cols-[repeat(7,128px)] gap-[9px]">
+<div class="grid grid-cols-[repeat(7,75px)] gap-[9px] tablet:grid-cols-[repeat(7,128px)]">
 	{#each weekDays[locale] as day}
 		<div
 			class={cn(

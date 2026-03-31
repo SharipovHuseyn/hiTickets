@@ -26,5 +26,15 @@ vite.config.ts.timestamp-*
 *storybook.log
 storybook-static
 
+# Dev logs
+logs/
+
+# Claude Code
+.claude/
+.mcp.json
+CLAUDE.md
+docs/
+.playwright-mcp/
+
 # Allow src/lib despite root .gitignore having lib/
 !src/lib/

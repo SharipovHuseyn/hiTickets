@@ -15,7 +15,7 @@ export const load: PageServerLoad = async (event) => {
 	}
 
 	return {
-        title: terms.heading,
+		title: terms.heading,
 		content: parsedHtml,
 		meta: terms.meta
 	};
