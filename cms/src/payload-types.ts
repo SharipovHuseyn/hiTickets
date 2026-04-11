@@ -512,6 +512,10 @@ export interface City {
     etgHotelCount?: number | null;
   };
   image?: (string | null) | Media;
+  /**
+   * Идентификатор региона в ETG/Ostrovok. Заполняется скриптом сопоставления регионов (Phase 4).
+   */
+  etgRegionId?: number | null;
   meta?: {
     title?: string | null;
     description?: string | null;
@@ -646,6 +650,10 @@ export interface Country {
    * Аэропорты отслеживания для билетов в эту страну, не более 5
    */
   airports?: (string | Airport)[] | null;
+  /**
+   * Идентификатор региона в ETG/Ostrovok. Заполняется скриптом сопоставления регионов (Phase 4).
+   */
+  etgRegionId?: number | null;
   meta?: {
     title?: string | null;
     description?: string | null;
@@ -1450,6 +1458,7 @@ export interface CitiesSelect<T extends boolean = true> {
         etgHotelCount?: T;
       };
   image?: T;
+  etgRegionId?: T;
   meta?:
     | T
     | {
@@ -1510,6 +1519,7 @@ export interface CountriesSelect<T extends boolean = true> {
       };
   cities?: T;
   airports?: T;
+  etgRegionId?: T;
   meta?:
     | T
     | {

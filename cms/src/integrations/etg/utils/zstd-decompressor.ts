@@ -1,17 +1,22 @@
 // cms/src/integrations/etg/utils/zstd-decompressor.ts
 
+import { Readable } from 'stream'
+import { createZstdDecompress } from 'zlib'
+
 import * as fzstd from 'fzstd'
 
 /**
  * Utility for decompressing Zstandard (.zst) compressed data.
  * ETG dumps are provided as JSONL files compressed with Zstd.
  *
- * Note: fzstd decompression is synchronous and requires the full buffer.
- * For very large files (>2GB compressed), this may require significant memory.
+ * Uses native Node.js 24 zstd for streaming decompression from URLs,
+ * and fzstd for synchronous buffer decompression.
  */
 export class ZstdDecompressor {
 	/**
-	 * Decompress a Zstd-compressed buffer synchronously
+	 * Decompress a Zstd-compressed buffer synchronously.
+	 * Uses fzstd for in-memory buffer decompression.
+	 *
 	 * @param input - Zstd compressed data
 	 * @returns Decompressed data as Uint8Array
 	 */
@@ -20,12 +25,14 @@ export class ZstdDecompressor {
 	}
 
 	/**
-	 * Decompress from a URL by downloading the full file first.
-	 * fzstd doesn't support true streaming, so we collect all chunks
-	 * before decompression.
+	 * Stream decompress from URL using native Node.js zstd.
+	 * Yields decompressed chunks as they arrive - no need to download entire file first.
 	 *
-	 * @param url - URL to download compressed file from
-	 * @yields Decompressed data as single Uint8Array chunk
+	 * IMPORTANT: The generator supports early termination - when the consumer
+	 * breaks out of the loop, the HTTP connection is properly closed.
+	 *
+	 * @param url - URL to download and decompress from
+	 * @yields Decompressed chunks as Uint8Array
 	 */
 	static async *decompressFromUrl(url: string): AsyncGenerator<Uint8Array> {
 		const response = await fetch(url)
@@ -38,33 +45,28 @@ export class ZstdDecompressor {
 			throw new Error('No response body')
 		}
 
-		// Collect all chunks - fzstd requires complete buffer
-		const chunks: Uint8Array[] = []
-		const reader = response.body.getReader()
-		let totalSize = 0
+		// Convert Web ReadableStream to Node Readable
+		const nodeStream = Readable.fromWeb(response.body as any)
 
-		while (true) {
-			const { done, value } = await reader.read()
-			if (done) break
-			chunks.push(value)
-			totalSize += value.length
+		// Create zstd decompressor
+		const decompressor = createZstdDecompress()
+
+		// Pipe through decompressor
+		const decompressedStream = nodeStream.pipe(decompressor)
+
+		try {
+			for await (const chunk of decompressedStream) {
+				yield chunk as Uint8Array
+			}
+		} finally {
+			// Clean up on early termination (important for --limit flag)
+			if (!nodeStream.destroyed) {
+				nodeStream.destroy()
+			}
+			if (!decompressor.destroyed) {
+				decompressor.destroy()
+			}
 		}
-
-		console.log(`[ZstdDecompressor] Downloaded ${(totalSize / 1024 / 1024).toFixed(2)} MB`)
-
-		// Combine chunks into single buffer
-		const compressed = new Uint8Array(totalSize)
-		let offset = 0
-		for (const chunk of chunks) {
-			compressed.set(chunk, offset)
-			offset += chunk.length
-		}
-
-		// Decompress and yield
-		const decompressed = fzstd.decompress(compressed)
-		console.log(`[ZstdDecompressor] Decompressed to ${(decompressed.length / 1024 / 1024).toFixed(2)} MB`)
-
-		yield decompressed
 	}
 
 	/**
