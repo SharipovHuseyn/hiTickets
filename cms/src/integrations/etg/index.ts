@@ -25,9 +25,36 @@ export type {
   SerpRequestParams,
   HotelPageRequestParams,
   SearchByHotelIdsParams,
-  SortResultsParams,
-  SortType,
-  SortOrder,
 } from './providers/hotel/types';
 export { HotelProvider, hotelProvider } from './providers/hotel/index';
 export { transformSerpResponse, transformHotelPageResponse } from './providers/hotel/transformers';
+
+// Phase 8: validators
+export type {
+  SearchRequestBody,
+  SearchByIdsRequestBody,
+  ValidatedSearchParams,
+  ValidatedSearchByIdsParams,
+  ValidationResult,
+  ValidationError,
+} from './validators/search-validator';
+export { validateSearchRequest, validateSearchByIdsRequest } from './validators/search-validator';
+
+// Phase 8: hotel enricher service
+export type {
+  EnrichedHotelCard,
+  EnrichedHotelStatic,
+  EnrichedHotelRate,
+  EnrichedReviewData,
+  EnrichedPoiItem,
+} from './services/hotel-enricher';
+export { HotelEnricher } from './services/hotel-enricher';
+
+// Phase 9: shared API response types
+export type {
+  HotelSearchMeta,
+  HotelSearchResponse,
+  HotelPageMeta,
+  HotelPageResponse,
+  ApiErrorResponse,
+} from './services/api-response';
