@@ -29,12 +29,14 @@ function transformSerpHotel(raw: RawSerpHotel): HotelSearchResult {
   const firstPayment = firstRate?.payment_options?.payment_types?.[0] ?? null;
 
   return {
-    hid: raw.id,
+    hid: raw.hid,
     name: raw.name ?? '',
     stars: raw.star_rating ?? 0,
     price: firstPayment?.show_amount ?? null,
     currency: firstPayment?.currency_code ?? null,
     matchHash: firstRate?.match_hash ?? null,
+    bookHash: firstRate?.book_hash ?? null,
+    isPackage: firstRate?.is_package ?? false,
   };
 }
 
@@ -70,5 +72,6 @@ function transformHotelPageRate(raw: RawHotelPageRate): NormalizedRate {
     cancellationPolicy: freeCancellationBefore ? 'refundable' : 'non-refundable',
     freeCancellationBefore,
     matchHash: '', // Not available in HP response — Phase 8 carries from SERP
+    bookHash: raw.book_hash ?? '',
   };
 }

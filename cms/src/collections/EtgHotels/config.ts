@@ -125,6 +125,14 @@ export const EtgHotels: CollectionConfig = {
 				description: 'Структура политик отмены и бронирования (из ETG metapolicy_struct). Обязательно к отображению.',
 			},
 		},
+		{
+			name: 'descriptionStruct',
+			type: 'json',
+			label: 'Описание отеля',
+			admin: {
+				description: 'Структурированное описание отеля (из ETG description_struct). Только для отображения, не для индексации.',
+			},
+		},
 
 		// ETG region mapping
 		{

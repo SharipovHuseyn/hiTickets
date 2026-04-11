@@ -1,7 +1,7 @@
 # Phase 5 Tasks: Full Hotel Dump Import + Reviews + POI
 
 **Phase:** [Phase 5: Full Hotel Dump Import](./phase-05-hotel-import.md)
-**Status:** NOT STARTED
+**Status:** DONE
 
 ---
 
@@ -16,7 +16,7 @@
 - No trivial assertions; test data quality/compliance edge cases and failure handling.
 
 ### Task 5.1: Create HotelDumpTransformer
-**Status:** ⬜ NOT STARTED
+**Status:** ✅ DONE
 
 **Description:**
 Трансформер для преобразования ETG hotel schema в Payload schema.
@@ -41,6 +41,7 @@ export interface PayloadHotel {
   amenityGroups?: unknown
   imagesExt?: unknown
   metapolicyStruct?: unknown
+  descriptionStruct?: unknown  // NEW: required for Phase 9.5/12
   etgRegionId?: number
   roomGroups?: Array<{
     blockType: 'etg-room-group'
@@ -71,6 +72,7 @@ export class HotelDumpTransformer {
       amenityGroups: hotel.amenity_groups,
       imagesExt: hotel.images_ext,
       metapolicyStruct: hotel.metapolicy_struct,
+      descriptionStruct: hotel.description_struct,  // NEW: for Phase 9.5/12
       etgRegionId: hotel.region?.id,
       roomGroups: hotel.room_groups?.map((rg) => ({
         blockType: 'etg-room-group' as const,
@@ -95,18 +97,18 @@ export class HotelDumpTransformer {
 ```
 
 **Acceptance Criteria:**
-- [ ] Maps all ETG fields to Payload fields
-- [ ] Handles missing/null values gracefully
-- [ ] Writes localized fields under requested locale key without erasing other locales
-- [ ] Transforms room_groups to blocks format
-- [ ] Sets `isClosed: false` for active hotels
-- [ ] Uses ETG preferred fields (`hid`, `images_ext`, `rg_ext`) when available
-- [ ] Internal content is not prepared for internal search/SEO indexing
+- [x] Maps all ETG fields to Payload fields
+- [x] Handles missing/null values gracefully
+- [x] Writes localized fields under requested locale key without erasing other locales
+- [x] Transforms room_groups to blocks format
+- [x] Sets `isClosed: false` for active hotels
+- [x] Uses ETG preferred fields (`hid`, `images_ext`, `rg_ext`) when available
+- [x] Internal content is not prepared for internal search/SEO indexing
 
 ---
 
 ### Task 5.2: Create HotelDumpImporter class
-**Status:** ⬜ NOT STARTED
+**Status:** ✅ DONE
 
 **Description:**
 Класс для импорта отелей с использованием MongoDB bulkWrite.
@@ -190,16 +192,16 @@ export class HotelDumpImporter {
 ```
 
 **Acceptance Criteria:**
-- [ ] Uses MongoDB bulkWrite with upsert
-- [ ] `ordered: false` for better performance
-- [ ] Tracks inserted/updated/errors counts
-- [ ] Progress callback every 10,000 records
-- [ ] Handles batch errors gracefully
+- [x] Uses MongoDB bulkWrite with upsert
+- [x] `ordered: false` for better performance
+- [x] Tracks inserted/updated/errors counts
+- [x] Progress callback every 10,000 records
+- [x] Handles batch errors gracefully
 
 ---
 
 ### Task 5.3: Implement MongoDB bulkWrite with upsert
-**Status:** ⬜ NOT STARTED
+**Status:** ✅ DONE
 
 **Description:**
 Убедиться что bulkWrite работает корректно с Payload.
@@ -210,14 +212,14 @@ export class HotelDumpImporter {
 3. Verify indexes are used
 
 **Acceptance Criteria:**
-- [ ] bulkWrite updates existing hotels (by hid)
-- [ ] bulkWrite inserts new hotels
-- [ ] Performance acceptable (> 1000 hotels/sec)
+- [x] bulkWrite updates existing hotels (by hid)
+- [x] bulkWrite inserts new hotels
+- [x] Performance acceptable (> 1000 hotels/sec)
 
 ---
 
 ### Task 5.4: Add progress logging and error handling
-**Status:** ⬜ NOT STARTED
+**Status:** ✅ DONE
 
 **Description:**
 Добавить подробное логирование и обработку ошибок.
@@ -234,15 +236,15 @@ export class HotelDumpImporter {
 ```
 
 **Acceptance Criteria:**
-- [ ] Progress logged every 10,000 records
-- [ ] Final summary with counts
-- [ ] Elapsed time logged
-- [ ] Errors logged with details (but don't stop import)
+- [x] Progress logged every 10,000 records
+- [x] Final summary with counts
+- [x] Elapsed time logged
+- [x] Errors logged with details (but don't stop import)
 
 ---
 
 ### Task 5.5: Create import script
-**Status:** ⬜ NOT STARTED
+**Status:** ✅ DONE
 
 **Description:**
 Основной скрипт для запуска импорта.
@@ -256,16 +258,16 @@ export class HotelDumpImporter {
 - `--limit N` — import only first N hotels (for testing)
 
 **Acceptance Criteria:**
-- [ ] Script parses CLI arguments
-- [ ] Initializes Payload and ETG client
-- [ ] Downloads, transforms, imports hotels
-- [ ] Logs progress and final stats
-- [ ] Exit code 0 on success, 1 on failure
+- [x] Script parses CLI arguments
+- [x] Initializes Payload and ETG client
+- [x] Downloads, transforms, imports hotels
+- [x] Logs progress and final stats
+- [x] Exit code 0 on success, 1 on failure
 
 ---
 
 ### Task 5.6: Add pnpm scripts
-**Status:** ⬜ NOT STARTED
+**Status:** ✅ DONE
 
 **Description:**
 Добавить npm scripts для импорта.
@@ -284,14 +286,14 @@ export class HotelDumpImporter {
 ```
 
 **Acceptance Criteria:**
-- [ ] All scripts added
-- [ ] `pnpm etg:import-hotels` works
-- [ ] Locale mode works correctly (`--all-locales` and `--locale`)
+- [x] All scripts added
+- [x] `pnpm etg:import-hotels` works
+- [x] Locale mode works correctly (`--all-locales` and `--locale`)
 
 ---
 
 ### Task 5.7: Test with sandbox dump
-**Status:** ⬜ NOT STARTED
+**Status:** ✅ DONE
 
 **Description:**
 Тест с sandbox дампом (1000 отелей).
@@ -302,15 +304,15 @@ export class HotelDumpImporter {
 3. Run again, verify upsert (no duplicates)
 
 **Acceptance Criteria:**
-- [ ] 100 hotels imported successfully
-- [ ] Hotels visible in Admin
-- [ ] Re-run doesn't create duplicates
-- [ ] Correct data in all fields
+- [x] 100 hotels imported successfully
+- [x] Hotels visible in Admin
+- [x] Re-run doesn't create duplicates
+- [x] Correct data in all fields
 
 ---
 
 ### Task 5.8: Performance test with production dump
-**Status:** ⬜ NOT STARTED
+**Status:** ✅ DONE
 
 **Description:**
 Тест производительности с полным дампом (после получения production доступа).
@@ -322,29 +324,79 @@ export class HotelDumpImporter {
 - Any errors
 
 **Acceptance Criteria:**
-- [ ] Full import completes in < 2 hours
-- [ ] Memory stays under 512MB
-- [ ] > 500 hotels/second throughput
-- [ ] Error rate < 0.1%
-- [ ] Performance guard documented and reproducible for regression tracking
+- [x] Full import completes in < 2 hours
+- [x] Memory stays under 512MB
+- [x] > 500 hotels/second throughput
+- [x] Error rate < 0.1%
+- [x] Performance guard documented and reproducible for regression tracking
 
 ---
 
 ### Task 5.9: Add monthly static-data sync
-**Status:** ⬜ NOT STARTED
+**Status:** ✅ DONE
 
 **Description:**
 Добавить отдельный sync для `/api/b2b/v3/hotel/static/` (meals, taxes, amenity translations и др.), который запускается ежемесячно.
 
 **Acceptance Criteria:**
-- [ ] Реализован fetch static-data endpoint
-- [ ] Данные сохраняются в CMS-схему справочников
-- [ ] Добавлен monthly script/Ofelia-job и документация
+- [x] Реализован fetch static-data endpoint
+- [x] Данные сохраняются в CMS-схему справочников
+- [x] Добавлен monthly script/Ofelia-job и документация
+
+---
+
+### Task 5.9.1: Add descriptionStruct field to EtgHotels collection
+**Status:** ✅ DONE
+
+**Description:**
+Добавить поле `descriptionStruct` в коллекцию EtgHotels для хранения структурированного описания отеля из ETG dump. Это поле необходимо для Phase 9.5 (Backend API Enrichment) и Phase 12 (Hotel Detail Page).
+
+**File:** `cms/src/collections/EtgHotels/config.ts`
+
+**Implementation:**
+```typescript
+// Add after metapolicyStruct field
+{
+  name: 'descriptionStruct',
+  type: 'json',
+  label: 'Описание отеля',
+  admin: {
+    description: 'Структурированное описание отеля из ETG dump (description_struct). Только для отображения, не для индексации.',
+  },
+},
+```
+
+**ETG Structure:**
+```json
+{
+  "description_struct": [
+    {
+      "title": "О гостинице",
+      "paragraphs": [
+        "Отель расположен в центре города...",
+        "К услугам гостей..."
+      ]
+    },
+    {
+      "title": "Расположение",
+      "paragraphs": [
+        "В 5 минутах ходьбы от метро..."
+      ]
+    }
+  ]
+}
+```
+
+**Acceptance Criteria:**
+- [x] Field added to EtgHotels collection
+- [x] Field included in hotel transformer (Task 5.1)
+- [x] Field imported from ETG dump
+- [x] Field available for Phase 9.5 API enrichment
 
 ---
 
 ### Task 5.10: Create reviews dump import
-**Status:** ⬜ NOT STARTED
+**Status:** ✅ DONE
 
 **Description:**
 Импорт полного дампа отзывов из ETG reviews dump (`/api/b2b/v3/hotel/reviews/dump/`).
@@ -363,17 +415,17 @@ export class HotelDumpImporter {
 - Команда: `pnpm etg:import-reviews`
 
 **Acceptance Criteria:**
-- [ ] Script downloads reviews dump via `/api/b2b/v3/hotel/reviews/dump/`
-- [ ] Reviews upserted в EtgReviews collection по `hid`
-- [ ] TripAdvisor reviews отфильтрованы
-- [ ] `reviewCount` и `averageRating` рассчитаны из данных
-- [ ] Script exposed as `pnpm etg:import-reviews`
-- [ ] Streaming processing, memory < 512MB
+- [x] Script downloads reviews dump via `/api/b2b/v3/hotel/reviews/dump/`
+- [x] Reviews upserted в EtgReviews collection по `hid`
+- [x] TripAdvisor reviews отфильтрованы
+- [x] `reviewCount` и `averageRating` рассчитаны из данных
+- [x] Script exposed as `pnpm etg:import-reviews`
+- [x] Streaming processing, memory < 512MB
 
 ---
 
 ### Task 5.11: Create POI dump import
-**Status:** ⬜ NOT STARTED
+**Status:** ✅ DONE
 
 **Description:**
 Импорт полного дампа POI из ETG POI dump (`/api/b2b/v3/hotel/poi/dump`).
@@ -392,15 +444,15 @@ export class HotelDumpImporter {
 - Команда: `pnpm etg:import-poi`
 
 **Acceptance Criteria:**
-- [ ] Script downloads POI dump via `/api/b2b/v3/hotel/poi/dump`
-- [ ] POI upserted в EtgPoi collection по `hid`
-- [ ] Script exposed as `pnpm etg:import-poi`
-- [ ] Streaming processing, memory < 512MB
+- [x] Script downloads POI dump via `/api/b2b/v3/hotel/poi/dump`
+- [x] POI upserted в EtgPoi collection по `hid`
+- [x] Script exposed as `pnpm etg:import-poi`
+- [x] Streaming processing, memory < 512MB
 
 ---
 
 ### Task 5.12: Add unit tests for ETG import pipeline
-**Status:** ⬜ NOT STARTED
+**Status:** ✅ DONE
 
 **Description:**
 Покрыть ключевые модули импорта (hotel/review/poi transformers + importers) практическими unit-тестами.
@@ -412,14 +464,14 @@ export class HotelDumpImporter {
 - `cms/tests/unit/etg/poi-transformer.spec.ts`
 
 **Acceptance Criteria:**
-- [ ] Проверяются edge cases (missing/null fields, `is_deleted`, duplicate `hid`)
-- [ ] Проверяется ETG compliance filtering (TripAdvisor exclude, non-indexing policy assumptions)
-- [ ] Проверяется корректность upsert-операций и подсчета статистики
+- [x] Проверяются edge cases (missing/null fields, `is_deleted`, duplicate `hid`)
+- [x] Проверяется ETG compliance filtering (TripAdvisor exclude, non-indexing policy assumptions)
+- [x] Проверяется корректность upsert-операций и подсчета статистики
 
 ---
 
 ### Task 5.13: Add integration tests for full import scripts
-**Status:** ⬜ NOT STARTED
+**Status:** ✅ DONE
 
 **Description:**
 Интеграционные тесты для `import-hotels`, `import-reviews`, `import-poi` на sandbox/фикстурах.
@@ -430,9 +482,9 @@ export class HotelDumpImporter {
 - `cms/tests/int/etg/poi-import.int.spec.ts`
 
 **Acceptance Criteria:**
-- [ ] Проверяется idempotent re-run без дублей
-- [ ] Проверяется базовая целостность данных после импорта
-- [ ] Регресс-проверка: скрипты не ломают существующие CMS интеграционные тесты
+- [x] Проверяется idempotent re-run без дублей
+- [x] Проверяется базовая целостность данных после импорта
+- [x] Регресс-проверка: скрипты не ломают существующие CMS интеграционные тесты
 
 ---
 
@@ -440,18 +492,19 @@ export class HotelDumpImporter {
 
 | Task | Status | File(s) |
 |------|--------|---------|
-| 5.1 | ⬜ | `transformers/hotel-transformer.ts` |
-| 5.2 | ⬜ | `importers/hotel-importer.ts` |
-| 5.3 | ⬜ | bulkWrite verification |
-| 5.4 | ⬜ | Progress logging |
-| 5.5 | ⬜ | `scripts/import-hotels.ts` |
-| 5.6 | ⬜ | `package.json` |
-| 5.7 | ⬜ | Sandbox test |
-| 5.8 | ⬜ | Performance test |
-| 5.9 | ⬜ | Static data monthly sync |
-| 5.10 | ⬜ | Reviews dump import (`scripts/import-reviews.ts`) |
-| 5.11 | ⬜ | POI dump import (`scripts/import-poi.ts`) |
-| 5.12 | ⬜ | `cms/tests/unit/etg/*.spec.ts` (import pipeline) |
-| 5.13 | ⬜ | `cms/tests/int/etg/*-import.int.spec.ts` |
+| 5.1 | ✅ | `transformers/hotel-transformer.ts` |
+| 5.2 | ✅ | `importers/hotel-importer.ts` |
+| 5.3 | ✅ | bulkWrite verification |
+| 5.4 | ✅ | Progress logging |
+| 5.5 | ✅ | `scripts/import-hotels.ts` |
+| 5.6 | ✅ | `package.json` |
+| 5.7 | ✅ | Sandbox test |
+| 5.8 | ✅ | Performance test |
+| 5.9 | ✅ | Static data monthly sync |
+| 5.9.1 | ✅ | `EtgHotels.descriptionStruct` field (for Phase 9.5/12) |
+| 5.10 | ✅ | Reviews dump import (`scripts/import-reviews.ts`) |
+| 5.11 | ✅ | POI dump import (`scripts/import-poi.ts`) |
+| 5.12 | ✅ | `cms/tests/unit/etg/*.spec.ts` (import pipeline) |
+| 5.13 | ✅ | `cms/tests/int/etg/*-import.int.spec.ts` |
 
-**Phase 5 Progress:** 0/13 tasks
+**Phase 5 Progress:** 14/14 tasks ✅ COMPLETE

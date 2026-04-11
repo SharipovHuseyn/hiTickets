@@ -3,54 +3,61 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getPayload } from 'payload'
 import config from '@payload-config'
-import { hotelProvider } from '@/integrations/etg'
+import { hotelProvider, validateSearchRequest, HotelEnricher } from '@/integrations/etg'
 import { cachedJsonResponse } from '../../cached-json-response'
 
 export const dynamic = 'force-dynamic'
 
-interface EnrichedHotel {
-  etgHotelId: number
-  name: string | null
-  starRating: number | null
-  primaryPhoto: string | null
-}
-
 /**
- * GET /api/v1/hotels/search
+ * POST /api/v1/hotels/search
  *
- * Query params:
- * - cityCode: IATA city code (required)
- * - checkin: check-in date YYYY-MM-DD (required)
- * - checkout: check-out date YYYY-MM-DD (required)
- * - adults: number of adults (required)
+ * Body (JSON):
+ *   - cityCode:  string (IATA city code, required)
+ *   - checkin:   string (YYYY-MM-DD, required)
+ *   - checkout:  string (YYYY-MM-DD, required)
+ *   - guests:    Array<{ adults: number, children?: number[] }> (required, 1 item = 1 room)
+ *   - residency: string (ISO 3166-1 alpha-2 lowercase, optional, default "ru")
+ *   - currency:  string (ISO 4217, optional, default "USD")
+ *   - language:  string (ETG language code, optional, default "ru")
  *
- * Response: { success: true, meta, data: { hotels: HotelCard[], currency } }
+ * Response: { success: true, meta, data: { hotels: EnrichedHotelCard[], currency } }
  * Cache: s-maxage=900 (15 min)
  */
-export async function GET(request: NextRequest): Promise<NextResponse> {
-  // Step 1 — Parse and validate required params
-  const sp = request.nextUrl.searchParams
-  const cityCode = sp.get('cityCode')
-  const checkin = sp.get('checkin')
-  const checkout = sp.get('checkout')
-  const adults = sp.get('adults')
-
-  const missing = ['cityCode', 'checkin', 'checkout', 'adults'].filter(k => !sp.get(k))
-  if (missing.length > 0) {
+export async function POST(request: NextRequest): Promise<NextResponse> {
+  // Step 1 — Parse body
+  let body: unknown
+  try {
+    body = await request.json()
+  } catch {
     return NextResponse.json(
       {
         success: false,
-        error: {
-          code: 'MISSING_PARAMS',
-          message: `Missing required params: ${missing.join(', ')}`,
-        },
+        error: { code: 'INVALID_JSON', message: 'Request body must be valid JSON' },
       },
       { status: 400 },
     )
   }
 
+  // Step 2 — Validate
+  const validation = validateSearchRequest(body)
+  if (!validation.valid) {
+    return NextResponse.json(
+      {
+        success: false,
+        error: { code: 'VALIDATION_ERROR', errors: validation.errors },
+      },
+      { status: 400 },
+    )
+  }
+  const { cityCode, checkin, checkout, guests, residency, currency, language } = validation.data
+
+  // Phase 9.5: optional amenities filter (AND logic)
+  const amenities: string[] = Array.isArray((body as Record<string, unknown>).amenities)
+    ? ((body as Record<string, unknown>).amenities as string[]).filter(a => typeof a === 'string' && a.length > 0)
+    : []
+
   try {
-    // Step 2 — Look up city → etgRegionId
+    // Step 3 — Look up city → etgRegionId
     const payload = await getPayload({ config })
     const citiesResult = await payload.find({
       collection: 'cities',
@@ -72,62 +79,40 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     }
     const regionId: number = city.etgRegionId as number
 
-    // Step 3 — Call ETG SERP
-    const adultsCount = parseInt(adults!, 10) || 2
-    const serpResults = await hotelProvider.searchSerp({
-      checkin: checkin!,
-      checkout: checkout!,
-      residency: 'ru',
-      language: 'ru',
-      guests: [{ adults: adultsCount, children: [] }],
+    // Step 4 — Call ETG SERP
+    const serpResults = await hotelProvider.searchByRegion({
+      checkin,
+      checkout,
+      residency,
+      language,
+      guests,
       region_id: regionId,
-      currency: 'USD',
+      currency,
     })
 
-    // Step 4 — Enrich from Hotels collection (batch lookup)
-    const hids = serpResults.map(r => r.hid)
-    const hotelsResult =
-      hids.length > 0
-        ? await payload.find({
-            collection: 'hotels',
-            where: { etgHotelId: { in: hids } },
-            limit: hids.length,
-          })
-        : { docs: [] }
+    // Step 5 — Enrich from CMS (static + reviews + POI + package policy)
+    const enricher = new HotelEnricher(payload)
+    const hotels = await enricher.enrich(serpResults, language)
 
-    // Build lookup map: hid (string) → EnrichedHotel
-    // etgHotelId is stored as a number in MongoDB; ETG hids are strings → String(h.etgHotelId)
-    const hotelMap = new Map<string, EnrichedHotel>()
-    for (const h of hotelsResult.docs) {
-      const photos = Array.isArray(h.photos) ? h.photos : []
-      hotelMap.set(String(h.etgHotelId), {
-        etgHotelId: h.etgHotelId as number,
-        name: (h.name as string) ?? null,
-        starRating: (h.starRating as number) ?? null,
-        primaryPhoto: (photos[0] as { url?: string })?.url ?? null,
-      })
-    }
+    // Phase 9.5: Apply amenities filter (AND logic — hotel must have ALL requested amenities)
+    const filteredHotels = amenities.length > 0
+      ? hotels.filter(card => amenities.every(a => card.hotel.amenities.includes(a)))
+      : hotels
 
-    // Step 5 — Build HotelCard array
-    // Hotels not found in CMS → hotel: null (NOT filtered out)
-    const hotels = serpResults.map(r => ({
-      hid: r.hid,
-      rate: {
-        price: r.price,
-        currency: r.currency,
-        matchHash: r.matchHash,
-        stars: r.stars,
-      },
-      hotel: hotelMap.get(r.hid) ?? null,
-    }))
-
-    // Step 6 — Return cached response (TTL = 900s → s-maxage=900)
-    const currency = serpResults[0]?.currency ?? 'USD'
+    // Step 6 — Return cached response (TTL = 900s)
+    const responseCurrency = serpResults[0]?.currency ?? currency
     return cachedJsonResponse(
       {
         success: true,
-        meta: { checkin, checkout, adults, cityCode, total: hotels.length },
-        data: { hotels, currency },
+        meta: {
+          checkin,
+          checkout,
+          guests: guests.length,
+          cityCode,
+          regionId,
+          total: filteredHotels.length,
+        },
+        data: { hotels: filteredHotels, currency: responseCurrency },
       },
       900,
     )
