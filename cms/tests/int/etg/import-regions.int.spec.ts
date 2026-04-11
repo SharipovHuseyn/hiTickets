@@ -74,33 +74,33 @@ describe('Import Regions Integration (int)', () => {
 		{
 			id: 100,
 			type: 'City',
-			name: 'Москва',
+			name: { ru: 'Москва', en: 'Moscow' },
 			country_code: 'RU',
 			iata: 'MOW',
 		},
 		{
 			id: 101,
 			type: 'City',
-			name: 'Санкт-Петербург',
+			name: { ru: 'Санкт-Петербург', en: 'Saint Petersburg' },
 			country_code: 'RU',
 			iata: 'LED',
 		},
 		{
 			id: 200,
 			type: 'Country',
-			name: 'Россия',
+			name: { ru: 'Россия', en: 'Russia' },
 			country_code: 'RU',
 		},
 		{
 			id: 201,
 			type: 'Country',
-			name: 'Таиланд',
+			name: { ru: 'Таиланд', en: 'Thailand' },
 			country_code: 'TH',
 		},
 		{
 			id: 300,
 			type: 'City',
-			name: 'Bangkok',
+			name: { ru: 'Бангкок', en: 'Bangkok' },
 			country_code: 'TH',
 			iata: 'BKK',
 		},
@@ -108,21 +108,21 @@ describe('Import Regions Integration (int)', () => {
 		{
 			id: 999,
 			type: 'City',
-			name: 'НесуществующийГород',
+			name: { ru: 'НесуществующийГород', en: 'НесуществующийГород' },
 			country_code: 'XX',
 			iata: 'XXX',
 		},
 		{
 			id: 998,
 			type: 'Country',
-			name: 'Неизвестная страна',
+			name: { ru: 'Неизвестная страна', en: 'Неизвестная страна' },
 			country_code: 'XX',
 		},
 		// Non-city/country type (should be skipped)
 		{
 			id: 400,
 			type: 'Region',
-			name: 'Московская область',
+			name: { ru: 'Московская область', en: 'Moscow Oblast' },
 			country_code: 'RU',
 		},
 	]
@@ -275,7 +275,7 @@ describe('Import Regions Integration (int)', () => {
 				{
 					id: 600, // Different from existing 500
 					type: 'City',
-					name: 'Сочи',
+					name: { ru: 'Сочи', en: 'Sochi' },
 					country_code: 'RU',
 					iata: 'AER',
 				},
@@ -355,7 +355,7 @@ describe('Import Regions Integration (int)', () => {
 				{
 					id: 102,
 					type: 'City',
-					name: 'Казань',
+					name: { ru: 'Казань', en: 'Kazan' },
 					country_code: 'RU',
 					// No IATA - should fall back to name matching
 				},
@@ -392,14 +392,14 @@ describe('Import Regions Integration (int)', () => {
 				{
 					id: 100,
 					type: 'city', // lowercase
-					name: 'Москва',
+					name: { ru: 'Москва', en: 'Moscow' },
 					country_code: 'ru', // lowercase
 					iata: 'mow', // lowercase
 				},
 				{
 					id: 200,
 					type: 'COUNTRY', // uppercase
-					name: 'Россия',
+					name: { ru: 'Россия', en: 'Russia' },
 					country_code: 'RU',
 				},
 			]
@@ -529,14 +529,14 @@ describe('Import Regions Integration (int)', () => {
 				{
 					id: 100,
 					type: 'City',
-					name: 'Москва',
+					name: { ru: 'Москва', en: 'Moscow' },
 					country_code: 'RU',
 					iata: 'MOW',
 				},
 				{
 					id: 200,
 					type: 'Country',
-					name: 'Россия',
+					name: { ru: 'Россия', en: 'Russia' },
 					country_code: 'RU',
 				},
 			]
@@ -576,7 +576,7 @@ describe('Import Regions Integration (int)', () => {
 				{
 					id: 1,
 					type: 'City',
-					name: 'Тест',
+					name: { ru: 'Тест', en: 'Test' },
 					country_code: 'RU',
 					// No iata
 				},
@@ -594,14 +594,14 @@ describe('Import Regions Integration (int)', () => {
 				{
 					id: 100,
 					type: 'City',
-					name: 'Москва',
+					name: { ru: 'Москва', en: 'Moscow' },
 					country_code: 'RU',
 					iata: 'MOW',
 				},
 				{
 					id: 150, // Different ID, same IATA
 					type: 'City',
-					name: 'Москва центр',
+					name: { ru: 'Москва центр', en: 'Moscow Center' },
 					country_code: 'RU',
 					iata: 'MOW',
 				},

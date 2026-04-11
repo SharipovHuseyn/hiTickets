@@ -202,15 +202,16 @@ describe('ZstdDecompressor', () => {
 		})
 
 		it('downloads, decompresses and yields data from URL', async () => {
+			// Use real zstd compression (native zlib.createZstdDecompress is used now)
+			const zlib = await import('zlib')
 			const originalText = 'Downloaded and decompressed content'
 			const encoder = new TextEncoder()
-			const expectedOutput = encoder.encode(originalText)
-			const mockCompressedChunk = new Uint8Array([0x28, 0xb5, 0x2f, 0xfd, 0x05, 0x06, 0x07])
+			const compressedBuffer = zlib.zstdCompressSync(encoder.encode(originalText))
 
 			// Create a mock readable stream that yields the compressed data
 			const stream = new ReadableStream({
 				start(controller) {
-					controller.enqueue(mockCompressedChunk)
+					controller.enqueue(new Uint8Array(compressedBuffer))
 					controller.close()
 				},
 			})
@@ -220,24 +221,27 @@ describe('ZstdDecompressor', () => {
 				body: stream,
 			}
 			;(fetch as ReturnType<typeof vi.fn>).mockResolvedValueOnce(mockResponse)
-			vi.mocked(fzstd.decompress).mockReturnValueOnce(expectedOutput)
 
 			const chunks = await collectAsync(
 				ZstdDecompressor.decompressFromUrl('https://example.com/test.zst'),
 			)
 
-			expect(chunks).toHaveLength(1)
-			expect(new TextDecoder().decode(chunks[0])).toBe(originalText)
+			expect(chunks.length).toBeGreaterThanOrEqual(1)
+			const result = new TextDecoder().decode(Buffer.concat(chunks.map((c) => Buffer.from(c))))
+			expect(result).toBe(originalText)
 		})
 
-		it('handles multi-chunk downloads by combining before decompression', async () => {
+		it('handles multi-chunk downloads with streaming decompression', async () => {
+			// Native zlib.createZstdDecompress handles streaming - test with real compressed data
+			const zlib = await import('zlib')
 			const originalText = 'Multi-chunk download test'
 			const encoder = new TextEncoder()
-			const expectedOutput = encoder.encode(originalText)
+			const compressedBuffer = zlib.zstdCompressSync(encoder.encode(originalText))
 
-			// Split into two chunks
-			const chunk1 = new Uint8Array([0x28, 0xb5, 0x2f])
-			const chunk2 = new Uint8Array([0xfd, 0x05, 0x06, 0x07])
+			// Split into two chunks (simulating chunked HTTP response)
+			const midpoint = Math.floor(compressedBuffer.length / 2)
+			const chunk1 = new Uint8Array(compressedBuffer.subarray(0, midpoint))
+			const chunk2 = new Uint8Array(compressedBuffer.subarray(midpoint))
 
 			const stream = new ReadableStream({
 				start(controller) {
@@ -252,34 +256,33 @@ describe('ZstdDecompressor', () => {
 				body: stream,
 			}
 			;(fetch as ReturnType<typeof vi.fn>).mockResolvedValueOnce(mockResponse)
-			vi.mocked(fzstd.decompress).mockReturnValueOnce(expectedOutput)
 
 			const chunks = await collectAsync(
 				ZstdDecompressor.decompressFromUrl('https://example.com/test.zst'),
 			)
 
-			// Verify chunks were combined (checking the call to decompress)
-			expect(fzstd.decompress).toHaveBeenCalledTimes(1)
-			const callArg = vi.mocked(fzstd.decompress).mock.calls[0][0]
-			expect(callArg.length).toBe(chunk1.length + chunk2.length)
-
-			expect(chunks).toHaveLength(1)
-			expect(new TextDecoder().decode(chunks[0])).toBe(originalText)
+			// Native streaming may yield multiple decompressed chunks
+			expect(chunks.length).toBeGreaterThanOrEqual(1)
+			const result = new TextDecoder().decode(Buffer.concat(chunks.map((c) => Buffer.from(c))))
+			expect(result).toBe(originalText)
 		})
 
 		it('calls fetch with correct URL', async () => {
 			const testUrl = 'https://api.example.com/dumps/hotels.jsonl.zst'
+			// Use real zstd compressed data
+			const zlib = await import('zlib')
+			const compressedBuffer = zlib.zstdCompressSync(new TextEncoder().encode('test'))
+
 			const mockResponse = {
 				ok: true,
 				body: new ReadableStream({
 					start(controller) {
-						controller.enqueue(new Uint8Array([1, 2, 3]))
+						controller.enqueue(new Uint8Array(compressedBuffer))
 						controller.close()
 					},
 				}),
 			}
 			;(fetch as ReturnType<typeof vi.fn>).mockResolvedValueOnce(mockResponse)
-			vi.mocked(fzstd.decompress).mockReturnValueOnce(new Uint8Array([4, 5, 6]))
 
 			await collectAsync(ZstdDecompressor.decompressFromUrl(testUrl))
 
@@ -338,7 +341,9 @@ describe('JsonlParser', () => {
 		})
 
 		it('continues parsing after invalid JSON (logs warning but does not throw)', async () => {
-			const jsonl = '{"id": 1}\ninvalid json\n{"id": 3}'
+			// Note: The brace-depth parser only detects objects starting with {
+			// Use malformed JSON object to trigger an error
+			const jsonl = '{"id": 1}\n{"bad": }\n{"id": 3}'
 			const encoder = new TextEncoder()
 			const data = encoder.encode(jsonl)
 
@@ -351,16 +356,16 @@ describe('JsonlParser', () => {
 		})
 
 		it('suppresses warnings after 5 errors', async () => {
-			// Create JSONL with 7 invalid lines
+			// Create JSONL with 7 malformed JSON objects (must be {} to be detected)
 			const lines = [
 				'{"id": 1}',
-				'invalid1',
-				'invalid2',
-				'invalid3',
-				'invalid4',
-				'invalid5',
-				'invalid6', // 6th error - should trigger suppression message
-				'invalid7', // 7th error - should be suppressed
+				'{"bad1": }',
+				'{"bad2": }',
+				'{"bad3": }',
+				'{"bad4": }',
+				'{"bad5": }',
+				'{"bad6": }', // 6th error - should trigger suppression message
+				'{"bad7": }', // 7th error - should be suppressed
 				'{"id": 2}',
 			]
 			const jsonl = lines.join('\n')
@@ -451,16 +456,17 @@ describe('JsonlParser', () => {
 			expect(results[0].active).toBe(true)
 		})
 
-		it('handles arrays as JSON lines', async () => {
+		it('only parses objects, not arrays (brace-depth parser limitation)', async () => {
+			// The new brace-depth parser only tracks {} not []
+			// Arrays at the top level are ignored (this is by design for ETG hotel data)
 			const jsonl = '[1, 2, 3]\n["a", "b", "c"]'
 			const encoder = new TextEncoder()
 			const data = encoder.encode(jsonl)
 
 			const results = await collectAsync(JsonlParser.parse<unknown[]>(data))
 
-			expect(results).toHaveLength(2)
-			expect(results[0]).toEqual([1, 2, 3])
-			expect(results[1]).toEqual(['a', 'b', 'c'])
+			// Arrays are not parsed - they're ignored as non-object content
+			expect(results).toHaveLength(0)
 		})
 	})
 
@@ -491,12 +497,17 @@ describe('JsonlParser', () => {
 			expect(results).toHaveLength(2)
 		})
 
-		it('throws on invalid JSON (unlike async version)', () => {
+		it('ignores non-object content between valid objects', () => {
+			// The brace-depth parser ignores content that doesn't start with {
+			// This is different from old line-based behavior
 			const jsonl = '{"id": 1}\ninvalid\n{"id": 2}'
 
-			const generator = JsonlParser.parseSync(jsonl)
-			expect(generator.next().value).toEqual({ id: 1 })
-			expect(() => generator.next()).toThrow()
+			const results = [...JsonlParser.parseSync<{ id: number }>(jsonl)]
+
+			// Both valid objects are parsed, 'invalid' is silently ignored
+			expect(results).toHaveLength(2)
+			expect(results[0]).toEqual({ id: 1 })
+			expect(results[1]).toEqual({ id: 2 })
 		})
 
 		it('handles empty string input', () => {
@@ -516,7 +527,8 @@ describe('JsonlParser', () => {
 
 	describe('parseAll()', () => {
 		it('returns all parsed results with error count', () => {
-			const jsonl = '{"id": 1}\ninvalid\n{"id": 3}'
+			// Use malformed JSON object to trigger an error (plain text is ignored)
+			const jsonl = '{"id": 1}\n{"bad": }\n{"id": 3}'
 			const encoder = new TextEncoder()
 			const data = encoder.encode(jsonl)
 
@@ -526,6 +538,7 @@ describe('JsonlParser', () => {
 			expect(results[0]).toEqual({ id: 1 })
 			expect(results[1]).toEqual({ id: 3 })
 			expect(errorCount).toBe(1)
+			// totalLines is now objectCount (number of {} objects detected)
 			expect(totalLines).toBe(3)
 		})
 
@@ -548,11 +561,13 @@ describe('JsonlParser', () => {
 
 			expect(results).toHaveLength(0)
 			expect(errorCount).toBe(0)
-			expect(totalLines).toBe(1) // split('') produces [''] with length 1
+			// totalLines is now objectCount - no objects in empty input
+			expect(totalLines).toBe(0)
 		})
 
 		it('counts multiple errors correctly', () => {
-			const jsonl = 'bad1\nbad2\n{"id": 1}\nbad3'
+			// Use malformed JSON objects to trigger errors (plain text is ignored)
+			const jsonl = '{"bad1": }\n{"bad2": }\n{"id": 1}\n{"bad3": }'
 			const encoder = new TextEncoder()
 			const data = encoder.encode(jsonl)
 
@@ -561,6 +576,7 @@ describe('JsonlParser', () => {
 			expect(results).toHaveLength(1)
 			expect(results[0]).toEqual({ id: 1 })
 			expect(errorCount).toBe(3)
+			// totalLines is now objectCount (4 objects detected)
 			expect(totalLines).toBe(4)
 		})
 
@@ -573,7 +589,8 @@ describe('JsonlParser', () => {
 
 			expect(results).toHaveLength(2)
 			expect(errorCount).toBe(0)
-			expect(totalLines).toBe(4)
+			// totalLines is now objectCount (only 2 objects, empty lines don't count)
+			expect(totalLines).toBe(2)
 		})
 	})
 })
