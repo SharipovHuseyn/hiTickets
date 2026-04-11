@@ -79,6 +79,9 @@ export interface Config {
     airlines: Airline;
     'flights-route-pages': FlightsRoutePage;
     'travelpayouts-cache': TravelpayoutsCache;
+    'etg-hotels': EtgHotel;
+    'etg-reviews': EtgReview;
+    'etg-poi': EtgPoi;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
     'payload-migrations': PayloadMigration;
@@ -97,6 +100,9 @@ export interface Config {
     airlines: AirlinesSelect<false> | AirlinesSelect<true>;
     'flights-route-pages': FlightsRoutePagesSelect<false> | FlightsRoutePagesSelect<true>;
     'travelpayouts-cache': TravelpayoutsCacheSelect<false> | TravelpayoutsCacheSelect<true>;
+    'etg-hotels': EtgHotelsSelect<false> | EtgHotelsSelect<true>;
+    'etg-reviews': EtgReviewsSelect<false> | EtgReviewsSelect<true>;
+    'etg-poi': EtgPoiSelect<false> | EtgPoiSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
     'payload-migrations': PayloadMigrationsSelect<false> | PayloadMigrationsSelect<true>;
@@ -490,6 +496,19 @@ export interface City {
       [k: string]: unknown;
     } | null;
   };
+  /**
+   * Данные для интеграции с ETG Hotels
+   */
+  hotels?: {
+    /**
+     * ID региона в системе ETG для поиска отелей
+     */
+    etgRegionId?: number | null;
+    /**
+     * Число отелей в городе (обновляется при импорте)
+     */
+    etgHotelCount?: number | null;
+  };
   image?: (string | null) | Media;
   meta?: {
     title?: string | null;
@@ -603,6 +622,19 @@ export interface Country {
      * Численность населения страны
      */
     population?: number | null;
+  };
+  /**
+   * Данные для интеграции с ETG Hotels
+   */
+  hotels?: {
+    /**
+     * ID региона-страны в системе ETG
+     */
+    etgRegionId?: number | null;
+    /**
+     * Число отелей в стране (обновляется при импорте)
+     */
+    etgHotelCount?: number | null;
   };
   /**
    * Все города, принадлежащие этой стране
@@ -915,6 +947,216 @@ export interface TravelpayoutsCache {
   createdAt: string;
 }
 /**
+ * Отели ETG (статические данные из dump)
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "etg-hotels".
+ */
+export interface EtgHotel {
+  id: string;
+  /**
+   * Уникальный идентификатор отеля в системе ETG
+   */
+  hid: number;
+  name: string;
+  /**
+   * Полный адрес отеля
+   */
+  address?: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
+  /**
+   * Тип размещения: hotel, hostel, apartment и др.
+   */
+  kind?: string | null;
+  /**
+   * Рейтинг отеля (0-5 звезд)
+   */
+  starRating?: number | null;
+  /**
+   * Формат HH:MM, например 14:00
+   */
+  checkInTime?: string | null;
+  /**
+   * Формат HH:MM, например 12:00
+   */
+  checkOutTime?: string | null;
+  /**
+   * Удобства отеля по категориям (из ETG amenity_groups)
+   */
+  amenityGroups?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * URL фотографий с размерами (из ETG images_ext). Только для отображения, не для индексации.
+   */
+  imagesExt?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * Структура политик отмены и бронирования (из ETG metapolicy_struct). Обязательно к отображению.
+   */
+  metapolicyStruct?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * ID региона ETG для связи с Cities/Countries
+   */
+  etgRegionId?: number | null;
+  /**
+   * Типы номеров отеля (из ETG room_groups)
+   */
+  roomGroups?:
+    | {
+        /**
+         * Уникальный ID группы номеров в системе ETG
+         */
+        roomGroupId?: number | null;
+        /**
+         * Название типа номера (локализованное)
+         */
+        name?: string | null;
+        /**
+         * Массив URL изображений с размерами
+         */
+        imagesExt?:
+          | {
+              [k: string]: unknown;
+            }
+          | unknown[]
+          | string
+          | number
+          | boolean
+          | null;
+        /**
+         * Массив кодов удобств номера
+         */
+        amenities?:
+          | {
+              [k: string]: unknown;
+            }
+          | unknown[]
+          | string
+          | number
+          | boolean
+          | null;
+        /**
+         * Расширенная структура данных группы номеров ETG
+         */
+        rgExt?:
+          | {
+              [k: string]: unknown;
+            }
+          | unknown[]
+          | string
+          | number
+          | boolean
+          | null;
+        id?: string | null;
+        blockName?: string | null;
+        blockType: 'etg-room-group';
+      }[]
+    | null;
+  /**
+   * Отель закрыт или удален из системы ETG
+   */
+  isClosed?: boolean | null;
+  /**
+   * Дата последнего обновления данных из ETG
+   */
+  lastUpdated?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Отзывы об отелях ETG (из reviews dump)
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "etg-reviews".
+ */
+export interface EtgReview {
+  id: string;
+  /**
+   * ETG hotel ID (links to EtgHotels)
+   */
+  hid: number;
+  /**
+   * Array of review objects (author, text, rating, dates). Cannot be indexed per ETG compliance.
+   */
+  reviews?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * Total number of reviews
+   */
+  reviewCount?: number | null;
+  /**
+   * Average review rating
+   */
+  averageRating?: number | null;
+  /**
+   * Last ETG update
+   */
+  lastUpdated?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Точки интереса рядом с отелями (из ETG POI dump)
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "etg-poi".
+ */
+export interface EtgPoi {
+  id: string;
+  /**
+   * ETG hotel ID (links to EtgHotels)
+   */
+  hid: number;
+  /**
+   * Array of POI objects (poi_name, poi_name_en, poi_type, poi_subtype, distance). Cannot be indexed per ETG compliance.
+   */
+  pois?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * Last ETG update
+   */
+  lastUpdated?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-locked-documents".
  */
@@ -968,6 +1210,18 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'travelpayouts-cache';
         value: string | TravelpayoutsCache;
+      } | null)
+    | ({
+        relationTo: 'etg-hotels';
+        value: string | EtgHotel;
+      } | null)
+    | ({
+        relationTo: 'etg-reviews';
+        value: string | EtgReview;
+      } | null)
+    | ({
+        relationTo: 'etg-poi';
+        value: string | EtgPoi;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -1187,6 +1441,12 @@ export interface CitiesSelect<T extends boolean = true> {
         title?: T;
         description?: T;
       };
+  hotels?:
+    | T
+    | {
+        etgRegionId?: T;
+        etgHotelCount?: T;
+      };
   image?: T;
   meta?:
     | T
@@ -1239,6 +1499,12 @@ export interface CountriesSelect<T extends boolean = true> {
         subregion?: T;
         area?: T;
         population?: T;
+      };
+  hotels?:
+    | T
+    | {
+        etgRegionId?: T;
+        etgHotelCount?: T;
       };
   cities?: T;
   airports?: T;
@@ -1398,6 +1664,68 @@ export interface TravelpayoutsCacheSelect<T extends boolean = true> {
   provider?: T;
   data?: T;
   expiresAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "etg-hotels_select".
+ */
+export interface EtgHotelsSelect<T extends boolean = true> {
+  hid?: T;
+  name?: T;
+  address?: T;
+  latitude?: T;
+  longitude?: T;
+  kind?: T;
+  starRating?: T;
+  checkInTime?: T;
+  checkOutTime?: T;
+  amenityGroups?: T;
+  imagesExt?: T;
+  metapolicyStruct?: T;
+  etgRegionId?: T;
+  roomGroups?:
+    | T
+    | {
+        'etg-room-group'?:
+          | T
+          | {
+              roomGroupId?: T;
+              name?: T;
+              imagesExt?: T;
+              amenities?: T;
+              rgExt?: T;
+              id?: T;
+              blockName?: T;
+            };
+      };
+  isClosed?: T;
+  lastUpdated?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "etg-reviews_select".
+ */
+export interface EtgReviewsSelect<T extends boolean = true> {
+  hid?: T;
+  reviews?: T;
+  reviewCount?: T;
+  averageRating?: T;
+  lastUpdated?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "etg-poi_select".
+ */
+export interface EtgPoiSelect<T extends boolean = true> {
+  hid?: T;
+  pois?: T;
+  lastUpdated?: T;
   updatedAt?: T;
   createdAt?: T;
 }

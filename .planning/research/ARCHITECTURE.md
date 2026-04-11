@@ -442,7 +442,7 @@ export interface SerpRequestBody {
   guests: Array<{ adults: number; children?: number[] }>;
   currency: string;        // USD, EUR, RUB
   residency: string;       // country code: ru, us, ...
-  language?: string;       // ru, en
+  language?: string;       // ETG request language (mapped from validated CMS locale)
   upsells?: { breakfast?: boolean };
   filters?: {
     price?: { min?: number; max?: number };
@@ -459,7 +459,7 @@ export function buildSerpBody(params: {
   children?: number[];
   currency?: string;
   residency?: string;
-  language?: string;
+  language?: string;       // ETG request language (mapped from validated CMS locale)
 }): SerpRequestBody {
   return {
     region_id: params.regionId,
@@ -479,7 +479,7 @@ export interface HotelPageRequestBody {
   guests: Array<{ adults: number; children?: number[] }>;
   currency: string;
   residency: string;
-  language?: string;
+  language?: string;       // ETG request language (mapped from validated CMS locale)
 }
 
 export function buildHotelPageBody(params: {

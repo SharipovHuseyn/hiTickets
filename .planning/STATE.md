@@ -1,129 +1,95 @@
 ---
 gsd_state_version: 1.0
 milestone: v1.0
-milestone_name: milestone
+milestone_name: Hotel Integration
 status: executing
-stopped_at: Completed 07-02-PLAN.md
-last_updated: "2026-03-09T00:30:00.000Z"
+last_updated: "2026-04-11T21:21:00.000Z"
 progress:
-  total_phases: 10
-  completed_phases: 7
-  total_plans: 16
-  completed_plans: 16
-  percent: 70
+  total_phases: 12
+  completed_phases: 4
+  total_tasks: 112
+  completed_tasks: 42
+  percent: 38
 ---
 
 # Project State
 
 **Project:** RAMIS — Hotel Integration (ETG Affiliate API)
 **Milestone:** Hotel Integration
+**Model:** Affiliate (бронирование на стороне Ostrovok, без собственного booking flow)
 **Started:** 2026-03-08
-**Last Updated:** 2026-03-09
+**Last Updated:** 2026-04-11
 
 ## Current Position
 
-**Phase:** 07-hotel-search-api ✅ COMPLETE
-**Plan:** 02 complete (3/3 integration tests GREEN, route implemented)
-**Status:** Phase 07 complete — ready for Phase 08
-**Progress:** [███████░░░] 70% (7/10 phases complete)
+**Phase:** 05 - Full Hotel Dump Import
+**Status:** Starting
+**Progress:** [████░░░░░░] 38% (4/12 phases complete)
+
+## Phase Overview
+
+| # | Phase | Tasks | Status | Est. |
+|---|-------|-------|--------|------|
+| 1 | ETG Core Setup | 6/6 | COMPLETED | - |
+| 2 | Payload Collections Schema | 11/11 | COMPLETED | - |
+| 3 | Zstd Decompression Infrastructure | 7/7 | COMPLETED | - |
+| 4 | Region Dump Import | 8/8 | COMPLETED | - |
+| 5 | Full Hotel Dump Import | 0/14 | IN PROGRESS | 2 days |
+| 6 | Incremental Dump + Scheduling | 0/12 | Pending | 1 day |
+| 7 | ETG Provider + Transformers | 0/9 | Pending | 2 days |
+| 8 | Hotel Search API Route | 0/10 | Pending | 1 day |
+| 9 | Hotel Page API Route | 0/7 | Pending | 1 day |
+| 10 | Frontend Hotel Service | 0/6 | Pending | 1 day |
+| 11 | Frontend Hotel Search Page | 0/10 | Pending | 2 days |
+| 12 | Frontend Hotel Detail Page | 0/13 | Pending | 2 days |
+
+**Total:** ~12 working days remaining
 
 ## Performance Metrics
 
-**Phases complete:** 7 / 10
-**Plans complete:** 16 / 16 (phases 1-7)
-**Requirements done:** 14 / 23
+**Phases complete:** 4 / 12
+**Tasks complete:** 42 / 112
+**Requirements done:** All Phase 1-4 requirements complete
 
-| Phase | Plan | Duration | Tasks | Files |
-|-------|------|----------|-------|-------|
-| 01-etg-core-setup | 01 | 5 min | 2 | 4 |
-| 01-etg-core-setup | 02 | 3 min | 2 | 4 |
-| 02-etg-provider-transformers | 01 | 2 min | 2 | 3 |
-| 02-etg-provider-transformers | 02 | 1 min | 1 | 1 |
-| 02-etg-provider-transformers | 03 | 2 min | 2 | 3 |
-| Phase 03-payload-collection-schema P01 | 1 min | 1 tasks | 3 files |
-| Phase 03-payload-collection-schema P02 | 1 min | 2 tasks | 3 files |
-| Phase 03-payload-collection-schema P03 | 1 min | 2 tasks | 2 files |
-| Phase 04-region-mapping P01 | 3 min | 2 tasks | 3 files |
-| Phase 04-region-mapping P02 | 3min | 2 tasks | 2 files |
-| Phase 05-full-hotel-dump-import P01 | 5min | 3 tasks | 3 files |
-| Phase 05-full-hotel-dump-import P02 | 1min | 2 tasks | 1 files |
-| Phase 07-hotel-search-api P01 | 2min | 1 task | 1 file |
-| Phase 07-hotel-search-api P02 | 3min | 2 tasks | 1 file |
+## Key Decisions
 
-## Accumulated Context
-
-### Key Decisions
-- ETG dumps are Zstd-compressed (.zst) — use `fzstd` npm package (not node:zlib)
+- ETG Test key works on production API (not sandbox) — use `https://api.worldota.net`
+- ETG dumps are Zstd-compressed (.zst) — use native Node.js zstd (node 24+) for streaming
 - Dump import uses MongoDB bulkWrite (not Payload ORM) — ~10x faster for bulk operations
 - Live rates: Redis L1 only, no MongoDB L2. SERP TTL: 15min, HP TTL: 10min
 - `match_hash` (not `search_hash`) used in hotel page API call
 - Hotels collection populated via background tsx scripts (same pattern as existing seeds)
 - etgRegionId on Cities/Countries (not a separate mapping table)
-- Region matching: exact name → coordinate proximity (haversine < 15km) → manual JSON override
+- Region matching: IATA code (primary) → name+country (fallback)
 - IP whitelist required for ETG production API — develop with sandbox until whitelist confirmed
 - EtgHttpClient is standalone (not subclass of existing HttpClient) — different auth + POST-only
-- [01-01] etgConfig singleton throws at module load time — tests use rejects.toThrow() not expect(() => fn()).toThrow()
-- [01-01] Error message format: 'Missing required env: {VAR_NAME}' — tests assert on var name substring
-- [01-02] EtgHttpClient uses Buffer.from().toString('base64') not btoa() for Node.js compatibility
-- [01-02] Auth header pre-computed in constructor (not per-request) — credentials are immutable
-- [01-02] No retry logic in EtgHttpClient — ETG-01 explicit requirement; retries deferred to higher layers
-- **[CONFIRMED] ETG integration model = affiliate links only** — search API + hotel DB + affiliate link generation; NO booking flow, NO payment processing. Booking happens entirely in Ostrovok's interface. (Confirmed by ETG account manager — see .planning/etg-affiliate-spec.md)
-- Affiliate SERP base URL: `https://www.ostrovok.ru/hotels/?q={region_id}` — Phase 8 builds on this
-- Affiliate Hotel Page base URL: `https://www.ostrovok.ru/rooms/{hotel_id}/` — Phase 10 deep-links here
-- `partner_slug` and `utm_source` = same value (affiliate contract ID from ETG ЛК, key 16463)
-- `partner_extra` = optional per-request attribution string, visible in ETG dashboard for order filtering
-- Guests param encoding: `2`=2 adults, `2-2`=2 rooms 2 adults each, `2and9`=2 adults + child age 9, `2and9.12`=2 adults + children ages 9 and 12, rooms separated by `-` (e.g. `2and9.12-2`)
-- Sandbox test hotels (use in all dev/test calls): `test_hotel` (full feature set incl. all tax types, board types, cancellation policies) and `test_hotel_do_not_book` (avoids accidental bookings)
+- Batch size: 500 records per bulkWrite operation
+- Localization source of truth: Payload `localization` config; import scripts support `--all-locales` or explicit `--locale`
+- `ETG_MARKER` is optional for dump imports, required only for affiliate URL generation (Phase 9+)
 
-- [02-01] NormalizedRate.matchHash is '' empty string placeholder — hotel page response lacks match_hash; carried from SERP in Phase 8
-- [02-01] Cache key prefixes: etg:serp:* / etg:hp:* — encoded in test assertions; Wave 1 must match exactly
-- [02-01] boardType maps raw meal values (ro/breakfast/bb/hb/fb/ai) — Wave 1 transformer must implement mapping
-- [02-02] transformSerpResponse uses show_amount (total stay) NOT daily_prices[0] (per-night) for price field
-- [02-02] taxesIncluded defaults to true when tax_data absent — no extra taxes = included by default
+## Blockers
 
-- [02-03] SERP TTL = 900s, HP TTL = 600s — locked per ETG-03/ETG-04
-- [02-03] Cache key format: etg:{type}:{base64(sortedJSON).slice(0,24)} — matches test assertions exactly
-- [02-03] EtgHttpClient JSON parsing: text() + JSON.parse() fallback — ETG API is JSON-only, content-type sniffing was incorrect
-- [02-03] hotelProvider singleton exported from etg/index.ts barrel — Phases 7/8 consume via @/integrations/etg
+| Blocker | Impact | Status |
+|---------|--------|--------|
+| ETG IP whitelist | Production API blocked for booking | Pending request |
+| ETG affiliate marker | Affiliate URLs won't work | Pending request |
+| Ostrovok deep-link format | Phase 9 blocked | Need confirmation |
 
-- [03-02] ETG metadata uses collapsible (not group) — stored at document root, query: WHERE etgRegionId = N (not etg.etgRegionId = N)
+## Open Todos
 
-- [04-01] fzstd@0.1.1 confirmed as Zstd library (pure JS, no native build) — installed in cms workspace
-- [04-01] TDD RED stubs pin haversineKm/matchByName/applyOverrides signatures; cities-first precedence for applyOverrides
+- [ ] Obtain ETG affiliate marker ID from account manager
+- [ ] Confirm Ostrovok deep-link URL format with ETG
+- [ ] Submit IP whitelist request for production API
 
-- [04-02] Payload select TS narrowing: 'as never' on select input collapses docs array to never[] — use 'as unknown as { docs: Array<...> }' shaped assertion on the result instead
-- [04-02] map-regions.ts: native fetch() required for binary dump (NOT EtgHttpClient.request() which calls .text()+JSON.parse()); unmatched regions printed to stdout JSONL for curation
+## Frontend TypeScript Errors (Pre-existing)
 
-- [05-01] import type { AnyBulkWriteOperation } from 'mongodb' — type-only import, vite strips at bundle time, no direct mongodb dep needed in cms package.json
-- [05-01] buildHotelDocument $set keys: locale fields use dot-notation suffix (name.en, amenities.ru), photos is NOT locale-suffixed, coordinates use coordinates.lat/coordinates.lng (Payload group notation)
-
-- [05-02] fzstd.Decompress callback fires synchronously inside .push() — collect flushPromises[] inside callback, await Promise.all(flushPromises) after reader loop completes
-- [05-02] importHotels() validates --language flag before getPayload() call — avoids unnecessary DB connection on bad args
-- [05-02] BATCH_SIZE=500 for bulkWrite batches; ordered:false on every batch for partial-failure resilience
-- [05-fix] import-hotels.ts top-level invocation must be guarded by ESM isMain check — prevents process.exit during vitest import
-
-- [06-01] incremental dump uses same ETG endpoint as full dump — date in POST body switches to incremental mode
-- [06-02] buildIncrementalOps: deleted records use upsert:false + $set:{isClosed:true} only; active records use upsert:true + full hotel $set
-- [06-02] resolveTargetDate: `new Date('not-a-date').getTime()` is NaN — use isNaN() check to detect bad dates
-- [06-02] flushIncrementalBatch tracks closedCount at parse time (before bulkWrite), not from bulkWrite result
-- [06-cron] **Cron mechanism = ofelia** (Docker image `mcuadros/ofelia`) — separate container in docker-compose.yml, communicates with cms container via Docker socket (/var/run/docker.sock), triggers `docker exec cms pnpm etg:import-hotels-incremental` via labels on the cms service. Payload built-in jobs queue rejected: runs inside Next.js process (not suitable for long-running tasks), not recommended for dedicated servers with streaming workloads. System crontab rejected: not Docker-native, couples host to container internals. Two nightly runs: ru at 02:00, en at 03:00 to avoid MongoDB contention.
-
-- [07-02] etgHotelId in Hotels collection is a number, ETG SERP hids are strings — use String(h.etgHotelId) as map key for hotelMap
-- [07-02] Hotels not in CMS → hotel: null in HotelCard (not filtered out)
-- [07-02] cachedJsonResponse sets Cache-Control: public, s-maxage=900, stale-while-revalidate=1800 — tests assert on s-maxage=900
-
-### Open Todos
-- [ ] Obtain ETG affiliate marker ID (partner_slug) from ETG ЛК key 16463 (needed for Phase 8 / API-04 affiliate link generation)
-- [x] Confirm Ostrovok deep-link URL format with ETG account manager — DONE (see .planning/etg-affiliate-spec.md)
-- [ ] Submit IP whitelist request to ETG for production API access
-- [x] Decide cron mechanism for incremental dump — DONE: ofelia in docker-compose.yml (see Key Decisions)
-
-### Blockers
-None currently.
+These errors exist in the hotels UI and should be fixed during Phase 11-12:
+- `frontend/src/routes/hotels/+page.svelte`: StepLink type mismatch (null vs undefined)
+- `frontend/src/routes/hotels/search/+page.svelte`: sortBy prop doesn't exist
+- `frontend/src/lib/components/Hotels/HotelSearchFilters.svelte`: Missing props (sortBy, onSortChange, showSort, hideHeader)
 
 ## Session Continuity
 
-**To resume:** Read this file + .planning/ROADMAP.md + next phase plan
-**Last session:** 2026-03-09T00:30:00.000Z
-**Stopped at:** Phase 07 complete — hotel search API route implemented, 153 tests passing
-**Next action:** Plan Phase 08 (`/gsd-plan-phase 08`) — Hotel Page API Route
+**To resume:** Read this file + `.planning/ROADMAP.md`
+**Last session:** 2026-04-11 — Applied review fixes (C1-C5, C7), updated tests, synced planning docs. Ready for Phase 5.
+**Next action:** Implement Phase 5 — Full Hotel Dump Import (types, transformers, importers, scripts).

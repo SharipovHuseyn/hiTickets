@@ -77,8 +77,8 @@ export const load: PageServerLoad = async ({ params, locals, fetch }) => {
 		...(data.pageData.about && {
 			about: {
 				...data.pageData.about,
-				descriptionHtml: countryDescriptionHtml,
-			},
+				descriptionHtml: countryDescriptionHtml
+			}
 		})
 	};
 	const aggregatedFlightsByDayOfWeek = aggregateFlightsByWeekdays(data.flights || []);

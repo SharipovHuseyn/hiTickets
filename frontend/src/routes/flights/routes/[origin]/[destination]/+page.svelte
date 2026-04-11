@@ -183,7 +183,9 @@
 		</Section.Root>
 
 		<Section.Root>
-			<FlightsNavigationBlock navigationData={data.flightNavigation || page.data.flightNavigation} />
+			<FlightsNavigationBlock
+				navigationData={data.flightNavigation || page.data.flightNavigation}
+			/>
 		</Section.Root>
 		<Sections.Breadcrumbs
 			items={[

@@ -52,7 +52,7 @@ export const load: PageServerLoad = async ({ params, locals, fetch }) => {
 
 	const [response, siteGlobals] = await Promise.all([
 		fetch(endpointUrl.toString()),
-		findGlobal('site-globals', { locale: requestedLocale }).catch(() => null),
+		findGlobal('site-globals', { locale: requestedLocale }).catch(() => null)
 	]);
 
 	if (!response.ok) {
@@ -70,7 +70,13 @@ export const load: PageServerLoad = async ({ params, locals, fetch }) => {
 			},
 			directFlightsFromAirport: [],
 			directFlightsToAirport: [],
-			userGeo: { success: false, message: response.status === 404 ? 'Аэропорт не найден' : 'Не удалось загрузить данные страницы аэропорта' },
+			userGeo: {
+				success: false,
+				message:
+					response.status === 404
+						? 'Аэропорт не найден'
+						: 'Не удалось загрузить данные страницы аэропорта'
+			},
 			searchFormData: { from: null, to: null },
 			siteGlobals,
 			userPrefs: locals.userPrefs,
@@ -79,8 +85,8 @@ export const load: PageServerLoad = async ({ params, locals, fetch }) => {
 				locale: requestedLocale,
 				currency: requestedCurrency,
 				origin: userGeoIata,
-				cacheStatus: 'static:n/a flights:n/a',
-			},
+				cacheStatus: 'static:n/a flights:n/a'
+			}
 		};
 	}
 
@@ -107,11 +113,14 @@ export const load: PageServerLoad = async ({ params, locals, fetch }) => {
 				airlinesToAirport: 0,
 				directFlightsFromAirport: 0,
 				directFlightsToAirport: 0,
-				citiesToAirport: 0,
+				citiesToAirport: 0
 			},
 			directFlightsFromAirport: [],
 			directFlightsToAirport: [],
-			userGeo: { success: false, message: endpointPayload.error?.message || 'Не удалось загрузить данные страницы аэропорта' },
+			userGeo: {
+				success: false,
+				message: endpointPayload.error?.message || 'Не удалось загрузить данные страницы аэропорта'
+			},
 			searchFormData: { from: null, to: null },
 			siteGlobals,
 			userPrefs: locals.userPrefs,
@@ -120,8 +129,8 @@ export const load: PageServerLoad = async ({ params, locals, fetch }) => {
 				locale: requestedLocale,
 				currency: requestedCurrency,
 				origin: userGeoIata,
-				cacheStatus: 'static:n/a flights:n/a',
-			},
+				cacheStatus: 'static:n/a flights:n/a'
+			}
 		};
 	}
 
@@ -141,10 +150,7 @@ export const load: PageServerLoad = async ({ params, locals, fetch }) => {
 
 	// Формируем данные для SearchForm
 	const searchFormData = {
-		from:
-			fromCityName && userGeoIata
-				? { name: fromCityName, iataCode: userGeoIata }
-				: null,
+		from: fromCityName && userGeoIata ? { name: fromCityName, iataCode: userGeoIata } : null,
 		to: airportData?.name && airportIata ? { name: airportData.name, iataCode: airportIata } : null
 	};
 
@@ -155,30 +161,29 @@ export const load: PageServerLoad = async ({ params, locals, fetch }) => {
 		flights: {
 			nearestDates: payloadData.flights?.nearestDates?.length || 0,
 			cheapest: payloadData.flights?.cheapest?.length || 0,
-			direct: payloadData.flights?.direct?.length || 0,
+			direct: payloadData.flights?.direct?.length || 0
 		},
 		directFrom: payloadData.directFlightsFromAirport?.length || 0,
 		directTo: payloadData.directFlightsToAirport?.length || 0,
 		airlines: payloadData.airlines?.length || 0,
 		facts: payloadData.facts,
-		cacheStatus: endpointPayload.meta?.cacheStatus,
+		cacheStatus: endpointPayload.meta?.cacheStatus
 	});
 
 	const endpointUserGeo = payloadData.userGeo || { success: false, message: 'No origin provided' };
 	const userGeo = endpointUserGeo.success
 		? {
-			success: true as const,
-			origin: endpointUserGeo.origin || userGeoIata,
-			iataCode: userGeoIata || endpointUserGeo.origin || null,
-			city: locals.userGeo?.city || null,
-			country: locals.userGeo?.country || null,
-		}
+				success: true as const,
+				origin: endpointUserGeo.origin || userGeoIata,
+				iataCode: userGeoIata || endpointUserGeo.origin || null,
+				city: locals.userGeo?.city || null,
+				country: locals.userGeo?.country || null
+			}
 		: {
-			success: false as const,
-			message:
-				endpointUserGeo.message ||
-				'Не удалось определить ваше местоположение для сбора рейсов',
-		};
+				success: false as const,
+				message:
+					endpointUserGeo.message || 'Не удалось определить ваше местоположение для сбора рейсов'
+			};
 
 	return {
 		slug,
@@ -190,7 +195,7 @@ export const load: PageServerLoad = async ({ params, locals, fetch }) => {
 			airlinesToAirport: 0,
 			directFlightsFromAirport: 0,
 			directFlightsToAirport: 0,
-			citiesToAirport: 0,
+			citiesToAirport: 0
 		},
 		directFlightsFromAirport: payloadData.directFlightsFromAirport || [],
 		directFlightsToAirport: payloadData.directFlightsToAirport || [],
@@ -204,7 +209,7 @@ export const load: PageServerLoad = async ({ params, locals, fetch }) => {
 			locale: requestedLocale,
 			currency: requestedCurrency,
 			origin: userGeoIata,
-			cacheStatus: 'static:n/a flights:n/a',
-		},
+			cacheStatus: 'static:n/a flights:n/a'
+		}
 	};
 };

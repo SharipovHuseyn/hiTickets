@@ -16,7 +16,7 @@ function formatTime(dateLike?: string): string | undefined {
 	return date.toLocaleTimeString('ru-RU', {
 		hour: '2-digit',
 		minute: '2-digit',
-		hour12: false,
+		hour12: false
 	});
 }
 
@@ -38,14 +38,14 @@ function toWeekdayRu(dateLike?: string): (typeof WEEKDAY_ORDER)[number] | null {
 		3: 'ср',
 		4: 'чт',
 		5: 'пт',
-		6: 'сб',
+		6: 'сб'
 	};
 
 	return map[jsDay] ?? null;
 }
 
 export function aggregateFlightsByWeekdays(
-	flights: EnrichedFlightTicket[] | null | undefined,
+	flights: EnrichedFlightTicket[] | null | undefined
 ): AggregatedFlight[] {
 	if (!flights || flights.length === 0) {
 		return [];
@@ -78,28 +78,28 @@ export function aggregateFlightsByWeekdays(
 				flight: {
 					origin: {
 						iataCode: originCode,
-						name: item.origin?.name || originCode,
+						name: item.origin?.name || originCode
 					},
 					originAirport: item.originAirport
 						? {
 								iataCode: item.originAirport.iataCode,
-								name: item.originAirport.name || item.originAirport.iataCode,
+								name: item.originAirport.name || item.originAirport.iataCode
 							}
 						: undefined,
 					destination: {
 						iataCode: destinationCode,
-						name: item.destination?.name || destinationCode,
+						name: item.destination?.name || destinationCode
 					},
 					destinationAirport: item.destinationAirport
 						? {
 								iataCode: item.destinationAirport.iataCode,
-								name: item.destinationAirport.name || item.destinationAirport.iataCode,
+								name: item.destinationAirport.name || item.destinationAirport.iataCode
 							}
 						: undefined,
 					airline: item.airline
 						? {
 								iataCode: item.airline.iataCode,
-								name: item.airline.name || item.airline.iataCode,
+								name: item.airline.name || item.airline.iataCode
 							}
 						: undefined,
 					departTime,
@@ -107,9 +107,9 @@ export function aggregateFlightsByWeekdays(
 					price: item.price,
 					currency: item.currency,
 					days: [],
-					link: item.bookingUrl || '#',
+					link: item.bookingUrl || '#'
 				},
-				weekDays: new Set(),
+				weekDays: new Set()
 			});
 		}
 
@@ -132,7 +132,7 @@ export function aggregateFlightsByWeekdays(
 
 	const result = Array.from(grouped.values()).map(({ flight, weekDays }) => ({
 		...flight,
-		days: WEEKDAY_ORDER.filter((day) => weekDays.has(day)),
+		days: WEEKDAY_ORDER.filter((day) => weekDays.has(day))
 	}));
 
 	return result.sort((left, right) => left.price - right.price);

@@ -145,8 +145,8 @@
   ```json
     [
         {
-            name: <airport name>, 
-            iataCode: <airoprt iataCode>, 
+            name: <airport name>,
+            iataCode: <airoprt iataCode>,
             distance: <relevant field from cms collection>
         }
     ]
@@ -157,7 +157,7 @@
 ```json
     {
         meta: {
-                meta: {<seo meta data global collection>}, 
+                meta: {<seo meta data global collection>},
                 hero: {<hero block data>},
                 seoBlock: {<seo block data>}
             },

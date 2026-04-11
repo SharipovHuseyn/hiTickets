@@ -6,7 +6,7 @@ export const load: PageServerLoad = async (event) => {
 	const privacy = await findGlobal('privacy-policy', {
 		locale: event.locals.userPrefs.locale
 	});
-    console.log('privacy', privacy);
+	console.log('privacy', privacy);
 	let parsedHtml = '';
 
 	if (privacy?.content) {
@@ -15,8 +15,8 @@ export const load: PageServerLoad = async (event) => {
 	}
 
 	return {
-        title: privacy.heading,
+		title: privacy.heading,
 		content: parsedHtml,
-        meta: privacy.meta
+		meta: privacy.meta
 	};
 };

@@ -16,6 +16,7 @@
 	import BoundaryError from '$lib/components/BoundaryError.svelte';
 	import CountryCard from '$lib/components/CountryCard.svelte';
 	import FilterCategoryButton from '$lib/components/FilterCategoryButton.svelte';
+	import ChipRow from '$lib/components/ChipRow.svelte';
 	import FlightsNavigationBlock from '$lib/components/FlightsNavigationBlock.svelte';
 	import InfoBlockSEO from '$lib/components/MainPageSeoBlock.svelte';
 	import * as Section from '$lib/components/Section';
@@ -99,14 +100,14 @@
 		<!-- Популярные направления -->
 		<Section.Root className="flex flex-col" aria-labelledby="title-popular-routes">
 			<h2 class="mb-[15px]" id="title-popular-routes">Популярные направления</h2>
-			<div class="mb-5 flex w-full gap-[11px] overflow-x-auto">
+			<ChipRow class="mb-5">
 				{#each popularDirections as popular}
 					<FilterCategoryButton
 						onclick={() => (popularRoutesFilter = popular)}
 						selected={popularRoutesFilter === popular}>{popular}</FilterCategoryButton
 					>
 				{/each}
-			</div>
+			</ChipRow>
 			<div class="transition-default bg-section-bg p-4">Слайдер с направлениями</div>
 		</Section.Root>
 
@@ -150,14 +151,14 @@
 		<!-- Блог "Журнал Путешествий" -->
 		<Section.Root aria-labelledby="title-blog">
 			<h2 class="mb-[15px]" id="title-blog">Журнал путешествий</h2>
-			<div class="mb-5 flex w-full gap-[11px] overflow-x-auto">
+			<ChipRow class="mb-5">
 				{#each blogCategories as popular}
 					<FilterCategoryButton
 						onclick={() => (blogArticlesFilter = popular)}
 						selected={blogArticlesFilter === popular}>{popular}</FilterCategoryButton
 					>
 				{/each}
-			</div>
+			</ChipRow>
 			<div class="bg-section-bg p-4">Слайдер с новостями блога</div>
 		</Section.Root>
 

@@ -1,6 +1,10 @@
 import type { CollectionConfig } from 'payload'
 import { fetchYandexStationCode } from './utils/fetchYandexCode'
 
+const isYandexEnrichmentDisabled = () =>
+	process.env.DISABLE_AIRPORT_YANDEX_ENRICHMENT === '1' ||
+	process.env.DISABLE_AIRPORT_YANDEX_ENRICHMENT === 'true'
+
 export const Airports: CollectionConfig = {
 	slug: 'airports',
 	admin: {
@@ -60,6 +64,10 @@ export const Airports: CollectionConfig = {
 		// Обогащение при создании новых аэропортов (фоновый режим)
 		afterChange: [
 			async ({ doc, operation, req }) => {
+				if (isYandexEnrichmentDisabled()) {
+					return doc
+				}
+
 				if (operation === 'create' && doc.iataCode && !doc.yandexCode) {
 					// Запускаем обогащение в фоне, не блокируя ответ клиенту
 					setTimeout(async () => {
@@ -86,6 +94,10 @@ export const Airports: CollectionConfig = {
 		// Ленивое обогащение для старых записей (при чтении)
 		afterRead: [
 			async ({ doc, req }) => {
+				if (isYandexEnrichmentDisabled()) {
+					return doc
+				}
+
 				// Только для старых записей без yandexCode
 				if (!doc.yandexCode && doc.iataCode) {
 					try {

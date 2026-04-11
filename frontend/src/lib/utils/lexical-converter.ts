@@ -20,17 +20,24 @@ async function getLexicalConverter(): Promise<LexicalConverterModule['lexicalCon
 	return lexicalConverterCache;
 }
 
-export async function lexicalBlockToHtml(block: LexicalBlock | LexicalEditorState | null | undefined): Promise<string> {
+export async function lexicalBlockToHtml(
+	block: LexicalBlock | LexicalEditorState | null | undefined
+): Promise<string> {
 	if (!block) {
 		return '';
 	}
 	try {
 		const lexicalConverter = await getLexicalConverter();
-		const lexData = block.content ? (block.content as LexicalEditorState) : (block as LexicalEditorState);
+		const lexData = block.content
+			? (block.content as LexicalEditorState)
+			: (block as LexicalEditorState);
 		const result = lexicalConverter.convert({ editorState: lexData });
 		return result.html;
 	} catch (conversionError) {
-		console.error('[LEXICAL_CONVERTER] Failed to convert lexical content to HTML:', conversionError);
+		console.error(
+			'[LEXICAL_CONVERTER] Failed to convert lexical content to HTML:',
+			conversionError
+		);
 		return '';
 	}
 }

@@ -4,7 +4,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 const VALID_ENV = {
   ETG_KEY_ID: 'test-key-id',
   ETG_API_KEY: 'test-api-key',
-  ETG_BASE_URL: 'https://api-sandbox.worldota.net',
+  ETG_BASE_URL: 'https://api.worldota.net',
   ETG_MARKER: 'test-marker',
 };
 
@@ -23,34 +23,55 @@ describe('getEtgConfig()', () => {
     const config = getEtgConfig();
     expect(config.keyId).toBe('test-key-id');
     expect(config.apiKey).toBe('test-api-key');
-    expect(config.baseUrl).toBe('https://api-sandbox.worldota.net');
+    expect(config.baseUrl).toBe('https://api.worldota.net');
     expect(config.marker).toBe('test-marker');
     expect(config.timeout).toBe(120_000);
   });
 
-  it('defaults baseUrl to sandbox URL when ETG_BASE_URL is not set', async () => {
+  it('defaults baseUrl to production URL when ETG_BASE_URL is not set', async () => {
     delete process.env.ETG_BASE_URL;
     const { getEtgConfig } = await import('@/integrations/etg/config');
     const config = getEtgConfig();
-    expect(config.baseUrl).toBe('https://api-sandbox.worldota.net');
+    expect(config.baseUrl).toBe('https://api.worldota.net');
   });
 
   it('throws when ETG_KEY_ID is missing', async () => {
     delete process.env.ETG_KEY_ID;
-    await expect(import('@/integrations/etg/config')).rejects.toThrow('ETG_KEY_ID');
+    const { getEtgConfig } = await import('@/integrations/etg/config');
+    expect(() => getEtgConfig()).toThrow('ETG_KEY_ID');
   });
 
   it('throws when ETG_API_KEY is missing', async () => {
     delete process.env.ETG_API_KEY;
-    await expect(import('@/integrations/etg/config')).rejects.toThrow('ETG_API_KEY');
+    const { getEtgConfig } = await import('@/integrations/etg/config');
+    expect(() => getEtgConfig()).toThrow('ETG_API_KEY');
   });
 
-  it('returns empty string for marker when ETG_MARKER is not set', async () => {
+  it('returns null marker when ETG_MARKER is not set', async () => {
     delete process.env.ETG_MARKER;
     const { getEtgConfig } = await import('@/integrations/etg/config');
     const config = getEtgConfig();
-    // ETG_MARKER is optional at config level — not needed for API requests.
-    // Validated in Phase 8 affiliate link builder when actually used.
-    expect(config.marker).toBe('');
+    expect(config.marker).toBeNull();
+  });
+});
+
+describe('getAffiliateMarker()', () => {
+  beforeEach(() => {
+    vi.resetModules();
+  });
+  afterEach(() => {
+    delete process.env.ETG_MARKER;
+  });
+
+  it('returns marker when ETG_MARKER is set', async () => {
+    process.env.ETG_MARKER = 'my-affiliate-marker';
+    const { getAffiliateMarker } = await import('@/integrations/etg/config');
+    expect(getAffiliateMarker()).toBe('my-affiliate-marker');
+  });
+
+  it('throws when ETG_MARKER is not set', async () => {
+    delete process.env.ETG_MARKER;
+    const { getAffiliateMarker } = await import('@/integrations/etg/config');
+    expect(() => getAffiliateMarker()).toThrow('ETG_MARKER is required for affiliate URL generation');
   });
 });

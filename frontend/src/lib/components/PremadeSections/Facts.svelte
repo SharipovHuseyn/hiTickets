@@ -11,7 +11,7 @@
 		sectionId?: string;
 	}
 
-	let { title, subtitle, items, sectionId = "facts" }: Props = $props();
+	let { title, subtitle, items, sectionId = 'facts' }: Props = $props();
 </script>
 
 <Section.Root id={sectionId} className="bg-section-bg rounded-default py-11.25 px-10.5 ">

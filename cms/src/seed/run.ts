@@ -11,6 +11,7 @@ import { seed, seedAirportsYandexCodes } from './index'
  * pnpm seed countries                 # Только страны
  * pnpm seed cities airports           # Города и аэропорты
  * pnpm seed --only=airlines,countries # Альтернативный синтаксис
+ * pnpm seed --with-yandex-enrichment  # Включить обогащение аэропортов Yandex во время seed
  *
  * Или с переменными окружения:
  * CITIES_API_URL=https://... pnpm seed
@@ -25,6 +26,7 @@ const COUNTRIES_API_URL = process.env.COUNTRIES_API_URL || 'https://restcountrie
 const args = process.argv.slice(2)
 const entities = new Set<string>()
 let isPatchYandexCodes = false
+const enableYandexEnrichment = args.includes('--with-yandex-enrichment')
 
 if (args.length === 0) {
 	// Если аргументов нет, импортируем все
@@ -54,6 +56,10 @@ if (isPatchYandexCodes) {
 
 async function run() {
 	console.log('🔧 Инициализация Payload...')
+	if (!enableYandexEnrichment) {
+		process.env.DISABLE_AIRPORT_YANDEX_ENRICHMENT = 'true'
+		console.log('🛑 Yandex-обогащение аэропортов отключено для seed (используйте --with-yandex-enrichment, чтобы включить)')
+	}
 
 	const payload = await getPayload({ config })
 

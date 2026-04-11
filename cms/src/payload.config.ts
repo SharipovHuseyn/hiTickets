@@ -25,7 +25,6 @@ import { PrivacyPolicy } from './collections/PrivacyPolicy/config'
 import { TermsOfUse } from './collections/TermsOfUse/config'
 import { FlightNavigation } from './collections/FlightNavigation/config'
 import { TravelpayoutsCache } from './collections/TravelpayoutsCache/config'
-import { Hotels } from './collections/Hotels/config'
 import { SiteGlobals } from './collections/SiteGlobals/config'
 import { AirlinesPage } from './collections/AirlinesPage/config'
 import { AirportsPage } from './collections/AirportsPage/config'
@@ -50,6 +49,9 @@ import { AirlinesFlightsPage } from './collections/AirlinesFlightsPage/config'
 import { AirportsFlightsPage } from './collections/AirportsFlightsPage/config'
 import { CitiesFlightsPage } from './collections/CitiesFlightsPage/config'
 import { CountriesFlightsPage } from './collections/CountriesFlightsPage/config'
+import { EtgHotels } from './collections/EtgHotels/config'
+import { EtgReviews } from './collections/EtgReviews/config'
+import { EtgPoi } from './collections/EtgPoi/config'
 import { cacheManager } from './integrations/travelpayouts'
 
 const filename = fileURLToPath(import.meta.url)
@@ -76,7 +78,7 @@ export default buildConfig({
     defaultLocale: 'ru',
     fallback: true,
   },
-  collections: [Users, Media, DirectionCategories, DirectionSlides, BlogCategories, BlogArticles, Cities, Countries, Airports, Airlines, FlightsRoutePages, TravelpayoutsCache, Hotels],
+  collections: [Users, Media, DirectionCategories, DirectionSlides, BlogCategories, BlogArticles, Cities, Countries, Airports, Airlines, FlightsRoutePages, TravelpayoutsCache, EtgHotels, EtgReviews, EtgPoi],
   globals: [
     SiteGlobals,
     PrivacyPolicy,

@@ -1,6 +1,7 @@
 # Codebase Concerns
 
 **Analysis Date:** 2026-03-08
+**Updated:** 2026-04-11 (ETG hotel integration)
 
 ---
 
@@ -146,10 +147,44 @@
 - Why fragile: Old cache documents store data as a JSON string (double-serialized). New documents store data as an object. The manager checks `typeof doc.data === 'string'` to determine format. If a bug causes a new-format entry to contain a string, it will be silently double-deserialized and produce incorrect data.
 - Safe modification: Do not store string values directly in the `data` field. Monitor the log line `[CacheManager] L2 hit (legacy format)` — if it appears frequently, migrate old documents and remove the compatibility branch.
 
-### Empty skeleton routes for hotels and railways (12 files, 0 lines each)
-- Files: All files under `frontend/src/routes/hotels/` and `frontend/src/routes/railways/` (all `.svelte` files are 0 bytes)
-- Why fragile: These routes exist in the router but render nothing. Navigating to `/hotels` or `/railways` returns a 200 with an empty page — no 404, no error, no "coming soon" message.
-- Safe modification: Either remove the empty route files or add placeholder content. Adding real implementations requires corresponding CMS globals (partially defined — e.g., `HotelsPage`, `RailwaysPage` globals exist in `cms/src/payload.config.ts`).
+### Hotel routes have placeholder UI but no server-side data loading
+- Files: `frontend/src/routes/hotels/+page.svelte` (267 lines, placeholder data), `frontend/src/routes/hotels/search/+page.svelte` (882 lines, placeholder data), `frontend/src/routes/hotels/[slug]/+page.svelte` (0 bytes — empty)
+- Why fragile: The hotels landing and search pages render full UI with hardcoded placeholder data but have no `+page.server.ts` files — no actual API calls. The hotel detail page (`[slug]`) is completely empty. Users navigating to these routes see fake data that may mislead.
+- Safe modification: Adding real data requires ETG API integration (Phases 7-12). Until then, the placeholder data serves as a UI development scaffold only. Consider adding a visible "demo data" banner.
+
+### Empty skeleton routes for railways (6+ files, 0 lines each)
+- Files: All files under `frontend/src/routes/railways/` (`.svelte` files are 0 bytes, except route pages with basic UI)
+- Why fragile: These routes exist in the router but render nothing. Navigating to `/railways` returns a 200 with an empty page — no 404, no error, no "coming soon" message.
+- Safe modification: Either remove the empty route files or add placeholder content. Adding real implementations requires corresponding CMS globals (partially defined — e.g., `RailwaysPage` globals exist in `cms/src/payload.config.ts`).
+
+---
+
+## ETG Integration Concerns
+
+### ETG API requires IP whitelisting
+- Risk: ETG/Worldota API endpoints require server IP to be pre-registered in the partner portal. Deploying to a new server or changing IP addresses will break all hotel API calls until the new IP is whitelisted.
+- Impact: Blocks development/testing from any non-whitelisted IP. Sandbox environment may have separate whitelisting requirements.
+- Mitigation: Document whitelisting procedure. Keep sandbox credentials available for development with known IPs.
+
+### ETG content must not be indexed for search/SEO
+- Risk: ETG contract prohibits indexing hotel photos, descriptions, and reviews for search engines. Using `{@html}` with ETG content or rendering it in SSR without `noindex` meta tags violates the agreement.
+- Impact: Contract violation could result in API access revocation.
+- Mitigation: All ETG content pages must include `<meta name="robots" content="noindex">` or serve content only via client-side rendering. ETG photos must not have SEO alt-text. Reviews and POI data must not appear in sitemaps.
+
+### ETG dump download links expire after ~24 hours
+- Risk: The `/api/b2b/v3/hotel/info/dump/` endpoint returns a signed URL that expires. If the import job fails mid-download and retries after expiry, it must re-request the dump link.
+- Impact: Long-running or interrupted imports need retry logic that handles link re-acquisition.
+- Mitigation: Import pipeline should check link freshness before download and re-request if near expiry.
+
+### TripAdvisor reviews must not be displayed
+- Risk: ETG reviews dump may include TripAdvisor-sourced reviews. Displaying these violates TripAdvisor terms.
+- Impact: Legal liability.
+- Mitigation: Filter reviews by source during import — only store/display reviews where `source !== "tripadvisor"`.
+
+### fzstd dependency not yet installed
+- Risk: ETG dump files are compressed with Zstandard (`.jsonl.zst`). The `fzstd` npm package is planned but not yet in `cms/package.json`.
+- Impact: Dump import pipeline (Phase 5) cannot run until the dependency is installed.
+- Mitigation: Install `fzstd` as part of Phase 5 implementation.
 
 ---
 
@@ -212,12 +247,18 @@
 - Risk: Silent failures when the CMS API returns unexpected responses.
 - Priority: Medium
 
-### Hotels and railways CMS globals are defined but their frontend pages are empty
-- What's not tested: No tests verify that data flows correctly from CMS to frontend for these route types (because pages don't exist yet)
-- Files: `frontend/src/routes/hotels/`, `frontend/src/routes/railways/`
-- Risk: When pages are implemented, integration issues between CMS schema and frontend expectations may emerge.
+### Hotels frontend has placeholder UI but no data integration tests
+- What's not tested: Hotel landing and search pages use hardcoded placeholder data — no integration tests verify data flow from ETG API → CMS → frontend. Hotel detail page is empty.
+- Files: `frontend/src/routes/hotels/+page.svelte`, `frontend/src/routes/hotels/search/+page.svelte`, `frontend/src/routes/hotels/[slug]/+page.svelte`
+- Risk: When real ETG data is wired up (Phases 10-12), integration issues between ETG schema, CMS collections, and frontend expectations will only be caught manually.
+- Priority: Low (blocked by ETG integration implementation)
+
+### Railways CMS globals are defined but their frontend pages are empty
+- What's not tested: No tests verify data flow for railway routes (pages don't exist yet)
+- Files: `frontend/src/routes/railways/`
+- Risk: When pages are implemented, integration issues may emerge.
 - Priority: Low (blocked by feature implementation)
 
 ---
 
-*Concerns audit: 2026-03-08*
+*Concerns audit: 2026-03-08, updated 2026-04-11 (ETG hotel integration)*

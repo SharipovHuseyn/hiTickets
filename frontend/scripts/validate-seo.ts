@@ -64,7 +64,11 @@ async function extractSchemas(page: any): Promise<unknown[]> {
 /**
  * Валидирует все JSON-LD схемы на странице
  */
-async function validatePage(browser: any, baseUrl: string, pageConfig: any): Promise<ValidationResult> {
+async function validatePage(
+	browser: any,
+	baseUrl: string,
+	pageConfig: any
+): Promise<ValidationResult> {
 	const page = await browser.newPage();
 	const url = `${baseUrl}${pageConfig.url}`;
 
@@ -151,7 +155,9 @@ function printReport(results: ValidationResult[]) {
 	console.log('==================================================');
 	console.log(`Total pages:    ${results.length}`);
 	console.log(`Total schemas:  ${totalSchemas}`);
-	console.log(`Valid schemas:  ${validSchemas} (${totalSchemas > 0 ? Math.round((validSchemas / totalSchemas) * 100) : 0}%)`);
+	console.log(
+		`Valid schemas:  ${validSchemas} (${totalSchemas > 0 ? Math.round((validSchemas / totalSchemas) * 100) : 0}%)`
+	);
 	console.log(`Total errors:   ${totalErrors}`);
 	console.log(`Total warnings: ${totalWarnings}\n`);
 

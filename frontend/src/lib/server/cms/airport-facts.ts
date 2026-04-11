@@ -1,6 +1,6 @@
 /**
  * Airport Statistics Computation & Persistence
- * 
+ *
  * Computes aggregated facts about airports from flight data and persists them
  * to the CMS with a 30-day TTL.
  */
@@ -23,7 +23,7 @@ export interface AirportFacts {
 
 /**
  * Compute airport statistics from flight data
- * 
+ *
  * @param directFlightsFrom - Direct flights FROM airport (200, unique, direct)
  * @param directFlightsTo - Direct flights TO airport (200, unique, direct)
  * @returns Aggregated facts
@@ -67,7 +67,7 @@ export function computeAirportFacts(
 
 /**
  * Check if airport statistics are fresh (within TTL)
- * 
+ *
  * @param airport - Airport entity from CMS
  * @param maxAgeDays - Maximum age in days (default: 30)
  * @returns true if statistics are fresh, false otherwise
@@ -87,9 +87,9 @@ export function isStatisticsFresh(airport: Airport | null, maxAgeDays: number = 
 
 /**
  * Persist airport statistics to CMS (non-blocking fire-and-forget)
- * 
+ *
  * Uses Payload REST API to update the airport's statistics group.
- * 
+ *
  * @param airportId - Airport document ID
  * @param facts - Computed facts
  */
@@ -140,10 +140,10 @@ export async function persistAirportStatistics(
 
 /**
  * Get facts from airport or compute from live data
- * 
+ *
  * Returns cached facts if fresh, otherwise computes from flight data
  * and persists in background.
- * 
+ *
  * @param airport - Airport entity
  * @param directFlightsFrom - Direct flights FROM airport
  * @param directFlightsTo - Direct flights TO airport

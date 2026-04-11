@@ -25,6 +25,3 @@
 <svelte:head>
 	{@html scriptTag}
 </svelte:head>
-
-
-
