@@ -2,7 +2,7 @@
 // Phase 1: config + core HTTP client + constants.
 
 export type { EtgConfig } from './config';
-export { getEtgConfig, etgConfig } from './config';
+export { getEtgConfig } from './config';
 
 export type { EtgRequestOptions, EtgHttpResponse } from './core/http-client';
 export { EtgHttpClient } from './core/http-client';
@@ -27,3 +27,12 @@ export type {
 } from './providers/hotel/types';
 export { HotelProvider, hotelProvider } from './providers/hotel/index';
 export { transformSerpResponse, transformHotelPageResponse } from './providers/hotel/transformers';
+
+// Phase 7: Additional search methods and types
+export type {
+  SearchByHotelIdsParams,
+  SortResultsParams,
+  SortType,
+  SortOrder,
+} from './providers/hotel/types';
+export { searchByHotelIds, sortResults } from './providers/hotel/search-methods';

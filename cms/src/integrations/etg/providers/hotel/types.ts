@@ -3,6 +3,8 @@ export interface RawSerpHotelRate {
   daily_prices: number[];
   currency_code: string;
   match_hash: string;
+  book_hash: string;           // required for booking flow
+  is_package?: boolean;        // if true, price cannot be shown separately
   payment_options: {
     payment_types: Array<{
       show_amount: number;
@@ -42,6 +44,7 @@ export interface RawPaymentType {
 export interface RawHotelPageRate {
   room_name: string;
   meal: string;  // 'ro'|'breakfast'|'half'|'full'|'all'
+  book_hash: string;           // required for booking flow
   payment_options: {
     payment_types: RawPaymentType[];
   };
@@ -87,6 +90,8 @@ export interface HotelSearchResult {
   price: number | null;       // show_amount (total stay), null if no rates
   currency: string | null;    // null if no rates
   matchHash: string | null;   // from rates[0].match_hash, for Phase 8 rate selection
+  bookHash: string | null;     // from rates[0].book_hash
+  isPackage: boolean;          // from rates[0].is_package, default false
 }
 
 export interface NormalizedRate {
@@ -98,10 +103,38 @@ export interface NormalizedRate {
   cancellationPolicy: 'refundable' | 'non-refundable';
   freeCancellationBefore: string | null;    // ISO datetime or null
   matchHash: string;                        // NOT in hotel page response — carry forward from SERP
+  bookHash: string;                         // required for booking
 }
 
 export interface HotelPageResult {
   hid: string;
   rates: NormalizedRate[];
   soldOut: boolean;            // true when rates is empty
+}
+
+// --- searchByHotelIds request params ---
+export interface SearchByHotelIdsParams {
+  checkin: string;         // 'YYYY-MM-DD'
+  checkout: string;        // 'YYYY-MM-DD'
+  residency: string;       // ISO 3166-1 alpha-2
+  language: string;
+  guests: Array<{ adults: number; children: number[] }>;
+  ids: string[];           // ETG hotel IDs, max 200
+  currency: string;
+}
+
+// --- sortResults request params ---
+export type SortType = 'price' | 'popularity' | 'star_rating' | 'review_score';
+export type SortOrder = 'asc' | 'desc';
+
+export interface SortResultsParams {
+  checkin: string;
+  checkout: string;
+  residency: string;
+  language: string;
+  guests: Array<{ adults: number; children: number[] }>;
+  region_id: number;
+  currency: string;
+  sort: SortType;
+  sort_order?: SortOrder;   // defaults to 'asc' for price, 'desc' for others
 }
