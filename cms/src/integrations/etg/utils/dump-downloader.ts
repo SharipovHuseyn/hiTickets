@@ -1,5 +1,7 @@
 // cms/src/integrations/etg/utils/dump-downloader.ts
 
+import { createGunzip } from 'zlib'
+import { Readable } from 'stream'
 import { EtgHttpClient } from '../core/http-client'
 import { ZstdDecompressor } from './zstd-decompressor'
 import { JsonlParser } from './jsonl-parser'
@@ -161,14 +163,12 @@ export class DumpDownloader {
 
 	/**
 	 * Download and parse reviews dump.
-	 * Contains all hotel reviews in the specified language.
-	 *
-	 * Note: Reviews dump can be large. Each record contains all reviews for a single hotel.
+	 * Reviews dump format: gzip-compressed JSON object { "hotel_id": { hid, rating, reviews: [...] }, ... }
 	 *
 	 * IMPORTANT: TripAdvisor reviews must be filtered out per ETG compliance.
 	 * Filtering should be done in the transformer, not here.
 	 *
-	 * @param locale - Locale string (e.g., 'ru', 'en'). Reviews are language-specific.
+	 * @param locale - Locale string (e.g., 'ru', 'en').
 	 * @yields Parsed review dump records (one per hotel)
 	 */
 	async *downloadReviews(locale: string): AsyncGenerator<EtgReviewDump> {
@@ -176,7 +176,7 @@ export class DumpDownloader {
 			'/api/b2b/v3/hotel/reviews/dump/',
 			{
 				body: {
-					language: locale, // ETG API uses "language" internally
+					language: locale,
 				},
 			},
 		)
@@ -186,13 +186,32 @@ export class DumpDownloader {
 		}
 
 		const url = response.data.data.url
-		console.log(`[DumpDownloader] Downloading reviews dump (${locale}) from ${url}`)
+		console.log(`[DumpDownloader] Downloading reviews dump (${locale}) from ${url.substring(0, 80)}...`)
 		console.log(`[DumpDownloader] Last update: ${response.data.data.last_update || 'unknown'}`)
 
-		// Use parseStream to handle chunks properly
-		const chunks = ZstdDecompressor.decompressFromUrl(url)
-		for await (const reviewRecord of JsonlParser.parseStream<EtgReviewDump>(chunks)) {
-			yield reviewRecord
+		// Reviews dump is gzip-compressed JSON object (not JSONL)
+		// Format: { "hotel_slug": { hid, rating, reviews: [...] }, ... }
+		// Use stream-json withParserAsStream to stream key-value pairs without loading entire file
+		const { createRequire } = await import('module')
+		const require = createRequire(import.meta.url)
+		const { withParserAsStream } = require('stream-json/streamers/stream-object.js')
+
+		const httpResponse = await fetch(url)
+		if (!httpResponse.ok) {
+			throw new Error(`Failed to download reviews dump: ${httpResponse.status} ${httpResponse.statusText}`)
+		}
+		if (!httpResponse.body) {
+			throw new Error('No response body for reviews dump')
+		}
+
+		const nodeStream = Readable.fromWeb(httpResponse.body as Parameters<typeof Readable.fromWeb>[0])
+		const gunzip = createGunzip()
+		const streamer = withParserAsStream()
+
+		nodeStream.pipe(gunzip).pipe(streamer)
+
+		for await (const { value } of streamer as AsyncIterable<{ key: string; value: unknown }>) {
+			yield value as EtgReviewDump
 		}
 	}
 }

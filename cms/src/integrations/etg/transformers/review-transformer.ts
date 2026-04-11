@@ -1,29 +1,37 @@
 // cms/src/integrations/etg/transformers/review-transformer.ts
 
-import type { EtgReviewDump, EtgReview } from '../types/review'
+import type { EtgReviewDump, EtgReview, EtgReviewDetailed } from '../types/review'
 
 /**
  * Single review in Payload format (filtered and cleaned)
  */
 export interface PayloadReview {
 	/** Review unique ID */
-	id: string
+	id: number
 	/** Author name */
-	author: string
-	/** Review rating (0-10 scale) */
-	rating: number
+	author?: string | null
 	/** Positive feedback text */
-	positive?: string | null
+	reviewPlus?: string | null
 	/** Negative feedback text */
-	negative?: string | null
-	/** Stay date (YYYY-MM format) */
-	stayDate?: string | null
+	reviewMinus?: string | null
+	/** Review creation date (YYYY-MM-DD) */
+	created?: string | null
+	/** Number of adults */
+	adults?: number | null
+	/** Number of children */
+	children?: number | null
 	/** Room name */
 	roomName?: string | null
-	/** Trip type (business, leisure, family, etc.) */
+	/** Number of nights stayed */
+	nights?: number | null
+	/** Detailed rating breakdown */
+	detailed?: EtgReviewDetailed | null
+	/** Traveller type (couple, family, solo, business) */
+	travellerType?: string | null
+	/** Trip type */
 	tripType?: string | null
-	/** Review source (booking.com, expedia, etc.) */
-	source: string
+	/** Review source */
+	source?: string | null
 }
 
 /**
@@ -33,12 +41,16 @@ export interface PayloadReview {
 export interface PayloadReviewRecord {
 	/** ETG Hotel ID (primary identifier) */
 	hid: number
+	/** Average rating from dump (0-10) */
+	rating?: number | null
+	/** Detailed average ratings */
+	detailedRatings?: EtgReviewDetailed | null
 	/** Array of reviews (JSON, filtered - no TripAdvisor) */
 	reviews: PayloadReview[]
 	/** Review count (after filtering) */
 	reviewCount: number
-	/** Average rating (recalculated after filtering) */
-	averageRating: number
+	/** Average rating recalculated after filtering */
+	averageRating: number | null
 	/** Last update timestamp */
 	lastUpdated: string
 }
@@ -60,21 +72,23 @@ export class ReviewDumpTransformer {
 	 * Filters out TripAdvisor reviews and recalculates stats.
 	 *
 	 * @param record - Raw ETG review dump data (all reviews for a hotel)
-	 * @returns Payload-compatible review record, or null if no valid reviews remain
+	 * @returns Payload-compatible review record
 	 */
-	transform(record: EtgReviewDump): PayloadReviewRecord | null {
+	transform(record: EtgReviewDump): PayloadReviewRecord {
 		// Filter out TripAdvisor reviews (CRITICAL: ETG compliance requirement)
-		const filteredReviews = this.filterReviews(record.reviews)
+		const filteredReviews = this.filterReviews(record.reviews ?? [])
 
 		// Calculate new statistics after filtering
 		const reviewCount = filteredReviews.length
-		const averageRating = this.calculateAverageRating(filteredReviews)
+		const averageRating = this.calculateAverageRating(filteredReviews, record.rating)
 
 		// Transform reviews to Payload format
 		const reviews = filteredReviews.map((review) => this.transformReview(review))
 
 		return {
-			hid: record.hotel_id,
+			hid: record.hid,
+			rating: record.rating ?? null,
+			detailedRatings: record.detailed_ratings ?? null,
 			reviews,
 			reviewCount,
 			averageRating,
@@ -84,14 +98,9 @@ export class ReviewDumpTransformer {
 
 	/**
 	 * Transform a batch of ETG review dump records.
-	 *
-	 * @param records - Array of raw ETG review dump records
-	 * @returns Array of Payload-compatible review records (excludes null results)
 	 */
 	transformBatch(records: EtgReviewDump[]): PayloadReviewRecord[] {
-		return records
-			.map((record) => this.transform(record))
-			.filter((record): record is PayloadReviewRecord => record !== null)
+		return records.map((record) => this.transform(record))
 	}
 
 	/**
@@ -101,24 +110,24 @@ export class ReviewDumpTransformer {
 	 */
 	private filterReviews(reviews: EtgReview[]): EtgReview[] {
 		return reviews.filter(
-			(review) => !EXCLUDED_SOURCES.includes(review.source?.toLowerCase() as any),
+			(review) => !EXCLUDED_SOURCES.includes(review.source?.toLowerCase() as (typeof EXCLUDED_SOURCES)[number]),
 		)
 	}
 
 	/**
 	 * Calculate average rating from filtered reviews.
-	 * Returns 0 if no reviews.
+	 * Falls back to the dump's overall rating if no individual detailed ratings.
+	 * Returns null if no reviews and no overall rating.
 	 */
-	private calculateAverageRating(reviews: EtgReview[]): number {
+	private calculateAverageRating(
+		reviews: EtgReview[],
+		overallRating?: number | null,
+	): number | null {
 		if (reviews.length === 0) {
-			return 0
+			return overallRating ?? null
 		}
-
-		const sum = reviews.reduce((acc, review) => acc + (review.rating ?? 0), 0)
-		const average = sum / reviews.length
-
-		// Round to 1 decimal place
-		return Math.round(average * 10) / 10
+		// ETG reviews don't have individual numeric ratings — use overall hotel rating from dump
+		return overallRating ?? null
 	}
 
 	/**
@@ -127,14 +136,18 @@ export class ReviewDumpTransformer {
 	private transformReview(review: EtgReview): PayloadReview {
 		return {
 			id: review.id,
-			author: review.author,
-			rating: review.rating,
-			positive: review.positive ?? null,
-			negative: review.negative ?? null,
-			stayDate: review.stay_date ?? null,
+			author: review.author ?? null,
+			reviewPlus: review.review_plus ?? null,
+			reviewMinus: review.review_minus ?? null,
+			created: review.created ?? null,
+			adults: review.adults ?? null,
+			children: review.children ?? null,
 			roomName: review.room_name ?? null,
+			nights: review.nights ?? null,
+			detailed: review.detailed ?? null,
+			travellerType: review.traveller_type ?? null,
 			tripType: review.trip_type ?? null,
-			source: review.source,
+			source: review.source ?? null,
 		}
 	}
 }

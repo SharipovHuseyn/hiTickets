@@ -13,19 +13,23 @@ import type { EtgReviewDump, EtgReview } from '@/integrations/etg/types/review'
 // ---------------------------------------------------------------------------
 
 /**
- * Factory function to create a review with defaults
+ * Factory function to create a review with defaults.
+ * Matches real ETG review dump structure.
  */
 function createReview(overrides: Partial<EtgReview> = {}): EtgReview {
 	return {
-		id: 'review_' + Math.random().toString(36).slice(2, 10),
+		id: Math.floor(Math.random() * 1_000_000),
 		author: 'Test Author',
-		rating: 8.5,
-		positive: 'Great hotel!',
-		negative: 'Nothing bad',
-		stay_date: '2024-01',
+		review_plus: 'Great hotel!',
+		review_minus: 'Nothing bad',
+		created: '2024-01-15',
 		room_name: 'Standard Room',
 		trip_type: 'leisure',
 		source: 'booking.com',
+		adults: 2,
+		children: 0,
+		nights: 3,
+		traveller_type: 'couple',
 		...overrides,
 	}
 }
@@ -34,72 +38,66 @@ function createReview(overrides: Partial<EtgReview> = {}): EtgReview {
  * Hotel with mixed review sources (including TripAdvisor)
  */
 const HOTEL_MIXED_REVIEWS: EtgReviewDump = {
-	hotel_id: 12345,
+	hid: 12345,
+	rating: 8.0,
 	reviews: [
-		createReview({ id: 'r1', source: 'booking.com', rating: 9 }),
-		createReview({ id: 'r2', source: 'TripAdvisor', rating: 8 }), // Should be filtered
-		createReview({ id: 'r3', source: 'expedia', rating: 7 }),
-		createReview({ id: 'r4', source: 'tripadvisor', rating: 10 }), // Case-insensitive filter
-		createReview({ id: 'r5', source: 'hotels.com', rating: 6 }),
+		createReview({ id: 1, source: 'booking.com' }),
+		createReview({ id: 2, source: 'TripAdvisor' }), // Should be filtered
+		createReview({ id: 3, source: 'expedia' }),
+		createReview({ id: 4, source: 'tripadvisor' }), // Case-insensitive filter
+		createReview({ id: 5, source: 'hotels.com' }),
 	],
-	review_count: 5,
-	average_rating: 8.0,
 }
 
 /**
  * Hotel with only TripAdvisor reviews
  */
 const HOTEL_ONLY_TRIPADVISOR: EtgReviewDump = {
-	hotel_id: 11111,
+	hid: 11111,
+	rating: 8.0,
 	reviews: [
-		createReview({ id: 't1', source: 'TripAdvisor', rating: 9 }),
-		createReview({ id: 't2', source: 'tripadvisor', rating: 8 }),
-		createReview({ id: 't3', source: 'TRIPADVISOR', rating: 7 }),
+		createReview({ id: 10, source: 'TripAdvisor' }),
+		createReview({ id: 11, source: 'tripadvisor' }),
+		createReview({ id: 12, source: 'TRIPADVISOR' }),
 	],
-	review_count: 3,
-	average_rating: 8.0,
 }
 
 /**
  * Hotel with no TripAdvisor reviews
  */
 const HOTEL_NO_TRIPADVISOR: EtgReviewDump = {
-	hotel_id: 22222,
+	hid: 22222,
+	rating: 8.0,
 	reviews: [
-		createReview({ id: 'b1', source: 'booking.com', rating: 9 }),
-		createReview({ id: 'e1', source: 'expedia', rating: 8 }),
-		createReview({ id: 'h1', source: 'hotels.com', rating: 7 }),
+		createReview({ id: 20, source: 'booking.com' }),
+		createReview({ id: 21, source: 'expedia' }),
+		createReview({ id: 22, source: 'hotels.com' }),
 	],
-	review_count: 3,
-	average_rating: 8.0,
 }
 
 /**
  * Hotel with empty reviews array
  */
 const HOTEL_EMPTY_REVIEWS: EtgReviewDump = {
-	hotel_id: 33333,
+	hid: 33333,
+	rating: 0,
 	reviews: [],
-	review_count: 0,
-	average_rating: 0,
 }
 
 /**
  * Review with minimal/null optional fields
  */
 const HOTEL_MINIMAL_REVIEWS: EtgReviewDump = {
-	hotel_id: 44444,
+	hid: 44444,
+	rating: 7.0,
 	reviews: [
 		{
-			id: 'min1',
+			id: 100,
 			author: 'Anonymous',
-			rating: 7,
 			source: 'booking.com',
-			// positive, negative, stay_date, room_name, trip_type all undefined
+			// review_plus, review_minus, created, room_name, trip_type all undefined
 		},
 	],
-	review_count: 1,
-	average_rating: 7.0,
 }
 
 // ---------------------------------------------------------------------------
@@ -118,9 +116,9 @@ describe('ReviewDumpTransformer', () => {
 			const result = transformer.transform(HOTEL_NO_TRIPADVISOR)
 
 			expect(result).not.toBeNull()
-			expect(result!.hid).toBe(22222)
-			expect(result!.reviews).toHaveLength(3)
-			expect(result!.lastUpdated).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/)
+			expect(result.hid).toBe(22222)
+			expect(result.reviews).toHaveLength(3)
+			expect(result.lastUpdated).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/)
 		})
 
 		it('filters out TripAdvisor reviews (CRITICAL: ETG compliance)', () => {
@@ -128,144 +126,156 @@ describe('ReviewDumpTransformer', () => {
 
 			expect(result).not.toBeNull()
 			// Original has 5 reviews, 2 are TripAdvisor
-			expect(result!.reviews).toHaveLength(3)
+			expect(result.reviews).toHaveLength(3)
 
 			// Verify no TripAdvisor reviews remain
-			const sources = result!.reviews.map((r) => r.source.toLowerCase())
+			const sources = result.reviews.map((r) => r.source?.toLowerCase())
 			expect(sources).not.toContain('tripadvisor')
 		})
 
 		it('filters TripAdvisor case-insensitively', () => {
 			const hotelVariedCase: EtgReviewDump = {
-				hotel_id: 55555,
+				hid: 55555,
+				rating: 7.0,
 				reviews: [
-					createReview({ id: 'ta1', source: 'TripAdvisor', rating: 9 }),
-					createReview({ id: 'ta2', source: 'tripadvisor', rating: 8 }),
-					createReview({ id: 'ta3', source: 'TRIPADVISOR', rating: 7 }),
-					createReview({ id: 'ta4', source: 'TriPaDvIsOr', rating: 6 }),
-					createReview({ id: 'ok1', source: 'booking.com', rating: 5 }),
+					createReview({ id: 30, source: 'TripAdvisor' }),
+					createReview({ id: 31, source: 'tripadvisor' }),
+					createReview({ id: 32, source: 'TRIPADVISOR' }),
+					createReview({ id: 33, source: 'TriPaDvIsOr' }),
+					createReview({ id: 34, source: 'booking.com' }),
 				],
-				review_count: 5,
-				average_rating: 7.0,
 			}
 			const result = transformer.transform(hotelVariedCase)
 
-			expect(result!.reviews).toHaveLength(1)
-			expect(result!.reviews[0].source).toBe('booking.com')
+			expect(result.reviews).toHaveLength(1)
+			expect(result.reviews[0].source).toBe('booking.com')
 		})
 
 		it('recalculates reviewCount after filtering', () => {
 			const result = transformer.transform(HOTEL_MIXED_REVIEWS)
 
-			// Original review_count was 5, after filtering should be 3
-			expect(result!.reviewCount).toBe(3)
+			// Original has 5 reviews, 2 TripAdvisor filtered → 3 remain
+			expect(result.reviewCount).toBe(3)
 		})
 
-		it('recalculates averageRating after filtering', () => {
+		it('uses overall rating from dump (ETG reviews have no per-review rating)', () => {
 			const result = transformer.transform(HOTEL_MIXED_REVIEWS)
 
-			// Remaining reviews: 9, 7, 6 (booking.com, expedia, hotels.com)
-			// Average: (9 + 7 + 6) / 3 = 7.333... → rounded to 7.3
-			expect(result!.averageRating).toBeCloseTo(7.3, 1)
+			// ETG reviews have no per-review numeric rating — falls back to dump rating
+			expect(result.averageRating).toBe(8.0)
 		})
 
 		it('handles empty reviews array', () => {
 			const result = transformer.transform(HOTEL_EMPTY_REVIEWS)
 
 			expect(result).not.toBeNull()
-			expect(result!.hid).toBe(33333)
-			expect(result!.reviews).toEqual([])
-			expect(result!.reviewCount).toBe(0)
-			expect(result!.averageRating).toBe(0)
+			expect(result.hid).toBe(33333)
+			expect(result.reviews).toEqual([])
+			expect(result.reviewCount).toBe(0)
+			expect(result.averageRating).toBe(0)
 		})
 
 		it('handles hotel with only TripAdvisor reviews', () => {
 			const result = transformer.transform(HOTEL_ONLY_TRIPADVISOR)
 
 			expect(result).not.toBeNull()
-			expect(result!.reviews).toEqual([])
-			expect(result!.reviewCount).toBe(0)
-			expect(result!.averageRating).toBe(0)
+			expect(result.reviews).toEqual([])
+			expect(result.reviewCount).toBe(0)
+			// Falls back to dump-level rating when all reviews filtered
+			expect(result.averageRating).toBe(8.0)
 		})
 
-		it('transforms review fields correctly', () => {
+		it('transforms review fields to camelCase Payload format', () => {
 			const result = transformer.transform(HOTEL_NO_TRIPADVISOR)
 
-			const firstReview = result!.reviews[0]
-			expect(firstReview.id).toBe('b1')
+			const firstReview = result.reviews[0]
+			expect(firstReview.id).toBe(20)
 			expect(firstReview.author).toBe('Test Author')
-			expect(firstReview.rating).toBe(9)
-			expect(firstReview.positive).toBe('Great hotel!')
-			expect(firstReview.negative).toBe('Nothing bad')
-			expect(firstReview.stayDate).toBe('2024-01')
+			expect(firstReview.reviewPlus).toBe('Great hotel!')
+			expect(firstReview.reviewMinus).toBe('Nothing bad')
+			expect(firstReview.created).toBe('2024-01-15')
 			expect(firstReview.roomName).toBe('Standard Room')
 			expect(firstReview.tripType).toBe('leisure')
 			expect(firstReview.source).toBe('booking.com')
+			expect(firstReview.travellerType).toBe('couple')
+			expect(firstReview.adults).toBe(2)
+			expect(firstReview.nights).toBe(3)
 		})
 
 		it('handles null/undefined optional fields in reviews', () => {
 			const result = transformer.transform(HOTEL_MINIMAL_REVIEWS)
 
-			const review = result!.reviews[0]
-			expect(review.positive).toBeNull()
-			expect(review.negative).toBeNull()
-			expect(review.stayDate).toBeNull()
+			const review = result.reviews[0]
+			expect(review.reviewPlus).toBeNull()
+			expect(review.reviewMinus).toBeNull()
+			expect(review.created).toBeNull()
 			expect(review.roomName).toBeNull()
 			expect(review.tripType).toBeNull()
+			expect(review.travellerType).toBeNull()
 		})
 
-		it('rounds averageRating to 1 decimal place', () => {
-			const hotelWithDecimalRatings: EtgReviewDump = {
-				hotel_id: 66666,
-				reviews: [
-					createReview({ id: 'd1', source: 'booking.com', rating: 8.333 }),
-					createReview({ id: 'd2', source: 'expedia', rating: 7.666 }),
-				],
-				review_count: 2,
-				average_rating: 8.0,
+		it('includes detailed_ratings from dump', () => {
+			const hotelWithDetailedRatings: EtgReviewDump = {
+				hid: 66666,
+				rating: 8.5,
+				detailed_ratings: {
+					cleanness: 9,
+					location: 8,
+					price: 7,
+					services: 8.5,
+				},
+				reviews: [createReview({ id: 40, source: 'booking.com' })],
 			}
-			const result = transformer.transform(hotelWithDecimalRatings)
+			const result = transformer.transform(hotelWithDetailedRatings)
 
-			// (8.333 + 7.666) / 2 = 7.9995 → rounded to 8.0
-			expect(result!.averageRating).toBe(8)
+			expect(result.detailedRatings).toEqual({
+				cleanness: 9,
+				location: 8,
+				price: 7,
+				services: 8.5,
+			})
 		})
 
-		it('preserves hotel_id as hid in transformed record', () => {
+		it('preserves hid from dump record', () => {
 			const result = transformer.transform(HOTEL_NO_TRIPADVISOR)
 
-			expect(result!.hid).toBe(22222)
+			expect(result.hid).toBe(22222)
 		})
 
-		it('handles reviews with rating 0', () => {
-			const hotelWithZeroRating: EtgReviewDump = {
-				hotel_id: 77777,
-				reviews: [
-					createReview({ id: 'z1', source: 'booking.com', rating: 0 }),
-					createReview({ id: 'z2', source: 'expedia', rating: 10 }),
-				],
-				review_count: 2,
-				average_rating: 5.0,
+		it('handles missing rating gracefully', () => {
+			const hotelNoRating: EtgReviewDump = {
+				hid: 77777,
+				reviews: [createReview({ id: 50, source: 'booking.com' })],
 			}
-			const result = transformer.transform(hotelWithZeroRating)
+			const result = transformer.transform(hotelNoRating)
 
-			expect(result!.averageRating).toBe(5)
-			expect(result!.reviews[0].rating).toBe(0)
+			expect(result.averageRating).toBeNull()
+			expect(result.rating).toBeNull()
 		})
 
-		it('handles review with null rating', () => {
-			const hotelWithNullRating: EtgReviewDump = {
-				hotel_id: 88888,
+		it('handles review with detailed breakdown', () => {
+			const hotelWithDetailedReview: EtgReviewDump = {
+				hid: 88888,
+				rating: 9.0,
 				reviews: [
-					createReview({ id: 'n1', source: 'booking.com', rating: null as any }),
-					createReview({ id: 'n2', source: 'expedia', rating: 8 }),
+					createReview({
+						id: 60,
+						source: 'booking.com',
+						detailed: {
+							cleanness: 10,
+							location: 9,
+							services: 8,
+						},
+					}),
 				],
-				review_count: 2,
-				average_rating: 8.0,
 			}
-			const result = transformer.transform(hotelWithNullRating)
+			const result = transformer.transform(hotelWithDetailedReview)
 
-			// null treated as 0 in average calculation: (0 + 8) / 2 = 4
-			expect(result!.averageRating).toBe(4)
+			expect(result.reviews[0].detailed).toEqual({
+				cleanness: 10,
+				location: 9,
+				services: 8,
+			})
 		})
 	})
 
@@ -314,7 +324,7 @@ describe('ReviewDumpTransformer', () => {
 
 		it('singleton works correctly', () => {
 			const result = reviewDumpTransformer.transform(HOTEL_NO_TRIPADVISOR)
-			expect(result!.hid).toBe(22222)
+			expect(result.hid).toBe(22222)
 		})
 	})
 })
