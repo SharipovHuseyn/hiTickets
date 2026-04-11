@@ -4,26 +4,8 @@
  * ETG API and Dump data types
  */
 
-// ============================================================
-// Region Dump Types
-// ============================================================
-
-/**
- * Region data from /api/b2b/v3/hotel/region/dump/
- * Each region is a city, country, or geographic area where hotels are located.
- */
-export interface EtgRegionDump {
-	/** Unique region ID (used in etgRegionId fields) */
-	id: number
-	/** Region name (localized) */
-	name: string
-	/** Region type: city, country, region, etc. */
-	type: string
-	/** ISO country code (for countries) or country region ID */
-	country_code?: string
-	/** Parent region ID (for hierarchical regions) */
-	iata?: string
-}
+// Re-export region types from dedicated module
+export type { EtgRegionDump, RegionDumpResponse } from './types/region'
 
 // ============================================================
 // Hotel Dump Types

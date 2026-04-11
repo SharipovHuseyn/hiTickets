@@ -2,7 +2,7 @@
 import { describe, it, expect } from 'vitest'
 import { RegionMatcher } from '@/integrations/etg/matchers/region-matcher'
 import type { City, Country } from '@/payload-types'
-import type { EtgRegionDump } from '@/integrations/etg/types'
+import type { EtgRegionDump } from '@/integrations/etg/types/region'
 
 /**
  * Factory for creating mock City objects
@@ -32,13 +32,15 @@ function createMockCountry(overrides: Partial<Country> = {}): Country {
 }
 
 /**
- * Factory for creating mock EtgRegionDump objects
+ * Factory for creating mock EtgRegionDump objects.
+ * ETG regions have localized names as Record<string, string | null>.
  */
 function createMockRegion(overrides: Partial<EtgRegionDump> = {}): EtgRegionDump {
 	return {
 		id: 123,
 		type: 'City',
-		name: 'Москва',
+		name: { ru: 'Москва', en: 'Moscow' },
+		country_name: { ru: 'Россия', en: 'Russia' },
 		country_code: 'RU',
 		iata: 'MOW',
 		...overrides,
@@ -86,7 +88,7 @@ describe('RegionMatcher', () => {
 			const matcher = new RegionMatcher([cityWithIata, cityWithSameName], [])
 
 			// Region with IATA MOW should match cityWithIata, not cityWithSameName
-			const region = createMockRegion({ iata: 'MOW', name: 'Москва', country_code: 'RU' })
+			const region = createMockRegion({ iata: 'MOW', name: { ru: 'Москва', en: 'Moscow' }, country_code: 'RU' })
 			const result = matcher.matchAll([region])
 
 			expect(result.matched.cities).toHaveLength(1)
@@ -119,7 +121,7 @@ describe('RegionMatcher', () => {
 			const region = createMockRegion({
 				id: 456,
 				iata: undefined,
-				name: 'Сочи',
+				name: { ru: 'Сочи', en: 'Sochi' },
 				country_code: 'RU',
 				type: 'City',
 			})
@@ -139,7 +141,7 @@ describe('RegionMatcher', () => {
 
 			const region = createMockRegion({
 				iata: undefined,
-				name: 'PARIS',
+				name: { ru: 'PARIS', en: 'PARIS' },
 				country_code: 'fr',
 			})
 
@@ -151,7 +153,7 @@ describe('RegionMatcher', () => {
 			const city = createMockCity({ name: 'Москва', countryCode: 'RU' })
 			const matcher = new RegionMatcher([city], [])
 
-			const region = createMockRegion({ name: undefined as unknown as string, country_code: 'RU' })
+			const region = createMockRegion({ name: {} as Record<string, string | null>, country_code: 'RU' })
 			const result = matcher.matchCityByName(region)
 
 			expect(result).toBeNull()
@@ -161,10 +163,30 @@ describe('RegionMatcher', () => {
 			const city = createMockCity({ name: 'Москва', countryCode: 'RU' })
 			const matcher = new RegionMatcher([city], [])
 
-			const region = createMockRegion({ name: 'Москва', country_code: undefined })
+			const region = createMockRegion({ name: { ru: 'Москва' }, country_code: undefined as unknown as string })
 			const result = matcher.matchCityByName(region)
 
 			expect(result).toBeNull()
+		})
+
+		it('uses ru name first, then en, then any available', () => {
+			const city = createMockCity({
+				id: 'city-test',
+				name: 'TestCity',
+				countryCode: 'US',
+				iataCode: 'TST',
+			})
+			const matcher = new RegionMatcher([city], [])
+
+			// Only has 'de' name, should still match via "any available"
+			const region = createMockRegion({
+				iata: undefined,
+				name: { ru: null, en: null, de: 'TestCity' },
+				country_code: 'US',
+			})
+
+			const result = matcher.matchCityByName(region)
+			expect(result).toBe(city)
 		})
 	})
 
@@ -315,7 +337,7 @@ describe('RegionMatcher', () => {
 			const region = createMockRegion({
 				type: 'City',
 				iata: undefined, // No IATA, will fall back to name
-				name: 'Сочи',
+				name: { ru: 'Сочи', en: 'Sochi' },
 				country_code: 'RU',
 			})
 			const result = matcher.matchAll([region])
@@ -331,12 +353,12 @@ describe('RegionMatcher', () => {
 			const matcher = new RegionMatcher([moscowCity, parisCity], [russia, france])
 
 			const regions: EtgRegionDump[] = [
-				createMockRegion({ id: 1, type: 'City', iata: 'MOW', name: 'Москва', country_code: 'RU' }),
-				createMockRegion({ id: 2, type: 'City', iata: 'PAR', name: 'Париж', country_code: 'FR' }),
-				createMockRegion({ id: 3, type: 'Country', country_code: 'RU', name: 'Россия' }),
-				createMockRegion({ id: 4, type: 'Country', country_code: 'FR', name: 'Франция' }),
-				createMockRegion({ id: 5, type: 'City', iata: 'XXX', name: 'Unknown', country_code: 'XX' }), // Unmatched city
-				createMockRegion({ id: 6, type: 'Country', country_code: 'ZZ', name: 'Unknown Country' }), // Unmatched country
+				createMockRegion({ id: 1, type: 'City', iata: 'MOW', name: { ru: 'Москва', en: 'Moscow' }, country_code: 'RU' }),
+				createMockRegion({ id: 2, type: 'City', iata: 'PAR', name: { ru: 'Париж', en: 'Paris' }, country_code: 'FR' }),
+				createMockRegion({ id: 3, type: 'Country', country_code: 'RU', name: { ru: 'Россия', en: 'Russia' } }),
+				createMockRegion({ id: 4, type: 'Country', country_code: 'FR', name: { ru: 'Франция', en: 'France' } }),
+				createMockRegion({ id: 5, type: 'City', iata: 'XXX', name: { ru: 'Unknown', en: 'Unknown' }, country_code: 'XX' }), // Unmatched city
+				createMockRegion({ id: 6, type: 'Country', country_code: 'ZZ', name: { ru: 'Unknown', en: 'Unknown' } }), // Unmatched country
 			]
 
 			const result = matcher.matchAll(regions)
@@ -414,7 +436,7 @@ describe('RegionMatcher', () => {
 			const region = createMockRegion({
 				type: 'City',
 				iata: undefined,
-				name: undefined as unknown as string,
+				name: {} as Record<string, string | null>,
 			})
 			const result = matcher.matchAll([region])
 
@@ -422,14 +444,14 @@ describe('RegionMatcher', () => {
 			expect(result.unmatched.cities).toHaveLength(1)
 		})
 
-		it('handles region with null values in name (treated as falsy)', () => {
+		it('handles region with null values in all name locales', () => {
 			const city = createMockCity({ name: 'Test', countryCode: 'RU' })
 			const matcher = new RegionMatcher([city], [])
 
 			const region = createMockRegion({
 				type: 'City',
 				iata: undefined,
-				name: null as unknown as string,
+				name: { ru: null, en: null },
 				country_code: 'RU',
 			})
 
@@ -466,7 +488,7 @@ describe('RegionMatcher', () => {
 			// Should match by name
 			const regionByName = createMockRegion({
 				iata: undefined,
-				name: 'Городок',
+				name: { ru: 'Городок', en: 'Gorodok' },
 				country_code: 'RU',
 			})
 			expect(matcher.matchCityByName(regionByName)).toBe(city)
@@ -488,7 +510,7 @@ describe('RegionMatcher', () => {
 			// Should not be indexed by name
 			const regionByName = createMockRegion({
 				iata: undefined,
-				name: 'SomeName',
+				name: { ru: 'SomeName' },
 				country_code: 'RU',
 			})
 			expect(matcher.matchCityByName(regionByName)).toBeNull()

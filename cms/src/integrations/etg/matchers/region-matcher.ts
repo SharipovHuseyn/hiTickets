@@ -1,7 +1,7 @@
 // cms/src/integrations/etg/matchers/region-matcher.ts
 
 import type { City, Country } from '@/payload-types'
-import type { EtgRegionDump } from '../types'
+import type { EtgRegionDump } from '../types/region'
 
 /**
  * Result of matching ETG regions to Payload cities/countries
@@ -15,6 +15,18 @@ export interface MatchResult {
 		cities: EtgRegionDump[]
 		countries: EtgRegionDump[]
 	}
+}
+
+/**
+ * Extract localized name from ETG region.
+ * ETG regions have name as Record<string, string | null> (e.g., { ru: "Москва", en: "Moscow" }).
+ * Returns the Russian name first (primary locale), then English, then any available.
+ */
+function getRegionName(region: EtgRegionDump): string | null {
+	const name = region.name
+	if (!name || typeof name !== 'object') return null
+	// Priority: ru -> en -> first available
+	return name.ru || name.en || Object.values(name).find((v) => v != null) || null
 }
 
 /**
@@ -76,13 +88,15 @@ export class RegionMatcher {
 	}
 
 	/**
-	 * Match a city region by name + country code
+	 * Match a city region by name + country code.
+	 * Handles localized names (Record<string, string | null>).
 	 */
 	matchCityByName(region: EtgRegionDump): City | null {
-		if (!region.name || !region.country_code) {
+		const name = getRegionName(region)
+		if (!name || !region.country_code) {
 			return null
 		}
-		const key = this.buildCityNameKey(region.name, region.country_code)
+		const key = this.buildCityNameKey(name, region.country_code)
 		return this.citiesByName.get(key) ?? null
 	}
 

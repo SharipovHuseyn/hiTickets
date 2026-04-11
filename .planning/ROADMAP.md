@@ -19,9 +19,9 @@
 ## Phases
 
 - [x] **Phase 1: ETG Core Setup** - HTTP client + config (ВЫПОЛНЕНО)
-- [ ] **Phase 2: Payload Collections Schema** - EtgHotels collection + расширение Cities/Countries для hotels (без новых EtgRegions/EtgCountries)
-- [ ] **Phase 3: Zstd Decompression Infrastructure** - fzstd utility, streaming JSONL parser, batch processor
-- [ ] **Phase 4: Region Dump Import** - Скачивание и импорт regions dump, маппинг на Cities/Countries
+- [x] **Phase 2: Payload Collections Schema** - EtgHotels collection + расширение Cities/Countries для hotels (ВЫПОЛНЕНО)
+- [x] **Phase 3: Zstd Decompression Infrastructure** - fzstd utility, streaming JSONL parser, batch processor (ВЫПОЛНЕНО)
+- [x] **Phase 4: Region Dump Import** - Скачивание и импорт regions dump, маппинг на Cities/Countries (ВЫПОЛНЕНО)
 - [ ] **Phase 5: Full Hotel Dump Import** - Полный импорт отелей (~2M записей), bulkWrite batching
 - [ ] **Phase 6: Incremental Dump + Scheduling** - Ежедневные инкрементальные обновления, cron/manual recovery
 - [ ] **Phase 7: ETG Provider + Transformers** - HotelProvider с SERP/HP endpoints, Redis caching, transformers
@@ -434,20 +434,20 @@
 | Phase | Tasks | Status | Estimated |
 |-------|-------|--------|-----------|
 | 1. ETG Core Setup | 6/6 | COMPLETED | - |
-| 2. Payload Collections Schema | 0/9 | Not started | 1 day |
-| 3. Zstd Decompression Infrastructure | 0/7 | Not started | 1 day |
-| 4. Region Dump Import | 0/6 | Not started | 1 day |
-| 5. Full Hotel Dump Import | 0/11 | Not started | 2 days |
-| 6. Incremental Dump + Scheduling | 0/10 | Not started | 1 day |
+| 2. Payload Collections Schema | 11/11 | COMPLETED | - |
+| 3. Zstd Decompression Infrastructure | 7/7 | COMPLETED | - |
+| 4. Region Dump Import | 8/8 | COMPLETED | - |
+| 5. Full Hotel Dump Import | 0/14 | In Progress | 2 days |
+| 6. Incremental Dump + Scheduling | 0/12 | Not started | 1 day |
 | 7. ETG Provider + Transformers | 0/9 | Not started | 2 days |
 | 8. Hotel Search API Route | 0/10 | Not started | 1 day |
 | 9. Hotel Page API Route | 0/7 | Not started | 1 day |
 | 10. Frontend Hotel Service | 0/6 | Not started | 1 day |
-| 11. Frontend Hotel Search Page | 0/9 | Not started | 2 days |
-| 12. Frontend Hotel Detail Page | 0/12 | Not started | 2 days |
+| 11. Frontend Hotel Search Page | 0/10 | Not started | 2 days |
+| 12. Frontend Hotel Detail Page | 0/13 | Not started | 2 days |
 
-**Total estimated:** ~17 working days
-**Requirements:** 38 mapped
+**Total estimated:** ~12 working days remaining
+**Requirements:** 43 mapped
 
 ---
 

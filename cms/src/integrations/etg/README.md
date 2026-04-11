@@ -86,15 +86,19 @@ ETG regions dump содержит ~50K регионов. Мы сопоставл
 Переменные окружения (`.env`):
 
 ```env
+ETG_KEY_ID=your_key_id
 ETG_API_KEY=your_api_key
-ETG_API_URL=https://api.worldota.net
-ETG_SANDBOX=false  # true для тестового режима
+ETG_BASE_URL=https://api.worldota.net  # Production (Test key works here, not on sandbox)
+ETG_MARKER=your_affiliate_marker       # Optional for dump imports, required for affiliate URLs
 ```
 
-## Sandbox ограничения
+## API Endpoints
 
-В sandbox режиме доступны только 4 региона:
-- 2011, 2395, 2734, 6053839
+- **Production:** `https://api.worldota.net` (Test key type works here)
+- **Sandbox:** `https://api-sandbox.worldota.net` (Only for Sandbox key type)
+
+> Note: Despite the name "Test key", it only works on the production endpoint.
+> The sandbox endpoint requires a separate "Sandbox" key type.
 
 ## API Reference
 
