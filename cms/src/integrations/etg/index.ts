@@ -57,4 +57,20 @@ export type {
   HotelPageMeta,
   HotelPageResponse,
   ApiErrorResponse,
-} from './services/api-response';
+} from './types/api-response';
+
+// Phase 9.5: hotel page merger + domain types
+export type {
+  CmsHotelStatic,
+  DescriptionSection,
+  HotelReview,
+  PoiItem,
+  RoomGroupInfo,
+  HotelPageMerged,
+  MergedRate,
+  MergeContext,
+} from './services/hotel-page-merger';
+export { HotelPageMerger } from './services/hotel-page-merger';
+
+// Phase 9.5: hotel page fetcher service
+export { HotelPageFetcher } from './services/hotel-page-fetcher';

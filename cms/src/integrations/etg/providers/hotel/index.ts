@@ -9,7 +9,6 @@ import type {
   SerpRequestParams,
   HotelPageRequestParams,
   SearchByHotelIdsParams,
-  SortResultsParams,
   RawSerpResponse,
   RawHotelPageResponse,
 } from './types';
@@ -38,9 +37,9 @@ export class HotelProvider {
 
   /** Search hotels by specific IDs (max 200). ETG endpoint: POST /api/b2b/v3/search/serp/hotels/ */
   async searchByHotelIds(params: SearchByHotelIdsParams): Promise<HotelSearchResult[]> {
-    if (params.ids.length === 0) return [];
-    if (params.ids.length > 200) {
-      throw new Error(`searchByHotelIds: max 200 IDs allowed, got ${params.ids.length}`);
+    if (params.hids.length === 0) return [];
+    if (params.hids.length > 200) {
+      throw new Error(`searchByHotelIds: max 200 IDs allowed, got ${params.hids.length}`);
     }
 
     const cacheKey = cacheManager.generateKey('etg', 'serp-ids', params as unknown as Record<string, unknown>);
@@ -49,22 +48,6 @@ export class HotelProvider {
 
     const resp = await this.client.request<RawSerpResponse>(
       '/api/b2b/v3/search/serp/hotels/',
-      { body: params },
-    );
-    const results = transformSerpResponse(resp.data);
-
-    await cacheManager.set({ key: cacheKey, ttl: SERP_TTL, disableL2: true }, results);
-    return results;
-  }
-
-  /** Sort SERP results server-side. ETG endpoint: POST /api/b2b/v3/search/serp/region/sort/ */
-  async sortResults(params: SortResultsParams): Promise<HotelSearchResult[]> {
-    const cacheKey = cacheManager.generateKey('etg', 'serp-sort', params as unknown as Record<string, unknown>);
-    const cached = await cacheManager.get<HotelSearchResult[]>({ key: cacheKey, ttl: SERP_TTL, disableL2: true });
-    if (cached) return cached.data;
-
-    const resp = await this.client.request<RawSerpResponse>(
-      '/api/b2b/v3/search/serp/region/sort/',
       { body: params },
     );
     const results = transformSerpResponse(resp.data);

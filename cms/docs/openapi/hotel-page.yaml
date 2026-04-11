@@ -1,0 +1,387 @@
+openapi: 3.0.3
+info:
+  title: Ramis CMS API — Hotel Page
+  version: 1.0.0
+  license:
+    name: Proprietary
+  description: |
+    Hotel page endpoint that merges CMS static data with live ETG rates
+    and returns a unified hotel page payload for the frontend.
+
+servers:
+  - url: /api/v1
+    description: CMS API v1
+
+paths:
+  /hotels/{hid}/page:
+    post:
+      security: []   # Public endpoint — no authentication required
+      operationId: getHotelPage
+      summary: Get hotel page with live rates
+      description: |
+        Looks up a hotel by its ETG numeric ID in the CMS, fetches live
+        availability & rates from the ETG Hotel Page API, merges the two,
+        and builds an affiliate deep-link for the booking CTA.
+
+        The response is cached with `Cache-Control: public, s-maxage=600,
+        stale-while-revalidate=1200`.
+      tags:
+        - Hotels
+      parameters:
+        - name: hid
+          in: path
+          required: true
+          description: ETG hotel numeric ID
+          schema:
+            type: string
+            example: "789"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - checkin
+                - checkout
+                - adults
+              properties:
+                checkin:
+                  type: string
+                  format: date
+                  description: Check-in date (YYYY-MM-DD)
+                  example: "2026-06-01"
+                checkout:
+                  type: string
+                  format: date
+                  description: Check-out date (YYYY-MM-DD)
+                  example: "2026-06-03"
+                adults:
+                  type: integer
+                  minimum: 1
+                  description: Number of adults
+                  example: 2
+                children:
+                  type: array
+                  items:
+                    type: integer
+                    minimum: 0
+                    maximum: 17
+                  default: []
+                  description: Array of child ages
+                  example: [5, 12]
+                residency:
+                  type: string
+                  default: "ru"
+                  description: Guest residency country code (ISO 3166-1 alpha-2)
+                  example: "ru"
+                currency:
+                  type: string
+                  default: "USD"
+                  description: Price currency code
+                  example: "USD"
+                locale:
+                  type: string
+                  default: "ru"
+                  description: |
+                    Response language. Validated against CMS localization
+                    config; falls back to "ru" if unsupported.
+                  example: "ru"
+      responses:
+        "200":
+          description: Hotel page data with live rates
+          headers:
+            Cache-Control:
+              description: CDN / browser caching directive
+              schema:
+                type: string
+                example: "public, s-maxage=600, stale-while-revalidate=1200"
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - meta
+                  - data
+                properties:
+                  success:
+                    type: boolean
+                    enum: [true]
+                  meta:
+                    type: object
+                    required:
+                      - hid
+                      - checkin
+                      - checkout
+                      - adults
+                      - currency
+                      - locale
+                    properties:
+                      hid:
+                        type: string
+                        example: "789"
+                      checkin:
+                        type: string
+                        format: date
+                        example: "2026-06-01"
+                      checkout:
+                        type: string
+                        format: date
+                        example: "2026-06-03"
+                      adults:
+                        type: integer
+                        example: 2
+                      currency:
+                        type: string
+                        example: "USD"
+                      locale:
+                        type: string
+                        description: |
+                          Resolved locale (may differ from request if the
+                          requested locale is not supported by the CMS).
+                        example: "ru"
+                  data:
+                    type: object
+                    required:
+                      - hotel
+                      - soldOut
+                      - rates
+                      - affiliateUrl
+                      - bookHash
+                    properties:
+                      hotel:
+                        type: object
+                        required:
+                          - hid
+                          - name
+                          - starRating
+                          - primaryPhoto
+                        properties:
+                          hid:
+                            type: string
+                            example: "789"
+                          name:
+                            type: string
+                            nullable: true
+                            example: "Grand Palace Hotel"
+                          starRating:
+                            type: integer
+                            nullable: true
+                            minimum: 1
+                            maximum: 5
+                            example: 5
+                          primaryPhoto:
+                            type: string
+                            format: uri
+                            nullable: true
+                            description: |
+                              URL of the hotel's primary image (240x240).
+                              Null when the hotel has no images in CMS.
+                            example: "https://img.example.com/240x240/hotel.jpg"
+                      soldOut:
+                        type: boolean
+                        description: |
+                          Все номера распроданы на выбранные даты.
+                          true — массив rates пуст, bookHash = null.
+                        example: false
+                      rates:
+                        type: array
+                        description: Available room rates sorted by price
+                        items:
+                          type: object
+                          required:
+                            - roomName
+                            - boardType
+                            - price
+                            - currency
+                            - taxesIncluded
+                            - cancellationPolicy
+                            - freeCancellationBefore
+                            - matchHash
+                            - bookHash
+                            - isPackage
+                          properties:
+                            roomName:
+                              type: string
+                              description: Room type name from the supplier
+                              example: "Standard Room"
+                            boardType:
+                              type: string
+                              description: |
+                                Meal plan code. Values: ro (room only),
+                                bb (bed & breakfast), hb (half board),
+                                fb (full board), ai (all inclusive).
+                              example: "ro"
+                            price:
+                              type: number
+                              format: float
+                              description: Total stay price (show_amount)
+                              example: 200
+                            currency:
+                              type: string
+                              example: "USD"
+                            taxesIncluded:
+                              type: boolean
+                              description: Whether all taxes are included in the price
+                              example: true
+                            cancellationPolicy:
+                              type: string
+                              enum:
+                                - refundable
+                                - non-refundable
+                              description: Cancellation policy type
+                              example: "refundable"
+                            freeCancellationBefore:
+                              type: string
+                              format: date-time
+                              nullable: true
+                              description: |
+                                ISO 8601 datetime — free cancellation deadline.
+                                Null for non-refundable rates.
+                              example: "2026-05-30T00:00:00Z"
+                            matchHash:
+                              type: string
+                              description: |
+                                Match hash for rate identification.
+                                Carried forward from SERP context; may be
+                                empty for hotel-page-only rates.
+                              example: "match_abc"
+                            bookHash:
+                              type: string
+                              description: |
+                                Хеш бронирования — обязательный параметр для
+                                вызова prebook/book API. Уникален для каждого
+                                тарифа и протухает через ~10 минут.
+                              example: "book_abc123"
+                            isPackage:
+                              type: boolean
+                              description: |
+                                Пакетный тариф — цена не может отображаться
+                                отдельно от пакета. В ответе hotel page
+                                всегда false (пакеты приходят только из SERP).
+                              example: false
+                      affiliateUrl:
+                        type: string
+                        format: uri
+                        description: |
+                          Партнёрская ссылка на страницу отеля на Ostrovok
+                          с предзаполненными параметрами поиска (даты, гости,
+                          валюта, язык). Используется как CTA «Забронировать».
+                        example: "https://www.ostrovok.ru/rooms/789/?dates=01.06.2026-03.06.2026&guests=2&lang=ru&partner_slug=xxx&utm_medium=partners&utm_source=xxx"
+                      bookHash:
+                        type: string
+                        nullable: true
+                        description: |
+                          book_hash самого дешёвого непакетного тарифа.
+                          Null если отель sold-out или все тарифы пакетные.
+                          Сохраняется для будущего prebook-from-search flow.
+                        example: "book_abc123"
+
+        "400":
+          description: Bad request — missing required fields or invalid JSON
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - error
+                properties:
+                  success:
+                    type: boolean
+                    enum: [false]
+                  error:
+                    type: object
+                    required:
+                      - code
+                      - message
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - MISSING_PARAMS
+                          - INVALID_JSON
+                        description: |
+                          MISSING_PARAMS — one or more of checkin, checkout,
+                          adults is missing. INVALID_JSON — request body
+                          could not be parsed as JSON.
+                      message:
+                        type: string
+              examples:
+                missingFields:
+                  summary: Missing required fields
+                  value:
+                    success: false
+                    error:
+                      code: MISSING_PARAMS
+                      message: "Missing required fields: checkin, checkout"
+                invalidJson:
+                  summary: Malformed JSON body
+                  value:
+                    success: false
+                    error:
+                      code: INVALID_JSON
+                      message: "Request body must be valid JSON"
+
+        "404":
+          description: Hotel not found in CMS
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - error
+                properties:
+                  success:
+                    type: boolean
+                    enum: [false]
+                  error:
+                    type: object
+                    required:
+                      - code
+                      - message
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - NOT_FOUND
+                      message:
+                        type: string
+              example:
+                success: false
+                error:
+                  code: NOT_FOUND
+                  message: 'Hotel "999" not found'
+
+        "500":
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - error
+                properties:
+                  success:
+                    type: boolean
+                    enum: [false]
+                  error:
+                    type: object
+                    required:
+                      - code
+                      - message
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - INTERNAL_ERROR
+                      message:
+                        type: string
+              example:
+                success: false
+                error:
+                  code: INTERNAL_ERROR
+                  message: "Error description"

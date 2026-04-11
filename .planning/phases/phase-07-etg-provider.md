@@ -1,8 +1,9 @@
 # Phase 7: ETG Provider + Transformers
 
-**Status:** NOT STARTED
+**Status:** COMPLETE
 **Estimated:** 2 days
 **Depends on:** Phase 1
+**Completed:** 2026-04-11
 
 ---
 
@@ -77,13 +78,17 @@ ETG предоставляет real-time API для поиска отелей (S
 
 ## Deliverables
 
+> Evolutionary approach: extended existing files instead of creating new ones per original spec.
+
 | File | Description |
 |------|-------------|
-| `cms/src/integrations/etg/types/serp.ts` | SERP types |
-| `cms/src/integrations/etg/types/hotel-page.ts` | Hotel page types |
-| `cms/src/integrations/etg/transformers/serp-transformer.ts` | SERP transformer |
-| `cms/src/integrations/etg/transformers/hotel-page-transformer.ts` | HP transformer |
-| `cms/src/integrations/etg/providers/hotel-provider.ts` | Main provider |
+| `cms/src/integrations/etg/providers/hotel/types.ts` | All SERP + HP types (raw, params, normalized) incl. `book_hash`, `is_package`, `SearchByHotelIdsParams`, `SortResultsParams` |
+| `cms/src/integrations/etg/providers/hotel/transformers.ts` | SERP + HP transformers with `bookHash`/`isPackage` mapping |
+| `cms/src/integrations/etg/providers/hotel/index.ts` | `HotelProvider` class: `searchByRegion`, `searchByHotelIds`, `sortResults`, `getHotelPage` — all using CacheManager (disableL2) |
+| `cms/src/integrations/etg/index.ts` | Barrel exports (fixed broken `etgConfig`, added Phase 7 types) |
+| `cms/tests/unit/etg/hotel/provider.spec.ts` | 10 unit tests (CacheManager mocks, all 4 provider methods) |
+| `cms/tests/unit/etg/hotel/transformers.spec.ts` | 18 unit tests (book_hash, is_package, meal mapping, edge cases) |
+| `cms/tests/int/etg/hotel-provider.int.spec.ts` | 13 integration tests (cache behavior, endpoint contracts, residency, error handling) |
 
 ---
 

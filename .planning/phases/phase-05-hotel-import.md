@@ -40,7 +40,44 @@ ETG предоставляет полный дамп отелей через `/a
   "images_ext": [...],
   "room_groups": [...],
   "metapolicy_struct": {...},
+  "description_struct": [...],
   "region": { "id": 2011, "type": "City", "name": {...} }
+}
+```
+
+### ETG Reviews Structure
+
+```json
+{
+  "hid": 12345,
+  "reviews": [
+    {
+      "author": "Иван П.",
+      "created": "2024-01-15",
+      "rating": 8.5,
+      "text": "Отличный отель...",
+      "source": "booking"
+    }
+  ],
+  "review_count": 150,
+  "average_rating": 8.2
+}
+```
+
+### ETG POI Structure
+
+```json
+{
+  "hid": 12345,
+  "pois": [
+    {
+      "poi_name": "Красная площадь",
+      "poi_name_en": "Red Square",
+      "poi_type": "landmark",
+      "poi_subtype": "historical",
+      "distance": 1500
+    }
+  ]
 }
 ```
 

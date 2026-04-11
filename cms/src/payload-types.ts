@@ -1028,6 +1028,18 @@ export interface EtgHotel {
     | boolean
     | null;
   /**
+   * Структурированное описание отеля (из ETG description_struct). Только для отображения, не для индексации.
+   */
+  descriptionStruct?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
    * ID региона ETG для связи с Cities/Countries
    */
   etgRegionId?: number | null;
@@ -1696,6 +1708,7 @@ export interface EtgHotelsSelect<T extends boolean = true> {
   amenityGroups?: T;
   imagesExt?: T;
   metapolicyStruct?: T;
+  descriptionStruct?: T;
   etgRegionId?: T;
   roomGroups?:
     | T

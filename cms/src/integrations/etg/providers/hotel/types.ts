@@ -14,7 +14,8 @@ export interface RawSerpHotelRate {
 }
 
 export interface RawSerpHotel {
-  id: string;           // ETG hotel ID (hid)
+  id: string;           // ETG hotel ID (string, deprecated)
+  hid: number;          // ETG hotel ID (numeric, preferred)
   name: string;
   star_rating?: number;
   rates?: RawSerpHotelRate[];
@@ -84,7 +85,7 @@ export interface HotelPageRequestParams {
 
 // --- Normalized output types ---
 export interface HotelSearchResult {
-  hid: string;
+  hid: number;
   name: string;
   stars: number;
   price: number | null;       // show_amount (total stay), null if no rates
@@ -119,22 +120,7 @@ export interface SearchByHotelIdsParams {
   residency: string;       // ISO 3166-1 alpha-2
   language: string;
   guests: Array<{ adults: number; children: number[] }>;
-  ids: string[];           // ETG hotel IDs, max 200
+  hids: number[];          // ETG hotel IDs (numeric), max 200
   currency: string;
 }
 
-// --- sortResults request params ---
-export type SortType = 'price' | 'popularity' | 'star_rating' | 'review_score';
-export type SortOrder = 'asc' | 'desc';
-
-export interface SortResultsParams {
-  checkin: string;
-  checkout: string;
-  residency: string;
-  language: string;
-  guests: Array<{ adults: number; children: number[] }>;
-  region_id: number;
-  currency: string;
-  sort: SortType;
-  sort_order?: SortOrder;   // defaults to 'asc' for price, 'desc' for others
-}

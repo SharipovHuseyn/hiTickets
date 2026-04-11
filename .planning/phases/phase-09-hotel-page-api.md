@@ -1,6 +1,6 @@
 # Phase 9: Hotel Page API Route
 
-**Status:** NOT STARTED
+**Status:** DONE
 **Estimated:** 1 day
 **Depends on:** Phase 5, Phase 7
 
@@ -41,6 +41,11 @@ CMS exposes `/api/v1/hotels/[hid]/page` endpoint with affiliate links.
 |------|-------------|
 | `cms/src/app/api/v1/hotels/[hid]/page/route.ts` | API route |
 | `cms/src/integrations/etg/utils/affiliate-url-builder.ts` | URL builder |
+| `cms/src/integrations/etg/services/hotel-page-merger.ts` | Merger service |
+| `cms/tests/unit/etg/affiliate-url-builder.spec.ts` | URL builder unit tests (25) |
+| `cms/tests/unit/etg/hotel-page-merger.spec.ts` | Merger unit tests (16) |
+| `cms/tests/int/hotel-page.int.spec.ts` | Integration + policy tests (20) |
+| `cms/docs/openapi/hotel-page.yaml` | OpenAPI 3.0.3 specification |
 
 ---
 

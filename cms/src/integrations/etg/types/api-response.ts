@@ -1,5 +1,5 @@
-import type { EnrichedHotelCard } from './hotel-enricher';
-import type { HotelPageMerged } from './hotel-page-merger';
+import type { EnrichedHotelCard } from '../services/hotel-enricher';
+import type { HotelPageMerged } from '../services/hotel-page-merger';
 
 // ──── Search API ────
 
