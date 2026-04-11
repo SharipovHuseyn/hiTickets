@@ -172,6 +172,36 @@ export const Countries: CollectionConfig = {
       ],
     },
 
+    // Отели (ETG интеграция)
+    {
+      name: 'hotels',
+      type: 'group',
+      label: 'Отели',
+      admin: {
+        description: 'Данные для интеграции с ETG Hotels',
+      },
+      fields: [
+        {
+          name: 'etgRegionId',
+          type: 'number',
+          index: true,
+          label: 'ETG Region ID',
+          admin: {
+            description: 'ID региона-страны в системе ETG',
+          },
+        },
+        {
+          name: 'etgHotelCount',
+          type: 'number',
+          label: 'Количество отелей',
+          admin: {
+            description: 'Число отелей в стране (обновляется при импорте)',
+            readOnly: true,
+          },
+        },
+      ],
+    },
+
     // Связи с другими коллекциями
     {
       name: 'cities',

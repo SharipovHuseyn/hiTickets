@@ -26,4 +26,5 @@ export function getEtgConfig(): EtgConfig {
   };
 }
 
-export const etgConfig = getEtgConfig();
+// Note: Do not export a constant here - it would be evaluated at import time
+// before dotenv loads. Use getEtgConfig() function instead.
