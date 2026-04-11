@@ -74,7 +74,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
 
     // Step 3 — Call ETG SERP
     const adultsCount = parseInt(adults!, 10) || 2
-    const serpResults = await hotelProvider.searchSerp({
+    const serpResults = await hotelProvider.searchByRegion({
       checkin: checkin!,
       checkout: checkout!,
       residency: 'ru',

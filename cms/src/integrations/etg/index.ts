@@ -17,22 +17,17 @@ export {
   ETG_SUPPORTED_LANGS,
 } from './constants';
 
-// Phase 2: HotelProvider + types
+// Phase 2+7: HotelProvider + types
 export type {
   HotelSearchResult,
   HotelPageResult,
   NormalizedRate,
   SerpRequestParams,
   HotelPageRequestParams,
-} from './providers/hotel/types';
-export { HotelProvider, hotelProvider } from './providers/hotel/index';
-export { transformSerpResponse, transformHotelPageResponse } from './providers/hotel/transformers';
-
-// Phase 7: Additional search methods and types
-export type {
   SearchByHotelIdsParams,
   SortResultsParams,
   SortType,
   SortOrder,
 } from './providers/hotel/types';
-export { searchByHotelIds, sortResults } from './providers/hotel/search-methods';
+export { HotelProvider, hotelProvider } from './providers/hotel/index';
+export { transformSerpResponse, transformHotelPageResponse } from './providers/hotel/transformers';
