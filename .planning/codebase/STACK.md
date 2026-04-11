@@ -1,6 +1,7 @@
 # Technology Stack
 
 **Analysis Date:** 2026-03-08
+**Updated:** 2026-04-11 (ETG hotel integration)
 
 ## Languages
 
@@ -101,9 +102,15 @@
 - `@aws-sdk/client-s3` + `@aws-sdk/lib-storage` ^3.982.0 - S3 media uploads
 - `sharp` 0.34.5 - Image processing for Payload media uploads
 
+**ETG Hotel Integration (⚠️ PLANNED — not yet installed):**
+- `fzstd` — Zstandard decompression for ETG dump files (.jsonl.zst format)
+
 **Infrastructure:**
 - `graphql` ^16.12.0 - Payload GraphQL API support
 - `dotenv` 17.2.3 - Env var loading in CMS
+
+**Scheduling (⚠️ PLANNED — not yet configured):**
+- Ofelia — Docker-based job scheduler for periodic ETG dump imports (incremental hotel/review/POI updates). Runs as a sidecar container in `devops/backend.compose.yml`
 
 ## Configuration
 
@@ -120,6 +127,10 @@
 - `REDIS_URL` - Redis connection string (optional; falls back to in-memory)
 - `GEO_DETECTION_ENABLED` - Enable geolocation detection (default: `true`)
 - `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_BUCKET`, `S3_REGION`, `S3_ENDPOINT` - S3 media storage
+- `ETG_API_KEY` - ETG/Worldota API key (Basic auth username)
+- `ETG_API_PASSWORD` - ETG/Worldota API password (Basic auth password)
+- `ETG_BASE_URL` - ETG API base URL (default: `https://api.worldota.net`)
+- `ETG_PARTNER_SLUG` - Ostrovok partner slug for affiliate deep-links
 
 **Environment (Frontend `frontend/.env`):**
 - `PAYLOAD_API_URL` - URL to Payload CMS REST API (e.g., `http://payload:3000/api`)
@@ -147,4 +158,4 @@
 
 ---
 
-*Stack analysis: 2026-03-08*
+*Stack analysis: 2026-03-08, updated 2026-04-11 (ETG hotel integration)*

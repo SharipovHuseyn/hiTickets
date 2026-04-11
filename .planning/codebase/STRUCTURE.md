@@ -1,6 +1,7 @@
 # Codebase Structure
 
 **Analysis Date:** 2026-03-08
+**Updated:** 2026-04-11 (ETG hotel integration)
 
 ## Directory Layout
 
@@ -20,6 +21,11 @@ ramis/                              # Monorepo root
 │   │   │       ├── countries/      # Country page composite endpoint
 │   │   │       ├── routes/         # Route detail endpoints
 │   │   │       ├── travelpayouts/  # Travelpayouts API proxy endpoints
+│   │   │       ├── hotels/         # ⚠️ PLANNED: Hotel API endpoints
+│   │   │       │   ├── search/route.ts          # Hotel search (ETG SERP)
+│   │   │       │   ├── search/by-ids/route.ts   # Search by hotel IDs
+│   │   │       │   ├── search/sort/route.ts     # Sort results
+│   │   │       │   └── [hid]/page/route.ts      # Hotel page with rates
 │   │   │       ├── page-request.ts
 │   │   │       ├── page-response.ts
 │   │   │       ├── page-error-response.ts
@@ -46,19 +52,34 @@ ramis/                              # Monorepo root
 │   │   │   ├── imageFields.ts
 │   │   │   └── socialFields.ts
 │   │   ├── integrations/
-│   │   │   └── travelpayouts/      # External API integration
+│   │   │   ├── travelpayouts/      # External API integration (flights)
+│   │   │   │   ├── core/
+│   │   │   │   │   ├── cache-manager.ts
+│   │   │   │   │   ├── redis-client.ts
+│   │   │   │   │   ├── rate-limiter.ts
+│   │   │   │   │   └── provider-registry.ts
+│   │   │   │   ├── providers/
+│   │   │   │   │   ├── base-provider.ts
+│   │   │   │   │   └── aviasales/  # Aviasales/Travelpayouts v3 API client
+│   │   │   │   ├── enrichment.ts   # IATA → named entity enrichment
+│   │   │   │   ├── types.ts
+│   │   │   │   ├── config.ts
+│   │   │   │   └── index.ts        # Barrel export + provider registration
+│   │   │   └── etg/                # ETG hotel integration ⚠️ IN PROGRESS
+│   │   │       ├── config.ts       # ✅ ETG config (env vars, auth)
+│   │   │       ├── index.ts        # ✅ Barrel re-export
 │   │   │       ├── core/
-│   │   │       │   ├── cache-manager.ts
-│   │   │       │   ├── redis-client.ts
-│   │   │       │   ├── rate-limiter.ts
-│   │   │       │   └── provider-registry.ts
-│   │   │       ├── providers/
-│   │   │       │   ├── base-provider.ts
-│   │   │       │   └── aviasales/  # Aviasales/Travelpayouts v3 API client
-│   │   │       ├── enrichment.ts   # IATA → named entity enrichment
-│   │   │       ├── types.ts
-│   │   │       ├── config.ts
-│   │   │       └── index.ts        # Barrel export + provider registration
+│   │   │       │   └── http-client.ts # ✅ EtgHttpClient (Basic auth, POST)
+│   │   │       ├── scripts/
+│   │   │       │   └── test-connection.ts # ✅ Sandbox verification
+│   │   │       ├── types/          # ⚠️ PLANNED: hotel, region, serp, hotel-page types
+│   │   │       ├── utils/          # ⚠️ PLANNED: zstd, jsonl, batch, dump-downloader, affiliate-url
+│   │   │       ├── matchers/       # ⚠️ PLANNED: region-matcher
+│   │   │       ├── transformers/   # ⚠️ PLANNED: hotel-transformer, serp-transformer, hp-transformer
+│   │   │       ├── importers/      # ⚠️ PLANNED: hotel, incremental, review, poi importers
+│   │   │       ├── providers/      # ⚠️ PLANNED: hotel-provider (search, HP, sort)
+│   │   │       ├── services/       # ⚠️ PLANNED: hotel-enricher, hotel-page-merger
+│   │   │       └── validators/     # ⚠️ PLANNED: search-validator
 │   │   ├── scripts/                # Seed/migration scripts
 │   │   ├── seed/                   # Seed data fixtures
 │   │   ├── payload.config.ts       # Payload configuration root
@@ -86,8 +107,11 @@ ramis/                              # Monorepo root
 │   │   │   │   ├── routes/[origin]/[destination]/  # Flight route details
 │   │   │   │   └── search/
 │   │   │   ├── hotels/
+│   │   │   │   ├── +page.svelte        # Hotel landing (placeholder data, no API)
 │   │   │   │   ├── [slug]/
+│   │   │   │   │   └── +page.svelte    # ⚠️ EMPTY — hotel detail page planned (Phase 12)
 │   │   │   │   └── search/
+│   │   │   │       └── +page.svelte    # Hotel search UI (placeholder data, no API)
 │   │   │   ├── railways/
 │   │   │   │   ├── routes/[origin]-[destination]/
 │   │   │   │   ├── search/
@@ -137,10 +161,19 @@ ramis/                              # Monorepo root
 │   │   │   │   ├── Section/
 │   │   │   │   ├── seo/             # SEO helpers (JsonLd)
 │   │   │   │   ├── icons/
-│   │   │   │   └── ui/              # Generic UI primitives
+│   │   │   │   ├── ui/              # Generic UI primitives
+│   │   │   │   │   # ⚠️ PLANNED hotel components (Phase 10-12):
+│   │   │   │   ├── HotelSearchForm/ # Hotel search form (city, dates, guests)
+│   │   │   │   ├── HotelCard/       # Search result card (photo, price, stars, rating)
+│   │   │   │   ├── HotelGallery/    # Photo gallery on hotel detail page
+│   │   │   │   ├── HotelRoomRates/  # Room rates table with affiliate CTA
+│   │   │   │   ├── HotelAmenities/  # Amenities/facilities grid
+│   │   │   │   ├── HotelReviews/    # Reviews summary (ETG reviews dump)
+│   │   │   │   └── HotelNearby/     # Nearby POI list (ETG POI dump)
 │   │   │   ├── states/             # Svelte 5 $state reactive stores
 │   │   │   │   ├── hero-section.svelte.ts
 │   │   │   │   └── search-form.svelte.ts
+│   │   │   │   # ⚠️ PLANNED: hotel-search.svelte.ts, hotel-page.svelte.ts (Phase 10)
 │   │   │   ├── contexts/           # Svelte context helpers
 │   │   │   ├── adapters/           # Data adapters/transformers
 │   │   │   ├── api/                # Client-side API fetch helpers (deprecated)
@@ -164,6 +197,7 @@ ramis/                              # Monorepo root
 │   ├── traefik/
 │   ├── mongo/
 │   └── redis/
+│   # ⚠️ PLANNED: Ofelia scheduler container (cron for ETG dump imports, Phase 6)
 │
 ├── docs/                           # Architecture + API documentation
 │   ├── ENDPOINT_ARCHITECTURE_RULES.md
@@ -185,7 +219,7 @@ ramis/                              # Monorepo root
 ### `cms/src/collections/`
 - **Purpose:** Payload CMS data model definitions — one directory per collection or global
 - **Pattern:** Each has a `config.ts` exporting the collection/global configuration object
-- **Collections** (document stores): Cities, Airlines, Airports, Countries, Blog/Articles, Blog/Categories, Media, Users, TravelpayoutsCache, AirRoutes, AirTickets, DirectionSlides, DirectionCategories, FlightsRoutePages
+- **Collections** (document stores): Cities, Airlines, Airports, Countries, Blog/Articles, Blog/Categories, Media, Users, TravelpayoutsCache, AirRoutes, AirTickets, DirectionSlides, DirectionCategories, FlightsRoutePages. ⚠️ PLANNED: EtgHotels, EtgReviews, EtgPoi
 - **Globals** (singleton documents): SiteGlobals, FlightsPage, FlightsRoutesPage, FlightsSearchPage, FlightsRouteDetailsPage, AirlinesPage, AirportsPage, CitiesPage, CountriesPage, HotelsPage, RailwaysPage, and variants
 - **Key files:** `cms/src/payload.config.ts` registers all collections and globals
 
@@ -288,7 +322,7 @@ ramis/                              # Monorepo root
 - **Functions:** `camelCase` (e.g., `findInCollection`, `getCachedOrBuild`)
 - **Constants:** `UPPER_SNAKE_CASE` (e.g., `HTTP_CACHE_TTL`, `PAGE_CACHE_TTL`)
 - **Svelte components:** `PascalCase` in both filename and usage
-- **Payload slugs (collection names):** `kebab-case` (e.g., `'cities'`, `'travelpayouts-cache'`)
+- **Payload slugs (collection names):** `kebab-case` (e.g., `'cities'`, `'travelpayouts-cache'`, `'etg-hotels'`, `'etg-reviews'`, `'etg-poi'`)
 - **Cache keys:** `entity-layer:param1:param2` all lowercase (e.g., `city-page-static:mow:ru`)
 
 ---
@@ -337,6 +371,14 @@ ramis/                              # Monorepo root
 - Server-only: `frontend/src/lib/server/` (appropriate sub-module)
 - Both client/server: `frontend/src/lib/utils.ts` or new file in `frontend/src/lib/utils/`
 
+### ETG Hotel Integration Code
+- **ETG modules:** `cms/src/integrations/etg/<subdirectory>/` — types, utils, matchers, transformers, importers, providers, services, validators
+- **ETG collections:** `cms/src/collections/EtgHotels/config.ts`, `EtgReviews/config.ts`, `EtgPoi/config.ts` — register in `payload.config.ts`
+- **Hotel API routes:** `cms/src/app/api/v1/hotels/` — search, search-by-ids, sort, hotel page
+- **Frontend hotel server modules:** `frontend/src/lib/server/cms/hotels.ts` — CMS hotel API client functions
+- **Frontend hotel stores:** `frontend/src/lib/states/hotel-search.svelte.ts`, `hotel-page.svelte.ts`
+- **Frontend hotel components:** `frontend/src/lib/components/Hotel*/` — HotelSearchForm, HotelCard, HotelGallery, HotelRoomRates, HotelAmenities, HotelReviews, HotelNearby
+
 ---
 
 ## Special Directories
@@ -375,4 +417,4 @@ ramis/                              # Monorepo root
 
 ---
 
-*Structure analysis: 2026-03-08*
+*Structure analysis: 2026-03-08, updated 2026-04-11 (ETG hotel integration)*

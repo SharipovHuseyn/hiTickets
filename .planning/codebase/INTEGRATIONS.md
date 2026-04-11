@@ -1,6 +1,7 @@
 # External Integrations
 
 **Analysis Date:** 2026-03-08
+**Updated:** 2026-04-11 (ETG hotel integration)
 
 ## APIs & External Services
 
@@ -46,6 +47,40 @@
 - Auth: None (public endpoint)
 - Called from: `frontend/src/lib/server/geo/index.ts` → `fetchTravelpayoutsGeo()`
 - Fallback chain: Travelpayouts → Cloudflare/Traefik headers → CMS city lookup → hardcoded default (Istanbul/IST)
+
+**ETG / Worldota (Emerging Travel Group) — Affiliate Hotel API v3:** ⚠️ PARTIALLY IMPLEMENTED
+- Purpose: Hotel search, hotel static data (dumps), reviews, POI, affiliate deep-links to Ostrovok
+- SDK/Client: Custom HTTP client (`cms/src/integrations/etg/core/http-client.ts`) ✅ IMPLEMENTED
+- Auth: Basic HTTP auth — `Authorization: Basic base64(ETG_KEY_ID:ETG_API_KEY)` (per ETG spec)
+- Config: `cms/src/integrations/etg/config.ts` ✅ IMPLEMENTED
+- Sandbox URL: `https://api-sandbox.worldota.net` (default — no IP whitelist needed)
+- Production URL: `https://api.worldota.net` (requires IP whitelist — see STATE.md blockers)
+- Affiliate marker: `ETG_MARKER` — appended to Ostrovok deep-links
+- **Model:** Affiliate only — no booking flow. Users redirected to Ostrovok for booking.
+- **Content policy:** ETG internal content (photos, descriptions, reviews) cannot be search-indexed or used for SEO. TripAdvisor reviews cannot be shared.
+- Endpoints planned:
+  - **Static Content (dump import):**
+    - `POST /api/b2b/v3/hotel/info/dump/` — Full hotel dump (~2M hotels, Zstd-compressed JSONL, weekly update)
+    - `POST /api/b2b/v3/hotel/info/incremental_dump/` — Incremental hotel dump (daily changes, JSON body: `language` required)
+    - `POST /api/b2b/v3/hotel/region/dump/` — Regions dump (cities/countries mapping)
+    - `POST /api/b2b/v3/hotel/reviews/dump/` — Full reviews dump (weekly, per language, no TripAdvisor)
+    - `POST /api/b2b/v3/hotel/incremental_reviews/dump/` — Incremental reviews dump
+    - `POST /api/b2b/v3/hotel/poi/dump` — POI dump (nearby points of interest per hotel)
+    - `POST /api/b2b/v3/hotel/static/` — Static taxonomy data (meals, amenities, etc. — monthly refresh)
+  - **Live Search (proxied at request time):**
+    - `POST /api/b2b/v3/search/serp/region/` — Search hotels by region ID (SERP)
+    - `POST /api/b2b/v3/search/serp/hotels/` — Search hotels by hotel IDs (max 200)
+    - `POST /api/b2b/v3/search/serp/region/sort/` — Sort SERP results (price/popularity/stars/reviews)
+    - `POST /api/b2b/v3/search/hp/` — Hotel page with rates (uses `match_hash`)
+  - **Not used:** `multicomplete` (local Cities DB used instead), `prebook`, `booking/*`, `cancel`, `voucher`, `webhooks` — affiliate model, no own booking
+- Integration layer: `cms/src/integrations/etg/` — config, HTTP client, types, transformers, importers, providers, scripts
+- Key constraints:
+  - All ETG endpoints use POST with JSON body (not GET with query params)
+  - Dump download links expire after 1 hour — must re-request API for fresh link
+  - `residency` parameter required for search (affects pricing/availability)
+  - `book_hash` from HP response must be preserved for Ostrovok deep-link
+  - `is_package = true` rates cannot show standalone hotel price
+  - Sandbox: limited to 4 region IDs (2011, 2395, 2734, 6053839), reviews in `en` only
 
 ## Data Storage
 
@@ -159,6 +194,12 @@
 - Booking URL: `https://www.aviasales.ru{link}?marker={TRAVELPAYOUTS_MARKER}`
 - Builder functions: `cms/src/integrations/travelpayouts/providers/aviasales/endpoints.ts` → `buildSearchUrl()`, `buildBookingUrl()`
 
+**Ostrovok (ETG):** ⚠️ PLANNED
+- Deep-link format: TBD (ETG blocker: Ostrovok deep-link format not yet confirmed — see STATE.md)
+- Affiliate marker: `ETG_MARKER` env var
+- Builder: `cms/src/integrations/etg/utils/affiliate-url-builder.ts` (planned Phase 9)
+- Model: Affiliate redirect only — no booking/payment processing on RAMIS side
+
 ## Environment Configuration
 
 **Required env vars (CMS):**
@@ -168,13 +209,17 @@
 
 **Optional env vars (CMS):**
 - `YANDEX_RASP_API_KEY` — Yandex Rasp enrichment (airport data only)
-- `TRAVELPAYOUTS_MARKER` — Affiliate marker
+- `TRAVELPAYOUTS_MARKER` — Affiliate marker (flights)
 - `TRAVELPAYOUTS_BASE_URL` — Travelpayouts base URL
-- `TUTU_BASE_URL` — Tutu railways base URL
+- `TUTU_BASE_URL` — Tutu railways base URL (default: `https://suggest.travelpayouts.com`)
 - `CACHE_ENABLED`, `CACHE_DEFAULT_TTL` — Cache toggles
-- `REDIS_URL` — Redis URL (falls back to in-memory)
+- `REDIS_URL` — Redis connection string (optional; falls back to in-memory)
 - `GEO_DETECTION_ENABLED` — Toggle geo detection
 - `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_BUCKET`, `S3_REGION`, `S3_ENDPOINT` — Media storage
+- `ETG_KEY_ID` — ETG API key ID (Basic auth username)
+- `ETG_API_KEY` — ETG API key (Basic auth password)
+- `ETG_BASE_URL` — ETG base URL (default: `https://api-sandbox.worldota.net`)
+- `ETG_MARKER` — ETG affiliate marker for Ostrovok deep-links
 
 **Required env vars (Frontend):**
 - `PAYLOAD_API_URL` — CMS REST API URL (e.g., `http://payload:3000/api`)
@@ -189,4 +234,4 @@
 
 ---
 
-*Integration audit: 2026-03-08*
+*Integration audit: 2026-03-08, updated 2026-04-11*

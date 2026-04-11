@@ -1,7 +1,7 @@
 # Requirements: RAMIS — Hotel Integration (ETG Affiliate API)
 
 **Defined:** 2026-03-08
-**Core Value:** Users can search hotels in any city with dates and guests, view hotel details with live rates, and click through to Ostrovok/ETG to book — all served through a fast, cached CMS API.
+**Core Value:** Users can search hotels in any city with dates and guests, view hotel details with live rates, and click through to Ostrovok/ETG to book — all served through a fast, cached CMS API with locale-aware content delivery.
 
 ## v1 Requirements
 
@@ -22,7 +22,7 @@
 
 ### Hotel Data (Static)
 
-- [ ] **DATA-01**: `Hotels` Payload collection exists with fields: `etgHotelId` (string, unique index), `name` (localized ru/en), `starRating` (number), `regionId` (number, indexed), `countryCode` (string, indexed), `coordinates` (lat/lng), `photos` (array of URLs), `amenities` (array of strings), `isClosed` (boolean, indexed)
+- [ ] **DATA-01**: `Hotels` Payload collection exists with fields: `etgHotelId` (string, unique index), `name` (localized by Payload locales), `starRating` (number), `regionId` (number, indexed), `countryCode` (string, indexed), `coordinates` (lat/lng), `photos` (array of URLs), `amenities` (array of strings), `isClosed` (boolean, indexed)
 - [ ] **DATA-02**: Full hotel dump import script streams ETG hotel dump (Zstd-compressed NDJSON via `fzstd`) and bulk-upserts records into MongoDB via `bulkWrite` (not Payload ORM) in batches of 500; reports progress and handles partial failures
 - [ ] **DATA-03**: Daily incremental dump update script applies ETG incremental dump (same streaming approach), upserts changed hotels, sets `isClosed: true` on hotels marked as deleted
 - [ ] **DATA-04**: Incremental dump script is schedulable via cron (accepts date argument for missed-run recovery) and logs completion with counts (added, updated, closed)
@@ -33,6 +33,13 @@
 - [ ] **API-02**: CMS route `GET /api/v1/hotels/[hid]/page` accepts `checkin`, `checkout`, `adults`, `children` (optional), `currency`, `locale`, `residency`; fetches ETG hotel page and `Hotels` collection record in parallel; merges live rates with static data; returns `{ success, meta, data: { hotel, rates, affiliateUrl } }`
 - [ ] **API-03**: Hotel search enrichment resolves hotel names, stars, and primary photo for each result hid via bulk `payload.find()` from `Hotels` collection; results without a match in `Hotels` collection are still returned (rates data intact, static fields null)
 - [ ] **API-04**: Affiliate redirect link builder constructs Ostrovok/ETG deep-link URL with `marker`, `checkin`, `checkout`, `adults`, `children`, and `hid` parameters
+
+### Localization & Locale Contract
+
+- [ ] **LOC-01**: Backend source of truth for supported locales is Payload CMS localization config; ETG modules/scripts/routes must not hardcode locale lists
+- [ ] **LOC-02**: Full and incremental dump import scripts support both modes: import all configured Payload locales, or import a single locale explicitly selected by admin (`--locale`)
+- [ ] **LOC-03**: Import/seed pipeline persists localized fields under the correct locale key and does not overwrite other locale values when running single-locale imports
+- [ ] **LOC-04**: Hotel API routes accept `locale` from frontend, validate it against Payload localization config, apply default locale fallback, and return localized data for requested locale
 
 ### Tests
 
@@ -105,6 +112,10 @@
 | API-02 | Phase 8 | Pending |
 | API-03 | Phase 7 | Pending |
 | API-04 | Phase 8 | Pending |
+| LOC-01 | Phase 2 | Pending |
+| LOC-02 | Phase 5, 6 | Pending |
+| LOC-03 | Phase 5, 6 | Pending |
+| LOC-04 | Phase 8, 9 | Pending |
 | TEST-01 | Phase 2 | Pending |
 | TEST-02 | Phase 2 | Pending |
 | TEST-03 | Phase 7 | Pending |
@@ -113,10 +124,10 @@
 | FRONT-02 | Phase 10 | Pending |
 
 **Coverage:**
-- v1 requirements: 23 total
-- Mapped to phases: 23 mapped ✓
+- v1 requirements: 27 total
+- Mapped to phases: 27 mapped ✓
 - Unmapped: 0
 
 ---
 *Requirements defined: 2026-03-08*
-*Last updated: 2026-03-08 after initial definition*
+*Last updated: 2026-04-11 (localization contract clarified)*

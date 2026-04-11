@@ -6,7 +6,7 @@ Travel portal (hitickets.ru) extending its existing flights section with hotels.
 
 ## Core Value
 
-Users can search hotels in any city with dates and guests, view hotel details with live rates, and click through to Ostrovok/ETG to book — all served through a fast, cached CMS API.
+Users can search hotels in any city with dates and guests, view hotel details with live rates, and click through to Ostrovok/ETG to book — all served through a fast, cached CMS API with locale-aware responses.
 
 ## Requirements
 
@@ -29,6 +29,7 @@ Users can search hotels in any city with dates and guests, view hotel details wi
 - [ ] CMS API endpoint: hotel search by city/region (POST → ETG SERP)
 - [ ] CMS API endpoint: hotel page with live rates (GET → ETG hotelpage)
 - [ ] Affiliate redirect link builder (to Ostrovok/ETG booking page)
+- [ ] Localization contract: backend locales come from Payload `localization` config; import supports all locales or explicit admin-selected locale
 
 ### Out of Scope
 
@@ -92,11 +93,18 @@ cms/src/app/api/v1/
 
 **Why no L2 for hotels:** Hotel rates are real-time availability data. A rate cached 30+ minutes ago may no longer be bookable. MongoDB L2 makes sense for flight prices (stable for hours/days) but not for hotel availability.
 
+### Localization contract
+
+- Backend source of truth for supported locales: Payload CMS `localization` config.
+- ETG import scripts must support two modes: process all configured locales or process one explicitly selected locale.
+- Seed/import flow must preserve localized values per locale key and avoid overwriting other locale values in single-locale runs.
+- Frontend sends `locale`; CMS validates against Payload config and returns localized fields for the requested locale (with default fallback).
+
 ### Request flow
 
 **Search:**
 ```
-Frontend → CMS /api/v1/hotels/search?city=IST&checkin=…&checkout=…&guests=…
+Frontend → CMS /api/v1/hotels/search?city=IST&checkin=…&checkout=…&guests=…&locale=…
   → Cities collection → get etgRegionId
   → Redis L1 check (TTL: 15min)
       miss → ETG POST /search/serp/region/
@@ -107,7 +115,7 @@ Frontend → CMS /api/v1/hotels/search?city=IST&checkin=…&checkout=…&guests=
 
 **Hotel page:**
 ```
-Frontend → CMS /api/v1/hotels/[hid]/page?checkin=…&checkout=…&guests=…
+Frontend → CMS /api/v1/hotels/[hid]/page?checkin=…&checkout=…&guests=…&locale=…
   → Redis L1 check (TTL: 10min)
       miss → [parallel]
               ETG POST /hotel/page/ (live rates)

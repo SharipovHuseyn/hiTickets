@@ -1,6 +1,7 @@
 # Testing Patterns
 
 **Analysis Date:** 2026-03-08
+**Updated:** 2026-04-11 (ETG hotel integration)
 
 ## Test Frameworks
 
@@ -65,20 +66,33 @@ npm run test
 ```
 cms/tests/
 ├── unit/
-│   └── travelpayouts/
-│       ├── aviasales/
-│       │   └── transformers.spec.ts
-│       ├── build-popular-routes.spec.ts
-│       ├── enrichment.spec.ts
-│       ├── rate-limiter.spec.ts
-│       ├── cache-manager.spec.ts
-│       └── geo.spec.ts
+│   ├── travelpayouts/
+│   │   ├── aviasales/
+│   │   │   └── transformers.spec.ts
+│   │   ├── build-popular-routes.spec.ts
+│   │   ├── enrichment.spec.ts
+│   │   ├── rate-limiter.spec.ts
+│   │   ├── cache-manager.spec.ts
+│   │   └── geo.spec.ts
+│   └── etg/
+│       ├── config.spec.ts              # ✅ ETG config validation tests
+│       └── http-client.spec.ts         # ✅ EtgHttpClient unit tests
+│       # ⚠️ PLANNED (by phase):
+│       # Phase 3: types.spec.ts (ETG type validators)
+│       # Phase 4: zstd-utils.spec.ts, jsonl-parser.spec.ts, affiliate-url.spec.ts
+│       # Phase 5: hotel-transformer.spec.ts, region-matcher.spec.ts
+│       # Phase 6: incremental-importer.spec.ts
+│       # Phase 7: hotel-provider.spec.ts (search, searchByIds, sort)
+│       # Phase 8: search-validator.spec.ts, hotel-enricher.spec.ts
 ├── int/
 │   ├── country-cards.int.spec.ts
 │   ├── popular-routes.int.spec.ts
 │   ├── route-flights-page.int.spec.ts
 │   ├── api.int.spec.ts
 │   └── flights-navigation.int.spec.ts
+│   # ⚠️ PLANNED:
+│   # Phase 5: hotel-import.int.spec.ts
+│   # Phase 8: hotel-search-api.int.spec.ts, hotel-page-api.int.spec.ts
 └── e2e/
     └── frontend.e2e.spec.ts
 ```
@@ -511,6 +525,42 @@ expect(result[0]).toMatchObject({
 
 ---
 
+## ETG Hotel Integration Tests
+
+### Existing Tests (Phase 1 — completed)
+
+**`cms/tests/unit/etg/config.spec.ts`** — ETG configuration validation:
+- Verifies `getEtgConfig()` returns correct structure from env vars
+- Tests fallback to default base URL
+- Tests error on missing required env vars (`ETG_API_KEY`, `ETG_API_PASSWORD`)
+
+**`cms/tests/unit/etg/http-client.spec.ts`** — EtgHttpClient unit tests:
+- Tests Basic auth header construction
+- Tests POST request formatting
+- Tests error handling for network failures
+- Tests response parsing
+
+### Planned Tests by Phase
+
+| Phase | Test Type | Files | What to test |
+|-------|-----------|-------|-------------|
+| 3 (Types) | Unit | `types.spec.ts` | Type guard functions, schema validation |
+| 4 (Utils) | Unit | `zstd-utils.spec.ts`, `jsonl-parser.spec.ts`, `affiliate-url.spec.ts` | Zstd decompression, JSONL streaming, affiliate URL generation |
+| 5 (Import) | Unit + Int | `hotel-transformer.spec.ts`, `region-matcher.spec.ts`, `hotel-import.int.spec.ts` | Dump → collection mapping, region matching accuracy, full import pipeline |
+| 6 (Incremental) | Unit | `incremental-importer.spec.ts` | Delta detection, upsert logic, review import filtering |
+| 7 (Provider) | Unit | `hotel-provider.spec.ts` | Search param building, response transformation, sort logic |
+| 8 (API) | Int | `hotel-search-api.int.spec.ts`, `hotel-page-api.int.spec.ts` | API route handlers with mocked provider |
+| 10-12 (Frontend) | Component + E2E | `HotelCard.svelte.spec.ts`, `hotel-search.e2e.ts` | Component rendering, search flow E2E |
+
+### ETG Test Mocking Strategy
+
+- **EtgHttpClient:** Mock at module level (`vi.mock`) in provider/service tests — never make real ETG API calls in tests
+- **Dump files:** Use small fixture `.jsonl` files (5-10 records) for import tests — no real zstd compression needed (test decompression separately)
+- **Payload CMS:** Same factory-based mock pattern as Travelpayouts tests (`createMockPayload`)
+- **ETG search responses:** Create typed fixture objects matching `EtgSerpResponse` schema
+
+---
+
 ## Coverage
 
 **Requirements:** None enforced (no `coverage` threshold configuration found)
@@ -535,4 +585,4 @@ The frontend includes Storybook for component development:
 
 ---
 
-*Testing analysis: 2026-03-08*
+*Testing analysis: 2026-03-08, updated 2026-04-11 (ETG hotel integration)*

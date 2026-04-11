@@ -1,6 +1,7 @@
 # Coding Conventions
 
 **Analysis Date:** 2026-03-08
+**Updated:** 2026-04-11 (ETG hotel integration)
 
 ## Project Structure
 
@@ -18,6 +19,8 @@ Two separate sub-projects with different conventions:
 **CMS (`cms/src/`):**
 - Route handlers: `route.ts` (Next.js App Router convention)
 - Integration modules: `kebab-case.ts` (e.g., `base-provider.ts`, `cache-manager.ts`, `rate-limiter.ts`)
+- ETG integration modules: `kebab-case.ts` following the same pattern (e.g., `http-client.ts`, `hotel-transformer.ts`, `region-matcher.ts`, `dump-downloader.ts`, `affiliate-url.ts`)
+- ETG sub-directories: `kebab-case/` by responsibility (e.g., `types/`, `utils/`, `matchers/`, `transformers/`, `importers/`, `providers/`, `services/`, `validators/`)
 - Type files: `types.ts` per module directory
 - Transformer files: `transformers.ts` per provider directory
 
@@ -48,11 +51,13 @@ Two separate sub-projects with different conventions:
 - **`Raw` prefix** for unprocessed API response types: `RawLatestPrice`, `RawCityDirection`
 - **`Normalized` prefix** for transformed types: `NormalizedFlight`, `NormalizedDirection`
 - **`Enriched` prefix** for CMS-augmented types: `EnrichedFlight`, `EnrichedAirline`
+- **`Etg` prefix** for ETG-specific types: `EtgHotel`, `EtgSearchParams`, `EtgSerpResponse`, `EtgHotelPageResponse`, `EtgRegion`, `EtgReview`, `EtgPoi`
 - **`type` keyword** for imports of types: `import type { Foo } from './types'`
 
 ### Classes
 
 - **PascalCase**: `RateLimiter`, `HttpClient`, `BaseProvider`
+- ETG classes follow same pattern: `EtgHttpClient`, `HotelProvider`, `HotelEnricher`, `RegionMatcher`
 - Abstract base classes use `abstract class` with `protected abstract` methods
 
 ---
@@ -199,6 +204,7 @@ error instanceof Error ? error.message : 'Unknown error'
 **Patterns:**
 - **Prefix with module name in brackets**: `console.log('[country-cards] message')`
 - **Prefix with subsystem**: `console.log('[ENRICHMENT] Starting enrichment...')`
+- **ETG logging prefix**: `console.log('[ETG] ...')` for general ETG, `console.log('[ETG:HttpClient] ...')` for specific modules, `console.log('[ETG:Import] ...')` for import pipeline
 - **Use `console.error` for errors**, `console.warn` for degraded behavior, `console.log` for info, `console.info` for optional debug info
 - **Rate-limit warnings**: `console.warn('[ProviderName] Rate limited, wait ${waitTime}ms')`
 - Debug logs are scattered throughout enrichment functions — not gated by environment
@@ -272,4 +278,4 @@ export async function buildPopularRoutesData(...) {}
 
 ---
 
-*Convention analysis: 2026-03-08*
+*Convention analysis: 2026-03-08, updated 2026-04-11 (ETG hotel integration)*
