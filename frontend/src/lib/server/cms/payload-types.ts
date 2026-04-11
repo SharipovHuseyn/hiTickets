@@ -170,9 +170,10 @@ export interface Config {
     'railways-train-details-page': RailwaysTrainDetailsPageSelect<false> | RailwaysTrainDetailsPageSelect<true>;
   };
   locale: 'ru' | 'en';
-  user: User & {
-    collection: 'users';
+  widgets: {
+    collections: CollectionsWidget;
   };
+  user: User;
   jobs: {
     tasks: unknown;
     workflows: unknown;
@@ -219,6 +220,7 @@ export interface User {
       }[]
     | null;
   password?: string | null;
+  collection: 'users';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -510,6 +512,10 @@ export interface City {
     etgHotelCount?: number | null;
   };
   image?: (string | null) | Media;
+  /**
+   * Идентификатор региона в ETG/Ostrovok. Заполняется скриптом сопоставления регионов (Phase 4).
+   */
+  etgRegionId?: number | null;
   meta?: {
     title?: string | null;
     description?: string | null;
@@ -644,6 +650,10 @@ export interface Country {
    * Аэропорты отслеживания для билетов в эту страну, не более 5
    */
   airports?: (string | Airport)[] | null;
+  /**
+   * Идентификатор региона в ETG/Ostrovok. Заполняется скриптом сопоставления регионов (Phase 4).
+   */
+  etgRegionId?: number | null;
   meta?: {
     title?: string | null;
     description?: string | null;
@@ -1009,6 +1019,18 @@ export interface EtgHotel {
    * Структура политик отмены и бронирования (из ETG metapolicy_struct). Обязательно к отображению.
    */
   metapolicyStruct?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * Структурированное описание отеля (из ETG description_struct). Только для отображения, не для индексации.
+   */
+  descriptionStruct?:
     | {
         [k: string]: unknown;
       }
@@ -1448,6 +1470,7 @@ export interface CitiesSelect<T extends boolean = true> {
         etgHotelCount?: T;
       };
   image?: T;
+  etgRegionId?: T;
   meta?:
     | T
     | {
@@ -1508,6 +1531,7 @@ export interface CountriesSelect<T extends boolean = true> {
       };
   cities?: T;
   airports?: T;
+  etgRegionId?: T;
   meta?:
     | T
     | {
@@ -1684,6 +1708,7 @@ export interface EtgHotelsSelect<T extends boolean = true> {
   amenityGroups?: T;
   imagesExt?: T;
   metapolicyStruct?: T;
+  descriptionStruct?: T;
   etgRegionId?: T;
   roomGroups?:
     | T
@@ -4899,6 +4924,16 @@ export interface RailwaysTrainDetailsPageSelect<T extends boolean = true> {
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "collections_widget".
+ */
+export interface CollectionsWidget {
+  data?: {
+    [k: string]: unknown;
+  };
+  width: 'full';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
