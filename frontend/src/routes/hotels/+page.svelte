@@ -51,7 +51,7 @@
 			<p>Умный сервис для бронирования отелей</p>
 		</div>
 		<ScrollRow>
-			{#each hotelServiceCards as card}
+			{#each hotelServiceCards as card (card.title)}
 				<BenefitsCard
 					title={card.title}
 					description={card.description}
@@ -70,7 +70,7 @@
 			<p>Варианты проживания на выходные</p>
 		</div>
 		<ScrollRow>
-			{#each hotelDestinationCards as card}
+			{#each hotelDestinationCards as card (card.name)}
 				<HotelDestinationCard
 					name={card.name}
 					href={card.href as any}
@@ -89,7 +89,7 @@
 
 		<!-- Мобильный аккордеон -->
 		<div class="flex flex-col gap-2 tablet:hidden">
-			{#each hotelBookingSteps as step, i}
+			{#each hotelBookingSteps as step, i (step.id)}
 				<BookingStepCard
 					id={step.id}
 					title={step.title}
@@ -104,7 +104,7 @@
 
 		<!-- Десктоп карточки -->
 		<div class="hidden grid-cols-2 gap-4 tablet:grid desktop:grid-cols-4">
-			{#each hotelBookingSteps as step}
+			{#each hotelBookingSteps as step (step.id)}
 				<BookingStepCard
 					id={step.id}
 					title={step.title}
@@ -123,7 +123,7 @@
 			<p class="p3 text-center">Ищите по странам и планируйте своё идеальное путешествие</p>
 		</div>
 		<ScrollRow>
-			{#each hotelCountryGroups as country}
+			{#each hotelCountryGroups as country (country.name)}
 				<HotelCountryCard
 					name={country.name}
 					href={country.href as any}
@@ -145,7 +145,7 @@
 
 		<!-- Фильтр по городам -->
 		<ChipRow class="mb-5 tablet:justify-center">
-			{#each hotelPopularCities as city}
+			{#each hotelPopularCities as city (city)}
 				<FilterCategoryButton onclick={() => (activeCity = city)} selected={activeCity === city}>
 					{city}
 				</FilterCategoryButton>
@@ -154,7 +154,7 @@
 
 		<!-- Карточки -->
 		<ScrollRow>
-			{#each hotelPopularByCity[activeCity] ?? [] as hotel}
+			{#each hotelPopularByCity[activeCity] ?? [] as hotel (hotel.name)}
 				<HotelCard
 					name={hotel.name}
 					href={hotel.href}
@@ -178,7 +178,7 @@
 			<p>Положительные отзывы говорят сами за себя</p>
 		</div>
 		<ScrollRow>
-			{#each hotelReviews as review}
+			{#each hotelReviews as review (review.hotelName)}
 				<HotelReviewCard
 					hotelName={review.hotelName}
 					hotelHref={review.hotelHref as any}
@@ -205,7 +205,7 @@
 		<div class="mb-[25px] flex flex-col items-center gap-[25px]">
 			<h2 id="title-blog" class="text-center">Журнал путешествий</h2>
 			<ChipRow class="tablet:justify-center">
-				{#each hotelBlogCategories as category}
+				{#each hotelBlogCategories as category (category)}
 					<FilterCategoryButton
 						onclick={() => (blogFilter = blogFilter === category ? null : category)}
 						selected={blogFilter === category}
@@ -217,7 +217,7 @@
 		</div>
 
 		<ScrollRow>
-			{#each filteredArticles as article}
+			{#each filteredArticles as article (article.title)}
 				<BlogArticleCard
 					href={article.href as any}
 					img={article.img}
