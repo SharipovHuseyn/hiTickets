@@ -1,11 +1,12 @@
 <script lang="ts">
+	import type { Pathname } from '$app/types';
 	import { cn } from '$lib/utils';
 	import IconKidStar from '$lib/components/icons/IconKidStar.svelte';
 	import HotelRatingBadge from '$lib/components/Hotels/HotelRatingBadge.svelte';
 
 	interface Props {
 		hotelName: string;
-		hotelHref: string;
+		hotelHref: Pathname;
 		hotelImg: string;
 		location: string;
 		rating: number;

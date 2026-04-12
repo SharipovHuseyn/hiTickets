@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { Pathname } from '$app/types';
 	import ArrowForwardIos from '$lib/assets/figma/icons/ArrowForwardIos.svelte';
 	import { cn } from '$lib/utils';
 	import { getAirlineLogoUrl } from '$lib/utils/airline-logo';
@@ -6,7 +7,7 @@
 	interface Props {
 		name: string;
 		iataCode: string;
-		href: string;
+		href: Pathname;
 		className?: string;
 	}
 

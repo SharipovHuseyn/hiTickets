@@ -3,19 +3,12 @@
 	import AirlineItem from '$lib/components/AirlineItem.svelte';
 	import BaseButton from './BaseButton.svelte';
 
-	interface Airline {
-		id: string;
-		name: string;
-		code: string;
-		logo: string;
-	}
-
 	interface Props {
 		airlines?: NavigationMenuItem[];
 		onShowAll?: () => void;
 	}
 
-	let { airlines, onShowAll = () => {} }: Props = $props();
+	let { airlines = [], onShowAll = () => {} }: Props = $props();
 </script>
 
 <div
@@ -39,7 +32,9 @@
 	<!-- Tablet & Desktop: Column 1 (items 0-3) -->
 	<div class="grid w-full grid-cols-1 gap-2 tablet:grid-cols-3">
 		{#each airlines as airline}
-			<AirlineItem href="/" name={airline.name} iataCode={airline.iataCode} className="w-full" />
+			{#if airline.name && airline.iataCode}
+				<AirlineItem href="/" name={airline.name} iataCode={airline.iataCode} className="w-full" />
+			{/if}
 		{/each}
 	</div>
 

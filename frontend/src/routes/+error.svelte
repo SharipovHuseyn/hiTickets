@@ -1,11 +1,19 @@
 <script lang="ts">
 	import BoundaryError from '$lib/components/BoundaryError.svelte';
 	import MainRoot from '$lib/components/MainRoot.svelte';
+
+	function getErrorMessage(error: unknown): string {
+		if (error instanceof Error) {
+			return error.message;
+		}
+
+		return 'Произошла неизвестная ошибка';
+	}
 </script>
 
 <svelte:boundary>
 	{#snippet onerror(error)}
-		<BoundaryError error={error.message} />
+		<BoundaryError error={getErrorMessage(error)} />
 	{/snippet}
 	<MainRoot>
 		<div class="flex flex-1 flex-col items-center justify-center px-4 text-center">

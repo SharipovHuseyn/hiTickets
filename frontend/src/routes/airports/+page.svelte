@@ -63,7 +63,7 @@
 		description:
 			data.pageData?.meta?.description ||
 			'Выберите аэропорт через поиск или с помощью сортировки, чтобы посмотреть онлайн табло и цены на авиабилеты',
-		robots: data.pageData?.meta?.robots
+		robots: data.pageData?.meta?.robots ?? undefined
 	}}
 	siteGlobals={data.siteGlobals}
 	locale={data.userPrefs?.locale || 'ru'}
@@ -92,7 +92,9 @@
 					{#each filteredAirports.slice(0, visibleCount) as airport (airport.id)}
 						<AirportCard
 							href={`/airports/${airport.slug}/flights`}
-							airportCity={airport.city}
+							airportCity={typeof airport.city === 'string'
+								? airport.city
+								: airport.city?.name || ''}
 							airportName={airport.name}
 						/>
 					{/each}

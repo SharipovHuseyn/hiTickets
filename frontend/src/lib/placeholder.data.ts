@@ -1,3 +1,5 @@
+import type { AppHref } from '$lib/types/navigation';
+
 // ----- SEO DATA -----
 export const seoDataAirports = {
 	title: 'Аэропорты — ворота в мир, где начинаются путешествия',
@@ -494,7 +496,7 @@ export const hotelPopularCities = [
 export interface HotelCardData {
 	id: string;
 	name: string;
-	href: string;
+	href: AppHref;
 	location: string;
 	stars: number;
 	rating: number;

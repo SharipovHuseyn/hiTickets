@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { Airport } from '../../server/cms/payload-types';
+	import type { Airport, City, Country } from '../../server/cms/payload-types';
 	import IconClocks45 from '../icons/IconClocks45.svelte';
 	import IconMoonFilled45 from '../icons/IconMoonFilled45.svelte';
 	import IconRouteAndPoints from '../icons/IconRouteAndPoints.svelte';
@@ -11,17 +11,29 @@
 	import StatGridItem from './StatGridItem.svelte';
 
 	let { airport }: { airport: Airport } = $props();
+
+	const airportCountry = $derived(
+		typeof airport?.country === 'object' && airport.country !== null
+			? (airport.country as Country)
+			: null
+	);
+
+	const airportCity = $derived(
+		typeof airport?.city === 'object' && airport.city !== null ? (airport.city as City) : null
+	);
+
+	const airportStatistics = $derived(airport.statistics ?? {});
 </script>
 
 <div class="grid grid-cols-4 gap-8">
 	<StatGridItem
 		Icon={IconAirplane45}
-		title={airport?.country?.name ?? '-'}
+		title={airportCountry?.name ?? '-'}
 		subtitle="Страна аэропорта"
 	/>
 	<StatGridItem
 		Icon={IconRouteAndPoints}
-		title={airport?.city?.name ?? '-'}
+		title={airportCity?.name ?? '-'}
 		subtitle="Город аэропорта"
 	/>
 	<StatGridItem
@@ -31,8 +43,8 @@
 	/>
 	<StatGridItem
 		Icon={IconAirplateWithClock}
-		title={airport.statistics?.countriesCount ?? '-'}
-		subtitle={`стран летают в ${airport?.iataCode ?? '-'}`}
+		title={airport.statistics?.citiesCount ?? '-'}
+		subtitle={`городов летают в ${airport?.iataCode ?? '-'}`}
 	/>
 	<StatGridItem
 		Icon={IconArrowDownWithPercent}

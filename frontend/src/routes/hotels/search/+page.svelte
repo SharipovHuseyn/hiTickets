@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import HotelSearchResultCard from '$lib/components/Hotels/HotelSearchResultCard.svelte';
 	import HotelSearchFilters from '$lib/components/Hotels/HotelSearchFilters.svelte';
 	import HotelDestinationCard from '$lib/components/Hotels/HotelDestinationCard.svelte';
@@ -18,12 +18,36 @@
 	import { clickOutside } from '$lib/utils/clickOutside';
 	import { fly } from 'svelte/transition';
 
+	function getHotelPropertyType(hotelName: string) {
+		return hotelName.toLowerCase().includes('apart')
+			? 'Апартаменты, квартиры'
+			: 'Отели, меблированные комнаты';
+	}
+
+	function isNearMetroLocation(location: string) {
+		return !location.includes('Химки');
+	}
+
+	function getDistanceFromCenter(location: string) {
+		if (location.includes('Химки')) return 28;
+		if (location.includes('Космодамианская')) return 6;
+		if (location.includes('Каланчёвская')) return 3;
+		if (location.includes('Новослободская')) return 4;
+		if (location.includes('Сущёвский вал')) return 5;
+		if (location.includes('Новинский бульвар')) return 2;
+		if (location.includes('Петровка')) return 1;
+		if (location.includes('Тверская')) return 1;
+		if (location.includes('Охотный ряд')) return 0;
+		if (location.includes('Васильевская')) return 3;
+		return 10;
+	}
+
 	// Параметры поиска из URL
-	let destination = $state($page.url.searchParams.get('destination') ?? 'Москва');
-	let checkIn = $state($page.url.searchParams.get('checkIn') ?? '');
-	let checkOut = $state($page.url.searchParams.get('checkOut') ?? '');
-	let adults = $state(Number($page.url.searchParams.get('adults') ?? 2));
-	let children = $state(Number($page.url.searchParams.get('children') ?? 0));
+	let destination = $state(page.url.searchParams.get('destination') ?? 'Москва');
+	let checkIn = $state(page.url.searchParams.get('checkIn') ?? '');
+	let checkOut = $state(page.url.searchParams.get('checkOut') ?? '');
+	let adults = $state(Number(page.url.searchParams.get('adults') ?? 2));
+	let children = $state(Number(page.url.searchParams.get('children') ?? 0));
 
 	// Состояние гостей
 	let showGuestsDropdown = $state(false);
@@ -46,12 +70,14 @@
 	let sortBy = $state(hotelSearchSortOptions[0]);
 
 	// Переключатель вида
-	let activeView = $state<'all' | 'hotels' | 'apartments'>('all');
 	const viewTabs = [
 		{ id: 'all', label: 'Все' },
 		{ id: 'hotels', label: 'Отели' },
 		{ id: 'apartments', label: 'Апартаменты' }
 	] as const;
+	type ViewTab = (typeof viewTabs)[number];
+	type ActiveView = ViewTab['id'];
+	let activeView = $state<ActiveView>('all');
 
 	// Мобильный дровер фильтров и карты
 	let showFilters = $state(false);
@@ -81,39 +107,62 @@
 			(distanceMax < 30 ? 1 : 0)
 	);
 
+	// Пагинация результатов
+	const PAGE_SIZE = 5;
+	let visibleCount = $state(PAGE_SIZE);
+
+	function resetPagination() {
+		visibleCount = PAGE_SIZE;
+	}
+
 	function toggleStar(star: number) {
 		activeStars = activeStars.includes(star)
 			? activeStars.filter((s) => s !== star)
 			: [...activeStars, star];
+		resetPagination();
 	}
 
 	function togglePolicy(policy: string) {
 		activePolicies = activePolicies.includes(policy)
 			? activePolicies.filter((p) => p !== policy)
 			: [...activePolicies, policy];
+		resetPagination();
 	}
 
 	function toggleAmenity(amenity: string) {
 		activeAmenities = activeAmenities.includes(amenity)
 			? activeAmenities.filter((a) => a !== amenity)
 			: [...activeAmenities, amenity];
+		resetPagination();
 	}
 
 	function togglePropertyType(type: string) {
 		activePropertyTypes = activePropertyTypes.includes(type)
 			? activePropertyTypes.filter((t) => t !== type)
 			: [...activePropertyTypes, type];
+		resetPagination();
 	}
 
-	// Пагинация результатов
-	const PAGE_SIZE = 5;
-	let visibleCount = $state(PAGE_SIZE);
+	function setNearMetro(value: boolean) {
+		nearMetro = value;
+		resetPagination();
+	}
 
-	// Сбрасываем пагинацию при изменении фильтров
-	$effect(() => {
-		filteredResults;
-		visibleCount = PAGE_SIZE;
-	});
+	function setPriceRange(min: number, max: number) {
+		priceMin = min;
+		priceMax = max;
+		resetPagination();
+	}
+
+	function setDistanceMax(max: number) {
+		distanceMax = max;
+		resetPagination();
+	}
+
+	function setActiveView(view: ActiveView) {
+		activeView = view;
+		resetPagination();
+	}
 
 	function clearAll() {
 		activeStars = [];
@@ -124,23 +173,44 @@
 		priceMin = 0;
 		priceMax = 50000;
 		distanceMax = 30;
+		activeView = 'all';
+		resetPagination();
 	}
 
 	// Фильтрация и сортировка
 	const filteredResults = $derived.by(() => {
 		let results = hotelSearchResults.filter((hotel) => {
-			if (activeStars.length > 0 && !activeStars.includes(hotel.stars)) return false;
-			if (activePolicies.includes('Завтрак включён') && hotel.mealPolicy !== 'Завтрак включён')
+			const propertyType = getHotelPropertyType(hotel.name);
+			const isApartment = propertyType === 'Апартаменты, квартиры';
+			const distanceFromCenter = getDistanceFromCenter(hotel.location);
+
+			if (activeView === 'hotels' && isApartment) return false;
+			if (activeView === 'apartments' && !isApartment) return false;
+			if (activePropertyTypes.length > 0 && !activePropertyTypes.includes(propertyType)) {
 				return false;
+			}
+			if (activeStars.length > 0 && !activeStars.includes(hotel.stars)) return false;
+			if (nearMetro && !isNearMetroLocation(hotel.location)) return false;
+			if (hotel.price < priceMin || hotel.price > priceMax) return false;
+			if (distanceFromCenter > distanceMax) return false;
+			if (activePolicies.includes('Завтрак включён') && hotel.mealPolicy !== 'Завтрак включён') {
+				return false;
+			}
 			if (
 				activePolicies.includes('Бесплатная отмена') &&
 				hotel.cancellationPolicy !== 'Бесплатная отмена'
-			)
+			) {
 				return false;
-			if (activePolicies.includes('Оплата на месте') && hotel.paymentPolicy !== 'Оплата на месте')
+			}
+			if (activePolicies.includes('Оплата на месте') && hotel.paymentPolicy !== 'Оплата на месте') {
 				return false;
-			if (activeAmenities.length > 0 && !activeAmenities.every((a) => hotel.amenities.includes(a)))
+			}
+			if (
+				activeAmenities.length > 0 &&
+				!activeAmenities.every((a) => hotel.amenities.includes(a))
+			) {
 				return false;
+			}
 			return true;
 		});
 
@@ -359,6 +429,7 @@
 				</button>
 				<button
 					type="button"
+					aria-label="Закрыть карту"
 					onclick={() => (showMap = false)}
 					class="flex size-10 shrink-0 items-center justify-center rounded-[9px] border border-gray-200 bg-white text-[#1D1D1B]"
 				>
@@ -404,6 +475,7 @@
 				</div>
 				<button
 					type="button"
+					aria-label="Закрыть фильтр"
 					onclick={() => (showFilters = false)}
 					class="flex size-8 items-center justify-center text-[#1D1D1B]"
 				>
@@ -428,21 +500,13 @@
 					{priceMin}
 					{priceMax}
 					{distanceMax}
-					{sortBy}
-					resultsCount={filteredResults.length}
-					showSort={true}
-					hideHeader={true}
 					onStarToggle={toggleStar}
 					onPolicyToggle={togglePolicy}
 					onAmenityToggle={toggleAmenity}
 					onPropertyTypeToggle={togglePropertyType}
-					onMetroToggle={() => (nearMetro = !nearMetro)}
-					onPriceChange={(min, max) => {
-						priceMin = min;
-						priceMax = max;
-					}}
-					onDistanceChange={(max) => (distanceMax = max)}
-					onSortChange={(s: string) => (sortBy = s)}
+					onMetroToggle={() => setNearMetro(!nearMetro)}
+					onPriceChange={setPriceRange}
+					onDistanceChange={setDistanceMax}
 					onClearAll={clearAll}
 				/>
 			</div>
@@ -474,17 +538,13 @@
 					{priceMin}
 					{priceMax}
 					{distanceMax}
-					resultsCount={filteredResults.length}
 					onStarToggle={toggleStar}
 					onPolicyToggle={togglePolicy}
 					onAmenityToggle={toggleAmenity}
 					onPropertyTypeToggle={togglePropertyType}
-					onMetroToggle={() => (nearMetro = !nearMetro)}
-					onPriceChange={(min, max) => {
-						priceMin = min;
-						priceMax = max;
-					}}
-					onDistanceChange={(max) => (distanceMax = max)}
+					onMetroToggle={() => setNearMetro(!nearMetro)}
+					onPriceChange={setPriceRange}
+					onDistanceChange={setDistanceMax}
 					onClearAll={clearAll}
 				/>
 			</div>
@@ -495,11 +555,11 @@
 			<!-- Переключатель вида: Все / Отели / Апартаменты -->
 			<!-- Mobile: сегментированный слайдер -->
 			<div class="relative h-[51px] w-full rounded-[13px] bg-white desktop:hidden">
-				{#each viewTabs as tab, i}
+				{#each viewTabs as tab, index (tab.id)}
 					<button
 						type="button"
-						onclick={() => (activeView = tab.id)}
-						style="width: calc(100% / 3); left: calc(100% / 3 * {i})"
+						onclick={() => setActiveView(tab.id)}
+						style={`width: calc(100% / 3); left: calc(100% / 3 * ${index})`}
 						class={cn(
 							'absolute top-0 h-full rounded-[13px] px-[18px] text-[14px] leading-[110%] transition-colors',
 							activeView === tab.id
@@ -513,10 +573,10 @@
 			</div>
 			<!-- Desktop: боксы -->
 			<div class="hidden gap-3 desktop:flex">
-				{#each viewTabs as tab}
+				{#each viewTabs as tab (tab.id)}
 					<button
 						type="button"
-						onclick={() => (activeView = tab.id)}
+						onclick={() => setActiveView(tab.id)}
 						class={cn(
 							'flex h-[61px] flex-1 items-center justify-center rounded-[13px] text-[20px] leading-[110%] transition-colors',
 							activeView === tab.id
@@ -533,7 +593,7 @@
 			{#if activeStars.length > 0 || activePolicies.length > 0 || activeAmenities.length > 0 || activePropertyTypes.length > 0 || nearMetro || distanceMax < 30 || priceMax < 50000 || priceMin > 0}
 				<div class="flex flex-wrap gap-[11px]">
 					<!-- Типы жилья -->
-					{#each activePropertyTypes as type}
+					{#each activePropertyTypes as type (type)}
 						<button
 							type="button"
 							onclick={() => togglePropertyType(type)}
@@ -609,7 +669,7 @@
 							>
 						</button>
 					{/if}
-					{#each activeStars as star}
+					{#each activeStars as star (star)}
 						<button
 							type="button"
 							onclick={() => toggleStar(star)}
@@ -626,7 +686,7 @@
 							</svg>
 						</button>
 					{/each}
-					{#each activePolicies as policy}
+					{#each activePolicies as policy (policy)}
 						<button
 							type="button"
 							onclick={() => togglePolicy(policy)}
@@ -643,7 +703,7 @@
 							</svg>
 						</button>
 					{/each}
-					{#each activeAmenities as amenity}
+					{#each activeAmenities as amenity (amenity)}
 						<button
 							type="button"
 							onclick={() => toggleAmenity(amenity)}
@@ -728,7 +788,7 @@
 						<div
 							class="absolute top-[calc(100%+4px)] left-0 z-20 min-w-[180px] overflow-hidden rounded-[13px] bg-white shadow-lg"
 						>
-							{#each hotelSearchSortOptions as option}
+							{#each hotelSearchSortOptions as option (option)}
 								<button
 									type="button"
 									onclick={() => {
@@ -781,7 +841,7 @@
 						<div
 							class="absolute top-[calc(100%+4px)] right-0 z-20 min-w-[180px] overflow-hidden rounded-[13px] bg-white shadow-lg"
 						>
-							{#each hotelSearchSortOptions as option}
+							{#each hotelSearchSortOptions as option (option)}
 								<button
 									type="button"
 									onclick={() => {
@@ -862,10 +922,10 @@
 			<p>Вдохновитесь для следующего путешествия</p>
 		</div>
 		<ScrollRow>
-			{#each hotelDestinationCards as card}
+			{#each hotelDestinationCards as card (card.href)}
 				<HotelDestinationCard
 					name={card.name}
-					href={card.href}
+					href={card.href as any}
 					imgSrc={card.img}
 					className="h-[280px] w-[220px] shrink-0"
 				/>
@@ -877,6 +937,15 @@
 <!-- Навигационный блок -->
 <div class="mt-10 w-full px-4 pb-12 tablet:px-5 desktop:px-8">
 	<Section.Root>
-		<HotelsNavigationBlock sections={hotelNavigationData} />
+		<HotelsNavigationBlock
+			sections={hotelNavigationData.map((section) => ({
+				title: section.title,
+				twoColumns: section.twoColumns,
+				items: section.items.map((item) => ({
+					title: item.title,
+					url: item.url as any
+				}))
+			}))}
+		/>
 	</Section.Root>
 </div>

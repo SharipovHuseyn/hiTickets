@@ -4,12 +4,31 @@
 	import * as Section from '$lib/components/Section';
 	import type { CmsLocale } from '$lib/server/cms/locale-types';
 	import type { DayPrice, FilterType, CalendarStats } from '$lib/types/tickets-calendar';
+	import type { CalendarResponse } from '$lib/api/calendar-client';
 	import TicketsPriceCalendar from '../TicketsPriceCalendar.svelte';
 
 	interface CalendarPrices {
 		data: DayPrice[];
 		meta: any;
 		stats: CalendarStats;
+	}
+
+	function normalizeCalendarPrices(response?: CalendarResponse): CalendarPrices | undefined {
+		if (!response) {
+			return undefined;
+		}
+
+		return {
+			data: (response.data ?? []) as DayPrice[],
+			meta: response.meta ?? {},
+			stats: {
+				minPrice: response.stats?.minPrice ?? null,
+				maxPrice: response.stats?.maxPrice ?? null,
+				avgPrice: response.stats?.avgPrice ?? null,
+				daysWithPrices: response.data?.length ?? 0,
+				groupBy: 'departure_at'
+			}
+		};
 	}
 
 	interface Props {
@@ -21,7 +40,7 @@
 		currency?: string;
 		locale?: CmsLocale;
 		/** Calendar data from SSR (loaded in +page.server.ts) */
-		calendarPrices?: CalendarPrices | undefined;
+		calendarPrices?: CalendarResponse | undefined;
 		flightsData?: CalendarPrices;
 	}
 
@@ -38,7 +57,9 @@
 	}: Props = $props();
 
 	// Состояние компонента - используем начальные данные для SSR
-	let loadPrices = $state<CalendarPrices | undefined>(flightsData);
+	let loadPrices = $state<CalendarPrices | undefined>(
+		flightsData ?? normalizeCalendarPrices(calendarPrices)
+	);
 	let prices = $derived<CalendarPrices | undefined>(loadPrices);
 	let loading = $state<boolean>(false);
 	let error = $state<string | null>(null);
@@ -52,7 +73,7 @@
 			// При изменении filterType, если уже есть данные, перезагружаем их с новым фильтром
 			loadCalendarData(true).then((data) => {
 				if (data) {
-					loadPrices = data;
+					loadPrices = normalizeCalendarPrices(data);
 				}
 			});
 		}
@@ -60,7 +81,7 @@
 
 	$effect(() => {
 		if (destination && destination !== prevDestination) {
-			loadPrices = flightsData;
+			loadPrices = flightsData ?? normalizeCalendarPrices(calendarPrices);
 			currentDate = getInitialDate();
 			isInitialRender = false;
 			prevDestination = destination; // Обновляем предыдущий пункт назначения
@@ -130,7 +151,7 @@
 		const nextDate = new Date(currentDate);
 		nextDate.setMonth(nextDate.getMonth() + 1);
 		currentDate = nextDate;
-		loadPrices = await loadCalendarData(true);
+		loadPrices = normalizeCalendarPrices(await loadCalendarData(true));
 	}
 
 	// Переход к предыдущему месяцу
@@ -138,7 +159,7 @@
 		const prevDate = new Date(currentDate);
 		prevDate.setMonth(prevDate.getMonth() - 1);
 		currentDate = prevDate;
-		loadPrices = await loadCalendarData(true);
+		loadPrices = normalizeCalendarPrices(await loadCalendarData(true));
 	}
 </script>
 

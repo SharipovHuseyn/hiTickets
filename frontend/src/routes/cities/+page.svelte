@@ -15,9 +15,9 @@
 	import { filterAndSearch } from '$lib/helpers';
 	import { seoDataAirports } from '$lib/placeholder.data';
 	import { page } from '$app/state';
-	import type { City, Country } from '$lib/server/cms/payload-types';
+	import type { City, Country, Media } from '$lib/server/cms/payload-types';
 	import type { PageData } from './$types';
-	import { MEDIA_STORAGE_URL } from '$lib/utils';
+	import { mediaUrlBuilder } from '$lib/utils';
 
 	const { data }: { data: PageData } = $props();
 
@@ -57,16 +57,24 @@
 		return filterAndSearch<City>(cities, selectedChar, searchValue);
 	});
 
+	function isMedia(value: unknown): value is Media {
+		return typeof value === 'object' && value !== null && 'prefix' in value && 'filename' in value;
+	}
+
+	const seoImageSource = data.pageData?.seoBlock?.Image?.src;
+	const seoImage = isMedia(seoImageSource) ? seoImageSource : null;
+
 	const seoBlock = {
 		title: data.pageData?.seoBlock?.title ?? 'Ошибка при загрузке данных',
-		content: data.pageData?.seoBlock?.text ?? 'Ошибка при загрузке данных',
-		imgUrl: new URL(
-			data.pageData?.seoBlock?.Image?.src?.prefix +
-				'/' +
-				data.pageData?.seoBlock?.Image?.src?.filename,
-			MEDIA_STORAGE_URL
-		).toString(),
-		imgAlt: data.pageData?.seoBlock?.Image?.alt
+		content:
+			typeof data.pageData?.seoBlock?.text === 'string'
+				? data.pageData.seoBlock.text
+				: 'Ошибка при загрузке данных',
+		imgUrl:
+			seoImage?.prefix && seoImage.filename
+				? mediaUrlBuilder(seoImage.prefix, seoImage.filename)
+				: seoDataAirports.imgUrl,
+		imgAlt: data.pageData?.seoBlock?.Image?.alt ?? seoDataAirports.imgAlt
 	};
 </script>
 
@@ -76,7 +84,7 @@
 		description:
 			data.pageData?.meta?.description ||
 			'Выберите город через поиск или с помощью сортировки, чтобы увидеть цены на авиабилеты',
-		robots: data.pageData?.meta?.robots
+		robots: data.pageData?.meta?.robots ?? undefined
 	}}
 	siteGlobals={data.siteGlobals}
 	locale={data.userPrefs?.locale || 'ru'}
@@ -107,7 +115,7 @@
 						<CitiyCard
 							href={`/cities/${city.slug}/flights`}
 							city={city.name}
-							country={countryData.name}
+							country={countryData.name ?? ''}
 						/>
 					{/each}
 				{/if}
@@ -123,7 +131,7 @@
 				title={seoBlock.title}
 				content={seoBlock.content}
 				imgUrl={seoBlock.imgUrl}
-				imgAlt={seoBlock.imgAlt}
+				imgAlt={seoBlock.imgAlt ?? undefined}
 			></PictureSeoBlock>
 		</Section.Root>
 		<Section.Root>

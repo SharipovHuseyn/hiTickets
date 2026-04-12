@@ -26,7 +26,17 @@
 
 	let {
 		monthName = '',
-		flightsData = [],
+		flightsData = {
+			data: [],
+			meta: {},
+			stats: {
+				minPrice: null,
+				maxPrice: null,
+				avgPrice: null,
+				daysWithPrices: 0,
+				groupBy: 'departure_at'
+			}
+		},
 		onFilterTypeChange,
 		onNextMonth = () => {},
 		onPrevMonth = () => {},

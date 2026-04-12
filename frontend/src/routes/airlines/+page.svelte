@@ -11,19 +11,22 @@
 	import SearchSimple from '$lib/components/SearchFormSimple/SearchSimple.svelte';
 	import * as Section from '$lib/components/Section';
 	import { SeoHead } from '$lib/components/seo';
-	import { buildBreadcrumbSchema, buildItemListSchema } from '$lib/utils/schema-builders';
 	import { filterAndSearch } from '$lib/helpers';
-	import { seoDataFlights } from '$lib/placeholder.data';
+	import { mediaUrlBuilder } from '$lib/utils';
+	import { buildBreadcrumbSchema, buildItemListSchema } from '$lib/utils/schema-builders';
 	import { page } from '$app/state';
-	import type { Airline } from '$lib/server/cms/payload-types';
+	import type { Airline, Media } from '$lib/server/cms/payload-types';
 	import type { ActionData, PageData } from './$types';
-	import { MEDIA_STORAGE_URL } from '$lib/utils';
 
 	const { data, form }: { data: PageData; form: ActionData } = $props();
 
 	let searchValue = $state<string>('');
 	let selectedChar = $state<string>('А');
 	let visibleCount = $state<number>(12);
+
+	function isMedia(value: unknown): value is Media {
+		return typeof value === 'object' && value !== null && 'prefix' in value && 'filename' in value;
+	}
 
 	// SEO schemas
 	const breadcrumbSchema = $derived(
@@ -57,16 +60,21 @@
 		return filterAndSearch<Airline>(airlines, selectedChar, searchValue);
 	});
 
+	const seoImageSource = data.pageData?.seoBlock?.Image?.src;
+	const seoImage = isMedia(seoImageSource) ? seoImageSource : null;
+
 	const seoBlock = {
 		title: data.pageData?.seoBlock?.title ?? 'Ошибка при загрузке данных',
-		content: data.pageData?.seoBlock?.text ?? 'Ошибка при загрузке данных',
-		imgUrl: data.pageData?.seoBlock?.Image?.src
-			? mediaUrlBuilder(
-					data.pageData?.seoBlock?.Image?.src?.prefix,
-					data.pageData?.seoBlock?.Image?.src?.filename
-				)
-			: `https://www.sourcesplash.com/i/random?q=airline`,
-		imgAlt: data.pageData?.seoBlock?.Image?.alt
+		subTitle: 'От надёжных партнёров и авиакомпаний',
+		content:
+			typeof data.pageData?.seoBlock?.text === 'string'
+				? data.pageData.seoBlock.text
+				: 'Ошибка при загрузке данных',
+		imgUrl:
+			seoImage?.prefix && seoImage.filename
+				? mediaUrlBuilder(seoImage.prefix, seoImage.filename)
+				: 'https://www.sourcesplash.com/i/random?q=airline',
+		imgAlt: data.pageData?.seoBlock?.Image?.alt ?? 'Авиакомпании мира'
 	};
 </script>
 
@@ -76,7 +84,7 @@
 		description:
 			data.pageData?.meta?.description ||
 			'Выберите авиакомпанию через поиск или с помощью сортировки, чтобы увидеть цены на авиабилеты в популярные города',
-		robots: data.pageData?.meta?.robots
+		robots: data.pageData?.meta?.robots ?? undefined
 	}}
 	siteGlobals={data.siteGlobals}
 	locale={data.userPrefs?.locale || 'ru'}

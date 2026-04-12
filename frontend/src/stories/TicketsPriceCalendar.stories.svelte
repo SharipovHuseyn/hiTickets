@@ -393,7 +393,17 @@
 
 		<TicketsPriceCalendar
 			monthName="Август 2025"
-			prices={samplePrices}
+			flightsData={{
+				data: samplePrices,
+				stats: {
+					minPrice: 18500,
+					avgPrice: 26750,
+					maxPrice: 42000,
+					daysWithPrices: samplePrices.length,
+					groupBy: 'departure_at'
+				},
+				meta: { origin: 'MOW', detectedOrigin: true, locale: 'ru', currency: 'RUB', limit: 31 }
+			}}
 			onNextMonth={handleNextMonth}
 			bind:filterType
 		/>
@@ -434,6 +444,19 @@
 	}))}
 
 	<div class="min-h-screen bg-[var(--gray-bg)] p-8">
-		<TicketsPriceCalendar monthName="Октябрь 2025" prices={allCheap} />
+		<TicketsPriceCalendar
+			monthName="Октябрь 2025"
+			flightsData={{
+				data: allCheap,
+				stats: {
+					minPrice: 20000,
+					avgPrice: 22500,
+					maxPrice: 25000,
+					daysWithPrices: allCheap.length,
+					groupBy: 'departure_at'
+				},
+				meta: { origin: 'MOW', detectedOrigin: true, locale: 'ru', currency: 'RUB', limit: 30 }
+			}}
+		/>
 	</div>
 </Story>

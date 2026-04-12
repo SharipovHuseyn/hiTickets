@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
+	import type { Pathname } from '$app/types';
 	import { cn } from '$lib/utils';
 	import IconWifi from '$lib/components/icons/IconWifi.svelte';
 	import IconTv from '$lib/components/icons/IconTv.svelte';
@@ -9,7 +11,7 @@
 
 	interface Props {
 		name: string;
-		href: string;
+		href: Pathname;
 		location: string;
 		stars: number;
 		rating: number;
@@ -137,7 +139,10 @@
 		</div>
 
 		<!-- Название отеля -->
-		<a {href} class="p1 mt-[7px] block font-semibold text-base-text-color hover:text-accent-blue">
+		<a
+			href={resolve(href as any)}
+			class="p1 mt-[7px] block font-semibold text-base-text-color hover:text-accent-blue"
+		>
 			{name}
 		</a>
 
@@ -168,7 +173,7 @@
 
 	<!-- Кнопка "Выбрать даты" -->
 	<a
-		{href}
+		href={resolve(href as any)}
 		class="card-bottom-action absolute inset-x-0 top-[343px] flex h-[49px] items-center justify-center rounded-[9px] bg-section-bg"
 	>
 		<span class="text-[16px] leading-[140%] font-medium text-accent-blue">Выбрать даты</span>

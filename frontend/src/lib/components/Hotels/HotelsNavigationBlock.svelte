@@ -1,11 +1,13 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
+	import type { Pathname } from '$app/types';
 	import { quintOut } from 'svelte/easing';
 	import { slide } from 'svelte/transition';
 	import { cn } from '$lib/utils';
 	import IconArrowBottom from '../icons/IconArrowBottom.svelte';
 
 	interface NavItem {
-		url: string;
+		url: Pathname;
 		title: string;
 	}
 
@@ -38,7 +40,7 @@
 
 	<!-- Desktop: columns layout -->
 	<div class="hidden desktop:flex desktop:justify-between desktop:gap-10">
-		{#each sections as section}
+		{#each sections as section (section.title)}
 			<div class="flex flex-col">
 				<h6 class="mb-5">{section.title}</h6>
 				<nav>
@@ -48,10 +50,11 @@
 							section.twoColumns ? 'grid grid-cols-2 space-y-0 gap-x-8 gap-y-4.5' : ''
 						)}
 					>
-						{#each section.items as item}
+						{#each section.items as item (item.url)}
 							<li>
-								<a href={item.url} class="font-normal text-accent-blue hover:text-active-blue"
-									>{item.title}</a
+								<a
+									href={resolve(item.url as any)}
+									class="font-normal text-accent-blue hover:text-active-blue">{item.title}</a
 								>
 							</li>
 						{/each}
@@ -63,7 +66,7 @@
 
 	<!-- Mobile/Tablet: accordion -->
 	<div class="flex flex-col gap-2.5 desktop:hidden">
-		{#each sections as section}
+		{#each sections as section (section.title)}
 			{@const isOpen = openSection === section.title}
 			<div class="flex flex-col overflow-hidden rounded-[13px] bg-accordion-bg">
 				<button
@@ -83,15 +86,16 @@
 				{#if isOpen}
 					<nav class="px-5 pb-5" transition:slide={{ delay: 250, duration: 300, easing: quintOut }}>
 						<ol>
-							{#each section.items as item, i}
+							{#each section.items as item, i (item.url)}
 								<li
 									class={cn(
 										'p2 py-[17px]',
 										i < section.items.length - 1 ? 'border-b border-accent-blue/10' : ''
 									)}
 								>
-									<a href={item.url} class="font-normal text-accent-blue hover:text-active-blue"
-										>{item.title}</a
+									<a
+										href={resolve(item.url as any)}
+										class="font-normal text-accent-blue hover:text-active-blue">{item.title}</a
 									>
 								</li>
 							{/each}

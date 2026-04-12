@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
+	import type { Pathname } from '$app/types';
 	import { cn } from '$lib/utils';
 	import type { Component } from 'svelte';
 
@@ -6,7 +8,7 @@
 		title: string;
 		description: string;
 		SvgIcon: Component<{ class?: string }>;
-		link?: { url: string | null; title: string | null };
+		link?: { href: Pathname; title: string | null } | null;
 		className?: string;
 	}
 
@@ -24,8 +26,11 @@
 	</div>
 	<h5>{title}</h5>
 	<p class="p3 text-gray-600 dark:text-gray-400">{description}</p>
-	{#if link?.url}
-		<a href={link.url} class="mt-auto text-sm font-medium text-accent-blue hover:text-hover-blue">
+	{#if link?.href}
+		<a
+			href={resolve(link.href as any)}
+			class="mt-auto text-sm font-medium text-accent-blue hover:text-hover-blue"
+		>
 			{link.title}
 		</a>
 	{/if}

@@ -1,14 +1,15 @@
 <script lang="ts">
+	import type { Pathname } from '$app/types';
 	import { cn } from '$lib/utils';
 
 	interface City {
 		name: string;
-		href: string;
+		href: Pathname;
 	}
 
 	interface Props {
 		name: string;
-		href: string;
+		href: Pathname;
 		imgSrc?: string;
 		imgAlt?: string;
 		cities?: City[];

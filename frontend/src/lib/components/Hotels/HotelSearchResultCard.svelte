@@ -1,10 +1,13 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
+	import type { Pathname } from '$app/types';
 	import { cn } from '$lib/utils';
 	import HotelRatingBadge from '$lib/components/Hotels/HotelRatingBadge.svelte';
 	import IconKidStar from '$lib/components/icons/IconKidStar.svelte';
 	import type { HotelSearchResultData } from '$lib/placeholder.data';
 
-	interface Props extends HotelSearchResultData {
+	interface Props extends Omit<HotelSearchResultData, 'href'> {
+		href: Pathname;
 		className?: string;
 	}
 
@@ -63,7 +66,7 @@
 
 <!-- Mobile: vertical card (only below tablet) -->
 <a
-	{href}
+	href={resolve(href as any)}
 	class={cn(
 		'group block w-full overflow-hidden rounded-[13px] bg-white transition-shadow hover:shadow-md tablet:hidden',
 		className
@@ -99,7 +102,7 @@
 		<!-- Carousel dots -->
 		{#if images.length > 1}
 			<div class="absolute bottom-2.5 left-1/2 flex -translate-x-1/2 items-center gap-[7px]">
-				{#each images as _, i}
+				{#each images as image, i (`image-dot-${i}-${image}`)}
 					<div
 						class="h-1.5 w-1.5 rounded-full transition-colors"
 						style="background: {i === currentImg ? 'white' : 'rgba(255,255,255,0.6)'}"
@@ -148,7 +151,7 @@
 		<!-- Stars + location -->
 		<div class="flex items-center justify-between gap-2">
 			<div class="flex items-center gap-[3px]">
-				{#each { length: stars } as _}
+				{#each Array.from({ length: stars }, (_, i) => i) as i (`mobile-star-${i}`)}
 					<IconKidStar class="size-[13px] text-[#E27618]" />
 				{/each}
 			</div>
@@ -162,7 +165,7 @@
 
 		<!-- Amenity chips -->
 		<div class="flex flex-wrap gap-1.5">
-			{#each visibleAmenities as amenity}
+			{#each visibleAmenities as amenity (amenity)}
 				<div class="flex items-center gap-[5px] rounded-[7px] bg-[#F3F9FF] px-[7px] py-1">
 					{#if amenityIconPaths[amenity]}
 						<svg width="14" height="14" viewBox="0 0 24 24" fill="#1A63FF" class="shrink-0">
@@ -257,13 +260,13 @@
 		<div class="flex flex-col gap-2.5">
 			<div class="flex flex-col gap-px">
 				<a
-					{href}
+					href={resolve(href as any)}
 					class="line-clamp-1 block text-[17px] leading-[22px] font-semibold text-[#1D1D1B] transition-colors hover:text-accent-blue"
 				>
 					{name}
 				</a>
 				<div class="flex items-center gap-[5px]">
-					{#each { length: stars } as _}
+					{#each Array.from({ length: stars }, (_, i) => i) as i (`desktop-star-${i}`)}
 						<IconKidStar class="size-[13px] text-[#E27618]" />
 					{/each}
 				</div>
@@ -272,7 +275,7 @@
 			<div class="flex items-start justify-between gap-[13px]">
 				<p class="line-clamp-2 text-[14px] leading-4 text-[#989898]">{location}</p>
 				<div class="hidden shrink-0 flex-wrap justify-end gap-1 tablet:flex" style="width: 101px">
-					{#each amenities.slice(0, 6) as amenity}
+					{#each amenities.slice(0, 6) as amenity (amenity)}
 						{#if amenityIconPaths[amenity]}
 							<svg
 								width="20"
@@ -348,7 +351,7 @@
 
 			<!-- Button: 43px, full width -->
 			<a
-				{href}
+				href={resolve(href as any)}
 				class="flex h-[43px] items-center justify-center rounded-[9px] bg-accent-blue shadow-[0px_7px_29px_rgba(100,100,111,0.2)] transition-colors hover:bg-hover-blue active:bg-active-blue"
 			>
 				<span class="text-[14px] leading-[140%] font-medium text-white">Показать все номера</span>

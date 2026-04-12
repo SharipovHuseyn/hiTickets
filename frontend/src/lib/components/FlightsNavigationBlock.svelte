@@ -1,7 +1,11 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import type { FlightNavigationData } from '$lib/server/cms/flights-types';
-	import type { Snippet } from 'svelte';
+	import type { Pathname } from '$app/types';
+	import type {
+		FlightNavigationData,
+		NavigationMenuItem,
+		RoutesNavigationItem
+	} from '$lib/server/cms/flights-types';
 	import { quintOut } from 'svelte/easing';
 	import { slide } from 'svelte/transition';
 
@@ -13,8 +17,8 @@
 
 	interface MenuSection {
 		title: string;
-		items: Array<{ url: string; title: string }>;
-		button: { label: string; url: string };
+		items: Array<{ url: Pathname; title: string }>;
+		button: { label: string; url: Pathname };
 	}
 
 	interface Props {
@@ -26,47 +30,97 @@
 
 	let selectedMenuItem = $state<string | null>(null);
 
+	function isNavigationItemComplete(
+		item: NavigationMenuItem
+	): item is NavigationMenuItem & { iataCode: string; name: string } {
+		return typeof item.iataCode === 'string' && typeof item.name === 'string';
+	}
+
+	function toCountryItem(item: NavigationMenuItem): { url: Pathname; title: string } | null {
+		if (!isNavigationItemComplete(item)) {
+			return null;
+		}
+
+		return {
+			url: `/countries/${item.iataCode.toLowerCase()}/flights`,
+			title: item.name
+		};
+	}
+
+	function toCityItem(item: NavigationMenuItem): { url: Pathname; title: string } | null {
+		if (!isNavigationItemComplete(item)) {
+			return null;
+		}
+
+		return {
+			url: `/cities/${item.iataCode.toLowerCase()}/flights`,
+			title: item.name
+		};
+	}
+
+	function toAirlineItem(item: NavigationMenuItem): { url: Pathname; title: string } | null {
+		if (!isNavigationItemComplete(item)) {
+			return null;
+		}
+
+		return {
+			url: `/airlines/${item.iataCode.toLowerCase()}/flights`,
+			title: item.name
+		};
+	}
+
+	function toAirportItem(item: NavigationMenuItem): { url: Pathname; title: string } | null {
+		if (!isNavigationItemComplete(item)) {
+			return null;
+		}
+
+		return {
+			url: `/airports/${item.iataCode.toLowerCase()}/flights`,
+			title: item.name
+		};
+	}
+
+	function toRouteItem(route: RoutesNavigationItem): { url: Pathname; title: string } | null {
+		if (!isNavigationItemComplete(route.origin) || !isNavigationItemComplete(route.destination)) {
+			return null;
+		}
+
+		return {
+			url: `/flights/routes/${route.origin.iataCode.toLowerCase()}/${route.destination.iataCode.toLowerCase()}`,
+			title: `${route.destination.name} — ${route.origin.name}`
+		};
+	}
+
+	function compactItems<T>(items: Array<T | null>): T[] {
+		return items.filter((item): item is T => item !== null);
+	}
+
 	const menuSections = $derived<MenuSection[]>(
 		navigationData
 			? [
 					{
 						title: 'Страны',
-						items: navigationData.countries.slice(0, 7).map((item) => ({
-							url: `/countries/${item.iataCode.toLowerCase()}/flights`,
-							title: item.name
-						})),
+						items: compactItems(navigationData.countries.slice(0, 7).map(toCountryItem)),
 						button: { label: 'Все страны', url: '/countries' }
 					},
 					{
 						title: 'Города',
-						items: navigationData.cities.slice(0, 7).map((item) => ({
-							url: `/cities/${item.iataCode.toLowerCase()}/flights`,
-							title: item.name
-						})),
+						items: compactItems(navigationData.cities.slice(0, 7).map(toCityItem)),
 						button: { label: 'Все города', url: '/cities' }
 					},
 					{
 						title: 'Авиакомпании',
-						items: navigationData.airlines.slice(0, 7).map((item) => ({
-							url: `/airlines/${item.iataCode.toLowerCase()}/flights`,
-							title: item.name
-						})),
+						items: compactItems(navigationData.airlines.slice(0, 7).map(toAirlineItem)),
 						button: { label: 'Все авиакомпании', url: '/airlines' }
 					},
 					{
 						title: 'Аэропорты',
-						items: navigationData.airports.slice(0, 7).map((item) => ({
-							url: `/airports/${item.iataCode.toLowerCase()}/flights`,
-							title: item.name
-						})),
+						items: compactItems(navigationData.airports.slice(0, 7).map(toAirportItem)),
 						button: { label: 'Все аэропорты', url: '/airports' }
 					},
 					{
 						title: 'Популярные маршруты',
-						items: navigationData.routes.slice(0, 7).map((route) => ({
-							url: `/flights/routes/${route.origin.iataCode.toLowerCase()}/${route.destination.iataCode.toLowerCase()}`,
-							title: `${route.destination.name} — ${route.origin.name}`
-						})),
+						items: compactItems(navigationData.routes.slice(0, 7).map(toRouteItem)),
 						button: { label: 'Все маршруты', url: '/flights/routes' }
 					}
 				]
@@ -101,11 +155,11 @@
 
 {#snippet menuListTransformer(
 	title: string,
-	items: { url: string; title: string }[],
-	button: { label: string; url: string }
+	items: { url: Pathname; title: string }[],
+	button: { label: string; url: Pathname }
 )}
 	{@const isItemSelected = selectedMenuItem === title}
-	{#snippet link(href: string, label: string, title: string)}
+	{#snippet link(href: Pathname, label: string, title: string)}
 		<a
 			class="font-normal text-accent-blue hover:text-active-blue"
 			{href}

@@ -185,10 +185,14 @@
 				layout="image-top"
 				title={country?.about?.title || ''}
 				content={countryDescriptionHtml}
-				imgUrl={mediaUrlBuilder(
-					data.pageData.about?.image?.prefix,
-					data.pageData.about?.image?.filename
-				) || `https://www.sourcesplash.com/i/random?q=${country?.name || 'country'}`}
+				imgUrl={typeof data.pageData.about?.image === 'object' &&
+				data.pageData.about?.image !== null &&
+				'prefix' in data.pageData.about.image &&
+				'filename' in data.pageData.about.image &&
+				typeof data.pageData.about.image.prefix === 'string' &&
+				typeof data.pageData.about.image.filename === 'string'
+					? mediaUrlBuilder(data.pageData.about.image.prefix, data.pageData.about.image.filename)
+					: `https://www.sourcesplash.com/i/random?q=${country?.name || 'country'}`}
 				imgAlt={`Авиабилеты в ${country?.name || ''}`}
 			></PictureSeoBlock>
 		</Section.Root>

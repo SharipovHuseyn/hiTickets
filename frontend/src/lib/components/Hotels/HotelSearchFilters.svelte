@@ -16,7 +16,8 @@
 		priceMin: number;
 		priceMax: number;
 		distanceMax: number;
-		resultsCount: number;
+
+		sortBy?: string;
 		onStarToggle: (star: number) => void;
 		onPolicyToggle: (policy: string) => void;
 		onAmenityToggle: (amenity: string) => void;
@@ -24,7 +25,10 @@
 		onMetroToggle: () => void;
 		onPriceChange: (min: number, max: number) => void;
 		onDistanceChange: (max: number) => void;
+		onSortChange?: (sort: string) => void;
 		onClearAll: () => void;
+		showSort?: boolean;
+		hideHeader?: boolean;
 		className?: string;
 	}
 
@@ -37,7 +41,6 @@
 		priceMin,
 		priceMax,
 		distanceMax,
-		resultsCount,
 		onStarToggle,
 		onPolicyToggle,
 		onAmenityToggle,
@@ -125,7 +128,7 @@
 				</svg>
 				<span class="text-[16px] font-semibold text-[#1D1D1B]">Фильтр</span>
 			</div>
-			<button type="button" onclick={onClearAll} class="text-[13px] text-[#1A63FF] hover:underline">
+			<button type="button" onclick={onClearAll} class="text-13 text-[#1A63FF] hover:underline">
 				Сбросить
 			</button>
 		</div>
@@ -220,7 +223,7 @@
 						<div
 							class="absolute top-[calc(100%+4px)] right-0 left-0 z-20 overflow-hidden rounded-[13px] bg-white shadow-lg"
 						>
-							{#each hotelSearchSortOptions as option}
+							{#each hotelSearchSortOptions as option (option)}
 								<button
 									type="button"
 									onclick={() => {
@@ -268,17 +271,18 @@
 			<div class="h-px bg-[#E6E7E8]"></div>
 			{#if openPropertyTypes}
 				<div class="flex flex-col gap-2">
-					{#each propertyTypes as type}
-						<label class="flex cursor-pointer items-center gap-3">
+					{#each propertyTypes as type (type)}
+						<button
+							type="button"
+							class="flex w-full cursor-pointer items-center gap-3 text-left"
+							onclick={() => onPropertyTypeToggle(type)}
+							aria-pressed={activePropertyTypes.includes(type)}
+						>
 							<div
 								class={cn(
 									'flex size-5 shrink-0 items-center justify-center rounded-md border border-[#C3C3C3]',
 									activePropertyTypes.includes(type) && 'border-accent-blue bg-accent-blue'
 								)}
-								onclick={() => onPropertyTypeToggle(type)}
-								role="checkbox"
-								aria-checked={activePropertyTypes.includes(type)}
-								tabindex="0"
 							>
 								{#if activePropertyTypes.includes(type)}
 									<svg width="11" height="8" viewBox="0 0 11 8" fill="none">
@@ -292,9 +296,9 @@
 									</svg>
 								{/if}
 							</div>
-							<span class="min-w-0 flex-1 text-[13px] text-[#1D1D1B]">{type}</span>
+							<span class="min-w-0 flex-1 text-13 text-[#1D1D1B]">{type}</span>
 							<span class="shrink-0 text-[12px] text-[#898F9A]">788</span>
-						</label>
+						</button>
 					{/each}
 				</div>
 			{/if}
@@ -346,16 +350,17 @@
 						/>
 					</div>
 					<!-- Рядом с метро -->
-					<label class="flex cursor-pointer items-center gap-3">
+					<button
+						type="button"
+						class="flex w-full cursor-pointer items-center gap-3 text-left"
+						onclick={() => onMetroToggle()}
+						aria-pressed={nearMetro}
+					>
 						<div
 							class={cn(
 								'flex size-5 shrink-0 items-center justify-center rounded-md border border-[#C3C3C3]',
 								nearMetro && 'border-accent-blue bg-accent-blue'
 							)}
-							onclick={() => onMetroToggle()}
-							role="checkbox"
-							aria-checked={nearMetro}
-							tabindex="0"
 						>
 							{#if nearMetro}
 								<svg width="11" height="8" viewBox="0 0 11 8" fill="none">
@@ -369,8 +374,8 @@
 								</svg>
 							{/if}
 						</div>
-						<span class="text-[13px] text-[#1D1D1B]">Рядом с метро</span>
-					</label>
+						<span class="text-13 text-[#1D1D1B]">Рядом с метро</span>
+					</button>
 				</div>
 			{/if}
 		</div>
@@ -402,17 +407,18 @@
 			<div class="h-px bg-[#E6E7E8]"></div>
 			{#if openAmenities}
 				<div class="flex flex-col gap-2">
-					{#each amenityOptions as amenity}
-						<label class="flex cursor-pointer items-center gap-3">
+					{#each amenityOptions as amenity (amenity)}
+						<button
+							type="button"
+							class="flex w-full cursor-pointer items-center gap-3 text-left"
+							onclick={() => onAmenityToggle(amenity)}
+							aria-pressed={activeAmenities.includes(amenity)}
+						>
 							<div
 								class={cn(
 									'flex size-5 shrink-0 items-center justify-center rounded-md border border-[#C3C3C3]',
 									activeAmenities.includes(amenity) && 'border-accent-blue bg-accent-blue'
 								)}
-								onclick={() => onAmenityToggle(amenity)}
-								role="checkbox"
-								aria-checked={activeAmenities.includes(amenity)}
-								tabindex="0"
 							>
 								{#if activeAmenities.includes(amenity)}
 									<svg width="11" height="8" viewBox="0 0 11 8" fill="none">
@@ -426,8 +432,8 @@
 									</svg>
 								{/if}
 							</div>
-							<span class="text-[13px] text-[#1D1D1B]">{amenity}</span>
-						</label>
+							<span class="text-13 text-[#1D1D1B]">{amenity}</span>
+						</button>
 					{/each}
 				</div>
 			{/if}
@@ -460,17 +466,18 @@
 			<div class="h-px bg-[#E6E7E8]"></div>
 			{#if openPolicies}
 				<div class="flex flex-col gap-2">
-					{#each policyOptions as policy}
-						<label class="flex cursor-pointer items-center gap-3">
+					{#each policyOptions as policy (policy)}
+						<button
+							type="button"
+							class="flex w-full cursor-pointer items-center gap-3 text-left"
+							onclick={() => onPolicyToggle(policy)}
+							aria-pressed={activePolicies.includes(policy)}
+						>
 							<div
 								class={cn(
 									'flex size-5 shrink-0 items-center justify-center rounded-md border border-[#C3C3C3]',
 									activePolicies.includes(policy) && 'border-accent-blue bg-accent-blue'
 								)}
-								onclick={() => onPolicyToggle(policy)}
-								role="checkbox"
-								aria-checked={activePolicies.includes(policy)}
-								tabindex="0"
 							>
 								{#if activePolicies.includes(policy)}
 									<svg width="11" height="8" viewBox="0 0 11 8" fill="none">
@@ -484,8 +491,8 @@
 									</svg>
 								{/if}
 							</div>
-							<span class="text-[13px] text-[#1D1D1B]">{policy}</span>
-						</label>
+							<span class="text-13 text-[#1D1D1B]">{policy}</span>
+						</button>
 					{/each}
 				</div>
 			{/if}
@@ -518,17 +525,18 @@
 			<div class="h-px bg-[#E6E7E8]"></div>
 			{#if openStars}
 				<div class="flex flex-col gap-2">
-					{#each starOptions as star}
-						<label class="flex cursor-pointer items-center gap-3">
+					{#each starOptions as star (star)}
+						<button
+							type="button"
+							class="flex w-full cursor-pointer items-center gap-3 text-left"
+							onclick={() => onStarToggle(star)}
+							aria-pressed={activeStars.includes(star)}
+						>
 							<div
 								class={cn(
 									'flex size-5 shrink-0 items-center justify-center rounded-md border border-[#C3C3C3]',
 									activeStars.includes(star) && 'border-accent-blue bg-accent-blue'
 								)}
-								onclick={() => onStarToggle(star)}
-								role="checkbox"
-								aria-checked={activeStars.includes(star)}
-								tabindex="0"
 							>
 								{#if activeStars.includes(star)}
 									<svg width="11" height="8" viewBox="0 0 11 8" fill="none">
@@ -543,24 +551,25 @@
 								{/if}
 							</div>
 							<div class="flex flex-1 items-center gap-0.5">
-								{#each Array(star) as _}
+								{#each Array(star), index (index)}
 									<IconKidStar class="size-[18px] text-star-color" />
 								{/each}
 							</div>
 							<span class="shrink-0 text-[12px] text-[#898F9A]">{starCounts[star]}</span>
-						</label>
+						</button>
 					{/each}
 					<!-- Без звёзд -->
-					<label class="flex cursor-pointer items-center gap-3">
+					<button
+						type="button"
+						class="flex w-full cursor-pointer items-center gap-3 text-left"
+						onclick={() => onStarToggle(0)}
+						aria-pressed={activeStars.includes(0)}
+					>
 						<div
 							class={cn(
 								'flex size-5 shrink-0 items-center justify-center rounded-md border border-[#C3C3C3]',
 								activeStars.includes(0) && 'border-accent-blue bg-accent-blue'
 							)}
-							onclick={() => onStarToggle(0)}
-							role="checkbox"
-							aria-checked={activeStars.includes(0)}
-							tabindex="0"
 						>
 							{#if activeStars.includes(0)}
 								<svg width="11" height="8" viewBox="0 0 11 8" fill="none">
@@ -576,10 +585,10 @@
 						</div>
 						<div class="flex flex-1 items-center gap-1">
 							<IconKidStar class="size-[18px] text-star-color" />
-							<span class="text-[13px] text-[#1D1D1B]">или без звёзд</span>
+							<span class="text-13 text-[#1D1D1B]">или без звёзд</span>
 						</div>
 						<span class="shrink-0 text-[12px] text-[#898F9A]">{starCounts[0]}</span>
-					</label>
+					</button>
 				</div>
 			{/if}
 		</div>

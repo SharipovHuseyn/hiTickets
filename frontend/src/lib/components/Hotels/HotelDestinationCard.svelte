@@ -1,9 +1,10 @@
 <script lang="ts">
+	import type { Pathname } from '$app/types';
 	import { cn } from '$lib/utils';
 
 	interface Props {
 		name: string;
-		href: string;
+		href: Pathname;
 		imgSrc?: string;
 		imgAlt?: string;
 		className?: string;

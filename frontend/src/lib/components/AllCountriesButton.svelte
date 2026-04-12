@@ -1,15 +1,21 @@
 <script lang="ts">
+	import type { Pathname } from '$app/types';
 	import IconArrowOutward from '$lib/assets/figma/icons/IconArrowOutward.svelte';
 	import { cn } from '$lib/utils';
 	import type { HTMLAnchorAttributes } from 'svelte/elements';
 
 	type Props = {
 		class?: string;
-		href?: string;
+		href?: Pathname;
 		text?: string;
-	} & Omit<HTMLAnchorAttributes, 'href | class'>;
+	} & Omit<HTMLAnchorAttributes, 'href' | 'class'>;
 
-	let { href = '#', text = 'Все страны', class: className, ...restProps }: Props = $props();
+	let {
+		href = '/countries',
+		text = 'Все страны',
+		class: className,
+		...restProps
+	}: Props = $props();
 </script>
 
 <a

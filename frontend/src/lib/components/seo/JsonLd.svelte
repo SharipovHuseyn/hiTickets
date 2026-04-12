@@ -10,11 +10,14 @@
 
 	let { schema, placement = 'head' }: Props = $props();
 
-	// Автоматически добавляем @context если его нет
-	const schemaWithContext = {
-		'@context': 'https://schema.org',
-		...schema
-	};
+	// Явно ветвим схему, чтобы избежать дублирования ключа `@context` в типах
+	const schemaWithContext =
+		schema['@context'] === 'https://schema.org'
+			? schema
+			: ({
+					...schema,
+					'@context': 'https://schema.org'
+				} satisfies JsonLdSchema);
 
 	// Сериализуем в JSON
 	const jsonLdString = JSON.stringify(schemaWithContext, null, 0);

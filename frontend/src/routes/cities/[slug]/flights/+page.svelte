@@ -229,6 +229,12 @@
 		</Section.Root>
 
 		<!-- Хлебные крошки -->
-		<Sections.Breadcrumbs items={breadcrumbs} />
+		<Sections.Breadcrumbs
+			items={[
+				{ label: 'Главная', href: '/', current: false },
+				{ label: 'Города', href: '/cities', current: false },
+				{ label: cityName, current: true }
+			]}
+		/>
 	</MainRoot>
 </svelte:boundary>

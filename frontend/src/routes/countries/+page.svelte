@@ -13,8 +13,8 @@
 	import { SeoHead } from '$lib/components/seo';
 	import Breadcrumbs from '$lib/components/ui/Breadcrumbs.svelte';
 	import { filterAndSearch } from '$lib/helpers';
-	import type { Country } from '$lib/server/cms/payload-types';
-	import { MEDIA_STORAGE_URL, mediaUrlBuilder } from '$lib/utils';
+	import type { Country, Media } from '$lib/server/cms/payload-types';
+	import { mediaUrlBuilder } from '$lib/utils';
 	import { buildBreadcrumbSchema, buildItemListSchema } from '$lib/utils/schema-builders';
 	import type { PageData } from './$types';
 
@@ -56,14 +56,24 @@
 		return filterAndSearch<Country>(countries, selectedChar, searchValue);
 	});
 
+	function isMedia(value: unknown): value is Media {
+		return typeof value === 'object' && value !== null && 'prefix' in value && 'filename' in value;
+	}
+
+	const seoImageSource = data.pageData?.seoBlock?.Image?.src;
+	const seoImage = isMedia(seoImageSource) ? seoImageSource : null;
+
 	const seoBlock = $derived({
 		title: data.pageData?.seoBlock?.title ?? 'Ошибка при загрузке данных',
-		content: data.pageData?.seoBlock?.text ?? 'Ошибка при загрузке данных',
-		imgUrl: mediaUrlBuilder(
-			data.pageData?.seoBlock?.Image?.src?.prefix,
-			data.pageData?.seoBlock?.Image?.src?.filename
-		),
-		imgAlt: data.pageData?.seoBlock?.Image?.alt
+		content:
+			typeof data.pageData?.seoBlock?.text === 'string'
+				? data.pageData.seoBlock.text
+				: 'Ошибка при загрузке данных',
+		imgUrl:
+			seoImage?.prefix && seoImage.filename
+				? mediaUrlBuilder(seoImage.prefix, seoImage.filename)
+				: '',
+		imgAlt: data.pageData?.seoBlock?.Image?.alt ?? undefined
 	});
 </script>
 
@@ -73,7 +83,7 @@
 		description:
 			data.pageData?.meta?.description ||
 			'Выберите страну через поиск или с помощью сортировки, чтобы увидеть цены на авиабилеты в популярные города',
-		robots: data.pageData?.meta?.robots
+		robots: data.pageData?.meta?.robots ?? undefined
 	}}
 	siteGlobals={data.siteGlobals}
 	locale={data.userPrefs?.locale || 'ru'}
@@ -115,7 +125,7 @@
 				title={seoBlock.title}
 				content={seoBlock.content}
 				imgUrl={seoBlock.imgUrl}
-				imgAlt={seoBlock.imgAlt}
+				imgAlt={seoBlock.imgAlt ?? undefined}
 			></PictureSeoBlock>
 		</Section.Root>
 		<Section.Root>

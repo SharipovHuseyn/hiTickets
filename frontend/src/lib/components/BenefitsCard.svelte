@@ -1,13 +1,15 @@
 <script lang="ts">
-	import type { Component, Snippet } from 'svelte';
+	import { resolve } from '$app/paths';
+	import type { Pathname } from '$app/types';
+	import type { Component } from 'svelte';
 	import { cn } from '$lib/utils';
 	import IconArrowTopRight from './icons/IconArrowTopRight.svelte';
 
 	interface Props {
 		title: string;
 		description: string;
-		SvgIcon: any;
-		link: { url: string | null; title: string | null };
+		SvgIcon: Component<{ class?: string }>;
+		link: { href: Pathname | null; title: string | null };
 		className?: string;
 	}
 
@@ -22,8 +24,10 @@
 >
 	<h5 class="mb-3.5 transition-colors group-hover:text-accent-blue">{title}</h5>
 	<p class="p3 mb-[19px] text-gray-600 dark:text-white">{description}</p>
-	{#if link.url}
-		<a href={link.url} class="mt-5 flex items-center gap-2.5">{link.title}<IconArrowTopRight /></a>
+	{#if link.href}
+		<a href={resolve(link.href as any)} class="mt-5 flex items-center gap-2.5"
+			>{link.title}<IconArrowTopRight /></a
+		>
 	{/if}
 	{#if SvgIcon}
 		<SvgIcon

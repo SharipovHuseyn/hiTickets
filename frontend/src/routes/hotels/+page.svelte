@@ -55,7 +55,7 @@
 					title={card.title}
 					description={card.description}
 					SvgIcon={card.icon}
-					link={{ url: card.link.url, title: card.link.title }}
+					link={{ href: card.link.url, title: card.link.title }}
 					className="h-[306px] w-[288px] shrink-0 pb-[120px] desktop:h-[306px]"
 				/>
 			{/each}
@@ -72,7 +72,7 @@
 			{#each hotelDestinationCards as card}
 				<HotelDestinationCard
 					name={card.name}
-					href={card.href}
+					href={card.href as any}
 					imgSrc={card.img}
 					className="h-[405px] w-[288px] shrink-0 tablet:h-[405px]"
 				/>
@@ -93,7 +93,7 @@
 					id={step.id}
 					title={step.title}
 					description={step.description}
-					link={step.link}
+					link={step.link ?? undefined}
 					variant="mobile"
 					open={openStep === i}
 					ontoggle={() => (openStep = openStep === i ? null : i)}
@@ -108,7 +108,7 @@
 					id={step.id}
 					title={step.title}
 					description={step.description}
-					link={step.link}
+					link={step.link ?? undefined}
 					variant="desktop"
 				/>
 			{/each}
@@ -125,9 +125,9 @@
 			{#each hotelCountryGroups as country}
 				<HotelCountryCard
 					name={country.name}
-					href={country.href}
+					href={country.href as any}
 					imgSrc={country.img}
-					cities={country.cities}
+					cities={country.cities.map((city) => ({ name: city.name, href: city.href as any }))}
 					className="w-[288px] shrink-0"
 				/>
 			{/each}
@@ -180,7 +180,7 @@
 			{#each hotelReviews as review}
 				<HotelReviewCard
 					hotelName={review.hotelName}
-					hotelHref={review.hotelHref}
+					hotelHref={review.hotelHref as any}
 					hotelImg={review.hotelImg}
 					location={review.location}
 					rating={review.rating}
@@ -218,7 +218,7 @@
 		<ScrollRow>
 			{#each filteredArticles as article}
 				<BlogArticleCard
-					href={article.href}
+					href={article.href as any}
 					img={article.img}
 					title={article.title}
 					date={article.date}
@@ -252,7 +252,16 @@
 
 	<!-- Навигация по Отелям -->
 	<Section.Root>
-		<HotelsNavigationBlock sections={hotelNavigationData} />
+		<HotelsNavigationBlock
+			sections={hotelNavigationData.map((section) => ({
+				title: section.title,
+				twoColumns: section.twoColumns,
+				items: section.items.map((item) => ({
+					title: item.title,
+					url: item.url as any
+				}))
+			}))}
+		/>
 	</Section.Root>
 
 	<!-- Breadcrumbs -->

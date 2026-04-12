@@ -33,8 +33,13 @@
 	import { onMount } from 'svelte';
 	import { heroSectionState } from '$lib/states/hero-section.svelte';
 	import { mediaUrlBuilder } from '$lib/utils';
+	import type { Media } from '$lib/server/cms/payload-types';
 
 	const { data }: { data: PageData } = $props();
+
+	function isMedia(value: unknown): value is Media {
+		return typeof value === 'object' && value !== null && 'prefix' in value && 'filename' in value;
+	}
 
 	let popularRoutesFilter = $state<string | null>(null);
 	let blogArticlesFilter = $state<string | null>(null);
@@ -50,10 +55,14 @@
 	onMount(() => {
 		heroSectionState.title = data.pageData?.hero.title || 'Ошибка при загрузке данных';
 		heroSectionState.description = data.pageData?.hero.subtitle || 'Ошибка при загрузке данных';
-		heroSectionState.image.url = mediaUrlBuilder(
-			data.pageData?.hero.backgroundImage?.src?.prefix,
-			data.pageData?.hero.backgroundImage?.src?.filename
-		);
+
+		const heroImageSource = data.pageData?.hero.backgroundImage?.src;
+		const heroImage = isMedia(heroImageSource) ? heroImageSource : null;
+
+		heroSectionState.image.url =
+			heroImage?.prefix && heroImage.filename
+				? mediaUrlBuilder(heroImage.prefix, heroImage.filename)
+				: '';
 		heroSectionState.image.alt = data.pageData?.hero.backgroundImage?.alt || '';
 	});
 </script>
@@ -64,7 +73,7 @@
 		description:
 			data.pageData?.meta?.description ||
 			'Умный сервис для покупки авиабилетов — быстро и без переплат. Авиабилеты в любую точку мира',
-		robots: data.pageData?.meta?.robots
+		robots: data.pageData?.meta?.robots ?? undefined
 	}}
 	siteGlobals={data.siteGlobals}
 	locale={data.userPrefs?.locale || 'ru'}
@@ -91,7 +100,9 @@
 						title={card.title}
 						description={card.description}
 						SvgIcon={card.icon}
-						link={{ url: card.link.url, title: card.link.title }}
+						link={card.link.url
+							? { href: card.link.url as any, title: card.link.title }
+							: { href: null, title: card.link.title }}
 					/>
 				{/each}
 			</div>
@@ -121,12 +132,16 @@
 				class=" mb-2.5 grid grid-cols-1 gap-2.5 tablet:grid-cols-2 tablet:gap-4 desktop:grid-cols-4"
 			>
 				{#each data.flightNavigation?.countries as item}
-					<CountryCard
-						href={`/countries/${item.iataCode.toLowerCase()}/flights`}
-						name={item.name}
-						imgSrc={item.name ? `https://www.sourcesplash.com/i/random?q=${item.name}` : undefined}
-						price={item.minPrice ? item.minPrice.toLocaleString('ru-RU') : '0'}
-					/>
+					{#if item.iataCode && item.name}
+						<CountryCard
+							href={`/countries/${item.iataCode.toLowerCase()}/flights`}
+							name={item.name}
+							imgSrc={`https://www.sourcesplash.com/i/random?q=${item.name}`}
+							price={'minPrice' in item && typeof item.minPrice === 'number'
+								? item.minPrice.toLocaleString('ru-RU')
+								: '0'}
+						/>
+					{/if}
 				{/each}
 				<CountriesButton class="grow" href="/countries" />
 			</div>
