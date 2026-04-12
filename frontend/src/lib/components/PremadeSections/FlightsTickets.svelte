@@ -5,6 +5,7 @@
 	import * as Section from '$lib/components/Section';
 	import TicketPreviewItem from '$lib/components/TicketPreviewItem.svelte';
 	import type { EnrichedFlightTicket } from '$lib/server/cms/flights-types';
+	import type { UserPrefs } from '$lib/types';
 	import { cn } from '$lib/utils';
 	import { IconChevronDown } from '../icons';
 	import SelectorButtonGroup from '../ui/SelectorButtonGroup.svelte';
@@ -15,6 +16,7 @@
 		filters: { mode: string } | undefined;
 		flightsData: EnrichedFlightTicket[] | undefined;
 		filterButtons: { label: string; value: string }[];
+		userPrefs?: UserPrefs;
 		subtitle?: string;
 		sectionId?: string;
 	}
@@ -26,7 +28,8 @@
 		filters,
 		flightsData,
 		sectionId = 'flight-tickets',
-		filterButtons
+		filterButtons,
+		userPrefs
 	}: Props = $props();
 
 	const DEFAUL_VISIBLE_COUNT = 4;

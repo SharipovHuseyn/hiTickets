@@ -9,6 +9,7 @@
 		className?: string;
 		onOpenCalendar?: () => void;
 		name?: string;
+		showClose?: boolean;
 	}
 
 	let {
@@ -16,7 +17,8 @@
 		placeholder,
 		name,
 		className = '',
-		onOpenCalendar
+		onOpenCalendar,
+		showClose = true
 	}: Props = $props();
 
 	function clearDate(event: MouseEvent) {
@@ -47,7 +49,7 @@
 		class:text-gray-500={!value}
 	/>
 
-	{#if value}
+	{#if showClose && value}
 		<button
 			type="button"
 			onclick={clearDate}

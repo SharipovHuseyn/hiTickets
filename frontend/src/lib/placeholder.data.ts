@@ -248,7 +248,14 @@ export const hotelDestinationCards = [
 ];
 
 // ----- HOTELS PAGE: BOOKING STEPS -----
-export const hotelBookingSteps = [
+type HotelBookingStep = {
+	id: string;
+	title: string;
+	description: string;
+	link: { title: string; url: '/hotels/search' } | null;
+};
+
+export const hotelBookingSteps: HotelBookingStep[] = [
 	{
 		id: '01',
 		title: 'Поиск отеля',
