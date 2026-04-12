@@ -46,7 +46,10 @@
 			<div class="mt-3 flex flex-col gap-3" transition:slide={{ duration: 250 }}>
 				<p class="p3 text-gray-600 dark:text-gray-400">{description}</p>
 				{#if link}
-					<a href={resolve(link.url as any)} class="p3 flex items-center gap-2.5 font-medium text-accent-blue">
+					<a
+						href={resolve(link.url as any)}
+						class="p3 flex items-center gap-2.5 font-medium text-accent-blue"
+					>
 						{link.title}<IconArrowTopRight />
 					</a>
 				{/if}

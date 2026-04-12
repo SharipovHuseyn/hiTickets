@@ -18,11 +18,13 @@
 		<ol class="flex items-center gap-2">
 			{#each items as item, index (index)}
 				<li class="flex items-center gap-2">
-				{#if item.current || !item.href}
-					<span aria-current="page" class="text-gray-500">{item.label}</span>
-				{:else}
-					<a href={resolve(item.href as any)} class="font-normal text-base-text-color">{item.label}</a>
-				{/if}
+					{#if item.current || !item.href}
+						<span aria-current="page" class="text-gray-500">{item.label}</span>
+					{:else}
+						<a href={resolve(item.href as any)} class="font-normal text-base-text-color"
+							>{item.label}</a
+						>
+					{/if}
 
 					{#if index < items.length - 1}
 						{#if separator}

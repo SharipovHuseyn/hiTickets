@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { mainMenuData } from '$lib/placeholder.data';
+	import { mainMenuData, MenuBlock } from '$lib/placeholder.data';
 	import { modalWindowsState } from '$lib/share.svelte';
 	import { cn } from '$lib/utils';
 	import { quintOut } from 'svelte/easing';
@@ -16,13 +16,6 @@
 
 	const tablet = new MediaQuery('(min-width: 768px)');
 	// const desktop = new MediaQuery('(min-width: 1600px)');
-
-	interface MenuBlock {
-		title: string;
-		url: string;
-		image: { url: string; alt: string };
-		items: { name: string; url: string }[];
-	}
 
 	let emailValue = $state<string>('');
 
@@ -46,16 +39,16 @@
 			<div
 				class="grid grid-cols-1 gap-3.75 rounded-default bg-menu-section-bg p-6.25 tablet:gap-8 desktop:grid-cols-4"
 			>
-			{#each mainMenuData as data (data.title)}
-				{#if data.title === 'Полезное' || data.title === 'Авиабилеты'}
+				{#each mainMenuData as data (data.title)}
+					{#if data.title === 'Полезное' || data.title === 'Авиабилеты'}
 						{@render menuBlock(data)}
 					{/if}
 				{/each}
 				<div
 					class="flex flex-col justify-between gap-3.75 tablet:flex-row tablet:gap-5 desktop:flex-col"
 				>
-				{#each mainMenuData as data (data.title)}
-					{#if data.title === 'Отели' || data.title === 'Автобусы'}
+					{#each mainMenuData as data (data.title)}
+						{#if data.title === 'Отели' || data.title === 'Автобусы'}
 							{@const menuBlockClass = data.title === 'Отели' ? 'flex-1' : ''}
 							{@render menuBlock(data, menuBlockClass)}
 						{/if}
@@ -64,8 +57,8 @@
 				<div
 					class="flex flex-col justify-between gap-3.75 tablet:flex-row tablet:gap-5 desktop:flex-col"
 				>
-				{#each mainMenuData as data (data.title)}
-					{#if data.title === 'Ж/Д билеты' || data.title === 'Как добраться?'}
+					{#each mainMenuData as data (data.title)}
+						{#if data.title === 'Ж/Д билеты' || data.title === 'Как добраться?'}
 							{@const menuBlockClass = data.title === 'Ж/Д билеты' ? 'flex-1' : ''}
 							{@render menuBlock(data, menuBlockClass)}
 						{/if}

@@ -108,7 +108,14 @@ export const cardsData = [
 
 // ----- MAIN MENU -----
 
-export const mainMenuData = [
+export interface MenuBlock {
+	title: string;
+	url: string;
+	image: { url: string; alt: string };
+	items: { name: string; url: Pathname }[];
+}
+
+export const mainMenuData: MenuBlock[] = [
 	{
 		title: 'Полезное',
 		url: '/flights',
@@ -171,6 +178,7 @@ export const mainMenuData = [
 // ----- HOTELS PAGE: SERVICE CARDS (О сервисе) -----
 import IconHotelBig from '$lib/components/icons/IconHotelBig.svelte';
 import IconPhoneBig from '$lib/components/icons/IconPhoneBig.svelte';
+import type { Pathname } from '$app/types';
 export const hotelServiceCards = [
 	{
 		title: 'Проверенные отели от партнёров',

@@ -1,6 +1,4 @@
-import type {
-	RoutesNavigationItem
-} from '../server/cms/flights-types';
+import type { RoutesNavigationItem } from '../server/cms/flights-types';
 
 type HeroSectionType = {
 	title: string;
