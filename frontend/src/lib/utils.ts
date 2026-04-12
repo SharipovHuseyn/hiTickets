@@ -32,7 +32,7 @@ export const currencyData: Currency[] = [
 
 // ----- LOCAL STORAGE -----
 
-export const initialCurrency: Currency = { name: 'Российский рубль', code: 'RUB', Icon: IconRUB };
+export const initialCurrency: Currency = { name: 'Российский рубль', code: 'RUB', Icon: IconRUB, symbol: '₽' };
 
 // ----- LOCALE DATA -----
 

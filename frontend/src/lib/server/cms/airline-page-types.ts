@@ -1,6 +1,6 @@
 import type { PageApiResponse } from './types/api-response';
-import type { LexicalBlock, LexicalEditorState } from '../../utils/lexical-types';
-import type { FlightTicket } from './types';
+import type { LexicalBlock } from '../../utils/lexical-types';
+import type { EnrichedFlightTicket } from './flights-types';
 
 export interface AirlineMetaInfo {
 	locale: string;
@@ -88,7 +88,7 @@ export interface AirlinePageData {
 	meta: AirlineMetaInfo | null;
 	pageData: AirlinePageStaticData | null;
 	pageGlobalData: Record<string, unknown> | null;
-	flights: FlightTicket[];
+	flights: EnrichedFlightTicket[];
 	popularRoutes: AirlinePopularRoute[];
 	cities: AirlineDestinationItem[];
 	countries: AirlineDestinationItem[];

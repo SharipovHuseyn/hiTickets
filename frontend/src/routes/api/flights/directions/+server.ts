@@ -1,8 +1,10 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { getFlightDirections } from '$lib/server/cms/flights';
+import type { DirectionsParams } from '$lib/server/cms/flights-types';
 import type { FlightSearchMode } from '$lib';
 import { CACHE_TTL, buildCacheControl } from '$lib/api/cache-constants';
+import type { CmsLocale } from '$lib/server/cms/locale-types';
 
 /**
  * API endpoint для получения данных о рейсах
@@ -31,18 +33,16 @@ export const GET: RequestHandler = async ({ url, cookies }) => {
 		// CMS endpoint логика:
 		// - origin only → направления ИЗ города (sorting=route, unique=true)
 		// - origin + destination → конкретный маршрут (sorting=price, unique=false)
-		const baseParams = {
+		const requestParams: DirectionsParams = {
 			origin,
 			destination,
 			departDate,
 			limit,
 			currency,
-			locale
+			locale: locale as CmsLocale
 		};
 
 		// Параметры в зависимости от режима
-		let requestParams = { ...baseParams };
-
 		switch (mode) {
 			case 'upcoming':
 				// Ближайшие даты: без дополнительных параметров

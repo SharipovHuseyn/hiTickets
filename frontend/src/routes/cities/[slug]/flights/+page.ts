@@ -3,7 +3,7 @@ import type { PageLoad } from './$types';
 export const load: PageLoad = async ({ parent, data }) => {
 	const parentData = await parent();
 	const { userGeo } = parentData;
-	const city = data.city;
+	const city = data.pageData;
 
 	// Детальная страница города: from = геолокация, to = город
 	return {

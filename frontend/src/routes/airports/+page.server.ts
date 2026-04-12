@@ -1,6 +1,7 @@
 import { getAirportsSlugs } from '$lib/server/cms/airport';
 import type { PageServerLoad } from './$types';
 import { findGlobal } from '$lib/server/cms/api';
+import type { CmsLocaleOption } from '$lib/server/cms/locale-types';
 
 export const load: PageServerLoad = async (event) => {
 	const slugs = await getAirportsSlugs();
@@ -10,7 +11,7 @@ export const load: PageServerLoad = async (event) => {
 	let pageData = null;
 	try {
 		pageData = await findGlobal('airports-page', {
-			locale: event.locals.userPrefs?.locale || 'ru'
+			locale: (event.locals.userPrefs?.locale || 'ru') as CmsLocaleOption
 		});
 		console.log('[airports +page.server] Airports page data loaded');
 	} catch (error) {

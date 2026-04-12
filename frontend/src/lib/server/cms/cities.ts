@@ -23,7 +23,7 @@ async function getCities(locale?: LocaleOption): Promise<PaginatedDocs<City>> {
 }
 
 async function getCityBySlug(slug: string, locale?: LocaleOption): Promise<City | null> {
-	return findInCollection('cities', {
+	const result = await findInCollection('cities', {
 		locale,
 		where: {
 			slug: {
@@ -33,6 +33,7 @@ async function getCityBySlug(slug: string, locale?: LocaleOption): Promise<City 
 		limit: 1,
 		pagination: false
 	});
+	return result.docs[0] ?? null;
 }
 
 /**
