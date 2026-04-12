@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { Pathname } from '$app/types';
+	import { resolve } from '$app/paths';
 	import { cn } from '$lib/utils';
 	import IconKidStar from '$lib/components/icons/IconKidStar.svelte';
 	import HotelRatingBadge from '$lib/components/Hotels/HotelRatingBadge.svelte';
@@ -64,7 +65,7 @@
 
 	<!-- Кнопка «Подробнее» -->
 	<a
-		href={hotelHref}
+		href={resolve(hotelHref as any)}
 		class="card-bottom-action absolute inset-x-0 top-[304px] flex h-[49px] items-center justify-center rounded-[9px] bg-section-bg"
 	>
 		<span class="p2 font-medium text-accent-blue">Подробнее</span>

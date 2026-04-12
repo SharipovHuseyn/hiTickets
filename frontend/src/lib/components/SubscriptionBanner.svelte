@@ -1,5 +1,6 @@
 <script lang="ts">
 	import IconArrowTopRight from '$lib/components/icons/IconArrowTopRight.svelte';
+	import type { AppAnchorHref } from '$lib/types/navigation';
 
 	let email = $state('');
 	let agreed = $state(true);
@@ -8,7 +9,9 @@
 		e.preventDefault();
 	}
 
-	const socialLinks = [
+	const socialLinkPlaceholder = '#';
+
+	const socialLinks: { href: AppAnchorHref; label: string; viewBox: string; path: string }[] = [
 		{
 			href: '#',
 			label: 'Telegram',
@@ -76,9 +79,9 @@
 
 			<!-- Иконки соцсетей -->
 			<div class="flex items-center gap-5">
-				{#each socialLinks as social}
+				{#each socialLinks as social (social.label)}
 					<a
-						href={social.href}
+						href={socialLinkPlaceholder}
 						class="flex size-[35px] shrink-0 items-center justify-center rounded-full bg-white tablet:size-[42px]"
 						aria-label={social.label}
 					>

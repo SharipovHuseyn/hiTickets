@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import BenefitsCard from '$lib/components/BenefitsCard.svelte';
 	import FilterCategoryButton from '$lib/components/FilterCategoryButton.svelte';
 	import ChipRow from '$lib/components/ChipRow.svelte';
@@ -230,7 +231,7 @@
 
 		<div class="mt-[25px] flex justify-center">
 			<a
-				href="/blog"
+				href={resolve('/blog' as any)}
 				class="p3 flex items-center justify-center rounded-[13px] border border-accent-blue px-[18px] py-[9px] font-medium text-accent-blue transition-colors hover:bg-selected-blue"
 			>
 				Перейти в журнал

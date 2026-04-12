@@ -1,5 +1,7 @@
 <script lang="ts">
 	import { page } from '$app/state';
+	import { resolve } from '$app/paths';
+	import type { AppHref } from '$lib/types/navigation';
 	import { cn } from '$lib/utils';
 	import { quintOut } from 'svelte/easing';
 	import { slide } from 'svelte/transition';
@@ -16,7 +18,7 @@
 
 	let { data } = $props();
 
-	const flights = {
+	const flights: { title: string; items: { url: AppHref; title: string }[] } = {
 		title: 'Авиабилеты',
 		items: [
 			{ url: '/', title: 'Авиакомпании' },
@@ -26,14 +28,14 @@
 			{ url: '/', title: 'Маршруты' }
 		]
 	};
-	const hotels = {
+	const hotels: { title: string; items: { url: AppHref; title: string }[] } = {
 		title: 'Отели',
 		items: [
 			{ url: '/', title: 'Отели по странам' },
 			{ url: '/', title: 'Отели по городам' }
 		]
 	};
-	const trains = {
+	const trains: { title: string; items: { url: AppHref; title: string }[] } = {
 		title: 'Ж/Д билеты',
 		items: [
 			{ url: '/', title: 'Поезда' },
@@ -41,15 +43,15 @@
 			{ url: '/', title: 'Вокзалы' }
 		]
 	};
-	const busses = {
+	const busses: { title: string; items: { url: AppHref; title: string }[] } = {
 		title: 'Автобусы',
 		items: [{ url: '/', title: 'Маршруты' }]
 	};
-	const howtogo = {
+	const howtogo: { title: string; items: { url: AppHref; title: string }[] } = {
 		title: 'Как добраться?',
 		items: [{ url: '/', title: 'Маршруты' }]
 	};
-	const usefull = {
+	const usefull: { title: string; items: { url: AppHref; title: string }[] } = {
 		title: 'Полезное',
 		items: [
 			{ url: '/', title: 'О сервисе' },
@@ -126,12 +128,12 @@
 			<h2 class="mb-5 text-white tablet:mb-0">LOGO</h2>
 			<div class="flex flex-col gap-4 tablet:flex-row tablet:gap-8">
 				<a
-					href="/"
+					href={resolve('/')}
 					class="flex items-center gap-3 text-lg font-normal text-white"
 					aria-label="Telegram-бот"><IconTelegramBig /> Telegram-бот</a
 				>
 				<a
-					href="/"
+					href={resolve('/')}
 					class="flex items-center gap-3 text-lg font-normal text-white"
 					aria-label="hello@gettrip.com"><IconEnvelope /> hello@gettrip.com</a
 				>
@@ -153,9 +155,9 @@
 	</Section.Root>
 </footer>
 
-{#snippet linksToDocs(title: string, href: string)}
+{#snippet linksToDocs(title: string, href: AppHref)}
 	<a
-		{href}
+		href={resolve(href as any)}
 		aria-label={title}
 		class="-mx-4 inline-flex cursor-pointer items-center justify-center gap-2.5 border-y border-y-white/30 p-[19px] text-white desktop:border-none"
 	>
@@ -167,14 +169,14 @@
 	</a>
 {/snippet}
 
-{#snippet menuListTransformer(title: string, items: { url: string; title: string }[])}
+{#snippet menuListTransformer(title: string, items: { url: AppHref; title: string }[])}
 	{@const isItemSelected = selectedMenuItem === title}
-	{#snippet link(href: string, label: string, title: string)}
+	{#snippet link(href: AppHref, label: string, title: string)}
 		<a
 			class="font-normal text-white hover:text-white/80"
-			{href}
+			href={resolve(href as any)}
 			aria-label={label}
-			aria-current={href === page.url.pathname ? 'page' : undefined}>{title}</a
+			aria-current={resolve(href as any) === page.url.pathname ? 'page' : undefined}>{title}</a
 		>
 	{/snippet}
 

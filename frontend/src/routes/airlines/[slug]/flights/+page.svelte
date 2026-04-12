@@ -1,4 +1,5 @@
 <script lang="ts">
+	/* eslint-disable svelte/no-navigation-without-resolve -- website is an external airline URL, not an internal SvelteKit route */
 	import { page } from '$app/state';
 	import BoundaryError from '$lib/components/BoundaryError.svelte';
 	import CondensedSectionGrid from '$lib/components/CondensedSectionGrid.svelte';
@@ -46,7 +47,6 @@
 	const airlineSchema = $derived(
 		data.pageData ? buildAirlineSchema(data.pageData as any, data.userPrefs?.locale || 'ru') : null
 	);
-	const airlineContact = $derived(data.pageData?.airlineContact ?? null);
 	let expandedTextBlock = $state<Record<string, boolean>>({ rules: false, luggage: false });
 </script>
 

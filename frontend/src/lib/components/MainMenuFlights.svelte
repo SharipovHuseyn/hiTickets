@@ -4,6 +4,7 @@
 	import type { Snippet } from 'svelte';
 	import { quintOut } from 'svelte/easing';
 	import { slide } from 'svelte/transition';
+	import { resolve } from '$app/paths';
 	import IconDzen from './icons/IconDzen.svelte';
 	import IconTelegramBig from './icons/IconTelegramBig.svelte';
 	import IconTelegramHuge from './icons/IconTelegramHuge.svelte';
@@ -125,7 +126,7 @@
 						class="flex h-14 items-center border-b border-b-gray-200 tablet:h-[59px] tablet:items-center tablet:justify-start desktop:h-fit desktop:border-none"
 					>
 						<a
-							href={item.url}
+							href={resolve(item.url as any)}
 							class="font-normal text-menu-text-variable"
 							onclick={() => (modalWindowsState.mainMenu.show = false)}>{item.name}</a
 						>
@@ -139,7 +140,7 @@
 						class="flex h-14 items-center border-b border-b-gray-200 tablet:h-[59px] tablet:items-center tablet:justify-start desktop:h-fit desktop:border-none"
 					>
 						<a
-							href={item.url}
+							href={resolve(item.url as any)}
 							class="font-normal text-menu-text-variable"
 							onclick={() => (modalWindowsState.mainMenu.show = false)}>{item.name}</a
 						>

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import IconChevronRight from '$lib/assets/figma/icons/IconChevronRight.svelte';
 	import type { BreadcrumbItem } from '$lib/types/ui-types';
+	import { resolve } from '$app/paths';
 
 	interface Props {
 		items: BreadcrumbItem[];
@@ -15,11 +16,11 @@
 	<ol class="flex items-center gap-2">
 		{#each items as item, index}
 			<li class="flex items-center gap-2">
-				{#if item.current || !item.href}
-					<span aria-current="page" class="text-gray-500">{item.label}</span>
-				{:else}
-					<a href={item.href} class="font-normal text-(--base-text-color)">{item.label}</a>
-				{/if}
+			{#if item.current || !item.href}
+				<span aria-current="page" class="text-gray-500">{item.label}</span>
+			{:else}
+				<a href={resolve(item.href as any)} class="font-normal text-(--base-text-color)">{item.label}</a>
+			{/if}
 
 				{#if index < items.length - 1}
 					{#if separator}

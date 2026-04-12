@@ -8,6 +8,7 @@
 	import { IconArrowBottom } from '../icons';
 	import { slide } from 'svelte/transition';
 	import { quintOut } from 'svelte/easing';
+	import { resolve } from '$app/paths';
 
 	let {
 		qa,
@@ -45,7 +46,7 @@
 			</p>
 		</div>
 		<a
-			href="/"
+			href={resolve('/')}
 			class="flex h-11.25 w-full items-center justify-center gap-3 self-end rounded-lg bg-white px-8 py-2.5 text-black tablet:h-12.5 tablet:w-fit"
 			><IconTelegram /> Перейти в Телеграм</a
 		>

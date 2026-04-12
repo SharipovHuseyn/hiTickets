@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state';
+	import { resolve } from '$app/paths';
 	import { activeCurrency, modalWindowsState } from '$lib/share.svelte';
 	import { cn, currencyData } from '$lib/utils';
 	import type { Component } from 'svelte';
@@ -91,7 +92,7 @@
 		<!-- Logo - h1 for SEO importance -->
 		<h1 class="m-0 p-0">
 			<a
-				href="/"
+				href={resolve('/')}
 				aria-label="На главную страницу"
 				title="Главная страница"
 				class={cn(

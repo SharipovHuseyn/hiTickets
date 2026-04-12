@@ -1,4 +1,5 @@
 <script lang="ts">
+	/* eslint-disable svelte/no-navigation-without-resolve -- bookingUrl is an external URL from Travelpayouts, not an internal SvelteKit route */
 	import type { AggregatedFlight } from '$lib/server/cms/city-page-types';
 	import { getAirlineLogoUrl } from '$lib/utils/airline-logo';
 	import { cn } from '$lib/utils';

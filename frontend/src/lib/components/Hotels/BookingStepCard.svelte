@@ -1,10 +1,12 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import { slide } from 'svelte/transition';
 	import IconArrowTopRight from '$lib/components/icons/IconArrowTopRight.svelte';
 	import IconArrowBottom from '$lib/components/icons/IconArrowBottom.svelte';
+	import type { Pathname } from '$app/types';
 
 	interface StepLink {
-		url: string;
+		url: Pathname;
 		title: string;
 	}
 
@@ -44,7 +46,7 @@
 			<div class="mt-3 flex flex-col gap-3" transition:slide={{ duration: 250 }}>
 				<p class="p3 text-gray-600 dark:text-gray-400">{description}</p>
 				{#if link}
-					<a href={link.url} class="p3 flex items-center gap-2.5 font-medium text-accent-blue">
+					<a href={resolve(link.url as any)} class="p3 flex items-center gap-2.5 font-medium text-accent-blue">
 						{link.title}<IconArrowTopRight />
 					</a>
 				{/if}
@@ -72,7 +74,7 @@
 		</p>
 		{#if link}
 			<a
-				href={link.url}
+				href={resolve(link.url as any)}
 				class="p3 mt-[23px] flex items-center gap-2.5 font-medium text-accent-blue transition-colors duration-300 group-hover:text-white"
 				>{link.title}<IconArrowTopRight color="currentColor" /></a
 			>

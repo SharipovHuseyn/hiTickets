@@ -4,6 +4,7 @@
 	import * as Section from '$lib/components/Section';
 	import { activeCurrency } from '$lib/share.svelte';
 	import { cn, currencyData } from '$lib/utils';
+	import { resolve } from '$app/paths';
 
 	interface Props {
 		cities: EnrichedEntity[];
@@ -29,7 +30,7 @@
 			<!-- limit visible quantity to 15 (5x3 grid) -->
 			{#each cities.slice(0, visibleCount) as city (city.iataCode)}
 				<a
-					href={`/cities/${city.iataCode?.toLowerCase()}/flights`}
+					href={resolve(`/cities/${city.iataCode?.toLowerCase()}/flights` as any)}
 					class={cn(
 						'transition-default flex flex-col items-start justify-between gap-0.5 rounded-default border border-gray-200 px-7.5 py-5 hover:border-accent-blue desktop:px-[23px] desktop:py-[17px]',
 						isLoadingCityCode === city.iataCode && 'pointer-events-none animate-pulse opacity-70'

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { Pathname } from '$app/types';
+	import { resolve } from '$app/paths';
 	import { cn } from '$lib/utils';
 
 	interface City {
@@ -37,7 +38,7 @@
 			{#each cities.slice(0, 5) as city}
 				<li class="border-b border-gray-border last:border-0">
 					<a
-						href={city.href}
+						href={resolve(city.href as any)}
 						class="transition-default p2 flex h-[58px] items-center justify-between text-base-text-color hover:text-accent-blue"
 					>
 						Отели в {city.name}
@@ -64,7 +65,7 @@
 
 	<!-- Bottom link -->
 	<a
-		{href}
+		href={resolve(href as any)}
 		class="card-bottom-action transition-default p2 flex h-[49px] w-full shrink-0 items-center justify-center rounded-[9px] bg-section-bg font-medium text-accent-blue hover:text-hover-blue"
 	>
 		Отели {name}
