@@ -105,7 +105,7 @@
 		</div>
 		<Section.Root className="flex flex-col gap-6.25">
 			<SearchSimple
-				placeholder={'Укажите название или IATA-код авиакомпании'}
+				placeholder="Укажите название или IATA-код авиакомпании"
 				bind:value={searchValue}
 				onKeyDown={() => ((selectedChar = ''), (visibleCount = 12))}
 			></SearchSimple>
