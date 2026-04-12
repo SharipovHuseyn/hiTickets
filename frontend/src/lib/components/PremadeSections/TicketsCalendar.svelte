@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { browser } from '$app/environment';
 	import { fetchCalendarPrices } from '$lib/api/calendar-client';
+	import { SvelteDate } from 'svelte/reactivity';
 	import * as Section from '$lib/components/Section';
 	import type { CmsLocale } from '$lib/server/cms/locale-types';
 	import type { DayPrice, FilterType, CalendarStats } from '$lib/types/tickets-calendar';
@@ -148,7 +149,7 @@
 
 	// Переход к следующему месяцу
 	async function onNextMonth() {
-		const nextDate = new Date(currentDate);
+		const nextDate = new SvelteDate(currentDate);
 		nextDate.setMonth(nextDate.getMonth() + 1);
 		currentDate = nextDate;
 		loadPrices = normalizeCalendarPrices(await loadCalendarData(true));
@@ -156,7 +157,7 @@
 
 	// Переход к предыдущему месяцу
 	async function onPrevMonth() {
-		const prevDate = new Date(currentDate);
+		const prevDate = new SvelteDate(currentDate);
 		prevDate.setMonth(prevDate.getMonth() - 1);
 		currentDate = prevDate;
 		loadPrices = normalizeCalendarPrices(await loadCalendarData(true));

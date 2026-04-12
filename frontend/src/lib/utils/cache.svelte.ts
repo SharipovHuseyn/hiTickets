@@ -45,7 +45,7 @@ export function createCache<T>(options: CacheOptions = {}) {
 	const cache = new SvelteMap<string, CacheEntry<T>>();
 
 	// Map для отслеживания pending requests (coalescing)
-	const pending = new Map<string, Promise<T>>();
+	const pending = new SvelteMap<string, Promise<T>>();
 	/**
 	 * Проверяет валидность записи по TTL
 	 */

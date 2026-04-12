@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { browser } from '$app/environment';
 	import { replaceState } from '$app/navigation';
+	import { SvelteDate } from 'svelte/reactivity';
 	import * as Section from '$lib/components/Section';
 	import TicketPreviewItem from '$lib/components/TicketPreviewItem.svelte';
 	import type { EnrichedFlightTicket } from '$lib/server/cms/flights-types';
@@ -45,8 +46,8 @@
 	const flights = $derived.by(() => {
 		if (rawFlights.length === 0) return [];
 
-		const today = new Date();
-		const tomorrow = new Date(today);
+		const today = new SvelteDate();
+		const tomorrow = new SvelteDate(today);
 		tomorrow.setDate(tomorrow.getDate() + 1);
 		const todayStr = today.toISOString().split('T')[0];
 		const tomorrowStr = tomorrow.toISOString().split('T')[0];

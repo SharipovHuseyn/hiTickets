@@ -1,6 +1,7 @@
 <script lang="ts">
 	import IconCalendar from '$lib/assets/figma/icons/IconCalendar.svelte';
 	import IconChevronRight from '$lib/assets/figma/icons/IconChevronRight.svelte';
+	import { SvelteMap } from 'svelte/reactivity';
 	import * as Calendar from '$lib/components/Calendar';
 	import type { CalendarPrices, DayPrice, FilterType } from '$lib/types/tickets-calendar';
 	import { cn } from '$lib/utils';
@@ -58,7 +59,7 @@
 	);
 
 	const flightsByDate = $derived.by(() => {
-		const map = new Map<string, DayPrice & { tag: FlightTag | undefined }>();
+		const map = new SvelteMap<string, DayPrice & { tag: FlightTag | undefined }>();
 		flightsData?.data?.forEach((f) => {
 			let tag: FlightTag | undefined;
 			if (f.price === flightsData.stats.minPrice) {
