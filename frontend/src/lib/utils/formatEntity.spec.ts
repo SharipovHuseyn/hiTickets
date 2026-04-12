@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { formatEntity, formatEntityName, formatEntityCode } from './formatEntity';
+import type { EnrichedEntity } from '$lib/api/flights';
 
 /**
  * Тесты для lib/utils/formatEntity.ts
@@ -18,13 +19,13 @@ describe('lib/utils/formatEntity.ts', () => {
 
 	const mockEntityWithoutName = {
 		iataCode: 'SIN'
-	};
+	} as EnrichedEntity;
 
 	const mockEntityWithoutCode = {
 		name: 'Сингапур'
-	};
+	} as EnrichedEntity;
 
-	const mockEntityBothUndefined = {};
+	const mockEntityBothUndefined = {} as EnrichedEntity;
 
 	const mockEntityEmptyStrings = {
 		name: '',
@@ -131,7 +132,7 @@ describe('lib/utils/formatEntity.ts', () => {
 		});
 
 		it('должна обрабатывать объект без свойств', () => {
-			const result = formatEntity({});
+			const result = formatEntity({} as EnrichedEntity);
 			expect(result).toBe(undefined);
 		});
 

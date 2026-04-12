@@ -245,8 +245,9 @@ describe('calendar-transform', () => {
 					fetchedAt: '2026-01-24T00:00:00Z'
 				}
 			];
+			const stats = { minPrice: 5000, maxPrice: 5000, avgPrice: 5000, daysWithPrices: 1, groupBy: 'departure_at' as const };
 
-			const result = groupPricesByDay(prices);
+			const result = groupPricesByDay(enrichWithCategories(prices, stats));
 
 			expect(result.size).toBe(1);
 			expect(result.get(15)).toHaveLength(1);
@@ -280,8 +281,9 @@ describe('calendar-transform', () => {
 					fetchedAt: '2026-01-24T00:00:00Z'
 				}
 			];
+			const stats = { minPrice: 5000, maxPrice: 6000, avgPrice: 5500, daysWithPrices: 1, groupBy: 'departure_at' as const };
 
-			const result = groupPricesByDay(prices);
+			const result = groupPricesByDay(enrichWithCategories(prices, stats));
 
 			expect(result.size).toBe(1);
 			expect(result.get(15)).toHaveLength(2);
@@ -314,8 +316,9 @@ describe('calendar-transform', () => {
 					fetchedAt: '2026-01-24T00:00:00Z'
 				}
 			];
+			const stats = { minPrice: 1000, maxPrice: 5000, avgPrice: 3000, daysWithPrices: 2, groupBy: 'departure_at' as const };
 
-			const result = groupPricesByDay(prices);
+			const result = groupPricesByDay(enrichWithCategories(prices, stats));
 
 			expect(result.size).toBe(2);
 			expect(result.get(1)?.[0].price).toBe(1000);
@@ -325,13 +328,7 @@ describe('calendar-transform', () => {
 
 	describe('getMinPricePerDay', () => {
 		it('should return empty array for empty input', () => {
-			const result = getMinPricePerDay([], {
-				minPrice: null,
-				maxPrice: null,
-				avgPrice: null,
-				daysWithPrices: 0,
-				groupBy: 'departure_at'
-			});
+			const result = getMinPricePerDay([]);
 
 			expect(result).toEqual([]);
 		});
@@ -384,7 +381,7 @@ describe('calendar-transform', () => {
 				groupBy: 'departure_at'
 			};
 
-			const result = getMinPricePerDay(prices, stats);
+			const result = getMinPricePerDay(enrichWithCategories(prices, stats));
 
 			expect(result).toHaveLength(1);
 			expect(new Date(result[0].date).getDate()).toBe(15);
@@ -451,7 +448,7 @@ describe('calendar-transform', () => {
 				groupBy: 'departure_at'
 			};
 
-			const result = getMinPricePerDay(prices, stats);
+			const result = getMinPricePerDay(enrichWithCategories(prices, stats));
 
 			expect(result).toHaveLength(2);
 			expect(result.find((p) => new Date(p.date).getDate() === 1)?.price).toBe(1000);

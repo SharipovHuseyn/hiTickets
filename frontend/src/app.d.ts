@@ -16,4 +16,10 @@ declare global {
 	}
 }
 
+// Stub for Payload CMS module augmentation in synced payload-types.ts
+declare module 'payload' {
+	// eslint-disable-next-line @typescript-eslint/no-empty-object-type
+	interface GeneratedTypes {}
+}
+
 export {};

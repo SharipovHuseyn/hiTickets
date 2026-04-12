@@ -4944,6 +4944,6 @@ export interface Auth {
 }
 
 
-declare module 'payload' {
-  export interface GeneratedTypes extends Config {}
-}
+// NOTE: The `declare module 'payload'` block from the original CMS payload-types.ts
+// is intentionally omitted here — the 'payload' package is not installed in the
+// frontend and the augmentation is only needed on the CMS side.
