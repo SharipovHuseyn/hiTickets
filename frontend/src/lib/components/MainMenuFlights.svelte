@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { mainMenuData, MenuBlock } from '$lib/placeholder.data';
+	import { mainMenuData } from '$lib/placeholder.data';
+	import type { MenuBlock } from '$lib/placeholder.data';
 	import { modalWindowsState } from '$lib/share.svelte';
 	import { cn } from '$lib/utils';
 	import { quintOut } from 'svelte/easing';

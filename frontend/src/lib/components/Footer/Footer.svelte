@@ -185,7 +185,7 @@
 		<h6 class="mb-5 text-white">{title}</h6>
 		<nav>
 			<ol class={cn('space-y-4.5', items.length > 5 && 'grid grid-cols-2')}>
-				{#each items as item (item.url)}
+				{#each items as item (item.title)}
 					<li>
 						{@render link(item.url, item.title, item.title)}
 					</li>
@@ -220,7 +220,7 @@
 					class="flex flex-col tablet:flex-row tablet:flex-wrap tablet:gap-16.25"
 					transition:slide={{ delay: 250, duration: 300, easing: quintOut }}
 				>
-					{#each items as item (item.url)}
+					{#each items as item (item.title)}
 						<li class="py-4.25">
 							{@render link(item.url, item.title, item.title)}
 						</li>
