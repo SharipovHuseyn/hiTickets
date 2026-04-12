@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { invalidateAll } from '$app/navigation';
-	import { activeCurrency, activeLocale, modalWindowsState } from '$lib/share.svelte';
-	import type { Currency, Locale } from '$lib/types';
-	import { languageData, localStorageKeys } from '$lib/utils';
+	import { activeCurrency, modalWindowsState } from '$lib/share.svelte';
+	import type { Currency } from '$lib/types';
+	import { localStorageKeys } from '$lib/utils';
 	import { type Component } from 'svelte';
 	import { fade } from 'svelte/transition';
 	import IconCheckmark from '../icons/IconCheckmark.svelte';
@@ -28,14 +28,6 @@
 		modalWindowsState.currency.show = false;
 		localStorage.setItem(localStorageKeys.currency, activeCurrency.value.code);
 		setPrefCookie('currency', activeCurrency.value.code);
-		await invalidateAll();
-	}
-
-	async function handleSelectLocale(locale: Locale) {
-		if (!locale) return;
-		activeLocale.value = locale;
-		localStorage.setItem(localStorageKeys.locale, activeLocale.value.code);
-		setPrefCookie('locale', activeLocale.value.code);
 		await invalidateAll();
 	}
 </script>
@@ -90,7 +82,7 @@
 		<label for="currency-selector" class="text-base-text-color">Валюта</label>
 	</div>
 	<ul id="currency-selector-list" role="listbox" aria-labelledby="currency-selector">
-		{#each currencies as item, i}
+		{#each currencies as item}
 			<li role="option" aria-selected={activeCurrency.value?.code ? 'true' : 'false'}>
 				<button
 					type="button"
@@ -119,38 +111,6 @@
 							<IconCheckmark />
 						{/if}
 					</div>
-				</button>
-			</li>
-		{/each}
-	</ul>
-{/snippet}
-
-{#snippet languageList()}
-	<div class="flex items-center px-4 py-3.25">
-		<label for="locale-selector" class="text-base-text-color">Язык</label>
-	</div>
-	<ul id="locale-selector-list" role="listbox" aria-labelledby="locale-selector">
-		{#each languageData as item}
-			<li role="option" aria-selected={activeLocale.value?.code ? 'true' : 'false'}>
-				<button
-					type="button"
-					aria-label={item.name}
-					onclick={() => handleSelectLocale(item)}
-					class="flex h-full w-full items-center justify-between py-3.25 ps-3.25 pe-3.75 hover:bg-hover-lang-selector-bg {activeLocale
-						.value?.code === item.code
-						? 'bg-active-lang-selector-bg'
-						: ''}"
-				>
-					<span
-						class="text-nowrap {activeLocale.value?.code === item.code
-							? 'text-accent-blue'
-							: 'text-base-text-color'}">{item.name}</span
-					>
-					<span
-						class="font-medium {activeLocale.value?.code === item.code
-							? 'text-accent-blue'
-							: 'text-gray-400'}">{item.code.toUpperCase()}</span
-					>
 				</button>
 			</li>
 		{/each}

@@ -2,7 +2,6 @@ import type { PageServerLoad } from './$types';
 import { error } from '@sveltejs/kit';
 import type { CountryPageResponse } from '$lib/server/cms/country-page-types';
 import { lexicalBlockToHtml } from '$lib/utils/lexical-converter';
-import type { LexicalBlock } from '$lib/utils/lexical-types';
 import { aggregateFlightsByWeekdays } from '$lib/server/cms/aggregate-flights-by-weekdays';
 
 const PAYLOAD_API_URL = process.env.PAYLOAD_API_URL || 'http://localhost:3000/api';

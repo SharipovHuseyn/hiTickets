@@ -25,7 +25,6 @@ export function mergeSeoData(
 	context?: Record<string, unknown>
 ): SeoMeta {
 	const seoGlobals = siteGlobals?.seoGlobals;
-	const twitterGlobals = siteGlobals?.twitterGlobals;
 
 	// Title с суффиксом
 	let title = pageMeta?.title || '';

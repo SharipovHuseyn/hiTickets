@@ -16,9 +16,9 @@
 	import { buildBreadcrumbSchema, buildItemListSchema } from '$lib/utils/schema-builders';
 	import { page } from '$app/state';
 	import type { Airline, Media } from '$lib/server/cms/payload-types';
-	import type { ActionData, PageData } from './$types';
+	import type { PageData } from './$types';
 
-	const { data, form }: { data: PageData; form: ActionData } = $props();
+	const { data }: { data: PageData } = $props();
 
 	let searchValue = $state<string>('');
 	let selectedChar = $state<string>('А');
@@ -92,7 +92,7 @@
 />
 
 <svelte:boundary>
-	{#snippet onerror(error)}
+	{#snippet onerror(_error)}
 		<BoundaryError error="Ошибка загрузки данных" />
 	{/snippet}
 	<MainRoot>

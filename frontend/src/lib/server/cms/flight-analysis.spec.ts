@@ -10,7 +10,7 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { analyzeFlightData, type FlightAnalysisResult } from './flight-analysis';
+import { analyzeFlightData } from './flight-analysis';
 import type { NormalizedDirection } from './flights-types';
 
 // ============================================

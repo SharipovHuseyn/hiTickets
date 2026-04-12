@@ -1,6 +1,5 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import { cn, currencyData, localStorageKeys, initialCurrency } from './utils';
-import type { Currency } from './types';
 
 /**
  * Тесты для lib/utils.ts

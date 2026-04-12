@@ -1,6 +1,5 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import IconInfoBubble from './icons/IconInfoBubble.svelte';
 	import IconInfoCircle from './icons/IconInfoCircle.svelte';
 	interface Props {
 		children?: Snippet;

@@ -1,6 +1,5 @@
-import type { AirlineInfo } from '$lib';
-import type { EnrichedEntity, EnrichedFlightTicket, NormalizedDirection } from './flights-types';
-import type { Config, SiteGlobal } from './payload-types';
+import type { EnrichedEntity, EnrichedFlightTicket } from './flights-types';
+import type { Config } from './payload-types';
 import type { CalendarPrices } from '$lib/types/tickets-calendar';
 
 export interface CityFacts {

@@ -24,7 +24,7 @@ export const load: PageServerLoad = async ({ params, locals, fetch }) => {
 
 	// console.log('[CITY_PAGE] Fetching from unified endpoint:', url.toString());
 
-	const [response, siteGlobals, navigationResponse] = await Promise.all([
+	const [response, _siteGlobals, navigationResponse] = await Promise.all([
 		fetch(url.toString()),
 		findGlobal('site-globals', { locale: requestedLocale }).catch(() => null),
 		getFlightNavigationData({
@@ -79,7 +79,7 @@ export const load: PageServerLoad = async ({ params, locals, fetch }) => {
 		cacheStatus: payloadData?.meta?.cacheStatus
 	});
 
-	const flightNavigation = navigationResponse.success ? (navigationResponse.data ?? null) : null;
+	const _flightNavigation = navigationResponse.success ? (navigationResponse.data ?? null) : null;
 
 	return {
 		slug,

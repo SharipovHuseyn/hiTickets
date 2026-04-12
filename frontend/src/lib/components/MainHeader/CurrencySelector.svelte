@@ -1,4 +1,5 @@
 <script lang="ts">
+	/* eslint-disable svelte/no-unused-props -- aria-label is aliased as ariaLabel in destructuring */
 	import type { Component } from 'svelte';
 	import { cn } from '$lib/utils';
 	import { modalWindowsState } from '$lib/share.svelte';

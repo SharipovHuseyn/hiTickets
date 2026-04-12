@@ -19,6 +19,7 @@
 </script>
 
 <Section.Root
+	id={sectionId}
 	className="bg-section-bg rounded-default p-5 tablet:p-7.5 desktop:py-11.25 desktop:px-10.5 flex flex-col items-center"
 >
 	<Section.TitleGroup {title} {subtitle} />

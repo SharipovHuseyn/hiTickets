@@ -7,7 +7,7 @@
 <div class="mb-10 grid place-items-center gap-2.75 overflow-x-auto tablet:overflow-auto">
 	<nav aria-label="Навигация по разделам страницы">
 		<ul role="list" class="flex flex-nowrap gap-3">
-			{#each menuItems as item, index}
+			{#each menuItems as item}
 				<li role="listitem">
 					<AnchorButton
 						href={`#${item.url}`}

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { Component, Snippet } from 'svelte';
+	import type { Component } from 'svelte';
 	import StatGridItem from '../StatsGrid/StatGridItem.svelte';
 	import * as Section from '$lib/components/Section';
 	import { cn } from '$lib/utils';
@@ -23,7 +23,7 @@
 			items.length < 4 && 'desktop:grid-cols-3'
 		)}
 	>
-		{#each items as item, i}
+		{#each items as item}
 			<StatGridItem
 				Icon={item.Icon}
 				title={item.title}

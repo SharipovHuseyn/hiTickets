@@ -6,8 +6,6 @@
 		code: string;
 		href: string;
 		logo?: string;
-		showArrow?: boolean;
-		className?: string;
 	}
 	let { href, name, code, logo }: Props = $props();
 	let showFallback = $state(false);

@@ -5,7 +5,6 @@
 	import { modalWindowsState } from '$lib/share.svelte';
 
 	interface ThemeToggleProps {
-		onclick?: () => void;
 		className?: string;
 		'aria-label'?: string;
 	}

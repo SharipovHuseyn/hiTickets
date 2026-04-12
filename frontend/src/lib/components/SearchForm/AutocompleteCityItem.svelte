@@ -1,6 +1,6 @@
 <script lang="ts">
 	import IconLocationPin from '$lib/assets/figma/icons/IconLocationPin.svelte';
-	import { highlightText, type TextPart } from '$lib/utils/highlightText';
+	import { highlightText } from '$lib/utils/highlightText';
 	import { cn } from '$lib/utils';
 
 	interface Props {

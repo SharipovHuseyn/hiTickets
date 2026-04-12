@@ -6,7 +6,6 @@
 	interface Props {
 		value: string;
 		placeholder: string;
-		showClose?: boolean;
 		className?: string;
 		onOpenCalendar?: () => void;
 		name?: string;
@@ -15,7 +14,6 @@
 	let {
 		value = $bindable(),
 		placeholder,
-		showClose = false,
 		name,
 		className = '',
 		onOpenCalendar

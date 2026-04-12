@@ -9,7 +9,7 @@
 		placement?: JsonLdPlacement;
 	}
 
-	let { schema, placement = 'head' }: Props = $props();
+	let { schema }: Props = $props();
 
 	// Явно ветвим схему, чтобы избежать дублирования ключа `@context` в типах
 	const schemaWithContext =

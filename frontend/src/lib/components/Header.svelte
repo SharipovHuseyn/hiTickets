@@ -2,12 +2,6 @@
 	import { modalWindowsState } from '$lib/share.svelte';
 	import MainHeader from './MainHeader/MainHeader.svelte';
 
-	interface HeaderProps {
-		currency?: string;
-	}
-
-	let { currency = 'RUB' }: HeaderProps = $props();
-
 	// Handlers
 	function handleMenuClick() {
 		console.log('Menu clicked');
@@ -17,11 +11,6 @@
 
 	function handleCurrencyTrigger() {
 		modalWindowsState.currency.show = !modalWindowsState.currency.show;
-	}
-
-	function handleLanguageClick() {
-		console.log('Language selector clicked');
-		// TODO: Open language/currency selector dropdown
 	}
 </script>
 

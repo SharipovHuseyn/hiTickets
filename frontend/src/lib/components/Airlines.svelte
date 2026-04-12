@@ -5,10 +5,9 @@
 
 	interface Props {
 		airlines?: NavigationMenuItem[];
-		onShowAll?: () => void;
 	}
 
-	let { airlines = [], onShowAll = () => {} }: Props = $props();
+	let { airlines = [] }: Props = $props();
 </script>
 
 <div

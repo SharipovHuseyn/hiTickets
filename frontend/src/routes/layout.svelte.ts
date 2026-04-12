@@ -1,5 +1,4 @@
 import { activeCurrency, activeLocale } from '$lib/share.svelte';
-import { heroSectionState } from '$lib/states/hero-section.svelte';
 import {
 	currencyData,
 	initialCurrency,
@@ -12,7 +11,7 @@ import type { LayoutData } from './$types';
 /**
  * OnMount в корневом layout - выполняется на клиенте при первой загрузке
  */
-export function initializeLayout(data: LayoutData) {
+export function initializeLayout(_data: LayoutData) {
 	const setCookie = (name: string, value: string) => {
 		const secure = location.protocol === 'https:' ? '; Secure' : '';
 		document.cookie = `${name}=${encodeURIComponent(value)}; Path=/; Max-Age=31536000; SameSite=Lax${secure}`;

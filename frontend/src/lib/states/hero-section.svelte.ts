@@ -1,6 +1,4 @@
 import type {
-	EnrichedEntity,
-	NavigationMenuItem,
 	RoutesNavigationItem
 } from '../server/cms/flights-types';
 

@@ -1,4 +1,5 @@
 <script lang="ts">
+	/* eslint-disable svelte/no-unused-props -- type and className are used in {@const} destructuring in the template */
 	import type { HTMLButtonAttributes, HTMLAnchorAttributes } from 'svelte/elements';
 	import type { Snippet } from 'svelte';
 	import { cn } from '$lib/utils';
@@ -23,7 +24,7 @@
 </script>
 
 {#if props.type === 'button'}
-	{@const { type, children, className, ...buttonProps } = props as ButtonProps}
+	{@const { type: _type, children, className, ...buttonProps } = props as ButtonProps}
 	<button
 		class={cn(
 			'flex h-13 items-center justify-center rounded-default border border-accent-blue px-[18px] text-sm font-normal text-accent-blue transition-all hover:bg-hover-blue hover:text-white active:border-active-blue active:bg-active-blue active:text-white tablet:h-14 desktop:h-10',
@@ -34,7 +35,7 @@
 		{@render children()}
 	</button>
 {:else}
-	{@const { type, children, className, ...linkProps } = props as LinkProps}
+	{@const { type: _type, children, className, ...linkProps } = props as LinkProps}
 	<a
 		{...linkProps}
 		class={cn(

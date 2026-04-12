@@ -3,7 +3,6 @@
 	import IconBigSuitesMobile from '$lib/components/icons/BigSuites/mobile.svelte';
 	import IconBigSuitesTablet from '$lib/components/icons/BigSuites/tablet.svelte';
 	import IconTelegram from '$lib/components/icons/IconTelegram.svelte';
-	import type { Snippet } from 'svelte';
 	import * as Section from '$lib/components/Section';
 	import { IconArrowBottom } from '../icons';
 	import { slide } from 'svelte/transition';

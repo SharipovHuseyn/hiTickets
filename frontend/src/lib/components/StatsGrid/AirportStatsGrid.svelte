@@ -21,8 +21,6 @@
 	const airportCity = $derived(
 		typeof airport?.city === 'object' && airport.city !== null ? (airport.city as City) : null
 	);
-
-	const airportStatistics = $derived(airport.statistics ?? {});
 </script>
 
 <div class="grid grid-cols-4 gap-8">

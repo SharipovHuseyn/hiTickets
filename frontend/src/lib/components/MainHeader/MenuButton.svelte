@@ -1,4 +1,5 @@
 <script lang="ts">
+	/* eslint-disable svelte/no-unused-props -- aria-label is aliased as ariaLabel in destructuring */
 	import IconMenu from '$lib/assets/figma/icons/IconMenu.svelte';
 	import { modalWindowsState } from '$lib/share.svelte';
 	import { cn } from '$lib/utils';

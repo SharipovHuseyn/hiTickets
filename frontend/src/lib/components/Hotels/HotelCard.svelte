@@ -80,7 +80,7 @@
 		<!-- Карусель: точки и стрелки (только если > 1 фото) -->
 		{#if images.length > 1}
 			<div class="absolute bottom-[33px] left-1/2 flex -translate-x-1/2 items-center gap-[7px]">
-				{#each images as _, i}
+				{#each images as _image, i}
 					<div
 						class={cn(
 							'size-1.5 rounded-full transition-colors',

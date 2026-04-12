@@ -63,7 +63,7 @@
 	);
 
 	// Breadcrumbs - must be $derived to capture reactive values
-	const breadcrumbs = $derived([
+	const _breadcrumbs = $derived([
 		{ label: 'Главная', href: '/flights', current: false },
 		{ label: 'Города', href: '/cities', current: false },
 		{
@@ -145,7 +145,6 @@
 			sectionId="flight-tickets"
 			title={cityName ? `Билеты на самолет в ${cityName}` : 'Билеты на самолет'}
 			{city}
-			userPrefs={{ currency: data.meta?.currency || 'RUB', locale: data.meta?.locale || 'ru' }}
 			filters={{ mode: 'upcoming' }}
 			filterButtons={[
 				{ label: 'Ближайшие даты', value: 'upcoming' },

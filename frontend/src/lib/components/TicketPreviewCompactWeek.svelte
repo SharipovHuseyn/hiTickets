@@ -10,7 +10,7 @@
 		flight: AggregatedFlight;
 	}
 
-	let { variant = 'default', flight }: Props = $props();
+	let { flight }: Props = $props();
 
 	const airlineCode = $derived(flight.airline?.iataCode || '');
 	const airlineName = $derived(flight.airline?.name || airlineCode || 'Авиакомпания');
@@ -58,7 +58,7 @@
 
 			<!-- mobile only week days -->
 			<div class="grid grid-cols-5 grid-rows-2 place-content-end gap-2 text-xs tablet:hidden">
-				{#each weekDays as day, i}
+				{#each weekDays as day}
 					<p class="size-6 text-center">{selectedDays.has(day.toLowerCase()) ? day : '-'}</p>
 				{/each}
 			</div>

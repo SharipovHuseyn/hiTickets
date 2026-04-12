@@ -1,26 +1,21 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import { mainMenuData } from '$lib/placeholder.data';
 	import { modalWindowsState } from '$lib/share.svelte';
-	import type { Snippet } from 'svelte';
+	import { cn } from '$lib/utils';
 	import { quintOut } from 'svelte/easing';
+	import { MediaQuery } from 'svelte/reactivity';
 	import { slide } from 'svelte/transition';
-	import { resolve } from '$app/paths';
+	import IconChevronDown from './icons/IconChevronDown.svelte';
 	import IconDzen from './icons/IconDzen.svelte';
 	import IconTelegramBig from './icons/IconTelegramBig.svelte';
 	import IconTelegramHuge from './icons/IconTelegramHuge.svelte';
 	import IconVK from './icons/IconVK.svelte';
 	import InputEmail from './InputEmail.svelte';
 	import * as Section from './Section';
-	import { cn } from '$lib/utils';
-	import IconChevronDown from './icons/IconChevronDown.svelte';
-	import { MediaQuery } from 'svelte/reactivity';
 
 	const tablet = new MediaQuery('(min-width: 768px)');
-	const desktop = new MediaQuery('(min-width: 1600px)');
-	console.log('tablet', tablet.current);
-	console.log('desktop', desktop.current);
-
-	let { children }: { children?: Snippet } = $props();
+	// const desktop = new MediaQuery('(min-width: 1600px)');
 
 	interface MenuBlock {
 		title: string;

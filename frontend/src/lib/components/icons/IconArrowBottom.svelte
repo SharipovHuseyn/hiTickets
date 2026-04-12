@@ -1,5 +1,4 @@
 <script lang="ts">
-	import type { Component, ComponentProps } from 'svelte';
 	import type { SVGAttributes } from 'svelte/elements';
 
 	type Props = {

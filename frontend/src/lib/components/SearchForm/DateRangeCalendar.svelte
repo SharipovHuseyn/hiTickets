@@ -26,10 +26,6 @@
 	// Режим выбора: точная дата или гибкие даты
 	let dateMode = $state<'exact' | 'flexible'>('exact');
 
-	function handleValueChange(newValue: DateRange | undefined) {
-		onValueChange(newValue);
-	}
-
 	function handleNoReturn() {
 		onNoReturnClick?.();
 	}

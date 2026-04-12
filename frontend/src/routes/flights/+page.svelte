@@ -1,14 +1,7 @@
 <script lang="ts">
-	import IconBigSuitesDesktop from '$lib/components/icons/BigSuites/desktop.svelte';
-	import IconBigSuitesMobile from '$lib/components/icons/BigSuites/mobile.svelte';
-	import IconBigSuitesTablet from '$lib/components/icons/BigSuites/tablet.svelte';
-	import IconArrowBottom from '$lib/components/icons/IconArrowBottom.svelte';
-	import IconTelegram from '$lib/components/icons/IconTelegram.svelte';
 	import { SeoHead } from '$lib/components/seo';
 	import { buildBreadcrumbSchema } from '$lib/utils/schema-builders';
 	import { page } from '$app/state';
-	import { quintOut } from 'svelte/easing';
-	import { slide } from 'svelte/transition';
 
 	import Airlines from '$lib/components/Airlines.svelte';
 	import CountriesButton from '$lib/components/AllCountriesButton.svelte';
@@ -152,12 +145,7 @@
 			aria-labelledby="title-airlines"
 			className="bg-white rounded-default p-5 tablet:p-7.5 desktop:py-11.25 desktop:px-10.5"
 		>
-			<Airlines
-				airlines={data.flightNavigation?.airlines}
-				onShowAll={() => {
-					// Handle "Show All" click if needed
-				}}
-			/>
+			<Airlines airlines={data.flightNavigation?.airlines} />
 		</Section.Root>
 
 		<!-- ЧаВо -->
