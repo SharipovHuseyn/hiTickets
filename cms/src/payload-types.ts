@@ -82,6 +82,7 @@ export interface Config {
     'etg-hotels': EtgHotel;
     'etg-reviews': EtgReview;
     'etg-poi': EtgPoi;
+    'room-amenity-icons': RoomAmenityIcon;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
     'payload-migrations': PayloadMigration;
@@ -103,6 +104,7 @@ export interface Config {
     'etg-hotels': EtgHotelsSelect<false> | EtgHotelsSelect<true>;
     'etg-reviews': EtgReviewsSelect<false> | EtgReviewsSelect<true>;
     'etg-poi': EtgPoiSelect<false> | EtgPoiSelect<true>;
+    'room-amenity-icons': RoomAmenityIconsSelect<false> | RoomAmenityIconsSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
     'payload-migrations': PayloadMigrationsSelect<false> | PayloadMigrationsSelect<true>;
@@ -1179,6 +1181,29 @@ export interface EtgPoi {
   createdAt: string;
 }
 /**
+ * Маппинг ETG кодов удобств номера на иконки
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "room-amenity-icons".
+ */
+export interface RoomAmenityIcon {
+  id: string;
+  /**
+   * ETG код удобства (например: has-wifi, air-conditioning, has-tv)
+   */
+  code: string;
+  /**
+   * Человекочитаемое название (например: Wi-Fi, Кондиционер)
+   */
+  label: string;
+  /**
+   * Иконка (рекомендуется SVG 24x24)
+   */
+  icon: string | Media;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-locked-documents".
  */
@@ -1244,6 +1269,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'etg-poi';
         value: string | EtgPoi;
+      } | null)
+    | ({
+        relationTo: 'room-amenity-icons';
+        value: string | RoomAmenityIcon;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -1751,6 +1780,17 @@ export interface EtgPoiSelect<T extends boolean = true> {
   hid?: T;
   pois?: T;
   lastUpdated?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "room-amenity-icons_select".
+ */
+export interface RoomAmenityIconsSelect<T extends boolean = true> {
+  code?: T;
+  label?: T;
+  icon?: T;
   updatedAt?: T;
   createdAt?: T;
 }

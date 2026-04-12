@@ -63,11 +63,16 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       currency,
     })
 
+    console.log('[hotels/search/by-ids] ETG raw response — hids requested:', hids, 'serpResults count:', serpResults.length)
+    console.log('[hotels/search/by-ids] ETG serpResults:', JSON.stringify(serpResults, null, 2))
+
     // Step 4 — Enrich from CMS (static + reviews + POI + package policy)
     // Pass requested currency to ensure consistent display (ETG may return mixed currencies)
     const payload = await getPayload({ config })
     const enricher = new HotelEnricher(payload)
     const hotels = await enricher.enrich(serpResults, language, currency)
+
+    console.log('[hotels/search/by-ids] Enriched hotels count:', hotels.length)
 
     // Step 5 — Return cached response (TTL = 900s)
     // Use requested currency (not ETG response) for consistent display

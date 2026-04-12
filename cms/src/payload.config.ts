@@ -52,6 +52,7 @@ import { CountriesFlightsPage } from './collections/CountriesFlightsPage/config'
 import { EtgHotels } from './collections/EtgHotels/config'
 import { EtgReviews } from './collections/EtgReviews/config'
 import { EtgPoi } from './collections/EtgPoi/config'
+import { RoomAmenityIcons } from './collections/RoomAmenityIcons/config'
 import { cacheManager } from './integrations/travelpayouts'
 
 const filename = fileURLToPath(import.meta.url)
@@ -78,7 +79,7 @@ export default buildConfig({
     defaultLocale: 'ru',
     fallback: true,
   },
-  collections: [Users, Media, DirectionCategories, DirectionSlides, BlogCategories, BlogArticles, Cities, Countries, Airports, Airlines, FlightsRoutePages, TravelpayoutsCache, EtgHotels, EtgReviews, EtgPoi],
+  collections: [Users, Media, DirectionCategories, DirectionSlides, BlogCategories, BlogArticles, Cities, Countries, Airports, Airlines, FlightsRoutePages, TravelpayoutsCache, EtgHotels, EtgReviews, EtgPoi, RoomAmenityIcons],
   globals: [
     SiteGlobals,
     PrivacyPolicy,
@@ -232,7 +233,9 @@ export default buildConfig({
       ],
     }),
     s3Storage({
-      collections: { media: { prefix: 'hitickets/media'}},
+      collections: {
+        media: { prefix: 'hitickets/media'},
+      },
       bucket: process.env.S3_BUCKET || '',
       config: {
         forcePathStyle: true,

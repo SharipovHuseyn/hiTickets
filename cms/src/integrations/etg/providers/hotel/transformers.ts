@@ -28,6 +28,12 @@ function transformSerpHotel(raw: RawSerpHotel): HotelSearchResult {
   const firstRate = raw.rates?.[0] ?? null;
   const firstPayment = firstRate?.payment_options?.payment_types?.[0] ?? null;
 
+  // Extract rate features if available in SERP response
+  const meal = firstRate?.meal ?? null;
+  const freeCancellationBefore = firstRate?.cancellation_policy?.free_cancellation_before ?? null;
+  const freeCancellation = freeCancellationBefore !== null ? true : null;
+  const paymentType = firstPayment?.type ?? null;
+
   return {
     hid: raw.hid,
     name: raw.name ?? '',
@@ -37,6 +43,9 @@ function transformSerpHotel(raw: RawSerpHotel): HotelSearchResult {
     matchHash: firstRate?.match_hash ?? null,
     bookHash: firstRate?.book_hash ?? null,
     isPackage: firstRate?.is_package ?? false,
+    meal,
+    freeCancellation,
+    paymentType,
   };
 }
 

@@ -9,7 +9,13 @@ export interface RawSerpHotelRate {
     payment_types: Array<{
       show_amount: number;
       currency_code: string;
+      type?: string;           // 'now' | 'at_property' (may be present in SERP)
     }>;
+  };
+  // These may be present in SERP (to be confirmed via logging)
+  meal?: string;               // 'ro'|'breakfast'|'half'|'full'|'all'
+  cancellation_policy?: {
+    free_cancellation_before: string | null;
   };
 }
 
@@ -93,6 +99,10 @@ export interface HotelSearchResult {
   matchHash: string | null;   // from rates[0].match_hash, for Phase 8 rate selection
   bookHash: string | null;     // from rates[0].book_hash
   isPackage: boolean;          // from rates[0].is_package, default false
+  // Rate features (may be null if not available in SERP)
+  meal: string | null;         // 'ro'|'breakfast'|'half'|'full'|'all'
+  freeCancellation: boolean | null;  // true if free_cancellation_before is set
+  paymentType: string | null;  // 'now' | 'at_property'
 }
 
 export interface NormalizedRate {

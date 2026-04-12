@@ -24,7 +24,8 @@
 			: [card.hotel?.primaryPhoto ?? '/country-placeholder.png']
 	);
 	const address = $derived(card.hotel?.address ?? '');
-	const amenities = $derived(card.hotel?.amenities ?? []);
+	// Room amenities from first room group (resolved with icon URLs from CMS)
+	const roomAmenities = $derived(card.hotel?.roomAmenities ?? []);
 	const rating = $derived(card.reviews.averageRating);
 	const ratingLabel = $derived(rating !== null ? formatRatingLabel(rating) : '');
 	const reviewCount = $derived(card.reviews.reviewCount);
@@ -35,6 +36,22 @@
 	const currencySymbol = $derived(
 		currencyData.find((c) => c.code === currencyCode)?.symbol ?? currencyCode
 	);
+
+	// Rate features (from ETG SERP if available)
+	const meal = $derived(card.rate.meal);
+	const freeCancellation = $derived(card.rate.freeCancellation);
+	const paymentType = $derived(card.rate.paymentType);
+
+	// Meal display helpers
+	const MEAL_LABELS: Record<string, string> = {
+		ro: 'Без питания',
+		breakfast: 'Завтрак включён',
+		half: 'Полупансион',
+		full: 'Полный пансион',
+		all: 'Всё включено',
+	};
+	const mealLabel = $derived(meal ? MEAL_LABELS[meal] ?? null : null);
+	const hasMealIncluded = $derived(meal && meal !== 'ro');
 
 	let currentImg = $state(0);
 
@@ -53,23 +70,6 @@
 	function formatPrice(n: number): string {
 		return n.toLocaleString('ru-RU');
 	}
-
-	const amenityIconPaths: Record<string, string> = {
-		'Wi-Fi':
-			'M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z',
-		Парковка:
-			'M13 3H6v18h4v-6h3c3.31 0 6-2.69 6-6s-2.69-6-6-6zm.2 8H10V7h3.2c1.1 0 2 .9 2 2s-.9 2-2 2z',
-		Бассейн:
-			'M22 21c-1.11 0-1.73-.37-2.18-.64-.37-.22-.6-.36-1.15-.36-.56 0-.78.13-1.15.36-.46.27-1.07.64-2.18.64s-1.73-.37-2.18-.64c-.37-.22-.6-.36-1.15-.36-.56 0-.78.13-1.15.36-.46.27-1.08.64-2.19.64-1.11 0-1.73-.37-2.18-.64-.37-.23-.6-.36-1.15-.36s-.78.13-1.15.36c-.46.27-1.08.64-2.19.64v-2c.56 0 .78-.13 1.15-.36.46-.27 1.08-.64 2.19-.64s1.73.37 2.18.64c.37.23.59.36 1.15.36.56 0 .78-.13 1.15-.36.46-.27 1.08-.64 2.19-.64 1.11 0 1.73.37 2.18.64.37.22.6.36 1.15.36s.78-.13 1.15-.36c.45-.27 1.07-.64 2.18-.64s1.73.37 2.18.64c.37.23.59.36 1.15.36v2h-.01zM9 12c1.65 0 3-1.35 3-3S10.65 6 9 6 6 7.35 6 9s1.35 3 3 3zm6.14.28L13 10.14l1.41-1.41 2.14 2.13-1.41 1.42zM15 6l-1.41 1.41L15 8.83l1.41-1.41L15 6zm5.66 2.34L18.24 5.9l-1.41 1.42 2.42 2.43 1.41-1.41z',
-		Ресторан:
-			'M18.3 2.28L17 3.57V1h-2v6.8l-1.47 1.46c-1.35-2.07-3.65-3.45-6.28-3.45C3.24 5.81 0 9.05 0 13.06V15h.78C1.24 17.28 3 19.1 5.25 19.74V23h2v-3.08c.25.05.5.08.75.08s.5-.03.75-.08V23h2v-3.26c2.25-.64 4.01-2.46 4.47-4.74H16v-1.94c0-.63-.07-1.25-.19-1.84L18.3 9.7l1.41 1.41 1.42-1.41-4.24-4.24 1.82-1.77 1.41 1.41 1.41-1.41-3.23-3.41zM8 18c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z',
-		Фитнес:
-			'M20.57 14.86L22 13.43 20.57 12 17 15.57 8.43 7 12 3.43 10.57 2 9.14 3.43 7.71 2 5.57 4.14 4.14 2.71 2.71 4.14l1.43 1.43L2 7.71l1.43 1.43L2 10.57 3.43 12 7 8.43 15.57 17 12 20.57 13.43 22l1.43-1.43L16.29 22l2.14-2.14 1.43 1.43 1.43-1.43-1.43-1.43L22 16.29z',
-		Спа: 'M8.55 12c-1.07-.84-2.18-1.58-2.76-1.77-.7-.23-1.12-.03-1.43.26-.15.14-.47.47-.47.47l2.06 2.05c.78.78.78 2.05 0 2.83L4.7 17.09l.71.71 3.53-3.54.07-.07L8.55 12zm14.05-4.87c-.31-.31-.76-.38-1.15-.2l-3.06-3.06c.17-.39.1-.85-.2-1.15-.38-.38-1.01-.38-1.4 0L15.4 4.11l-.71-.71-1.41 1.41.71.71-.71.71-3.54 3.54-.71-.71-1.41 1.41.71.71L7 12.6l-.71-.71-1.41 1.41 5.65 5.65 1.41-1.41-.71-.71 1.38-1.39.07.07 3.54-3.54.71.71 1.41-1.42-.71-.7.71-.71.71.71 1.41-1.41-.71-.71 1.39-1.39c.19.02.39-.03.54-.18l1.41-1.41c.38-.38.38-1.02 0-1.4zM5 19H3v2h2v-2zm-2-2H1v2h2v-2zm4 4H5v2h2v-2z'
-	};
-
-	const visibleAmenities = $derived(amenities.slice(0, 3));
-	const extraAmenities = $derived(amenities.length > 3 ? amenities.length - 3 : 0);
 </script>
 
 <!-- Mobile: vertical card (only below tablet) -->
@@ -161,23 +161,52 @@
 		<!-- Hotel name -->
 		<p class="line-clamp-2 text-[17px] leading-[22px] font-semibold text-[#1D1D1B]">{name}</p>
 
-		<!-- Amenity chips -->
-		{#if amenities.length > 0}
+		<!-- Room amenity icons (no text on mobile) -->
+		{#if roomAmenities.length > 0}
 			<div class="flex flex-wrap gap-1.5">
-				{#each visibleAmenities as amenity (amenity)}
-					<div class="flex items-center gap-[5px] rounded-[7px] bg-[#F3F9FF] px-[7px] py-1">
-						{#if amenityIconPaths[amenity]}
-							<svg width="14" height="14" viewBox="0 0 24 24" fill="#1A63FF" class="shrink-0">
-								<path d={amenityIconPaths[amenity]} />
-							</svg>
+				{#each roomAmenities.slice(0, 4) as amenity (amenity.code)}
+					<div
+						class="flex items-center justify-center rounded-[7px] bg-[#F3F9FF] p-1.5"
+						title={amenity.label}
+					>
+						{#if amenity.iconUrl}
+							<img
+								src={amenity.iconUrl}
+								alt={amenity.label}
+								width="16"
+								height="16"
+								class="size-4 shrink-0"
+							/>
+						{:else}
+							<span class="text-[10px] text-[#989898]">{amenity.code}</span>
 						{/if}
-						<span class="text-[12px] leading-3.5 text-[#989898]">{amenity}</span>
 					</div>
 				{/each}
-				{#if extraAmenities > 0}
+				{#if roomAmenities.length > 4}
 					<div class="flex items-center rounded-[7px] bg-[#F3F9FF] px-[7px] py-1">
-						<span class="text-[12px] leading-3.5 text-[#989898]">+{extraAmenities}</span>
+						<span class="text-[12px] leading-3.5 text-[#989898]">+{roomAmenities.length - 4}</span>
 					</div>
+				{/if}
+			</div>
+		{/if}
+
+		<!-- Rate feature badges (meal, cancellation, payment) -->
+		{#if freeCancellation || hasMealIncluded || paymentType === 'at_property'}
+			<div class="flex flex-wrap gap-1">
+				{#if freeCancellation}
+					<span class="rounded bg-green-50 px-1.5 py-0.5 text-[11px] text-green-700">
+						Бесплатная отмена
+					</span>
+				{/if}
+				{#if hasMealIncluded && mealLabel}
+					<span class="rounded bg-orange-50 px-1.5 py-0.5 text-[11px] text-orange-700">
+						{mealLabel}
+					</span>
+				{/if}
+				{#if paymentType === 'at_property'}
+					<span class="rounded bg-blue-50 px-1.5 py-0.5 text-[11px] text-blue-700">
+						Оплата на месте
+					</span>
 				{/if}
 			</div>
 		{/if}
@@ -282,20 +311,18 @@
 				{#if address}
 					<p class="line-clamp-2 text-[14px] leading-4 text-[#989898]">{address}</p>
 				{/if}
-				{#if amenities.length > 0}
+				{#if roomAmenities.length > 0}
 					<div class="hidden shrink-0 flex-wrap justify-end gap-1 tablet:flex" style="width: 101px">
-						{#each amenities.slice(0, 6) as amenity (amenity)}
-							{#if amenityIconPaths[amenity]}
-								<svg
+						{#each roomAmenities.slice(0, 6) as amenity (amenity.code)}
+							{#if amenity.iconUrl}
+								<img
+									src={amenity.iconUrl}
+									alt={amenity.label}
 									width="20"
 									height="20"
-									viewBox="0 0 24 24"
-									fill="#1A63FF"
-									class="shrink-0"
-									aria-label={amenity}
-								>
-									<path d={amenityIconPaths[amenity]} />
-								</svg>
+									class="size-5 shrink-0"
+									title={amenity.label}
+								/>
 							{/if}
 						{/each}
 					</div>
@@ -305,6 +332,27 @@
 
 		<!-- Section 2: price + button -->
 		<div class="flex flex-col gap-[7px]">
+			<!-- Rate feature badges -->
+			{#if freeCancellation || hasMealIncluded || paymentType === 'at_property'}
+				<div class="flex flex-wrap gap-1">
+					{#if freeCancellation}
+						<span class="rounded bg-green-50 px-1.5 py-0.5 text-[11px] text-green-700">
+							Бесплатная отмена
+						</span>
+					{/if}
+					{#if hasMealIncluded && mealLabel}
+						<span class="rounded bg-orange-50 px-1.5 py-0.5 text-[11px] text-orange-700">
+							{mealLabel}
+						</span>
+					{/if}
+					{#if paymentType === 'at_property'}
+						<span class="rounded bg-blue-50 px-1.5 py-0.5 text-[11px] text-blue-700">
+							Оплата на месте
+						</span>
+					{/if}
+				</div>
+			{/if}
+
 			<!-- Price area -->
 			<div
 				class="flex items-center justify-between rounded-[10px] border border-[#B0CDFF] px-3.5 py-3"

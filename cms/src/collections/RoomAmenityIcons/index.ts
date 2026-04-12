@@ -1,0 +1,1 @@
+export { RoomAmenityIcons } from './config'

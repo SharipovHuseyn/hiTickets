@@ -18,14 +18,22 @@ function createCard(overrides: Partial<HotelSearchCard> = {}): HotelSearchCard {
 			kind: 'hotel',
 			latitude: 55.75,
 			longitude: 37.61,
-			amenities: ['Wi-Fi', 'Парковка', 'Бассейн']
+			amenities: ['Wi-Fi', 'Парковка', 'Бассейн'],
+			roomAmenities: [
+				{ code: 'has-wifi', label: 'Wi-Fi', iconUrl: '/icons/wifi.svg' },
+				{ code: 'air-conditioning', label: 'Кондиционер', iconUrl: '/icons/ac.svg' },
+				{ code: 'has-tv', label: 'Телевизор', iconUrl: '/icons/tv.svg' }
+			]
 		},
 		rate: {
 			price: 5000,
 			currency: 'RUB',
 			matchHash: 'abc',
 			bookHash: 'def',
-			isPackage: false
+			isPackage: false,
+			meal: null,
+			freeCancellation: null,
+			paymentType: null
 		},
 		reviews: { averageRating: 8.5, reviewCount: 120 },
 		pois: [],
@@ -96,7 +104,8 @@ describe('HotelSearchResultCard', () => {
 				kind: 'hotel',
 				latitude: null,
 				longitude: null,
-				amenities: []
+				amenities: [],
+				roomAmenities: []
 			}
 		});
 		render(HotelSearchResultCard, { props: { card, href: testHref } });
@@ -132,7 +141,15 @@ describe('HotelSearchResultCard', () => {
 				kind: 'hotel',
 				latitude: null,
 				longitude: null,
-				amenities: ['Wi-Fi', 'Парковка', 'Бассейн', 'Ресторан', 'Фитнес']
+				amenities: ['Wi-Fi', 'Парковка', 'Бассейн', 'Ресторан', 'Фитнес'],
+				roomAmenities: [
+					{ code: 'wifi', label: 'Wi-Fi', iconUrl: '/icons/wifi.svg' },
+					{ code: 'parking', label: 'Парковка', iconUrl: '/icons/parking.svg' },
+					{ code: 'pool', label: 'Бассейн', iconUrl: '/icons/pool.svg' },
+					{ code: 'restaurant', label: 'Ресторан', iconUrl: '/icons/restaurant.svg' },
+					{ code: 'fitness', label: 'Фитнес', iconUrl: '/icons/fitness.svg' },
+					{ code: 'spa', label: 'СПА', iconUrl: '/icons/spa.svg' }
+				]
 			}
 		});
 		render(HotelSearchResultCard, { props: { card, href: testHref } });
@@ -154,7 +171,8 @@ describe('HotelSearchResultCard', () => {
 				kind: 'hotel',
 				latitude: null,
 				longitude: null,
-				amenities: []
+				amenities: [],
+				roomAmenities: []
 			}
 		});
 		render(HotelSearchResultCard, { props: { card, href: testHref } });
@@ -178,7 +196,8 @@ describe('HotelSearchResultCard', () => {
 				kind: 'hotel',
 				latitude: null,
 				longitude: null,
-				amenities: []
+				amenities: [],
+				roomAmenities: []
 			}
 		});
 		render(HotelSearchResultCard, { props: { card, href: testHref } });

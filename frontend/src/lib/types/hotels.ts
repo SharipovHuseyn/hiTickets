@@ -75,6 +75,13 @@ export interface HotelSearchCard {
 	pois: PoiItem[];
 }
 
+/** Resolved room amenity with icon URL from CMS */
+export interface ResolvedRoomAmenity {
+	code: string;
+	label: string;
+	iconUrl: string | null;
+}
+
 /** Static hotel information (name, photos, location, amenities). */
 export interface HotelStatic {
 	hid: number;
@@ -87,6 +94,7 @@ export interface HotelStatic {
 	latitude: number | null;
 	longitude: number | null;
 	amenities: string[];
+	roomAmenities: ResolvedRoomAmenity[]; // amenities from first room group with resolved icons
 }
 
 /** Pricing and booking info for the cheapest available rate. */
@@ -96,6 +104,12 @@ export interface HotelRate {
 	matchHash: string | null;
 	bookHash: string | null;
 	isPackage: boolean;
+	/** Meal type code: 'ro'|'breakfast'|'half'|'full'|'all' (null if not available in SERP) */
+	meal: string | null;
+	/** True if free cancellation is available */
+	freeCancellation: boolean | null;
+	/** Payment type: 'now' | 'at_property' | null */
+	paymentType: string | null;
 }
 
 /** Aggregated review score and count. */

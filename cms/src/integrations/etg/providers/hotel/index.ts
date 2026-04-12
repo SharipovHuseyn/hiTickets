@@ -84,6 +84,16 @@ export class HotelProvider {
       '/api/b2b/v3/search/serp/hotels/',
       { body: params },
     );
+
+    // Debug: log raw ETG SERP response structure for first hotel
+    const firstHotel = resp.data?.data?.hotels?.[0];
+    if (firstHotel) {
+      console.log('[HotelProvider.searchByHotelIds] RAW first hotel:', JSON.stringify(firstHotel, null, 2));
+      if (firstHotel.rates?.[0]) {
+        console.log('[HotelProvider.searchByHotelIds] RAW first rate keys:', Object.keys(firstHotel.rates[0]));
+      }
+    }
+
     const results = transformSerpResponse(resp.data);
 
     await cacheManager.set({ key: cacheKey, ttl: SERP_TTL, disableL2: true }, results);

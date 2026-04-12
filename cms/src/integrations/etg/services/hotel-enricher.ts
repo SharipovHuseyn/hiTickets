@@ -10,6 +10,13 @@ import type { HotelSearchResult } from '../providers/hotel/types'
 // Output types
 // ---------------------------------------------------------------------------
 
+/** Resolved room amenity with icon URL from CMS */
+export interface ResolvedRoomAmenity {
+  code: string
+  label: string
+  iconUrl: string | null
+}
+
 export interface EnrichedHotelStatic {
   hid: number
   name: string | null
@@ -20,7 +27,8 @@ export interface EnrichedHotelStatic {
   latitude: number | null
   longitude: number | null
   images: string[] // gallery URLs (size-resolved from imagesExt)
-  amenities: string[] // flat deduplicated amenity names
+  amenities: string[] // flat deduplicated amenity names (hotel-level)
+  roomAmenities: ResolvedRoomAmenity[] // amenities from first room group with resolved icons
 }
 
 export interface EnrichedReviewData {
@@ -41,6 +49,12 @@ export interface EnrichedHotelRate {
   bookHash: string | null
   /** When true, this rate cannot be displayed as standalone hotel price */
   isPackage: boolean
+  /** Meal type code: 'ro'|'bb'|'hb'|'fb'|'ai' (null if not available in SERP) */
+  meal: string | null
+  /** True if free cancellation is available */
+  freeCancellation: boolean | null
+  /** Payment type: 'now' | 'at_property' | null */
+  paymentType: string | null
 }
 
 export interface EnrichedHotelCard {
@@ -71,7 +85,16 @@ function resolvePhotoUrl(
 // HotelEnricher
 // ---------------------------------------------------------------------------
 
+/** Cached amenity icon mapping: code -> { label, iconUrl } */
+interface AmenityIconEntry {
+  label: string
+  iconUrl: string | null
+}
+
 export class HotelEnricher {
+  private amenityIconsCache: Map<string, AmenityIconEntry> | null = null
+  private amenityIconsCacheLocale: string | null = null
+
   constructor(private readonly payload: Payload) {}
 
   /**
@@ -110,6 +133,10 @@ export class HotelEnricher {
         matchHash: r.matchHash,
         bookHash: r.bookHash,
         isPackage: r.isPackage,
+        // Rate features (null if not available in SERP)
+        meal: r.meal ?? null,
+        freeCancellation: r.freeCancellation ?? null,
+        paymentType: r.paymentType ?? null,
       },
       reviews: reviewMap.get(r.hid) ?? { averageRating: null, reviewCount: null },
       pois: poiMap.get(r.hid) ?? [],
@@ -149,22 +176,92 @@ export class HotelEnricher {
     return [...new Set(all)]
   }
 
+  /**
+   * Extract amenities from the first room group (for search card display).
+   * Room groups are Payload blocks with amenities as JSON array.
+   * Returns raw codes - use resolveRoomAmenities to get full objects with icons.
+   */
+  private extractRoomAmenityCodes(roomGroups: unknown): string[] {
+    if (!Array.isArray(roomGroups) || roomGroups.length === 0) return []
+    const firstRoom = roomGroups[0]
+    if (!firstRoom || !Array.isArray(firstRoom.amenities)) return []
+    return firstRoom.amenities.filter((a: unknown): a is string => typeof a === 'string')
+  }
+
+  /**
+   * Resolve room amenity codes to full objects with label and iconUrl.
+   * Uses cached mapping from room-amenity-icons collection.
+   */
+  private resolveRoomAmenities(
+    codes: string[],
+    iconsMap: Map<string, AmenityIconEntry>,
+  ): ResolvedRoomAmenity[] {
+    return codes.map(code => {
+      const entry = iconsMap.get(code)
+      return {
+        code,
+        label: entry?.label ?? code,
+        iconUrl: entry?.iconUrl ?? null,
+      }
+    })
+  }
+
+  /**
+   * Load amenity icons mapping from CMS collection.
+   * Caches result per locale for performance.
+   * @param locale - Any supported locale code (ru, en, etc.)
+   */
+  private async loadAmenityIcons(locale: string): Promise<Map<string, AmenityIconEntry>> {
+    // Return cached if same locale
+    if (this.amenityIconsCache && this.amenityIconsCacheLocale === locale) {
+      return this.amenityIconsCache
+    }
+
+    const result = await this.payload.find({
+      collection: 'room-amenity-icons',
+      limit: 500, // all icons
+      locale, // dynamic locale support (ru, en, future languages)
+      depth: 1, // populate icon relation
+    })
+
+    const map = new Map<string, AmenityIconEntry>()
+    for (const doc of result.docs) {
+      const code = doc.code as string
+      const label = (doc.label as string) ?? code
+      // Icon is a relation to room-amenity-icons-media
+      const iconDoc = doc.icon as { url?: string } | null
+      const iconUrl = iconDoc?.url ?? null
+
+      map.set(code, { label, iconUrl })
+    }
+
+    // Cache it
+    this.amenityIconsCache = map
+    this.amenityIconsCacheLocale = locale
+
+    return map
+  }
+
   // --- Static hotel data ---
 
   private async fetchStaticData(
     hids: number[],
     locale: string,
   ): Promise<Map<number, EnrichedHotelStatic>> {
+    // Load amenity icons mapping (cached)
+    const amenityIconsMap = await this.loadAmenityIcons(locale)
+
     const result = await this.payload.find({
       collection: 'etg-hotels',
       where: { hid: { in: hids } },
       limit: hids.length,
-      locale: locale as 'ru' | 'en',
+      locale, // dynamic locale support
     })
 
     const map = new Map<number, EnrichedHotelStatic>()
     for (const doc of result.docs) {
       const hid = doc.hid as number
+      const roomAmenityCodes = this.extractRoomAmenityCodes(doc.roomGroups)
       map.set(hid, {
         hid,
         name: (doc.name as string) ?? null,
@@ -176,8 +273,17 @@ export class HotelEnricher {
         longitude: (doc.longitude as number) ?? null,
         images: this.resolveImageUrls(doc.imagesExt, '640x400', 10),
         amenities: this.flattenAmenities(doc.amenityGroups),
+        roomAmenities: this.resolveRoomAmenities(roomAmenityCodes, amenityIconsMap),
       })
     }
+
+    // Log any hids that were not found in the local DB
+    const missingHids = hids.filter(hid => !map.has(hid))
+    if (missingHids.length > 0) {
+      console.warn('[HotelEnricher] Hotels not found in local DB (etg-hotels):', missingHids)
+    }
+    console.log(`[HotelEnricher] Static data: requested ${hids.length}, found ${map.size}, missing ${missingHids.length}`)
+
     return map
   }
 
