@@ -1,5 +1,6 @@
 <script lang="ts">
 	/* eslint-disable svelte/no-navigation-without-resolve -- website is an external airline URL, not an internal SvelteKit route */
+	/* eslint-disable svelte/no-at-html-tags -- description is from trusted CMS source */
 	import { page } from '$app/state';
 	import BoundaryError from '$lib/components/BoundaryError.svelte';
 	import CondensedSectionGrid from '$lib/components/CondensedSectionGrid.svelte';

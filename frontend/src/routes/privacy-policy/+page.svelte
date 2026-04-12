@@ -1,4 +1,5 @@
 <script lang="ts">
+	/* eslint-disable svelte/no-at-html-tags -- page content is from trusted CMS source */
 	import type { PageProps } from './$types';
 	import * as Section from '$lib/components/Section';
 

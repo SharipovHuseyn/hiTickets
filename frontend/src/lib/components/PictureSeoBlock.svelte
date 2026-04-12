@@ -1,4 +1,5 @@
 <script lang="ts">
+	/* eslint-disable svelte/no-at-html-tags -- content is from trusted CMS source */
 	import { cn } from '$lib/utils';
 	import IconArrowBottom from './icons/IconArrowBottom.svelte';
 

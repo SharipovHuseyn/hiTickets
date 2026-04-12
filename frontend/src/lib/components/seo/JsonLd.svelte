@@ -1,4 +1,5 @@
 <script lang="ts">
+	/* eslint-disable svelte/no-at-html-tags -- JSON-LD structured data is serialized internally, not from user input */
 	import type { JsonLdSchema, JsonLdPlacement } from '$lib/types/seo';
 
 	interface Props {
