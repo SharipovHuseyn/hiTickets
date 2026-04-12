@@ -13,8 +13,42 @@ import type {
   RawHotelPageResponse,
 } from './types';
 
+// ── Multicomplete types ───────────────────────────────────────────────────────
+
+export interface MultiCompleteRequest {
+  query: string;
+  language?: string;
+}
+
+export interface MultiCompleteHotel {
+  id: string;
+  hid: number;
+  name: string;
+  region_id: number;
+}
+
+export interface MultiCompleteRegion {
+  id: string;
+  name: string;
+  type: string;
+  country_code: string;
+}
+
+export interface MultiCompleteResult {
+  hotels: MultiCompleteHotel[] | null;
+  regions: MultiCompleteRegion[] | null;
+}
+
+interface RawMultiCompleteResponse {
+  data: MultiCompleteResult;
+  debug?: unknown;
+  error?: string | null;
+  status?: string;
+}
+
 const SERP_TTL = 900; // 15 min (ETG-03)
 const HP_TTL = 600; // 10 min (ETG-04)
+const MULTI_TTL = 300; // 5 min — autocomplete results
 
 export class HotelProvider {
   constructor(private client: EtgHttpClient = new EtgHttpClient(getEtgConfig())) {}
@@ -69,6 +103,39 @@ export class HotelProvider {
     const result = transformHotelPageResponse(resp.data);
 
     await cacheManager.set({ key: cacheKey, ttl: HP_TTL, disableL2: true }, result);
+    return result;
+  }
+
+  /**
+   * Autocomplete for hotels and regions. ETG endpoint: POST /api/b2b/v3/search/multicomplete/
+   * Returns up to 5 hotels and up to 5 regions matching the query prefix.
+   */
+  async multicomplete(params: MultiCompleteRequest): Promise<MultiCompleteResult> {
+    const cacheKey = cacheManager.generateKey('etg', 'multi', params as unknown as Record<string, unknown>);
+    const cached = await cacheManager.get<MultiCompleteResult>({ key: cacheKey, ttl: MULTI_TTL, disableL2: true });
+    if (cached) {
+      console.log(`[HotelProvider.multicomplete] cache hit for query="${params.query}"`);
+      return cached.data;
+    }
+
+    console.log(`[HotelProvider.multicomplete] calling ETG multicomplete, query="${params.query}", language="${params.language ?? 'ru'}"`);
+    const resp = await this.client.request<RawMultiCompleteResponse>(
+      '/api/b2b/v3/search/multicomplete/',
+      { body: { query: params.query, language: params.language ?? 'ru' }, timeout: 5_000 },
+    );
+
+    if (!resp.ok) {
+      console.error(`[HotelProvider.multicomplete] ETG error ${resp.status}:`, resp.data);
+      throw new Error(`ETG multicomplete failed with status ${resp.status}`);
+    }
+
+    const result: MultiCompleteResult = {
+      hotels: resp.data?.data?.hotels ?? null,
+      regions: resp.data?.data?.regions ?? null,
+    };
+
+    console.log(`[HotelProvider.multicomplete] got ${result.hotels?.length ?? 0} hotels, ${result.regions?.length ?? 0} regions`);
+    await cacheManager.set({ key: cacheKey, ttl: MULTI_TTL, disableL2: true }, result);
     return result;
   }
 }

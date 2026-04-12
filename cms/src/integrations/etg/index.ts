@@ -26,6 +26,12 @@ export type {
   HotelPageRequestParams,
   SearchByHotelIdsParams,
 } from './providers/hotel/types';
+export type {
+  MultiCompleteRequest,
+  MultiCompleteHotel,
+  MultiCompleteRegion,
+  MultiCompleteResult,
+} from './providers/hotel/index';
 export { HotelProvider, hotelProvider } from './providers/hotel/index';
 export { transformSerpResponse, transformHotelPageResponse } from './providers/hotel/transformers';
 

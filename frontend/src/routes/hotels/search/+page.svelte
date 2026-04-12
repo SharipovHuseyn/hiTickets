@@ -5,7 +5,7 @@
 	import HotelSearchFilters from '$lib/components/Hotels/HotelSearchFilters.svelte';
 	import HotelDestinationCard from '$lib/components/Hotels/HotelDestinationCard.svelte';
 	import HotelsNavigationBlock from '$lib/components/Hotels/HotelsNavigationBlock.svelte';
-	import CityAutocomplete from '$lib/components/Hotels/CityAutocomplete.svelte';
+	import HotelsAutocomplete from '$lib/components/Hotels/HotelsAutocomplete.svelte';
 	import ScrollRow from '$lib/components/ScrollRow.svelte';
 	import * as Section from '$lib/components/Section';
 	import DateInput from '$lib/components/SearchForm/DateInput.svelte';
@@ -277,9 +277,9 @@
 <div class="rounded-b-[25px] bg-accent-blue">
 	<div class="w-full px-4 pb-4 tablet:px-5 desktop:px-8">
 		<div class="flex flex-col gap-2 tablet:flex-row tablet:items-end">
-			<!-- Направление (CityAutocomplete) -->
+			<!-- Направление (HotelsAutocomplete) -->
 			<div class="relative flex-1">
-				<CityAutocomplete
+				<HotelsAutocomplete
 					bind:value={cityName}
 					bind:cityCode
 					placeholder="Куда хотите поехать?"

@@ -1,9 +1,12 @@
 <script lang="ts">
+	import { goto } from '$app/navigation';
+	import { resolve } from '$app/paths';
 	import IconChevronRight from '$lib/assets/figma/icons/IconChevronRight.svelte';
 	import IconLocationPin from '$lib/assets/figma/icons/IconLocationPin.svelte';
 	import IconQuestionBubbles from '$lib/assets/figma/icons/IconQuestionBubbles.svelte';
 	import IconShield from '$lib/assets/figma/icons/IconShield.svelte';
 	import IconWallet from '$lib/assets/figma/icons/IconWallet.svelte';
+	import HotelsAutocomplete from '$lib/components/Hotels/HotelsAutocomplete.svelte';
 	import DateInput from '$lib/components/SearchForm/DateInput.svelte';
 	import { cn } from '$lib/utils';
 	import { clickOutside } from '$lib/utils/clickOutside';
@@ -14,8 +17,9 @@
 
 	let { className }: Props = $props();
 
-	// TODO: wire up to hotels search state / API
+	// Search form state
 	let destination = $state('');
+	let cityCode = $state('');
 	let checkIn = $state('');
 	let checkOut = $state('');
 	let adults = $state(2);
@@ -32,12 +36,32 @@
 	const popularDestinations = ['Москва', 'Сочи', 'Карелия', 'Казань', 'Санкт-Петербург'];
 
 	function handleSearch() {
-		// TODO: navigate to /hotels/search with search params
-		console.log('Hotels search:', { destination, checkIn, checkOut, adults, children });
+		if (!cityCode) {
+			console.log('[HotelsHeroSection] No city selected, cannot search');
+			return;
+		}
+		const params = new URLSearchParams({
+			city: destination,
+			cityCode,
+			...(checkIn && { checkin: checkIn }),
+			...(checkOut && { checkout: checkOut }),
+			adults: String(adults),
+			children: String(children)
+		});
+		const url = `${resolve('/hotels/search')}?${params.toString()}`;
+		console.log('[HotelsHeroSection] navigating to:', url);
+		goto(url);
+	}
+
+	function handleDestinationSelect(city: { name: string; code: string; countryName: string }) {
+		console.log('[HotelsHeroSection] destination selected:', city);
+		destination = city.name;
+		cityCode = city.code;
 	}
 
 	function handlePopularClick(dest: string) {
 		destination = dest;
+		cityCode = ''; // will need to search via autocomplete
 	}
 </script>
 
@@ -67,17 +91,22 @@
 					<div
 						class="relative h-[65px] w-full overflow-hidden rounded-sm bg-white desktop:w-[357px] desktop:shrink-0"
 					>
-						<input
-							type="text"
+						<HotelsAutocomplete
 							bind:value={destination}
+							bind:cityCode
 							placeholder="Куда хотите поехать?"
-							class="h-full w-full border-2 border-transparent bg-white px-5 py-[21.5px] text-black placeholder:text-gray-500 focus:border-accent-blue focus:outline-none"
-						/>
-						<span
-							class="pointer-events-none absolute top-1/2 right-5 -translate-y-1/2 text-gray-400"
+							onselect={handleDestinationSelect}
+							className="h-full"
+							inputClassName="h-full w-full border-2 border-transparent bg-white px-5 py-[21.5px] text-black placeholder:text-gray-500 focus:border-accent-blue focus:outline-none"
 						>
-							<IconLocationPin />
-						</span>
+							{#snippet icon()}
+								<span
+									class="pointer-events-none absolute top-1/2 right-5 -translate-y-1/2 text-gray-400"
+								>
+									<IconLocationPin />
+								</span>
+							{/snippet}
+						</HotelsAutocomplete>
 					</div>
 
 					<!-- Dates: 376px fixed на desktop -->

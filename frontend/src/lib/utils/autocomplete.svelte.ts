@@ -97,6 +97,7 @@ export function createAutocomplete(options: AutocompleteOptions = {}): Autocompl
 		const cacheKey = getCacheKey(term);
 		const cached = cache.getSync(cacheKey);
 		if (cached) {
+			console.log(`[autocomplete] cache hit for "${term}"`);
 			results = cached;
 			loading = false;
 			error = null;
@@ -107,6 +108,7 @@ export function createAutocomplete(options: AutocompleteOptions = {}): Autocompl
 		// Устанавливаем loading
 		loading = true;
 		error = null;
+		console.log(`[autocomplete] searching "${term}" (debounce ${debounceMs}ms)`);
 
 		// Debounce
 		debounceTimer = setTimeout(async () => {
@@ -121,7 +123,9 @@ export function createAutocomplete(options: AutocompleteOptions = {}): Autocompl
 					types
 				};
 
+				console.log(`[autocomplete] fetching from Travelpayouts for "${term}"`, params);
 				let data = await fetchAutocomplete(params);
+				console.log(`[autocomplete] got ${data.length} results for "${term}"`);
 
 				// Группируем города с аэропортами если включено
 				if (groupByCity && data.length > 0) {
@@ -137,9 +141,10 @@ export function createAutocomplete(options: AutocompleteOptions = {}): Autocompl
 			} catch (err) {
 				if (err instanceof Error && err.name === 'AbortError') {
 					// Запрос отменен, игнорируем
+					console.log(`[autocomplete] request aborted for "${term}"`);
 					return;
 				}
-				console.error('[AUTOCOMPLETE] Search error:', err);
+				console.error('[autocomplete] Search error:', err);
 				error = err instanceof Error ? err.message : 'Ошибка поиска';
 				results = [];
 				searched = true;

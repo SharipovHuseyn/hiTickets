@@ -1,26 +1,30 @@
 import { page, userEvent } from '@vitest/browser/context';
-import { flushSync } from 'svelte';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
-import CityAutocomplete from './CityAutocomplete.svelte';
+import HotelsAutocomplete from './HotelsAutocomplete.svelte';
 
 // --- Helpers ---
 
-function createCityResult(name: string, code: string, country = 'Россия') {
-	return {
-		code,
-		name,
-		type: 'city',
-		country_name: country,
-		country_code: 'RU',
-		coordinates: { lat: 55.75, lon: 37.61 }
-	};
+function createRegionResult(name: string, id: string, type = 'City', countryCode = 'RU') {
+	return { id, name, type, country_code: countryCode };
 }
 
-function mockFetchWith(results: ReturnType<typeof createCityResult>[]) {
+function createHotelResult(name: string, hid: number, regionId = 1) {
+	return { id: `hotel_${hid}`, hid, name, region_id: regionId };
+}
+
+/** Build a mock ETG multicomplete response */
+function mockFetchWith(
+	regions: ReturnType<typeof createRegionResult>[] = [],
+	hotels: ReturnType<typeof createHotelResult>[] = []
+) {
 	return vi.fn().mockResolvedValue({
 		ok: true,
-		json: () => Promise.resolve(results)
+		json: () =>
+			Promise.resolve({
+				success: true,
+				data: { hotels, regions }
+			})
 	});
 }
 
@@ -29,16 +33,14 @@ function mockFetchWith(results: ReturnType<typeof createCityResult>[]) {
  * Uses fake timers, so caller must have called vi.useFakeTimers().
  */
 async function typeAndWait(input: ReturnType<typeof page.getByRole>, text: string) {
-	// Clear existing value and type new text
 	await input.fill(text);
-
 	// Advance past debounce (300ms)
 	await vi.advanceTimersByTimeAsync(350);
 }
 
 // --- Tests ---
 
-describe('CityAutocomplete', () => {
+describe('HotelsAutocomplete', () => {
 	let originalFetch: typeof globalThis.fetch;
 
 	beforeEach(() => {
@@ -53,7 +55,7 @@ describe('CityAutocomplete', () => {
 
 	it('renders input with placeholder', async () => {
 		const onselect = vi.fn();
-		render(CityAutocomplete, {
+		render(HotelsAutocomplete, {
 			props: { value: '', cityCode: '', onselect }
 		});
 
@@ -64,7 +66,7 @@ describe('CityAutocomplete', () => {
 
 	it('renders with custom placeholder', async () => {
 		const onselect = vi.fn();
-		render(CityAutocomplete, {
+		render(HotelsAutocomplete, {
 			props: { value: '', cityCode: '', placeholder: 'Введите город', onselect }
 		});
 
@@ -72,126 +74,166 @@ describe('CityAutocomplete', () => {
 		await expect.element(input).toHaveAttribute('placeholder', 'Введите город');
 	});
 
-	it('shows dropdown with results after typing', async () => {
-		const results = [createCityResult('Москва', 'MOW'), createCityResult('Мурманск', 'MMK')];
-		globalThis.fetch = mockFetchWith(results);
+	it('shows dropdown with region results after typing', async () => {
+		globalThis.fetch = mockFetchWith(
+			[createRegionResult('Москва', 'moscow'), createRegionResult('Мурманск', 'murmansk')],
+			[]
+		);
 
 		const onselect = vi.fn();
-		render(CityAutocomplete, {
+		render(HotelsAutocomplete, {
 			props: { value: '', cityCode: '', onselect }
 		});
 
 		const input = page.getByRole('textbox');
 		await typeAndWait(input, 'Мос');
 
-		// Dropdown should show city names
 		await expect.element(page.getByText('Москва')).toBeInTheDocument();
 		await expect.element(page.getByText('Мурманск')).toBeInTheDocument();
-
-		// IATA codes should be visible
-		await expect.element(page.getByText('MOW')).toBeInTheDocument();
-		await expect.element(page.getByText('MMK')).toBeInTheDocument();
 	});
 
-	it('shows "Город не найден" when no results', async () => {
-		globalThis.fetch = mockFetchWith([]);
+	it('shows dropdown with hotel results after typing', async () => {
+		globalThis.fetch = mockFetchWith(
+			[],
+			[createHotelResult('Москва Хилтон', 12345)]
+		);
 
 		const onselect = vi.fn();
-		render(CityAutocomplete, {
+		render(HotelsAutocomplete, {
+			props: { value: '', cityCode: '', onselect }
+		});
+
+		const input = page.getByRole('textbox');
+		await typeAndWait(input, 'Хилтон');
+
+		await expect.element(page.getByText('Москва Хилтон')).toBeInTheDocument();
+	});
+
+	it('shows "Ничего не найдено" when no results', async () => {
+		globalThis.fetch = mockFetchWith([], []);
+
+		const onselect = vi.fn();
+		render(HotelsAutocomplete, {
 			props: { value: '', cityCode: '', onselect }
 		});
 
 		const input = page.getByRole('textbox');
 		await typeAndWait(input, 'ZZZZZ');
 
-		await expect.element(page.getByText('Город не найден')).toBeInTheDocument();
+		await expect.element(page.getByText('Ничего не найдено')).toBeInTheDocument();
 	});
 
-	it('calls onselect and updates value when city is clicked', async () => {
-		const results = [createCityResult('Москва', 'MOW')];
-		globalThis.fetch = mockFetchWith(results);
+	it('calls onselect with region data when region is clicked', async () => {
+		globalThis.fetch = mockFetchWith(
+			[createRegionResult('Москва', 'moscow', 'City', 'RU')],
+			[]
+		);
 
 		const onselect = vi.fn();
-		render(CityAutocomplete, {
+		render(HotelsAutocomplete, {
 			props: { value: '', cityCode: '', onselect }
 		});
 
 		const input = page.getByRole('textbox');
 		await typeAndWait(input, 'Мос');
 
-		// Click the city button
 		const cityButton = page.getByRole('button', { name: /Москва/i });
 		await cityButton.click();
 
 		expect(onselect).toHaveBeenCalledOnce();
 		expect(onselect).toHaveBeenCalledWith({
 			name: 'Москва',
-			code: 'MOW',
-			countryName: 'Россия'
+			code: 'moscow',
+			countryName: 'RU'
 		});
 	});
 
-	it('closes dropdown after selecting a city', async () => {
-		const results = [createCityResult('Москва', 'MOW')];
-		globalThis.fetch = mockFetchWith(results);
+	it('calls onselect with hotel data when hotel is clicked', async () => {
+		globalThis.fetch = mockFetchWith(
+			[],
+			[createHotelResult('Отель Космос', 99999)]
+		);
 
 		const onselect = vi.fn();
-		render(CityAutocomplete, {
+		render(HotelsAutocomplete, {
+			props: { value: '', cityCode: '', onselect }
+		});
+
+		const input = page.getByRole('textbox');
+		await typeAndWait(input, 'Космос');
+
+		const hotelButton = page.getByRole('button', { name: /Отель Космос/i });
+		await hotelButton.click();
+
+		expect(onselect).toHaveBeenCalledOnce();
+		expect(onselect).toHaveBeenCalledWith({
+			name: 'Отель Космос',
+			code: '99999',
+			countryName: ''
+		});
+	});
+
+	it('closes dropdown after selecting an item', async () => {
+		globalThis.fetch = mockFetchWith(
+			[createRegionResult('Москва', 'moscow')],
+			[]
+		);
+
+		const onselect = vi.fn();
+		render(HotelsAutocomplete, {
 			props: { value: '', cityCode: '', onselect }
 		});
 
 		const input = page.getByRole('textbox');
 		await typeAndWait(input, 'Мос');
 
-		// Dropdown should be visible
 		await expect.element(page.getByText('Москва')).toBeInTheDocument();
 
-		// Click the city
 		const cityButton = page.getByRole('button', { name: /Москва/i });
 		await cityButton.click();
 
-		// Dropdown should be closed — city text in dropdown should be gone
-		// (city name may still be in the input, but button should be gone)
-		await expect.element(page.getByRole('button', { name: /Москва/i })).not.toBeInTheDocument();
+		await expect
+			.element(page.getByRole('button', { name: /Москва/i }))
+			.not.toBeInTheDocument();
 	});
 
 	it('navigates with ArrowDown/ArrowUp keys', async () => {
-		const results = [createCityResult('Москва', 'MOW'), createCityResult('Мурманск', 'MMK')];
-		globalThis.fetch = mockFetchWith(results);
+		globalThis.fetch = mockFetchWith(
+			[createRegionResult('Москва', 'moscow'), createRegionResult('Мурманск', 'murmansk')],
+			[]
+		);
 
 		const onselect = vi.fn();
-		render(CityAutocomplete, {
+		render(HotelsAutocomplete, {
 			props: { value: '', cityCode: '', onselect }
 		});
 
 		const input = page.getByRole('textbox');
 		await typeAndWait(input, 'Мо');
 
-		// Verify dropdown is open
 		await expect.element(page.getByText('Москва')).toBeInTheDocument();
 
-		// Focus the input, then press ArrowDown — first item should be highlighted
 		await userEvent.click(input.element());
 		await userEvent.keyboard('{ArrowDown}');
 
-		// The first button should have the highlighted class (bg-[#F4F4F4])
 		const buttons = page.getByRole('button').elements();
 		expect(buttons.length).toBeGreaterThanOrEqual(2);
 	});
 
 	it('selects item with Enter key', async () => {
-		const results = [createCityResult('Москва', 'MOW'), createCityResult('Мурманск', 'MMK')];
-		globalThis.fetch = mockFetchWith(results);
+		globalThis.fetch = mockFetchWith(
+			[createRegionResult('Москва', 'moscow', 'City', 'RU')],
+			[]
+		);
 
 		const onselect = vi.fn();
-		render(CityAutocomplete, {
+		render(HotelsAutocomplete, {
 			props: { value: '', cityCode: '', onselect }
 		});
 
 		const input = page.getByRole('textbox');
 		await typeAndWait(input, 'Мо');
 
-		// Navigate down and press Enter
 		await userEvent.click(input.element());
 		await userEvent.keyboard('{ArrowDown}');
 		await userEvent.keyboard('{Enter}');
@@ -199,39 +241,40 @@ describe('CityAutocomplete', () => {
 		expect(onselect).toHaveBeenCalledOnce();
 		expect(onselect).toHaveBeenCalledWith({
 			name: 'Москва',
-			code: 'MOW',
-			countryName: 'Россия'
+			code: 'moscow',
+			countryName: 'RU'
 		});
 	});
 
 	it('closes dropdown on Escape key', async () => {
-		const results = [createCityResult('Москва', 'MOW')];
-		globalThis.fetch = mockFetchWith(results);
+		globalThis.fetch = mockFetchWith(
+			[createRegionResult('Москва', 'moscow')],
+			[]
+		);
 
 		const onselect = vi.fn();
-		render(CityAutocomplete, {
+		render(HotelsAutocomplete, {
 			props: { value: '', cityCode: '', onselect }
 		});
 
 		const input = page.getByRole('textbox');
 		await typeAndWait(input, 'Мос');
 
-		// Dropdown visible
 		await expect.element(page.getByText('Москва')).toBeInTheDocument();
 
-		// Press Escape
 		await userEvent.click(input.element());
 		await userEvent.keyboard('{Escape}');
 
-		// Dropdown should close
-		await expect.element(page.getByRole('button', { name: /Москва/i })).not.toBeInTheDocument();
+		await expect
+			.element(page.getByRole('button', { name: /Москва/i }))
+			.not.toBeInTheDocument();
 	});
 
 	it('does not open dropdown for single character input', async () => {
-		globalThis.fetch = mockFetchWith([]);
+		globalThis.fetch = mockFetchWith([], []);
 
 		const onselect = vi.fn();
-		render(CityAutocomplete, {
+		render(HotelsAutocomplete, {
 			props: { value: '', cityCode: '', onselect }
 		});
 
@@ -239,17 +282,18 @@ describe('CityAutocomplete', () => {
 		await input.fill('М');
 		await vi.advanceTimersByTimeAsync(350);
 
-		// No dropdown elements should be visible
-		await expect.element(page.getByText('Город не найден')).not.toBeInTheDocument();
+		await expect.element(page.getByText('Ничего не найдено')).not.toBeInTheDocument();
 		expect(globalThis.fetch).not.toHaveBeenCalled();
 	});
 
-	it('shows country name in dropdown items', async () => {
-		const results = [createCityResult('Анталия', 'AYT', 'Турция')];
-		globalThis.fetch = mockFetchWith(results);
+	it('shows country code in region dropdown items', async () => {
+		globalThis.fetch = mockFetchWith(
+			[createRegionResult('Анталия', 'antalya', 'City', 'TR')],
+			[]
+		);
 
 		const onselect = vi.fn();
-		render(CityAutocomplete, {
+		render(HotelsAutocomplete, {
 			props: { value: '', cityCode: '', onselect }
 		});
 
@@ -257,7 +301,6 @@ describe('CityAutocomplete', () => {
 		await typeAndWait(input, 'Ант');
 
 		await expect.element(page.getByText('Анталия')).toBeInTheDocument();
-		await expect.element(page.getByText('Турция')).toBeInTheDocument();
-		await expect.element(page.getByText('AYT')).toBeInTheDocument();
+		await expect.element(page.getByText(/TR/)).toBeInTheDocument();
 	});
 });
