@@ -40,11 +40,34 @@ export class HotelApiClient {
 
 	/**
 	 * Search for hotels matching the given criteria.
+	 * Routes to different endpoints based on search type:
+	 * - hid provided: search by specific hotel ID via /search/by-ids
+	 * - regionId/cityCode: search by region via /search
 	 * @param params - Search parameters (city, dates, guests, filters).
 	 * @returns Typed search response with hotel cards.
 	 */
 	async search(params: HotelSearchRequest): Promise<HotelSearchResponse> {
-		console.debug('[HOTEL_API] search', { cityCode: params.cityCode, checkin: params.checkin });
+		// If searching for a specific hotel by hid, use the by-ids endpoint
+		if (params.hid) {
+			console.debug('[HOTEL_API] search by hid', { hid: params.hid, checkin: params.checkin });
+			const byIdsBody = {
+				hids: [params.hid],
+				checkin: params.checkin,
+				checkout: params.checkout,
+				guests: params.guests,
+				residency: params.residency,
+				currency: params.currency,
+				language: params.locale
+			};
+			return this.fetchWithRetry<HotelSearchResponse>(`${this.baseUrl}/search/by-ids`, byIdsBody);
+		}
+
+		// Otherwise, search by region
+		console.debug('[HOTEL_API] search by region', {
+			regionId: params.regionId,
+			cityCode: params.cityCode,
+			checkin: params.checkin
+		});
 		return this.fetchWithRetry<HotelSearchResponse>(`${this.baseUrl}/search`, params);
 	}
 

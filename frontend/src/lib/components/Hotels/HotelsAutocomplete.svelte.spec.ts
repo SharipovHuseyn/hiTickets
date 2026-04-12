@@ -56,7 +56,7 @@ describe('HotelsAutocomplete', () => {
 	it('renders input with placeholder', async () => {
 		const onselect = vi.fn();
 		render(HotelsAutocomplete, {
-			props: { value: '', cityCode: '', onselect }
+			props: { value: '', cityCode: '', kind: '' as const, onselect }
 		});
 
 		const input = page.getByRole('textbox');
@@ -67,7 +67,7 @@ describe('HotelsAutocomplete', () => {
 	it('renders with custom placeholder', async () => {
 		const onselect = vi.fn();
 		render(HotelsAutocomplete, {
-			props: { value: '', cityCode: '', placeholder: 'Введите город', onselect }
+			props: { value: '', cityCode: '', kind: '' as const, placeholder: 'Введите город', onselect }
 		});
 
 		const input = page.getByRole('textbox');
@@ -82,7 +82,7 @@ describe('HotelsAutocomplete', () => {
 
 		const onselect = vi.fn();
 		render(HotelsAutocomplete, {
-			props: { value: '', cityCode: '', onselect }
+			props: { value: '', cityCode: '', kind: '' as const, onselect }
 		});
 
 		const input = page.getByRole('textbox');
@@ -100,7 +100,7 @@ describe('HotelsAutocomplete', () => {
 
 		const onselect = vi.fn();
 		render(HotelsAutocomplete, {
-			props: { value: '', cityCode: '', onselect }
+			props: { value: '', cityCode: '', kind: '' as const, onselect }
 		});
 
 		const input = page.getByRole('textbox');
@@ -114,7 +114,7 @@ describe('HotelsAutocomplete', () => {
 
 		const onselect = vi.fn();
 		render(HotelsAutocomplete, {
-			props: { value: '', cityCode: '', onselect }
+			props: { value: '', cityCode: '', kind: '' as const, onselect }
 		});
 
 		const input = page.getByRole('textbox');
@@ -131,7 +131,7 @@ describe('HotelsAutocomplete', () => {
 
 		const onselect = vi.fn();
 		render(HotelsAutocomplete, {
-			props: { value: '', cityCode: '', onselect }
+			props: { value: '', cityCode: '', kind: '' as const, onselect }
 		});
 
 		const input = page.getByRole('textbox');
@@ -156,7 +156,7 @@ describe('HotelsAutocomplete', () => {
 
 		const onselect = vi.fn();
 		render(HotelsAutocomplete, {
-			props: { value: '', cityCode: '', onselect }
+			props: { value: '', cityCode: '', kind: '' as const, onselect }
 		});
 
 		const input = page.getByRole('textbox');
@@ -181,7 +181,7 @@ describe('HotelsAutocomplete', () => {
 
 		const onselect = vi.fn();
 		render(HotelsAutocomplete, {
-			props: { value: '', cityCode: '', onselect }
+			props: { value: '', cityCode: '', kind: '' as const, onselect }
 		});
 
 		const input = page.getByRole('textbox');
@@ -205,7 +205,7 @@ describe('HotelsAutocomplete', () => {
 
 		const onselect = vi.fn();
 		render(HotelsAutocomplete, {
-			props: { value: '', cityCode: '', onselect }
+			props: { value: '', cityCode: '', kind: '' as const, onselect }
 		});
 
 		const input = page.getByRole('textbox');
@@ -228,7 +228,7 @@ describe('HotelsAutocomplete', () => {
 
 		const onselect = vi.fn();
 		render(HotelsAutocomplete, {
-			props: { value: '', cityCode: '', onselect }
+			props: { value: '', cityCode: '', kind: '' as const, onselect }
 		});
 
 		const input = page.getByRole('textbox');
@@ -254,7 +254,7 @@ describe('HotelsAutocomplete', () => {
 
 		const onselect = vi.fn();
 		render(HotelsAutocomplete, {
-			props: { value: '', cityCode: '', onselect }
+			props: { value: '', cityCode: '', kind: '' as const, onselect }
 		});
 
 		const input = page.getByRole('textbox');
@@ -275,7 +275,7 @@ describe('HotelsAutocomplete', () => {
 
 		const onselect = vi.fn();
 		render(HotelsAutocomplete, {
-			props: { value: '', cityCode: '', onselect }
+			props: { value: '', cityCode: '', kind: '' as const, onselect }
 		});
 
 		const input = page.getByRole('textbox');
@@ -294,7 +294,7 @@ describe('HotelsAutocomplete', () => {
 
 		const onselect = vi.fn();
 		render(HotelsAutocomplete, {
-			props: { value: '', cityCode: '', onselect }
+			props: { value: '', cityCode: '', kind: '' as const, onselect }
 		});
 
 		const input = page.getByRole('textbox');

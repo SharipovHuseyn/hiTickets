@@ -12,6 +12,8 @@ export interface HotelSearchRequest {
 	regionId?: number;
 	/** IATA city code (used if regionId not provided) */
 	cityCode?: string;
+	/** Single hotel ID for direct hotel search */
+	hid?: number;
 	checkin: string; // 'YYYY-MM-DD'
 	checkout: string; // 'YYYY-MM-DD'
 	guests: GuestRoom[];

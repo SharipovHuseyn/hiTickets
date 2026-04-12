@@ -12,7 +12,8 @@ import type { PageServerLoad } from './$types';
  */
 export const load: PageServerLoad = async ({ url, locals }) => {
 	const city = url.searchParams.get('city')?.trim() || '';
-	const cityCode = url.searchParams.get('cityCode')?.trim().toUpperCase() || '';
+	const cityCode = url.searchParams.get('cityCode')?.trim() || '';
+	const kind = (url.searchParams.get('kind')?.trim() || 'region') as 'hotel' | 'region';
 	const checkin = parseDate(url.searchParams.get('checkin'));
 	const checkout = parseDate(url.searchParams.get('checkout'));
 	const adults = clamp(parseInt(url.searchParams.get('adults') ?? '2', 10), 1, 10);
@@ -25,6 +26,7 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 		searchParams: {
 			city,
 			cityCode,
+			kind,
 			checkin,
 			checkout,
 			adults,

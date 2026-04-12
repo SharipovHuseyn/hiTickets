@@ -37,6 +37,7 @@
 	// ── Search form state ──
 	let cityName = $state(data.searchParams.city || '');
 	let cityCode = $state(data.searchParams.cityCode || '');
+	let kind = $state<'hotel' | 'region' | ''>(data.searchParams.kind || 'region');
 	let checkin = $state(data.searchParams.checkin || '');
 	let checkout = $state(data.searchParams.checkout || '');
 	let adults = $state(data.searchParams.adults);
@@ -236,6 +237,7 @@
 		const params = new URLSearchParams({
 			city: cityName,
 			cityCode,
+			kind: kind || 'region',
 			checkin,
 			checkout,
 			adults: String(adults),
@@ -243,15 +245,26 @@
 		});
 		await goto(`/hotels/search?${params}`, { replaceState: false, keepFocus: true });
 
-		// Build API request — use regionId (parsed from cityCode which is ETG region ID)
-		const regionId = parseInt(cityCode, 10);
+		// Build API request based on selection kind
 		const request: HotelSearchRequest = {
-			regionId: isNaN(regionId) ? undefined : regionId,
 			checkin,
 			checkout,
 			guests: [{ adults, children: children > 0 ? Array(children).fill(7) : undefined }],
 			currency: sp.currency
 		};
+
+		// Hotel search by hid vs region search by regionId
+		if (kind === 'hotel') {
+			const hid = parseInt(cityCode, 10);
+			if (!isNaN(hid)) {
+				request.hid = hid;
+			}
+		} else {
+			const regionId = parseInt(cityCode, 10);
+			if (!isNaN(regionId)) {
+				request.regionId = regionId;
+			}
+		}
 
 		// Add amenity filter to API request if set
 		if (activeAmenities.length > 0) {
@@ -284,6 +297,7 @@
 				<HotelsAutocomplete
 					bind:value={cityName}
 					bind:cityCode
+					bind:kind
 					placeholder="Куда хотите поехать?"
 					onselect={() => {}}
 					className="h-12 desktop:h-[65px]"

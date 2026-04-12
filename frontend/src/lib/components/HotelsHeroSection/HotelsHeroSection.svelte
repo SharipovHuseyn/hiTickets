@@ -19,6 +19,7 @@
 	// Search form state
 	let destination = $state('');
 	let cityCode = $state('');
+	let kind = $state<'hotel' | 'region' | ''>('');
 	let checkIn = $state('');
 	let checkOut = $state('');
 	let adults = $state(2);
@@ -34,6 +35,7 @@
 		const params = new URLSearchParams({
 			city: destination,
 			cityCode,
+			kind: kind || 'region',
 			...(checkIn && { checkin: checkIn }),
 			...(checkOut && { checkout: checkOut }),
 			adults: String(adults),
@@ -44,10 +46,11 @@
 		goto(url);
 	}
 
-	function handleDestinationSelect(city: { name: string; code: string; countryName: string }) {
+	function handleDestinationSelect(city: { name: string; code: string; countryName: string; kind: 'hotel' | 'region' }) {
 		console.log('[HotelsHeroSection] destination selected:', city);
 		destination = city.name;
 		cityCode = city.code;
+		kind = city.kind;
 	}
 
 	function handlePopularClick(dest: string) {
@@ -85,6 +88,7 @@
 						<HotelsAutocomplete
 							bind:value={destination}
 							bind:cityCode
+							bind:kind
 							placeholder="Куда хотите поехать?"
 							onselect={handleDestinationSelect}
 							className="h-full"

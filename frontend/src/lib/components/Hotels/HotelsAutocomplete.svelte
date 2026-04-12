@@ -16,9 +16,11 @@
 		value: string;
 		/** Selected city IATA code or region id (stringified) — cleared while typing */
 		cityCode: string;
+		/** Type of selection: 'hotel' or 'region' */
+		kind: 'hotel' | 'region' | '';
 		placeholder?: string;
 		/** Called when the user picks an item from the dropdown */
-		onselect: (city: { name: string; code: string; countryName: string }) => void;
+		onselect: (city: { name: string; code: string; countryName: string; kind: 'hotel' | 'region' }) => void;
 		/** Class for the wrapper div */
 		className?: string;
 		/** Class for the input element */
@@ -30,6 +32,7 @@
 	let {
 		value = $bindable(),
 		cityCode = $bindable(),
+		kind = $bindable(),
 		placeholder = 'Куда хотите поехать?',
 		onselect,
 		className = '',
@@ -119,6 +122,7 @@
 		console.log(`${TAG} handleInput, term="${term}"`);
 		value = term;
 		cityCode = '';
+		kind = '';
 		search(term);
 	}
 
@@ -126,6 +130,7 @@
 		console.log(`${TAG} handleSelect, kind=${item.kind}, name="${item.name}"`);
 		value = item.name;
 		cityCode = item.kind === 'hotel' ? String(item.hid) : item.id;
+		kind = item.kind;
 		open = false;
 		cancelPending();
 		results = [];
@@ -134,7 +139,8 @@
 		onselect({
 			name: item.name,
 			code: cityCode,
-			countryName: item.kind === 'region' ? item.countryCode : ''
+			countryName: item.kind === 'region' ? item.countryCode : '',
+			kind: item.kind
 		});
 	}
 
