@@ -1,6 +1,6 @@
 # Phase 10: Frontend Hotel Service
 
-**Status:** NOT STARTED
+**Status:** COMPLETED
 **Estimated:** 1 day
 **Depends on:** Phase 8, Phase 9, Phase 9.5
 

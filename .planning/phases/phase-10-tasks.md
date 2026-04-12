@@ -1,7 +1,7 @@
 # Phase 10 Tasks: Frontend Hotel Service
 
 **Phase:** [Phase 10: Frontend Hotel Service](./phase-10-frontend-service.md)
-**Status:** NOT STARTED
+**Status:** COMPLETED
 
 ---
 
@@ -16,13 +16,13 @@
 - No trivial tests; verify loading/error/retry/package-aware behavior.
 
 ### Task 10.1: Sync CMS types to frontend
-**Status:** ⬜ NOT STARTED
+**Status:** ✅ COMPLETED
 **Command:** `cd frontend && pnpm sync-cms-types`
 
 **Note:** Run after Phase 9.5 completes to get expanded types.
 
 ### Task 10.2: Create shared hotel types
-**Status:** ⬜ NOT STARTED
+**Status:** ✅ COMPLETED
 **File:** `frontend/src/lib/types/hotels.ts`
 
 **Contents:**
@@ -40,7 +40,7 @@
 - `images: string[]` (array, not single)
 
 ### Task 10.3: Create HotelApiClient
-**Status:** ⬜ NOT STARTED
+**Status:** ✅ COMPLETED
 **File:** `frontend/src/lib/services/hotel-api.ts`
 
 **Methods:**
@@ -60,7 +60,7 @@ class HotelApiClient {
 - Retry logic for 5xx errors (1 retry)
 
 ### Task 10.4: Create hotel search store
-**Status:** ⬜ NOT STARTED
+**Status:** ✅ COMPLETED
 **File:** `frontend/src/lib/stores/hotel-search.svelte.ts`
 
 **State:**
@@ -86,7 +86,7 @@ let error = $state<string | null>(null);
 - `isEmpty` - status === 'success' && results.length === 0
 
 ### Task 10.5: Create hotel page store
-**Status:** ⬜ NOT STARTED
+**Status:** ✅ COMPLETED
 **File:** `frontend/src/lib/stores/hotel-page.svelte.ts`
 
 **State:**
@@ -109,43 +109,43 @@ let error = $state<string | null>(null);
 - `visibleRates` - rates filtered by isPackage policy
 
 ### Task 10.6: Unit tests for API client
-**Status:** ⬜ NOT STARTED
+**Status:** ✅ COMPLETED (7 tests)
 **File:** `frontend/src/lib/services/hotel-api.spec.ts`
 
 **Test cases:**
-- [ ] Successful search request/response
-- [ ] Successful page request/response
-- [ ] Network error handling
-- [ ] Timeout handling
-- [ ] 4xx error response handling
-- [ ] 5xx error with retry
-- [ ] Request body serialization
+- [x] Successful search request/response
+- [x] Successful page request/response
+- [x] Network error handling
+- [x] Timeout handling
+- [x] 4xx error response handling
+- [x] 5xx error with retry
+- [x] Request body serialization
 
 ### Task 10.7: Unit tests for search store
-**Status:** ⬜ NOT STARTED
+**Status:** ✅ COMPLETED (15 tests)
 **File:** `frontend/src/lib/stores/hotel-search.svelte.spec.ts`
 
 **Test cases:**
-- [ ] Initial state is idle
-- [ ] search() transitions: idle → loading → success
-- [ ] search() transitions: idle → loading → error
-- [ ] reset() clears state
-- [ ] sortBy() sorts results correctly
-- [ ] filterByAmenities() filters correctly
-- [ ] Package-only hotels have null price (isPackage handling)
+- [x] Initial state is idle
+- [x] search() transitions: idle → loading → success
+- [x] search() transitions: idle → loading → error
+- [x] reset() clears state
+- [x] sortBy() sorts results correctly
+- [x] filterByAmenities() filters correctly
+- [x] Package-only hotels have null price (isPackage handling)
 
 ### Task 10.8: Unit tests for page store
-**Status:** ⬜ NOT STARTED
+**Status:** ✅ COMPLETED (11 tests)
 **File:** `frontend/src/lib/stores/hotel-page.svelte.spec.ts`
 
 **Test cases:**
-- [ ] Initial state is idle
-- [ ] load() transitions: idle → loading → success
-- [ ] load() transitions: idle → loading → error
-- [ ] reset() clears state
-- [ ] isSoldOut derived correctly
-- [ ] cheapestRate excludes package-only rates
-- [ ] visibleRates filters package-only correctly
+- [x] Initial state is idle
+- [x] load() transitions: idle → loading → success
+- [x] load() transitions: idle → loading → error
+- [x] reset() clears state
+- [x] isSoldOut derived correctly
+- [x] cheapestRate excludes package-only rates
+- [x] visibleRates filters package-only correctly
 
 ---
 
@@ -153,13 +153,21 @@ let error = $state<string | null>(null);
 
 | Task | Status | File(s) |
 |------|--------|---------|
-| 10.1 | ⬜ | Type sync command |
-| 10.2 | ⬜ | `frontend/src/lib/types/hotels.ts` |
-| 10.3 | ⬜ | `frontend/src/lib/services/hotel-api.ts` |
-| 10.4 | ⬜ | `frontend/src/lib/stores/hotel-search.svelte.ts` |
-| 10.5 | ⬜ | `frontend/src/lib/stores/hotel-page.svelte.ts` |
-| 10.6 | ⬜ | `frontend/src/lib/services/hotel-api.spec.ts` |
-| 10.7 | ⬜ | `frontend/src/lib/stores/hotel-search.svelte.spec.ts` |
-| 10.8 | ⬜ | `frontend/src/lib/stores/hotel-page.svelte.spec.ts` |
+| 10.1 | ✅ | Type sync command |
+| 10.2 | ✅ | `frontend/src/lib/types/hotels.ts` |
+| 10.3 | ✅ | `frontend/src/lib/services/hotel-api.ts` |
+| 10.4 | ✅ | `frontend/src/lib/stores/hotel-search.svelte.ts` |
+| 10.5 | ✅ | `frontend/src/lib/stores/hotel-page.svelte.ts` |
+| 10.6 | ✅ | `frontend/src/lib/services/hotel-api.spec.ts` (7 tests) |
+| 10.7 | ✅ | `frontend/src/lib/stores/hotel-search.svelte.spec.ts` (15 tests) |
+| 10.8 | ✅ | `frontend/src/lib/stores/hotel-page.svelte.spec.ts` (11 tests) |
 
-**Phase 10 Progress:** 0/8 tasks
+**Phase 10 Progress:** 8/8 tasks — COMPLETED (33 total tests, all passing)
+
+### Implementation Notes
+
+- **Branch:** `phase-10-frontend-service` (from `dev`)
+- **Commit:** `be4b640`
+- **Constructor enhancement:** `HotelApiClient` constructor accepts optional `options?: { timeout?: number; maxRetries?: number }` for testability (spec had only `baseUrl`)
+- **Hotel types re-exported** from `src/lib/types/index.ts` for barrel import consistency
+- **Store pattern:** Factory functions (`createHotelSearchStore`, `createHotelPageStore`) with dependency injection, matching the existing `createAutocomplete()` pattern from `autocomplete.svelte.ts`
