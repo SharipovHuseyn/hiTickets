@@ -1,7 +1,7 @@
 # Testing Patterns
 
 **Analysis Date:** 2026-03-08
-**Updated:** 2026-04-11 (ETG hotel integration)
+**Updated:** 2026-04-12 (Phase 11 hotel search tests)
 
 ## Test Frameworks
 
@@ -124,7 +124,14 @@ frontend/src/
 │   │   └── geo/
 │   │       ├── extract-ip.test.ts   # .test.ts extension also used
 │   │       └── country-mapping.test.ts
-│   └── helpers.spec.ts
+│   ├── stores/
+│   │   ├── hotel-search.svelte.ts
+│   │   └── hotel-search.svelte.spec.ts  # 36 tests: search, filters (stars/price/kind), sort, reset
+│   ├── components/
+│   │   └── Hotels/
+│   │       ├── CityAutocomplete.svelte.spec.ts      # 11 tests: autocomplete, keyboard nav, selection
+│   │       └── HotelSearchResultCard.svelte.spec.ts  # 13 tests: card rendering, package rates, carousel
+│   ├── helpers.spec.ts
 ├── routes/
 │   ├── page.svelte.spec.ts          # Svelte component test
 │   └── api/flights/calendar/
@@ -417,7 +424,8 @@ describe('GET /api/v1/travelpayouts/country-cards (int)', () => {
 
 **Framework:** Playwright
 - CMS: `cms/tests/e2e/frontend.e2e.spec.ts`
-- Frontend: `frontend/e2e/demo.test.ts`
+- Frontend: `frontend/e2e/demo.test.ts` (smoke test)
+- Frontend: `frontend/e2e/hotel-search.spec.ts` (15 tests: search flow, filters, sort, pagination, URL sync)
 
 ### Svelte Component Tests (Frontend)
 
@@ -550,7 +558,9 @@ expect(result[0]).toMatchObject({
 | 6 (Incremental) | Unit | `incremental-importer.spec.ts` | Delta detection, upsert logic, review import filtering |
 | 7 (Provider) | Unit | `hotel-provider.spec.ts` | Search param building, response transformation, sort logic |
 | 8 (API) | Int | `hotel-search-api.int.spec.ts`, `hotel-page-api.int.spec.ts` | API route handlers with mocked provider |
-| 10-12 (Frontend) | Component + E2E | `HotelCard.svelte.spec.ts`, `hotel-search.e2e.ts` | Component rendering, search flow E2E |
+| 10 (Frontend Service) | Component | `hotel-search.svelte.spec.ts` | ✅ Store search, filters, sort (36 tests) |
+| 11 (Search Page) | Component + E2E | `CityAutocomplete.svelte.spec.ts`, `HotelSearchResultCard.svelte.spec.ts`, `hotel-search.spec.ts` | ✅ Component rendering (24 tests), search flow E2E (15 tests) |
+| 12 (Detail Page) | Component + E2E | TBD | Hotel detail page rendering, room selection |
 
 ### ETG Test Mocking Strategy
 
@@ -585,4 +595,4 @@ The frontend includes Storybook for component development:
 
 ---
 
-*Testing analysis: 2026-03-08, updated 2026-04-11 (ETG hotel integration)*
+*Testing analysis: 2026-03-08, updated 2026-04-12 (Phase 11 hotel search tests)*

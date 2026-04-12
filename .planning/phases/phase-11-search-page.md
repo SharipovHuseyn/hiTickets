@@ -1,7 +1,8 @@
 # Phase 11: Frontend Hotel Search Page
 
-**Status:** NOT STARTED
+**Status:** COMPLETED
 **Estimated:** 2 days
+**Completed:** 2026-04-12
 **Depends on:** Phase 10
 
 ---
@@ -86,15 +87,19 @@ Current placeholder shows: `roomType`, `bedType`, `mealPolicy`, `cancellationPol
 
 | File | Description |
 |------|-------------|
-| `frontend/src/routes/hotels/search/+page.server.ts` | Server load (SSR initial state) |
-| `frontend/src/routes/hotels/search/+page.svelte` | Wire to store (adapt existing) |
-| `frontend/src/lib/components/Hotels/CityAutocomplete.svelte` | City search autocomplete |
-| `frontend/src/lib/components/Hotels/HotelSearchResultCard.svelte` | Adapt for real data |
-| `frontend/src/lib/components/Hotels/HotelSearchFilters.svelte` | Wire to store |
-| `frontend/src/lib/components/Hotels/HotelCard.svelte` | Adapt images array |
-| `frontend/e2e/hotels-search.spec.ts` | E2E test |
-| `frontend/src/routes/hotels/search/+page.svelte.spec.ts` | Page component tests |
-| `frontend/src/lib/components/Hotels/CityAutocomplete.svelte.spec.ts` | Autocomplete tests |
+| `frontend/src/routes/hotels/search/+page.server.ts` | Server load — URL param validation, passes searchParams to page |
+| `frontend/src/routes/hotels/search/+page.svelte` | Wire to store — search form, results list, filters, URL sync (~1075 lines) |
+| `frontend/src/routes/api/v1/hotels/search/+server.ts` | SvelteKit proxy route → CMS hotel search API |
+| `frontend/src/routes/api/v1/hotels/[hid]/+server.ts` | SvelteKit proxy route → CMS hotel detail API |
+| `frontend/src/lib/components/Hotels/CityAutocomplete.svelte` | City search autocomplete (reuses existing autocomplete infra) |
+| `frontend/src/lib/components/Hotels/HotelSearchResultCard.svelte` | Adapted for `HotelSearchCard` type — real data |
+| `frontend/src/lib/components/Hotels/HotelSearchFilters.svelte` | Not modified — wired via callback props from +page.svelte |
+| `frontend/src/lib/components/Hotels/HotelCard.svelte` | Not modified — verified images array + package rate already work |
+| `frontend/src/lib/stores/hotel-search.svelte.ts` | Extended with filterByStars, filterByPriceRange, filterByKind |
+| `frontend/e2e/hotel-search.spec.ts` | E2E tests (15 tests) |
+| `frontend/src/lib/stores/hotel-search.svelte.spec.ts` | Store unit tests (36 tests — 15 existing + 21 new) |
+| `frontend/src/lib/components/Hotels/CityAutocomplete.svelte.spec.ts` | Autocomplete component tests (11 tests) |
+| `frontend/src/lib/components/Hotels/HotelSearchResultCard.svelte.spec.ts` | Card component tests (13 tests) |
 
 ---
 

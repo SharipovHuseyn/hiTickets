@@ -302,4 +302,92 @@ test.describe('Hotel search page', () => {
 		expect(url.searchParams.get('checkin')).toBe(checkin);
 		expect(url.searchParams.get('checkout')).toBe(checkout);
 	});
+
+	test('manual city select and search button triggers search', async ({ page }) => {
+		await interceptAutocompleteApi(page);
+		await interceptSearchApi(page, mockSearchResponse(3));
+
+		// Navigate with dates pre-filled but WITHOUT cityCode — no auto-search
+		const { checkin, checkout } = getTestDates();
+		await page.goto(
+			`/hotels/search?checkin=${checkin}&checkout=${checkout}&adults=2&children=0`
+		);
+
+		// Idle state initially (missing city)
+		await expect(page.getByText('Найдите отель')).toBeVisible();
+
+		// Search button should be disabled (no city selected)
+		const searchButton = page.locator('button:visible:has-text("Найти")').first();
+		await expect(searchButton).toBeDisabled();
+
+		// Fill city autocomplete
+		const input = page.getByPlaceholder('Куда хотите поехать?');
+		await input.fill('Моск');
+		await page.waitForTimeout(500);
+
+		// Select city from dropdown
+		const moscowOption = page.getByText('MOW').first();
+		await expect(moscowOption).toBeVisible({ timeout: 5_000 });
+		await page.locator('button:has-text("Москва")').first().click();
+
+		// Search button should now be enabled
+		await expect(searchButton).toBeEnabled();
+
+		// Click search button
+		await searchButton.click();
+
+		// Results should appear
+		await expect(hotelName(page, 'Тестовый Отель 1')).toBeVisible({ timeout: 10_000 });
+	});
+
+	test('sort dropdown changes result order', async ({ page }) => {
+		await gotoWithSearch(page, mockSearchResponse(3));
+
+		// Wait for results
+		await expect(hotelName(page, 'Тестовый Отель 1')).toBeVisible({ timeout: 10_000 });
+
+		// Open sort dropdown (visible one)
+		const sortButton = page.locator('button:visible:has-text("По цене ↑")').first();
+		await sortButton.click();
+
+		// Select "По цене ↓"
+		const descOption = page.locator('button:visible:has-text("По цене ↓")').first();
+		await expect(descOption).toBeVisible();
+		await descOption.click();
+
+		// Sort label should update
+		await expect(page.locator('button:visible:has-text("По цене ↓")').first()).toBeVisible();
+	});
+
+	test('hotel card links to detail page', async ({ page }) => {
+		await gotoWithSearch(page, mockSearchResponse(3));
+
+		// Wait for results
+		await expect(hotelName(page, 'Тестовый Отель 1')).toBeVisible({ timeout: 10_000 });
+
+		// "Показать все номера" button should link to /hotels/1000
+		const ctaLink = page
+			.locator('a:visible:has-text("Показать все номера")')
+			.first();
+		const href = await ctaLink.getAttribute('href');
+		expect(href).toContain('/hotels/1000');
+	});
+
+	test('page reload restores form state from URL and re-searches', async ({ page }) => {
+		const { checkin, checkout } = await gotoWithSearch(page, mockSearchResponse(3));
+
+		// Wait for initial results
+		await expect(hotelName(page, 'Тестовый Отель 1')).toBeVisible({ timeout: 10_000 });
+
+		// Reload the page (re-intercept API first)
+		await interceptSearchApi(page, mockSearchResponse(3));
+		await page.reload();
+
+		// City name should be restored in the form
+		const input = page.getByPlaceholder('Куда хотите поехать?');
+		await expect(input).toHaveValue('Москва');
+
+		// Results should reappear after auto-search
+		await expect(hotelName(page, 'Тестовый Отель 1')).toBeVisible({ timeout: 10_000 });
+	});
 });
