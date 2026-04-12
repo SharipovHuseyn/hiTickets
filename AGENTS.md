@@ -67,6 +67,44 @@ CMS requires `.env` (copy from `.env.example`):
 - **Caching**: Redis-backed CacheManager initialized on CMS startup
 - **Storage**: S3-compatible for media uploads
 
+### Frontend Internal Link Rule
+
+For all internal application links in `frontend/`, follow the SvelteKit internal link pattern and treat it as an architectural rule.
+
+Core requirements:
+- Internal links must use a dedicated shared type such as `AppHref`
+- Internal links must be rendered with `resolve(...)` from `$app/paths`
+- Components must not use local casts like `resolve(href as '/')`
+- Components must not introduce proxy helpers like `toHref(...)` only to satisfy typing
+- Link normalization must happen at the data boundary (placeholder data, CMS mappers, adapters), not inside UI components
+- External URLs and hash anchors must be modeled separately from internal app links
+- Hash anchors must use a dedicated shared type such as `AppAnchorHref`, not an inline template literal type repeated across components
+
+Required rendering pattern:
+```ts
+import { resolve } from '$app/paths';
+import type { AppHref } from '$lib/types/navigation';
+
+// internal link
+<a href={resolve(href)}>...</a>
+
+// anchor link
+import type { AppAnchorHref } from '$lib/types/navigation';
+<a href={anchor}>...</a>
+```
+
+Do not do this for internal links:
+```ts
+<a href={href}>...</a>
+<a href={resolve(href as '/')}>...</a>
+const toHref = (value: string) => value as never;
+```
+
+Full architecture documentation:
+- `docs/architecture/frontend-internal-links.md`
+
+When working on frontend components, always check and follow that document before changing link models or `href` rendering.
+
 ## Testing Structure
 
 CMS tests in `cms/tests/`:
