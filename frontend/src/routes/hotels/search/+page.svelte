@@ -1,55 +1,48 @@
 <script lang="ts">
 	import { page } from '$app/state';
+	import { goto } from '$app/navigation';
 	import HotelSearchResultCard from '$lib/components/Hotels/HotelSearchResultCard.svelte';
 	import HotelSearchFilters from '$lib/components/Hotels/HotelSearchFilters.svelte';
 	import HotelDestinationCard from '$lib/components/Hotels/HotelDestinationCard.svelte';
 	import HotelsNavigationBlock from '$lib/components/Hotels/HotelsNavigationBlock.svelte';
+	import CityAutocomplete from '$lib/components/Hotels/CityAutocomplete.svelte';
 	import ScrollRow from '$lib/components/ScrollRow.svelte';
 	import * as Section from '$lib/components/Section';
 	import DateInput from '$lib/components/SearchForm/DateInput.svelte';
-	import {
-		hotelSearchResults,
-		hotelSearchSortOptions,
-		hotelDestinationCards,
-		hotelNavigationData
-	} from '$lib/placeholder.data';
+	import { hotelDestinationCards, hotelNavigationData } from '$lib/placeholder.data';
 	import { cn } from '$lib/utils';
 	import IconChevronRight from '$lib/assets/figma/icons/IconChevronRight.svelte';
 	import { clickOutside } from '$lib/utils/clickOutside';
 	import { fly } from 'svelte/transition';
+	import { createHotelSearchStore } from '$lib/stores/hotel-search.svelte';
+	import type { HotelSearchRequest } from '$lib/types/hotels';
+	import type { Pathname } from '$app/types';
 
-	function getHotelPropertyType(hotelName: string) {
-		return hotelName.toLowerCase().includes('apart')
-			? 'Апартаменты, квартиры'
-			: 'Отели, меблированные комнаты';
-	}
+	// Sort options mapping to store sort fields
+	const SORT_OPTIONS = [
+		{ label: 'По цене ↑', field: 'price' as const, order: 'asc' as const },
+		{ label: 'По цене ↓', field: 'price' as const, order: 'desc' as const },
+		{ label: 'По рейтингу', field: 'rating' as const, order: 'desc' as const },
+		{ label: 'По звёздам', field: 'stars' as const, order: 'desc' as const }
+	];
+	const sortLabels = SORT_OPTIONS.map((o) => o.label);
 
-	function isNearMetroLocation(location: string) {
-		return !location.includes('Химки');
-	}
+	// ── Server data ──
+	let { data } = $props();
+	const sp = $derived(data.searchParams);
 
-	function getDistanceFromCenter(location: string) {
-		if (location.includes('Химки')) return 28;
-		if (location.includes('Космодамианская')) return 6;
-		if (location.includes('Каланчёвская')) return 3;
-		if (location.includes('Новослободская')) return 4;
-		if (location.includes('Сущёвский вал')) return 5;
-		if (location.includes('Новинский бульвар')) return 2;
-		if (location.includes('Петровка')) return 1;
-		if (location.includes('Тверская')) return 1;
-		if (location.includes('Охотный ряд')) return 0;
-		if (location.includes('Васильевская')) return 3;
-		return 10;
-	}
+	// ── Store ──
+	const store = createHotelSearchStore();
 
-	// Параметры поиска из URL
-	let destination = $state(page.url.searchParams.get('destination') ?? 'Москва');
-	let checkIn = $state(page.url.searchParams.get('checkIn') ?? '');
-	let checkOut = $state(page.url.searchParams.get('checkOut') ?? '');
-	let adults = $state(Number(page.url.searchParams.get('adults') ?? 2));
-	let children = $state(Number(page.url.searchParams.get('children') ?? 0));
+	// ── Search form state ──
+	let cityName = $state(data.searchParams.city || '');
+	let cityCode = $state(data.searchParams.cityCode || '');
+	let checkin = $state(data.searchParams.checkin || '');
+	let checkout = $state(data.searchParams.checkout || '');
+	let adults = $state(data.searchParams.adults);
+	let children = $state(data.searchParams.children);
 
-	// Состояние гостей
+	// Guests dropdown
 	let showGuestsDropdown = $state(false);
 	const guestsLabel = $derived.by(() => {
 		const parts: string[] = [];
@@ -58,34 +51,36 @@
 		return parts.length > 0 ? parts.join(', ') : 'Гости';
 	});
 
-	// Фильтры
+	// ── Client-side filters (local state, synced to store) ──
 	let activeStars = $state<number[]>([]);
-	let activePolicies = $state<string[]>([]);
 	let activeAmenities = $state<string[]>([]);
 	let activePropertyTypes = $state<string[]>([]);
-	let nearMetro = $state(false);
 	let priceMin = $state(0);
 	let priceMax = $state(50000);
 	let distanceMax = $state(30);
-	let sortBy = $state(hotelSearchSortOptions[0]);
+	let nearMetro = $state(false);
+	// Policies are not available in API results — kept for UI consistency but no-op
+	let activePolicies = $state<string[]>([]);
 
-	// Переключатель вида
+	// Sort state
+	let sortLabel = $state(sortLabels[0]);
+
+	// View tabs
 	const viewTabs = [
 		{ id: 'all', label: 'Все' },
 		{ id: 'hotels', label: 'Отели' },
 		{ id: 'apartments', label: 'Апартаменты' }
 	] as const;
-	type ViewTab = (typeof viewTabs)[number];
-	type ActiveView = ViewTab['id'];
+	type ActiveView = (typeof viewTabs)[number]['id'];
 	let activeView = $state<ActiveView>('all');
 
-	// Мобильный дровер фильтров и карты
+	// Overlay state
 	let showFilters = $state(false);
 	let showMap = $state(false);
 	let mobileSortOpen = $state(false);
 	let desktopSortOpen = $state(false);
 
-	// Блокировка скролла страницы при открытых оверлеях
+	// Lock body scroll when overlays open
 	$effect(() => {
 		if (showFilters || showMap) {
 			document.body.style.overflow = 'hidden';
@@ -97,6 +92,69 @@
 		};
 	});
 
+	// ── Sync local filter state → store ──
+	$effect(() => {
+		store.filterByAmenities(activeAmenities);
+	});
+
+	$effect(() => {
+		store.filterByStars(activeStars);
+	});
+
+	$effect(() => {
+		store.filterByPriceRange(priceMin, priceMax);
+	});
+
+	$effect(() => {
+		// Map UI property type labels → API kind values
+		const kindMap: Record<string, string> = {
+			'Отели, меблированные комнаты': 'Hotel',
+			'Апартаменты, квартиры': 'Apartments',
+			'Хостелы, жилые помещения': 'Hostel',
+			Гостевые: 'GuestHouse',
+			Санатории: 'Sanatorium',
+			'Курортные отели': 'Resort'
+		};
+		const kinds = activePropertyTypes.map((t) => kindMap[t]).filter(Boolean);
+		store.filterByKind(kinds);
+	});
+
+	$effect(() => {
+		const opt = SORT_OPTIONS.find((o) => o.label === sortLabel);
+		if (opt) {
+			store.sortBy(opt.field, opt.order);
+		}
+	});
+
+	// ── View tab filter (applied on top of store.visibleResults) ──
+	const displayResults = $derived.by(() => {
+		let results = store.visibleResults;
+
+		// View tab filter
+		if (activeView === 'hotels') {
+			results = results.filter((c) => {
+				const kind = c.hotel?.kind?.toLowerCase() ?? '';
+				return !kind.includes('apart') && !kind.includes('квартир');
+			});
+		} else if (activeView === 'apartments') {
+			results = results.filter((c) => {
+				const kind = c.hotel?.kind?.toLowerCase() ?? '';
+				return kind.includes('apart') || kind.includes('квартир');
+			});
+		}
+
+		return results;
+	});
+
+	// ── Pagination ──
+	const PAGE_SIZE = 10;
+	let visibleCount = $state(PAGE_SIZE);
+
+	function resetPagination() {
+		visibleCount = PAGE_SIZE;
+	}
+
+	// Active filters count for badge
 	const activeFiltersCount = $derived(
 		activeStars.length +
 			activePolicies.length +
@@ -107,14 +165,7 @@
 			(distanceMax < 30 ? 1 : 0)
 	);
 
-	// Пагинация результатов
-	const PAGE_SIZE = 5;
-	let visibleCount = $state(PAGE_SIZE);
-
-	function resetPagination() {
-		visibleCount = PAGE_SIZE;
-	}
-
+	// ── Filter toggle functions ──
 	function toggleStar(star: number) {
 		activeStars = activeStars.includes(star)
 			? activeStars.filter((s) => s !== star)
@@ -177,60 +228,48 @@
 		resetPagination();
 	}
 
-	// Фильтрация и сортировка
-	const filteredResults = $derived.by(() => {
-		let results = hotelSearchResults.filter((hotel) => {
-			const propertyType = getHotelPropertyType(hotel.name);
-			const isApartment = propertyType === 'Апартаменты, квартиры';
-			const distanceFromCenter = getDistanceFromCenter(hotel.location);
+	// ── Search ──
+	async function handleSearch() {
+		if (!cityCode || !checkin || !checkout) return;
 
-			if (activeView === 'hotels' && isApartment) return false;
-			if (activeView === 'apartments' && !isApartment) return false;
-			if (activePropertyTypes.length > 0 && !activePropertyTypes.includes(propertyType)) {
-				return false;
-			}
-			if (activeStars.length > 0 && !activeStars.includes(hotel.stars)) return false;
-			if (nearMetro && !isNearMetroLocation(hotel.location)) return false;
-			if (hotel.price < priceMin || hotel.price > priceMax) return false;
-			if (distanceFromCenter > distanceMax) return false;
-			if (activePolicies.includes('Завтрак включён') && hotel.mealPolicy !== 'Завтрак включён') {
-				return false;
-			}
-			if (
-				activePolicies.includes('Бесплатная отмена') &&
-				hotel.cancellationPolicy !== 'Бесплатная отмена'
-			) {
-				return false;
-			}
-			if (activePolicies.includes('Оплата на месте') && hotel.paymentPolicy !== 'Оплата на месте') {
-				return false;
-			}
-			if (
-				activeAmenities.length > 0 &&
-				!activeAmenities.every((a) => hotel.amenities.includes(a))
-			) {
-				return false;
-			}
-			return true;
-		});
-
-		if (sortBy === 'По цене ↑') results = [...results].sort((a, b) => a.price - b.price);
-		else if (sortBy === 'По цене ↓') results = [...results].sort((a, b) => b.price - a.price);
-		else if (sortBy === 'По рейтингу') results = [...results].sort((a, b) => b.rating - a.rating);
-
-		return results;
-	});
-
-	function handleSearch() {
-		// TODO: navigate with updated params
+		// Update URL without full reload
 		const params = new URLSearchParams({
-			destination,
-			checkIn,
-			checkOut,
+			city: cityName,
+			cityCode,
+			checkin,
+			checkout,
 			adults: String(adults),
 			children: String(children)
 		});
-		window.location.href = `/hotels/search?${params}`;
+		await goto(`/hotels/search?${params}`, { replaceState: false, keepFocus: true });
+
+		// Build API request
+		const request: HotelSearchRequest = {
+			cityCode,
+			checkin,
+			checkout,
+			guests: [{ adults, children: children > 0 ? Array(children).fill(7) : undefined }]
+		};
+
+		// Add amenity filter to API request if set
+		if (activeAmenities.length > 0) {
+			request.amenities = activeAmenities;
+		}
+
+		clearAll();
+		await store.search(request);
+	}
+
+	// ── Auto-search on mount if params complete ──
+	$effect(() => {
+		if (sp.cityCode && sp.checkin && sp.checkout && store.status === 'idle') {
+			handleSearch();
+		}
+	});
+
+	/** Build hotel detail href from hid */
+	function hotelHref(hid: number): Pathname {
+		return `/hotels/${hid}` as Pathname;
 	}
 </script>
 
@@ -238,15 +277,14 @@
 <div class="rounded-b-[25px] bg-accent-blue">
 	<div class="w-full px-4 pb-4 tablet:px-5 desktop:px-8">
 		<div class="flex flex-col gap-2 tablet:flex-row tablet:items-end">
-			<!-- Направление -->
-			<div
-				class="relative flex h-12 flex-1 items-center overflow-hidden rounded-[9px] bg-white desktop:h-[65px]"
-			>
-				<input
-					type="text"
-					bind:value={destination}
+			<!-- Направление (CityAutocomplete) -->
+			<div class="relative flex-1">
+				<CityAutocomplete
+					bind:value={cityName}
+					bind:cityCode
 					placeholder="Куда хотите поехать?"
-					class="h-full w-full border-none bg-transparent px-4 text-[14px] text-base-text-color placeholder:text-gray-400 focus:outline-none desktop:text-[16px]"
+					onselect={() => {}}
+					className="h-12 desktop:h-[65px]"
 				/>
 			</div>
 
@@ -255,17 +293,17 @@
 				class="flex h-12 overflow-hidden rounded-[9px] bg-white tablet:w-[280px] tablet:shrink-0 desktop:h-[65px] desktop:w-[376px]"
 			>
 				<DateInput
-					bind:value={checkIn}
+					bind:value={checkin}
 					placeholder="Заезд"
 					name="check-in"
-					showClose={!!checkIn}
+					showClose={!!checkin}
 					className="rounded-l-[9px] border-r border-gray-100"
 				/>
 				<DateInput
-					bind:value={checkOut}
+					bind:value={checkout}
 					placeholder="Выезд"
 					name="check-out"
-					showClose={!!checkOut}
+					showClose={!!checkout}
 					className="rounded-r-[9px] border-l border-gray-100"
 				/>
 			</div>
@@ -337,9 +375,14 @@
 			<!-- Кнопка поиска -->
 			<button
 				onclick={handleSearch}
-				class="h-12 shrink-0 cursor-pointer rounded-[9px] bg-[#FF7931] px-6 text-[14px] font-medium text-white transition-colors hover:bg-[#e86a20] active:bg-[#d45e18] tablet:w-[120px] desktop:h-[65px] desktop:w-[243px] desktop:text-[16px]"
+				disabled={!cityCode || !checkin || !checkout || store.isLoading}
+				class="h-12 shrink-0 cursor-pointer rounded-[9px] bg-[#FF7931] px-6 text-[14px] font-medium text-white transition-colors hover:bg-[#e86a20] active:bg-[#d45e18] disabled:cursor-not-allowed disabled:opacity-60 tablet:w-[120px] desktop:h-[65px] desktop:w-[243px] desktop:text-[16px]"
 			>
-				Найти
+				{#if store.isLoading}
+					Поиск...
+				{:else}
+					Найти
+				{/if}
 			</button>
 		</div>
 	</div>
@@ -443,10 +486,10 @@
 					</svg>
 				</button>
 			</div>
-			<!-- Плейсхолдер карты (займёт всё оставшееся место) -->
+			<!-- Плейсхолдер карты -->
 			<div class="flex-1 bg-gray-200 dark:bg-gray-700">
 				<div class="flex h-full items-center justify-center">
-					<span class="text-[14px] text-gray-400">Карта появится после подключения backend</span>
+					<span class="text-[14px] text-gray-400">Карта появится после подключения</span>
 				</div>
 			</div>
 		</div>
@@ -517,7 +560,7 @@
 					onclick={() => (showFilters = false)}
 					class="flex h-12 w-full items-center justify-center rounded-xl bg-accent-blue text-[15px] font-medium text-white"
 				>
-					Показать {filteredResults.length} вариантов
+					Показать {displayResults.length} вариантов
 				</button>
 			</div>
 		</div>
@@ -725,7 +768,6 @@
 						onclick={clearAll}
 						class="flex h-10 items-center gap-[5px] rounded-[50px] bg-white px-[18px] text-[16px] leading-[140%] text-[#1D1D1B]"
 					>
-						<!-- Иконка корзины -->
 						<svg
 							width="18"
 							height="18"
@@ -752,123 +794,208 @@
 				</div>
 			{/if}
 
-			<!-- Счётчик + сортировка: Mobile — две пилюли стопкой -->
+			<!-- Счётчик + сортировка: Mobile -->
 			<div class="flex flex-col gap-2 tablet:hidden">
 				<div
 					class="flex h-10 w-fit items-center rounded-[50px] bg-[rgba(255,255,255,0.6)] px-[19px]"
 				>
 					<span class="text-13 leading-[120%] font-medium text-[#1D1D1B]">
-						{filteredResults.length} доступных вариантов
+						{#if store.isLoading}
+							Поиск...
+						{:else if store.status === 'success'}
+							{displayResults.length} доступных вариантов
+						{:else}
+							Введите параметры поиска
+						{/if}
 					</span>
 				</div>
-				<div class="relative w-fit" use:clickOutside={() => (mobileSortOpen = false)}>
-					<button
-						type="button"
-						onclick={() => (mobileSortOpen = !mobileSortOpen)}
-						class="flex h-10 items-center gap-2 rounded-[50px] bg-white pr-3 pl-4 text-13 leading-[140%] text-[#1D1D1B]"
-					>
-						<span>{sortBy}</span>
-						<svg
-							class="shrink-0 transition-transform {mobileSortOpen ? 'rotate-180' : ''}"
-							width="12"
-							height="8"
-							viewBox="0 0 12 8"
-							fill="none"
+				{#if store.status === 'success'}
+					<div class="relative w-fit" use:clickOutside={() => (mobileSortOpen = false)}>
+						<button
+							type="button"
+							onclick={() => (mobileSortOpen = !mobileSortOpen)}
+							class="flex h-10 items-center gap-2 rounded-[50px] bg-white pr-3 pl-4 text-13 leading-[140%] text-[#1D1D1B]"
 						>
-							<path
-								d="M1 1.5L6 6.5L11 1.5"
-								stroke="#1A63FF"
-								stroke-width="1.5"
-								stroke-linecap="round"
-								stroke-linejoin="round"
-							/>
-						</svg>
-					</button>
-					{#if mobileSortOpen}
-						<div
-							class="absolute top-[calc(100%+4px)] left-0 z-20 min-w-[180px] overflow-hidden rounded-[13px] bg-white shadow-lg"
-						>
-							{#each hotelSearchSortOptions as option (option)}
-								<button
-									type="button"
-									onclick={() => {
-										sortBy = option;
-										mobileSortOpen = false;
-									}}
-									class="flex h-[46px] w-full items-center px-5 text-[15px] hover:bg-[#F4F4F4] {option ===
-									sortBy
-										? 'font-medium text-accent-blue'
-										: 'text-[#1D1D1B]'}"
-								>
-									{option}
-								</button>
-							{/each}
-						</div>
-					{/if}
-				</div>
+							<span>{sortLabel}</span>
+							<svg
+								class="shrink-0 transition-transform {mobileSortOpen ? 'rotate-180' : ''}"
+								width="12"
+								height="8"
+								viewBox="0 0 12 8"
+								fill="none"
+							>
+								<path
+									d="M1 1.5L6 6.5L11 1.5"
+									stroke="#1A63FF"
+									stroke-width="1.5"
+									stroke-linecap="round"
+									stroke-linejoin="round"
+								/>
+							</svg>
+						</button>
+						{#if mobileSortOpen}
+							<div
+								class="absolute top-[calc(100%+4px)] left-0 z-20 min-w-[180px] overflow-hidden rounded-[13px] bg-white shadow-lg"
+							>
+								{#each sortLabels as option (option)}
+									<button
+										type="button"
+										onclick={() => {
+											sortLabel = option;
+											mobileSortOpen = false;
+										}}
+										class="flex h-[46px] w-full items-center px-5 text-[15px] hover:bg-[#F4F4F4] {option ===
+										sortLabel
+											? 'font-medium text-accent-blue'
+											: 'text-[#1D1D1B]'}"
+									>
+										{option}
+									</button>
+								{/each}
+							</div>
+						{/if}
+					</div>
+				{/if}
 			</div>
 			<!-- Tablet+: в ряд -->
 			<div class="relative hidden h-10 items-center tablet:flex">
 				<span
 					class="flex h-full items-center rounded-[50px] bg-white/60 px-5 text-[16px] leading-[140%] font-medium text-[#1D1D1B]"
 				>
-					{filteredResults.length} доступных вариантов в {destination}
-				</span>
-				<div class="absolute right-0" use:clickOutside={() => (desktopSortOpen = false)}>
-					<button
-						type="button"
-						onclick={() => (desktopSortOpen = !desktopSortOpen)}
-						class="flex h-10 items-center gap-2 rounded-[50px] bg-white pr-3 pl-4 text-[16px] leading-[140%] text-[#1D1D1B]"
-					>
-						<span>{sortBy}</span>
-						<svg
-							class="shrink-0 transition-transform {desktopSortOpen ? 'rotate-180' : ''}"
-							width="12"
-							height="8"
-							viewBox="0 0 12 8"
-							fill="none"
-						>
-							<path
-								d="M1 1.5L6 6.5L11 1.5"
-								stroke="#1A63FF"
-								stroke-width="1.5"
-								stroke-linecap="round"
-								stroke-linejoin="round"
-							/>
-						</svg>
-					</button>
-					{#if desktopSortOpen}
-						<div
-							class="absolute top-[calc(100%+4px)] right-0 z-20 min-w-[180px] overflow-hidden rounded-[13px] bg-white shadow-lg"
-						>
-							{#each hotelSearchSortOptions as option (option)}
-								<button
-									type="button"
-									onclick={() => {
-										sortBy = option;
-										desktopSortOpen = false;
-									}}
-									class="flex h-[46px] w-full items-center px-5 text-[15px] hover:bg-[#F4F4F4] {option ===
-									sortBy
-										? 'font-medium text-accent-blue'
-										: 'text-[#1D1D1B]'}"
-								>
-									{option}
-								</button>
-							{/each}
-						</div>
+					{#if store.isLoading}
+						Поиск...
+					{:else if store.status === 'success'}
+						{displayResults.length} доступных вариантов{cityName ? ` в ${cityName}` : ''}
+					{:else}
+						Введите параметры поиска
 					{/if}
-				</div>
+				</span>
+				{#if store.status === 'success'}
+					<div class="absolute right-0" use:clickOutside={() => (desktopSortOpen = false)}>
+						<button
+							type="button"
+							onclick={() => (desktopSortOpen = !desktopSortOpen)}
+							class="flex h-10 items-center gap-2 rounded-[50px] bg-white pr-3 pl-4 text-[16px] leading-[140%] text-[#1D1D1B]"
+						>
+							<span>{sortLabel}</span>
+							<svg
+								class="shrink-0 transition-transform {desktopSortOpen ? 'rotate-180' : ''}"
+								width="12"
+								height="8"
+								viewBox="0 0 12 8"
+								fill="none"
+							>
+								<path
+									d="M1 1.5L6 6.5L11 1.5"
+									stroke="#1A63FF"
+									stroke-width="1.5"
+									stroke-linecap="round"
+									stroke-linejoin="round"
+								/>
+							</svg>
+						</button>
+						{#if desktopSortOpen}
+							<div
+								class="absolute top-[calc(100%+4px)] right-0 z-20 min-w-[180px] overflow-hidden rounded-[13px] bg-white shadow-lg"
+							>
+								{#each sortLabels as option (option)}
+									<button
+										type="button"
+										onclick={() => {
+											sortLabel = option;
+											desktopSortOpen = false;
+										}}
+										class="flex h-[46px] w-full items-center px-5 text-[15px] hover:bg-[#F4F4F4] {option ===
+										sortLabel
+											? 'font-medium text-accent-blue'
+											: 'text-[#1D1D1B]'}"
+									>
+										{option}
+									</button>
+								{/each}
+							</div>
+						{/if}
+					</div>
+				{/if}
 			</div>
 
-			<!-- Список карточек отелей -->
-			{#if filteredResults.length > 0}
+			<!-- ── Loading state ── -->
+			{#if store.isLoading}
 				<div class="flex flex-col gap-3">
-					{#each filteredResults.slice(0, visibleCount) as hotel (hotel.id)}
-						<HotelSearchResultCard {...hotel} />
+					{#each Array(3) as _, i (i)}
+						<div class="animate-pulse rounded-[13px] bg-white p-4">
+							<div class="flex gap-4">
+								<div class="h-[200px] w-[270px] shrink-0 rounded-[15px] bg-gray-200"></div>
+								<div class="flex flex-1 flex-col gap-3">
+									<div class="h-5 w-3/4 rounded bg-gray-200"></div>
+									<div class="h-4 w-1/2 rounded bg-gray-200"></div>
+									<div class="mt-auto h-10 w-full rounded-[9px] bg-gray-200"></div>
+								</div>
+							</div>
+						</div>
 					{/each}
 				</div>
-				{#if visibleCount < filteredResults.length}
+
+				<!-- ── Error state ── -->
+			{:else if store.hasError}
+				<div
+					class="flex flex-col items-center justify-center rounded-[13px] bg-section-bg py-16 text-center"
+				>
+					<svg width="48" height="48" viewBox="0 0 24 24" fill="none" class="mb-4 text-red-500">
+						<circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.5" />
+						<path
+							d="M12 7v6M12 16v.01"
+							stroke="currentColor"
+							stroke-width="1.5"
+							stroke-linecap="round"
+						/>
+					</svg>
+					<p class="text-[16px] font-medium text-base-text-color">Ошибка поиска</p>
+					<p class="mt-2 max-w-sm text-[14px] text-gray-500">{store.error}</p>
+					<button
+						type="button"
+						onclick={handleSearch}
+						class="mt-4 rounded-[9px] border border-accent-blue px-5 py-2 text-[14px] font-medium text-accent-blue hover:bg-selected-blue"
+					>
+						Попробовать снова
+					</button>
+				</div>
+
+				<!-- ── Empty state (search returned 0 results) ── -->
+			{:else if store.isEmpty}
+				<div
+					class="flex flex-col items-center justify-center rounded-[13px] bg-section-bg py-16 text-center"
+				>
+					<p class="text-[16px] font-medium text-base-text-color">Ничего не найдено</p>
+					<p class="mt-2 text-[14px] text-gray-500">
+						По вашему запросу не найдено отелей. Попробуйте изменить параметры поиска.
+					</p>
+				</div>
+
+				<!-- ── Empty after filters ── -->
+			{:else if store.status === 'success' && displayResults.length === 0}
+				<div
+					class="flex flex-col items-center justify-center rounded-[13px] bg-section-bg py-16 text-center"
+				>
+					<p class="text-[16px] font-medium text-base-text-color">Ничего не найдено</p>
+					<p class="mt-2 text-[14px] text-gray-500">Попробуйте изменить фильтры</p>
+					<button
+						type="button"
+						onclick={clearAll}
+						class="mt-4 rounded-[9px] border border-accent-blue px-5 py-2 text-[14px] font-medium text-accent-blue hover:bg-selected-blue"
+					>
+						Сбросить фильтры
+					</button>
+				</div>
+
+				<!-- ── Results list ── -->
+			{:else if store.status === 'success' && displayResults.length > 0}
+				<div class="flex flex-col gap-3">
+					{#each displayResults.slice(0, visibleCount) as card (card.hid)}
+						<HotelSearchResultCard {card} href={hotelHref(card.hid)} />
+					{/each}
+				</div>
+				{#if visibleCount < displayResults.length}
 					<button
 						type="button"
 						onclick={() => (visibleCount += PAGE_SIZE)}
@@ -886,19 +1013,16 @@
 						</svg>
 					</button>
 				{/if}
+
+				<!-- ── Idle state: no search performed yet ── -->
 			{:else}
 				<div
 					class="flex flex-col items-center justify-center rounded-[13px] bg-section-bg py-16 text-center"
 				>
-					<p class="text-[16px] font-medium text-base-text-color">Ничего не найдено</p>
-					<p class="mt-2 text-[14px] text-gray-500">Попробуйте изменить фильтры</p>
-					<button
-						type="button"
-						onclick={clearAll}
-						class="mt-4 rounded-[9px] border border-accent-blue px-5 py-2 text-[14px] font-medium text-accent-blue hover:bg-selected-blue"
-					>
-						Сбросить фильтры
-					</button>
+					<p class="text-[16px] font-medium text-base-text-color">Найдите отель</p>
+					<p class="mt-2 text-[14px] text-gray-500">
+						Укажите город, даты заезда и выезда, чтобы начать поиск
+					</p>
 				</div>
 			{/if}
 		</div>

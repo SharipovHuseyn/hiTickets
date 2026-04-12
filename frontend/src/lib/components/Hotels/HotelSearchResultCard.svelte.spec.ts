@@ -1,0 +1,218 @@
+import { page } from '@vitest/browser/context';
+import { describe, expect, it } from 'vitest';
+import { render } from 'vitest-browser-svelte';
+import HotelSearchResultCard from './HotelSearchResultCard.svelte';
+import type { HotelSearchCard } from '$lib/types/hotels';
+import type { Pathname } from '$app/types';
+
+function createCard(overrides: Partial<HotelSearchCard> = {}): HotelSearchCard {
+	return {
+		hid: 1,
+		hotel: {
+			hid: 1,
+			name: 'Grand Moscow Hotel',
+			starRating: 4,
+			primaryPhoto: '/test-photo.jpg',
+			images: ['/img1.jpg', '/img2.jpg'],
+			address: 'ул. Тверская, 10',
+			kind: 'hotel',
+			latitude: 55.75,
+			longitude: 37.61,
+			amenities: ['Wi-Fi', 'Парковка', 'Бассейн']
+		},
+		rate: {
+			price: 5000,
+			currency: 'RUB',
+			matchHash: 'abc',
+			bookHash: 'def',
+			isPackage: false
+		},
+		reviews: { averageRating: 8.5, reviewCount: 120 },
+		pois: [],
+		...overrides
+	};
+}
+
+const testHref = '/hotels/1' as Pathname;
+
+describe('HotelSearchResultCard', () => {
+	it('should render the hotel name', async () => {
+		const card = createCard();
+		render(HotelSearchResultCard, { props: { card, href: testHref } });
+
+		// Hotel name appears in both mobile and desktop layouts
+		const nameElements = page.getByText('Grand Moscow Hotel');
+		await expect.element(nameElements.first()).toBeInTheDocument();
+	});
+
+	it('should render the address', async () => {
+		const card = createCard();
+		render(HotelSearchResultCard, { props: { card, href: testHref } });
+
+		const address = page.getByText('ул. Тверская, 10');
+		await expect.element(address.first()).toBeInTheDocument();
+	});
+
+	it('should render the price with formatting', async () => {
+		const card = createCard({
+			rate: { price: 12500, currency: 'RUB', matchHash: 'a', bookHash: 'b', isPackage: false }
+		});
+		render(HotelSearchResultCard, { props: { card, href: testHref } });
+
+		// Price should include formatted number and currency
+		const priceText = page.getByText(/12\s?500/);
+		await expect.element(priceText.first()).toBeInTheDocument();
+	});
+
+	it('should show "Цена по запросу" when isPackage is true', async () => {
+		const card = createCard({
+			rate: { price: null, currency: null, matchHash: 'a', bookHash: 'b', isPackage: true }
+		});
+		render(HotelSearchResultCard, { props: { card, href: testHref } });
+
+		const packageText = page.getByText('Цена по запросу');
+		await expect.element(packageText.first()).toBeInTheDocument();
+	});
+
+	it('should show "Цена по запросу" when price is null', async () => {
+		const card = createCard({
+			rate: { price: null, currency: null, matchHash: 'a', bookHash: 'b', isPackage: false }
+		});
+		render(HotelSearchResultCard, { props: { card, href: testHref } });
+
+		const packageText = page.getByText('Цена по запросу');
+		await expect.element(packageText.first()).toBeInTheDocument();
+	});
+
+	it('should render star icons matching starRating', async () => {
+		const card = createCard({
+			hotel: {
+				hid: 1,
+				name: 'Three Star',
+				starRating: 3,
+				primaryPhoto: null,
+				images: [],
+				address: null,
+				kind: 'hotel',
+				latitude: null,
+				longitude: null,
+				amenities: []
+			}
+		});
+		render(HotelSearchResultCard, { props: { card, href: testHref } });
+
+		// Mobile layout has star icons with keys `mobile-star-0`, etc.
+		// Each star is an SVG inside its own component
+		// We can count star SVGs in the mobile section
+		const mobileStars = page.getByRole('link').first().locator('svg[viewBox="0 0 13 13"]');
+		await expect.element(mobileStars.nth(2)).toBeInTheDocument();
+	});
+
+	it('should render amenity chips', async () => {
+		const card = createCard();
+		render(HotelSearchResultCard, { props: { card, href: testHref } });
+
+		// Amenities should be visible
+		const wifi = page.getByText('Wi-Fi');
+		await expect.element(wifi.first()).toBeInTheDocument();
+
+		const parking = page.getByText('Парковка');
+		await expect.element(parking.first()).toBeInTheDocument();
+	});
+
+	it('should show extra amenities count when more than 3', async () => {
+		const card = createCard({
+			hotel: {
+				hid: 1,
+				name: 'Many Amenities',
+				starRating: 4,
+				primaryPhoto: null,
+				images: [],
+				address: null,
+				kind: 'hotel',
+				latitude: null,
+				longitude: null,
+				amenities: ['Wi-Fi', 'Парковка', 'Бассейн', 'Ресторан', 'Фитнес']
+			}
+		});
+		render(HotelSearchResultCard, { props: { card, href: testHref } });
+
+		// Should show +2 for the extra amenities
+		const extra = page.getByText('+2');
+		await expect.element(extra.first()).toBeInTheDocument();
+	});
+
+	it('should render carousel buttons when multiple images', async () => {
+		const card = createCard({
+			hotel: {
+				hid: 1,
+				name: 'Multi Image Hotel',
+				starRating: 3,
+				primaryPhoto: null,
+				images: ['/a.jpg', '/b.jpg', '/c.jpg'],
+				address: null,
+				kind: 'hotel',
+				latitude: null,
+				longitude: null,
+				amenities: []
+			}
+		});
+		render(HotelSearchResultCard, { props: { card, href: testHref } });
+
+		const prevButtons = page.getByRole('button', { name: 'Предыдущее фото' });
+		await expect.element(prevButtons.first()).toBeInTheDocument();
+
+		const nextButtons = page.getByRole('button', { name: 'Следующее фото' });
+		await expect.element(nextButtons.first()).toBeInTheDocument();
+	});
+
+	it('should NOT render carousel buttons when single image', async () => {
+		const card = createCard({
+			hotel: {
+				hid: 1,
+				name: 'Single Image',
+				starRating: 3,
+				primaryPhoto: '/only.jpg',
+				images: ['/only.jpg'],
+				address: null,
+				kind: 'hotel',
+				latitude: null,
+				longitude: null,
+				amenities: []
+			}
+		});
+		render(HotelSearchResultCard, { props: { card, href: testHref } });
+
+		const prevButtons = page.getByRole('button', { name: 'Предыдущее фото' });
+		await expect.element(prevButtons).not.toBeInTheDocument();
+	});
+
+	it('should render the rating badge when rating is not null', async () => {
+		const card = createCard({ reviews: { averageRating: 9.2, reviewCount: 50 } });
+		render(HotelSearchResultCard, { props: { card, href: testHref } });
+
+		// Rating value should be visible
+		const ratingText = page.getByText('9.2');
+		await expect.element(ratingText.first()).toBeInTheDocument();
+
+		// Rating label "Превосходно" for 9.2
+		const label = page.getByText('Превосходно');
+		await expect.element(label.first()).toBeInTheDocument();
+	});
+
+	it('should render "Показать все номера" button text', async () => {
+		const card = createCard();
+		render(HotelSearchResultCard, { props: { card, href: testHref } });
+
+		const btn = page.getByText('Показать все номера');
+		await expect.element(btn.first()).toBeInTheDocument();
+	});
+
+	it('should fallback to "Отель" when hotel name is missing', async () => {
+		const card = createCard({ hotel: undefined as any });
+		render(HotelSearchResultCard, { props: { card, href: testHref } });
+
+		const fallback = page.getByText('Отель');
+		await expect.element(fallback.first()).toBeInTheDocument();
+	});
+});

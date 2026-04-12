@@ -4,41 +4,46 @@
 	import { cn } from '$lib/utils';
 	import HotelRatingBadge from '$lib/components/Hotels/HotelRatingBadge.svelte';
 	import IconKidStar from '$lib/components/icons/IconKidStar.svelte';
-	import type { HotelSearchResultData } from '$lib/placeholder.data';
+	import type { HotelSearchCard } from '$lib/types/hotels';
+	import { formatRatingLabel } from '$lib/types/hotels';
 
-	interface Props extends Omit<HotelSearchResultData, 'href'> {
+	interface Props {
+		card: HotelSearchCard;
 		href: Pathname;
 		className?: string;
 	}
 
-	let {
-		name,
-		href,
-		location,
-		stars,
-		rating,
-		ratingLabel,
-		reviews = '',
-		amenities,
-		price,
-		images,
-		roomType,
-		bedType,
-		mealPolicy,
-		cancellationPolicy,
-		paymentPolicy,
-		className = ''
-	}: Props = $props();
+	let { card, href, className = '' }: Props = $props();
+
+	// Derived hotel data with fallbacks
+	const name = $derived(card.hotel?.name ?? 'Отель');
+	const stars = $derived(card.hotel?.starRating ?? 0);
+	const images = $derived(
+		card.hotel?.images?.length
+			? card.hotel.images
+			: [card.hotel?.primaryPhoto ?? '/country-placeholder.png']
+	);
+	const address = $derived(card.hotel?.address ?? '');
+	const amenities = $derived(card.hotel?.amenities ?? []);
+	const rating = $derived(card.reviews.averageRating);
+	const ratingLabel = $derived(rating !== null ? formatRatingLabel(rating) : '');
+	const reviewCount = $derived(card.reviews.reviewCount);
+	const reviewsText = $derived(reviewCount !== null ? `${reviewCount} отзывов` : '');
+	const price = $derived(card.rate.price);
+	const isPackage = $derived(card.rate.isPackage);
+	const currency = $derived(card.rate.currency ?? '₽');
 
 	let currentImg = $state(0);
 
 	function prevImg(e: MouseEvent) {
 		e.preventDefault();
+		e.stopPropagation();
 		currentImg = (currentImg - 1 + images.length) % images.length;
 	}
 
 	function nextImg(e: MouseEvent) {
 		e.preventDefault();
+		e.stopPropagation();
 		currentImg = (currentImg + 1) % images.length;
 	}
 
@@ -81,21 +86,9 @@
 		/>
 
 		<!-- Rating badge: top-left -->
-		<div class="absolute top-2.5 left-2.5">
-			<HotelRatingBadge {rating} {ratingLabel} {reviews} />
-		</div>
-
-		<!-- Free cancellation badge: top-right -->
-		{#if cancellationPolicy !== 'Без возврата'}
-			<div
-				class="absolute top-2.5 right-2.5 flex items-center gap-1 rounded-[7px] bg-[#E2EFE3] px-[7px] py-1"
-			>
-				<svg width="12" height="12" viewBox="0 0 24 24" fill="#4D9E53">
-					<path
-						d="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z"
-					/>
-				</svg>
-				<span class="text-[11px] leading-3.5 text-[#4D9E53]">Бесплатная отмена</span>
+		{#if rating !== null}
+			<div class="absolute top-2.5 left-2.5">
+				<HotelRatingBadge {rating} {ratingLabel} reviews={reviewsText} />
 			</div>
 		{/if}
 
@@ -155,40 +148,48 @@
 					<IconKidStar class="size-[13px] text-[#E27618]" />
 				{/each}
 			</div>
-			<p class="line-clamp-1 min-w-0 flex-1 text-right text-[12px] leading-3.5 text-[#989898]">
-				{location}
-			</p>
+			{#if address}
+				<p class="line-clamp-1 min-w-0 flex-1 text-right text-[12px] leading-3.5 text-[#989898]">
+					{address}
+				</p>
+			{/if}
 		</div>
 
 		<!-- Hotel name -->
 		<p class="line-clamp-2 text-[17px] leading-[22px] font-semibold text-[#1D1D1B]">{name}</p>
 
 		<!-- Amenity chips -->
-		<div class="flex flex-wrap gap-1.5">
-			{#each visibleAmenities as amenity (amenity)}
-				<div class="flex items-center gap-[5px] rounded-[7px] bg-[#F3F9FF] px-[7px] py-1">
-					{#if amenityIconPaths[amenity]}
-						<svg width="14" height="14" viewBox="0 0 24 24" fill="#1A63FF" class="shrink-0">
-							<path d={amenityIconPaths[amenity]} />
-						</svg>
-					{/if}
-					<span class="text-[12px] leading-3.5 text-[#989898]">{amenity}</span>
-				</div>
-			{/each}
-			{#if extraAmenities > 0}
-				<div class="flex items-center rounded-[7px] bg-[#F3F9FF] px-[7px] py-1">
-					<span class="text-[12px] leading-3.5 text-[#989898]">+{extraAmenities}</span>
-				</div>
-			{/if}
-		</div>
+		{#if amenities.length > 0}
+			<div class="flex flex-wrap gap-1.5">
+				{#each visibleAmenities as amenity (amenity)}
+					<div class="flex items-center gap-[5px] rounded-[7px] bg-[#F3F9FF] px-[7px] py-1">
+						{#if amenityIconPaths[amenity]}
+							<svg width="14" height="14" viewBox="0 0 24 24" fill="#1A63FF" class="shrink-0">
+								<path d={amenityIconPaths[amenity]} />
+							</svg>
+						{/if}
+						<span class="text-[12px] leading-3.5 text-[#989898]">{amenity}</span>
+					</div>
+				{/each}
+				{#if extraAmenities > 0}
+					<div class="flex items-center rounded-[7px] bg-[#F3F9FF] px-[7px] py-1">
+						<span class="text-[12px] leading-3.5 text-[#989898]">+{extraAmenities}</span>
+					</div>
+				{/if}
+			</div>
+		{/if}
 
 		<!-- Price + button -->
 		<div class="flex items-center justify-between gap-2">
 			<div class="flex flex-col">
-				<p class="text-[18px] leading-[22px] font-medium text-[#1D1D1B]">
-					от {formatPrice(price)}&nbsp;₽
-				</p>
-				<p class="text-[12px] leading-3.5 text-[#989898]">за ночь для 2 гостей</p>
+				{#if isPackage || price === null}
+					<p class="text-[16px] leading-[22px] font-medium text-[#989898]">Цена по запросу</p>
+				{:else}
+					<p class="text-[18px] leading-[22px] font-medium text-[#1D1D1B]">
+						от {formatPrice(price)}&nbsp;₽
+					</p>
+					<p class="text-[12px] leading-3.5 text-[#989898]">за ночь</p>
+				{/if}
 			</div>
 			<div class="flex h-[39px] items-center justify-center rounded-[9px] bg-accent-blue px-[18px]">
 				<span class="text-[12px] leading-[140%] font-medium text-white">Показать все номера</span>
@@ -200,14 +201,12 @@
 <!-- Tablet+: horizontal card -->
 <div
 	class={cn(
-		'group hidden h-[278px] w-full overflow-hidden rounded-[13px] bg-white transition-shadow hover:shadow-md tablet:flex desktop:max-w-[673px]',
+		'group hidden w-full overflow-hidden rounded-[13px] bg-white transition-shadow hover:shadow-md tablet:flex desktop:max-w-[673px]',
 		className
 	)}
 >
-	<!-- Image left: 140px mobile, 270px tablet+, rounded right -->
-	<div
-		class="relative h-full w-[140px] shrink-0 overflow-hidden rounded-r-[15px] bg-[#515151] tablet:w-[270px]"
-	>
+	<!-- Image left: 270px tablet+, rounded right -->
+	<div class="relative h-full w-[270px] shrink-0 overflow-hidden rounded-r-[15px] bg-[#515151]">
 		<img
 			src={images[currentImg] ?? '/country-placeholder.png'}
 			alt={name}
@@ -215,9 +214,11 @@
 		/>
 
 		<!-- Rating badge -->
-		<div class="absolute top-[5px] left-[5px]">
-			<HotelRatingBadge {rating} {ratingLabel} {reviews} />
-		</div>
+		{#if rating !== null}
+			<div class="absolute top-[5px] left-[5px]">
+				<HotelRatingBadge {rating} {ratingLabel} reviews={reviewsText} />
+			</div>
+		{/if}
 
 		<!-- Carousel -->
 		{#if images.length > 1}
@@ -255,8 +256,8 @@
 	</div>
 
 	<!-- Content right: padding 15px -->
-	<div class="flex min-w-0 flex-1 flex-col gap-4 p-[15px]">
-		<!-- Section 1: name + stars + address -->
+	<div class="flex min-w-0 flex-1 flex-col justify-between p-[15px]">
+		<!-- Section 1: name + stars + address + amenity icons -->
 		<div class="flex flex-col gap-2.5">
 			<div class="flex flex-col gap-px">
 				<a
@@ -265,91 +266,59 @@
 				>
 					{name}
 				</a>
-				<div class="flex items-center gap-[5px]">
-					{#each Array.from({ length: stars }, (_, i) => i) as i (`desktop-star-${i}`)}
-						<IconKidStar class="size-[13px] text-[#E27618]" />
-					{/each}
-				</div>
+				{#if stars > 0}
+					<div class="flex items-center gap-[5px]">
+						{#each Array.from({ length: stars }, (_, i) => i) as i (`desktop-star-${i}`)}
+							<IconKidStar class="size-[13px] text-[#E27618]" />
+						{/each}
+					</div>
+				{/if}
 			</div>
 
 			<div class="flex items-start justify-between gap-[13px]">
-				<p class="line-clamp-2 text-[14px] leading-4 text-[#989898]">{location}</p>
-				<div class="hidden shrink-0 flex-wrap justify-end gap-1 tablet:flex" style="width: 101px">
-					{#each amenities.slice(0, 6) as amenity (amenity)}
-						{#if amenityIconPaths[amenity]}
-							<svg
-								width="20"
-								height="20"
-								viewBox="0 0 24 24"
-								fill="#1A63FF"
-								class="shrink-0"
-								aria-label={amenity}
-							>
-								<path d={amenityIconPaths[amenity]} />
-							</svg>
-						{/if}
-					{/each}
-				</div>
+				{#if address}
+					<p class="line-clamp-2 text-[14px] leading-4 text-[#989898]">{address}</p>
+				{/if}
+				{#if amenities.length > 0}
+					<div class="hidden shrink-0 flex-wrap justify-end gap-1 tablet:flex" style="width: 101px">
+						{#each amenities.slice(0, 6) as amenity (amenity)}
+							{#if amenityIconPaths[amenity]}
+								<svg
+									width="20"
+									height="20"
+									viewBox="0 0 24 24"
+									fill="#1A63FF"
+									class="shrink-0"
+									aria-label={amenity}
+								>
+									<path d={amenityIconPaths[amenity]} />
+								</svg>
+							{/if}
+						{/each}
+					</div>
+				{/if}
 			</div>
 		</div>
 
-		<!-- Section 2: room card + button -->
+		<!-- Section 2: price + button -->
 		<div class="flex flex-col gap-[7px]">
-			<!-- Room card with blue border: 104px -->
-			<div class="relative h-[104px] overflow-hidden rounded-[10px] border border-[#B0CDFF]">
-				<!-- Top: room type (left) + price (right) -->
-				<div class="absolute inset-x-3.5 top-3 flex items-start justify-between gap-3">
-					<div class="flex min-w-0 flex-col gap-[3px]">
-						<p class="line-clamp-2 text-[14px] leading-[17px] text-black">{roomType}</p>
-						<p class="text-[12px] leading-3.5 text-[#515151]">{bedType}</p>
-					</div>
-					<div class="flex shrink-0 flex-col items-end gap-1">
+			<!-- Price area -->
+			<div
+				class="flex items-center justify-between rounded-[10px] border border-[#B0CDFF] px-3.5 py-3"
+			>
+				{#if isPackage || price === null}
+					<p class="text-[16px] leading-[22px] font-medium text-[#989898]">Цена по запросу</p>
+				{:else}
+					<div class="flex flex-col">
 						<p class="text-[20px] leading-[22px] font-medium text-[#1D1D1B]">
-							{formatPrice(price)}&nbsp;₽
+							от {formatPrice(price)}&nbsp;₽
 						</p>
-						<p class="text-[12px] leading-3.5 text-[#515151]">за ночь для 2 гостей</p>
+						<p class="text-[12px] leading-3.5 text-[#515151]">за ночь</p>
 					</div>
-				</div>
-
-				<!-- Policies: meal, cancellation, payment -->
-				<div class="absolute bottom-3 left-3.5 flex items-center gap-3">
-					<div class="flex items-end gap-1">
-						<svg width="13" height="13" viewBox="0 0 24 24" fill="#515151">
-							<path
-								d="M18.3 2.28L17 3.57V1h-2v6.8l-1.47 1.46c-.58-.89-1.34-1.65-2.24-2.22L17 1.34 18.3 2.28zm-8.8 5.52C7.32 9.49 6 12.1 6 15c0 3.31 2.69 6 6 6s6-2.69 6-6c0-2.9-1.32-5.51-3.5-7.2L13 5.38V1h-2v4.38L9.5 7.8zM12 19c-2.21 0-4-1.79-4-4 0-1.5.83-2.81 2.06-3.51L12 13.07l1.94-1.58C15.17 12.19 16 13.5 16 15c0 2.21-1.79 4-4 4z"
-							/>
-						</svg>
-						<span class="text-[10px] leading-3 text-[#515151]">{mealPolicy}</span>
-					</div>
-					<div class="flex items-end gap-1">
-						<svg
-							width="13"
-							height="13"
-							viewBox="0 0 24 24"
-							fill={cancellationPolicy === 'Без возврата' ? '#E53935' : '#4D9E53'}
-						>
-							<path
-								d="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z"
-							/>
-						</svg>
-						<span
-							class="text-[10px] leading-3"
-							style="color: {cancellationPolicy === 'Без возврата' ? '#E53935' : '#4D9E53'}"
-							>{cancellationPolicy}</span
-						>
-					</div>
-					<div class="flex items-end gap-1">
-						<svg width="13" height="13" viewBox="0 0 24 24" fill="#515151">
-							<path
-								d="M20 4H4c-1.11 0-2 .89-2 2v12c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v2z"
-							/>
-						</svg>
-						<span class="text-[10px] leading-3 text-[#515151]">{paymentPolicy}</span>
-					</div>
-				</div>
+				{/if}
 			</div>
 
-			<!-- Button: 43px, full width -->
+			<!-- Button: full width -->
 			<a
 				href={resolve(href as any)}
 				class="flex h-[43px] items-center justify-center rounded-[9px] bg-accent-blue shadow-[0px_7px_29px_rgba(100,100,111,0.2)] transition-colors hover:bg-hover-blue active:bg-active-blue"

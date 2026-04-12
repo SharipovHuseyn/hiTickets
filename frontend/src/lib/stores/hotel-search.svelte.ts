@@ -3,7 +3,8 @@ import { HotelApiClient } from '$lib/services/hotel-api';
 
 /**
  * Creates a reactive hotel search store using Svelte 5 runes.
- * Manages search state, client-side filtering by amenities, and sorting.
+ * Manages search state, client-side filtering (amenities, stars, price, kind),
+ * and sorting.
  *
  * @param client - HotelApiClient instance (injectable for testing)
  * @returns Reactive store object with getters and actions
@@ -19,6 +20,9 @@ export function createHotelSearchStore(client: HotelApiClient = new HotelApiClie
 
 	// Client-side filters/sort state
 	let amenityFilter = $state<string[]>([]);
+	let starFilter = $state<number[]>([]);
+	let priceRange = $state<[number, number]>([0, Infinity]);
+	let kindFilter = $state<string[]>([]);
 	let sortField = $state<'price' | 'rating' | 'stars'>('price');
 	let sortOrder = $state<'asc' | 'desc'>('asc');
 
@@ -33,6 +37,9 @@ export function createHotelSearchStore(client: HotelApiClient = new HotelApiClie
 
 		// Reset client-side filters on new search
 		amenityFilter = [];
+		starFilter = [];
+		priceRange = [0, Infinity];
+		kindFilter = [];
 		sortField = 'price';
 		sortOrder = 'asc';
 
@@ -59,6 +66,9 @@ export function createHotelSearchStore(client: HotelApiClient = new HotelApiClie
 		currency = 'RUB';
 		error = null;
 		amenityFilter = [];
+		starFilter = [];
+		priceRange = [0, Infinity];
+		kindFilter = [];
 		sortField = 'price';
 		sortOrder = 'asc';
 	}
@@ -68,13 +78,28 @@ export function createHotelSearchStore(client: HotelApiClient = new HotelApiClie
 		amenityFilter = amenities;
 	}
 
+	/** Set star filter — empty array means no filter. */
+	function filterByStars(stars: number[]): void {
+		starFilter = stars;
+	}
+
+	/** Set price range filter. Pass [0, Infinity] to clear. */
+	function filterByPriceRange(min: number, max: number): void {
+		priceRange = [min, max];
+	}
+
+	/** Set kind (property type) filter — empty array means no filter. */
+	function filterByKind(kinds: string[]): void {
+		kindFilter = kinds;
+	}
+
 	/** Set sort field and order (client-side, applied via visibleResults). */
 	function sortBy(field: 'price' | 'rating' | 'stars', order: 'asc' | 'desc'): void {
 		sortField = field;
 		sortOrder = order;
 	}
 
-	/** Apply amenity filter and sorting to produce the visible list. */
+	/** Apply all client-side filters and sorting to produce the visible list. */
 	function computeVisibleResults(): HotelSearchCard[] {
 		let filtered = results;
 
@@ -83,6 +108,31 @@ export function createHotelSearchStore(client: HotelApiClient = new HotelApiClie
 			filtered = filtered.filter((card) => {
 				const hotelAmenities = card.hotel?.amenities ?? [];
 				return amenityFilter.every((a) => hotelAmenities.includes(a));
+			});
+		}
+
+		// Filter by stars
+		if (starFilter.length > 0) {
+			filtered = filtered.filter((card) => {
+				const stars = card.hotel?.starRating ?? 0;
+				return starFilter.includes(stars);
+			});
+		}
+
+		// Filter by price range
+		if (priceRange[0] > 0 || priceRange[1] < Infinity) {
+			filtered = filtered.filter((card) => {
+				const price = card.rate.price;
+				if (price === null) return true; // keep package-rate hotels visible
+				return price >= priceRange[0] && price <= priceRange[1];
+			});
+		}
+
+		// Filter by kind (property type)
+		if (kindFilter.length > 0) {
+			filtered = filtered.filter((card) => {
+				const kind = card.hotel?.kind ?? '';
+				return kindFilter.includes(kind);
 			});
 		}
 
@@ -133,6 +183,24 @@ export function createHotelSearchStore(client: HotelApiClient = new HotelApiClie
 		get error() {
 			return error;
 		},
+		get amenityFilter() {
+			return amenityFilter;
+		},
+		get starFilter() {
+			return starFilter;
+		},
+		get priceRange(): [number, number] {
+			return priceRange;
+		},
+		get kindFilter() {
+			return kindFilter;
+		},
+		get sortField() {
+			return sortField;
+		},
+		get sortOrder() {
+			return sortOrder;
+		},
 		get visibleResults() {
 			return computeVisibleResults();
 		},
@@ -148,6 +216,9 @@ export function createHotelSearchStore(client: HotelApiClient = new HotelApiClie
 		search,
 		reset,
 		filterByAmenities,
+		filterByStars,
+		filterByPriceRange,
+		filterByKind,
 		sortBy
 	};
 }
