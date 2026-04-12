@@ -68,7 +68,7 @@
 	{:else}
 		<!-- Results List -->
 		<div class="max-h-[400px] overflow-y-auto">
-			{#each groupedResults as { result, flatIndex }}
+			{#each groupedResults as { result, flatIndex } (flatIndex)}
 				{#if result.type === 'city' || result.type === 'country'}
 					<AutocompleteCityItem
 						name={result.name}

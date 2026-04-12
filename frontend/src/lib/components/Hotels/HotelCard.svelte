@@ -80,7 +80,7 @@
 		<!-- Карусель: точки и стрелки (только если > 1 фото) -->
 		{#if images.length > 1}
 			<div class="absolute bottom-[33px] left-1/2 flex -translate-x-1/2 items-center gap-[7px]">
-				{#each images as _image, i}
+				{#each images as _image, i (i)}
 					<div
 						class={cn(
 							'size-1.5 rounded-full transition-colors',
@@ -131,7 +131,7 @@
 		<!-- Строка: звёзды + локация -->
 		<div class="flex items-center justify-between">
 			<div class="flex items-center gap-[5px]">
-				{#each { length: stars } as _}
+				{#each { length: stars } as _, i (i)}
 					<IconKidStar class="size-[13px] text-star-color" />
 				{/each}
 			</div>
@@ -148,7 +148,7 @@
 
 		<!-- Удобства -->
 		<div class="mt-[10px] flex items-center gap-[7px]">
-			{#each visibleAmenities as amenity}
+			{#each visibleAmenities as amenity (amenity)}
 				{@const Icon = amenityIconMap[amenity]}
 				<div class="flex items-center gap-[5px] rounded-[7px] bg-chip-bg px-[7px] py-[4px]">
 					{#if Icon}

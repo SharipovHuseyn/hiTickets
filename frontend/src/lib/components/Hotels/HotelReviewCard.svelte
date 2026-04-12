@@ -54,7 +54,7 @@
 	<div class="mt-[13px] flex items-center gap-2">
 		<span class="p2 font-semibold text-base-text-color">{reviewerLabel}</span>
 		<div class="flex items-center gap-[3px]">
-			{#each { length: reviewStars } as _}
+			{#each { length: reviewStars } as _, i (i)}
 				<IconKidStar class="size-[13px] text-star-color" />
 			{/each}
 		</div>

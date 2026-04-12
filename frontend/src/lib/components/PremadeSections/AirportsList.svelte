@@ -26,7 +26,7 @@
 		<p class="mb-3 text-center text-gray-500">Ничего не удалось найти.</p>
 	{:else}
 		<div class="mb-7.5 grid grid-cols-1 gap-2 tablet:grid-cols-2 desktop:grid-cols-5">
-			{#each airports.slice(0, visibleCount) as airport}
+			{#each airports.slice(0, visibleCount) as airport (airport.slug)}
 				<MicroCardRoot
 					href={`/airports/${airport?.slug?.toLowerCase()}/flights`}
 					className="py-4.25 px-5.75 text-left space-y-2 border border-[#898F9A]/20 rounded-default text-black dark:text-white"

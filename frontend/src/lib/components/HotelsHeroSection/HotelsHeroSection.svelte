@@ -138,7 +138,7 @@
 
 				<!-- Popular Destinations (внутри карточки, как в Figma) -->
 				<div class="mt-[5px] hidden items-center gap-[15px] tablet:flex">
-					{#each popularDestinations as dest}
+					{#each popularDestinations as dest (dest)}
 						<button
 							type="button"
 							onclick={() => handlePopularClick(dest)}

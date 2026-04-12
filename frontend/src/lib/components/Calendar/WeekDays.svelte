@@ -11,7 +11,7 @@
 </script>
 
 <div class="grid grid-cols-[repeat(7,75px)] gap-[9px] tablet:grid-cols-[repeat(7,128px)]">
-	{#each weekDays[locale] as day}
+	{#each weekDays[locale] as day (day)}
 		<div
 			class={cn(
 				'grid h-[54px] w-[75px] grid-cols-1 place-items-center rounded-2xl bg-[#F7F8FA] tablet:w-32',

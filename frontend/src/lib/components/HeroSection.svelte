@@ -85,7 +85,7 @@
 			<div class="hidden items-center gap-[11px] tablet:flex">
 				<p class="text-base leading-[1.2] font-medium text-white">Часто ищут</p>
 				<div class="flex items-center gap-2">
-					{#each heroSectionState.popularRoutes.slice(0, 3) as route}
+					{#each heroSectionState.popularRoutes.slice(0, 3) as route, i (i)}
 						<button
 							type="button"
 							onclick={() => handlePopularRouteClick(route)}

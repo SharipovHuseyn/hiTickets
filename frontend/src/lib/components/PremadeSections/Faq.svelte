@@ -28,7 +28,7 @@
 	>
 		<h2 class="mb-[13px]" id="title-faq">Часто задаваемые вопросы</h2>
 		<ul class="[&_li]:not-last:border-b [&_li]:not-last:border-b-gray-bg">
-			{#each qa as item}
+			{#each qa as item (item.id)}
 				<li>
 					{@render qaItem(item.id, item.title, item.content)}
 				</li>

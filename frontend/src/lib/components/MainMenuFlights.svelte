@@ -46,16 +46,16 @@
 			<div
 				class="grid grid-cols-1 gap-3.75 rounded-default bg-menu-section-bg p-6.25 tablet:gap-8 desktop:grid-cols-4"
 			>
-				{#each mainMenuData as data}
-					{#if data.title === 'Полезное' || data.title === 'Авиабилеты'}
+			{#each mainMenuData as data (data.title)}
+				{#if data.title === 'Полезное' || data.title === 'Авиабилеты'}
 						{@render menuBlock(data)}
 					{/if}
 				{/each}
 				<div
 					class="flex flex-col justify-between gap-3.75 tablet:flex-row tablet:gap-5 desktop:flex-col"
 				>
-					{#each mainMenuData as data}
-						{#if data.title === 'Отели' || data.title === 'Автобусы'}
+				{#each mainMenuData as data (data.title)}
+					{#if data.title === 'Отели' || data.title === 'Автобусы'}
 							{@const menuBlockClass = data.title === 'Отели' ? 'flex-1' : ''}
 							{@render menuBlock(data, menuBlockClass)}
 						{/if}
@@ -64,8 +64,8 @@
 				<div
 					class="flex flex-col justify-between gap-3.75 tablet:flex-row tablet:gap-5 desktop:flex-col"
 				>
-					{#each mainMenuData as data}
-						{#if data.title === 'Ж/Д билеты' || data.title === 'Как добраться?'}
+				{#each mainMenuData as data (data.title)}
+					{#if data.title === 'Ж/Д билеты' || data.title === 'Как добраться?'}
 							{@const menuBlockClass = data.title === 'Ж/Д билеты' ? 'flex-1' : ''}
 							{@render menuBlock(data, menuBlockClass)}
 						{/if}
@@ -116,7 +116,7 @@
 		{@render imgCard(menu.title, menu.image.url, menu.image.alt)}
 		{#if opened[menu.title] && !tablet.current}
 			<ul class="grid grid-cols-1 gap-4.5 tablet:grid-cols-3 tablet:gap-5.25 desktop:grid-cols-1">
-				{#each menu.items as item}
+				{#each menu.items as item (item.url)}
 					<li
 						class="flex h-14 items-center border-b border-b-gray-200 tablet:h-[59px] tablet:items-center tablet:justify-start desktop:h-fit desktop:border-none"
 					>
@@ -130,7 +130,7 @@
 			</ul>
 		{:else if tablet.current}
 			<ul class="grid grid-cols-1 gap-4.5 tablet:grid-cols-3 tablet:gap-5.25 desktop:grid-cols-1">
-				{#each menu.items as item}
+				{#each menu.items as item (item.url)}
 					<li
 						class="flex h-14 items-center border-b border-b-gray-200 tablet:h-[59px] tablet:items-center tablet:justify-start desktop:h-fit desktop:border-none"
 					>

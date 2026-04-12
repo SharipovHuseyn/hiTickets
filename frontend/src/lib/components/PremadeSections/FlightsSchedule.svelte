@@ -21,7 +21,7 @@
 	<Section.TitleGroup {title} {subtitle} />
 	{#if flights}
 		<div class="grid grid-cols-1 rounded-default bg-white">
-			{#each flights.slice(0, visibleCount) as flight}
+			{#each flights.slice(0, visibleCount) as flight (flight.origin.iataCode + flight.destination.iataCode)}
 				<TicketPreviewCompactWeek {flight}></TicketPreviewCompactWeek>
 			{/each}
 		</div>

@@ -30,7 +30,7 @@
 
 	<!-- Tablet & Desktop: Column 1 (items 0-3) -->
 	<div class="grid w-full grid-cols-1 gap-2 tablet:grid-cols-3">
-		{#each airlines as airline}
+		{#each airlines as airline (airline.iataCode)}
 			{#if airline.name && airline.iataCode}
 				<AirlineItem href="/" name={airline.name} iataCode={airline.iataCode} className="w-full" />
 			{/if}

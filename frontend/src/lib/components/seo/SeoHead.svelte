@@ -100,7 +100,7 @@
 </svelte:head>
 
 <!-- Render JSON-LD schemas in head -->
-{#each schemas as { schema, placement = 'head' }}
+{#each schemas as { schema, placement = 'head' }, i (i)}
 	{#if placement === 'head'}
 		<JsonLd {schema} {placement} />
 	{/if}

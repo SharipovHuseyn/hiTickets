@@ -82,7 +82,7 @@
 		<label for="currency-selector" class="text-base-text-color">Валюта</label>
 	</div>
 	<ul id="currency-selector-list" role="listbox" aria-labelledby="currency-selector">
-		{#each currencies as item}
+		{#each currencies as item (item.code)}
 			<li role="option" aria-selected={activeCurrency.value?.code ? 'true' : 'false'}>
 				<button
 					type="button"

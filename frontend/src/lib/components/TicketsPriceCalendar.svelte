@@ -215,7 +215,7 @@
 					skeleton && '[&>div]:animate-pulse [&>div]:bg-white'
 				)}
 			>
-				{#each days as day}
+				{#each days as day (day.dateString)}
 					{@const flight = flightsByDate.get(day.dateString)}
 					<Calendar.DayCell
 						dayNumber={day.dayOfMonth}

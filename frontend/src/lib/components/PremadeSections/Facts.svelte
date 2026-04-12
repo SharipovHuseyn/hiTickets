@@ -23,7 +23,7 @@
 			items.length < 4 && 'desktop:grid-cols-3'
 		)}
 	>
-		{#each items as item}
+		{#each items as item (item.title)}
 			<StatGridItem
 				Icon={item.Icon}
 				title={item.title}

@@ -13,7 +13,7 @@
 
 <div class="custom-scrollbar flex max-w-full flex-col gap-1.75 overflow-x-auto pb-2.75">
 	<AlphabetLine>
-		{#each russianAlphabetUpper as char}
+		{#each russianAlphabetUpper as char (char)}
 			<AlphaLink
 				name={char}
 				{selectedName}
@@ -25,7 +25,7 @@
 		{/each}
 	</AlphabetLine>
 	<AlphabetLine>
-		{#each englishAlphabetUpper as char}
+		{#each englishAlphabetUpper as char (char)}
 			<AlphaLink
 				name={char}
 				{selectedName}

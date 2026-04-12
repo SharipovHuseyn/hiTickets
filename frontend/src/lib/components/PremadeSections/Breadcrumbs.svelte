@@ -16,7 +16,7 @@
 <Section.Root className="mb-6.75">
 	<nav aria-label="Хлебные крошки" class={className}>
 		<ol class="flex items-center gap-2">
-			{#each items as item, index}
+			{#each items as item, index (index)}
 				<li class="flex items-center gap-2">
 				{#if item.current || !item.href}
 					<span aria-current="page" class="text-gray-500">{item.label}</span>

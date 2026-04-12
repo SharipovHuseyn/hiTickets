@@ -144,7 +144,7 @@
 		<div
 			class="flex flex-col justify-between gap-2.5 rounded-default desktop:flex-row desktop:gap-0"
 		>
-			{#each menuSections as menu}
+			{#each menuSections as menu (menu.title)}
 				{@render menuListTransformer(menu.title, menu.items, menu.button)}
 			{/each}
 		</div>
@@ -173,7 +173,7 @@
 		<h6 class="mb-5">{title}</h6>
 		<nav class="mb-5.5">
 			<ol class="space-y-4.5">
-				{#each items as item}
+				{#each items as item (item.url)}
 					<li>
 						{@render link(item.url, item.title, item.title)}
 					</li>
@@ -213,7 +213,7 @@
 					class="flex flex-col tablet:flex-row tablet:flex-wrap tablet:gap-16.25"
 					transition:slide={{ delay: 250, duration: 300, easing: quintOut }}
 				>
-					{#each items as item}
+					{#each items as item (item.url)}
 						<li class="py-4.25">
 							{@render link(item.url, item.title, item.title)}
 						</li>

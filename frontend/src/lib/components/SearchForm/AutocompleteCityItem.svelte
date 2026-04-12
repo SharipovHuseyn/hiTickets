@@ -31,7 +31,7 @@
 		<div class="flex flex-col items-start">
 			<!-- City Name with Highlighting -->
 			<p class="text-[18px] leading-none text-black">
-				{#each nameParts as part}
+				{#each nameParts as part, i (i)}
 					{#if part.highlighted}
 						<span class="font-bold">{part.text}</span>
 					{:else}

@@ -76,7 +76,7 @@
 		<div
 			class="flex flex-col justify-between gap-2.5 rounded-default desktop:flex-row desktop:gap-0 desktop:bg-footer-section-bg desktop:p-7.5"
 		>
-			{#each fullMenu as menu}
+			{#each fullMenu as menu (menu.title)}
 				{@render menuListTransformer(menu.title, menu.items)}
 			{/each}
 		</div>
@@ -185,7 +185,7 @@
 		<h6 class="mb-5 text-white">{title}</h6>
 		<nav>
 			<ol class={cn('space-y-4.5', items.length > 5 && 'grid grid-cols-2')}>
-				{#each items as item}
+				{#each items as item (item.url)}
 					<li>
 						{@render link(item.url, item.title, item.title)}
 					</li>
@@ -220,7 +220,7 @@
 					class="flex flex-col tablet:flex-row tablet:flex-wrap tablet:gap-16.25"
 					transition:slide={{ delay: 250, duration: 300, easing: quintOut }}
 				>
-					{#each items as item}
+					{#each items as item (item.url)}
 						<li class="py-4.25">
 							{@render link(item.url, item.title, item.title)}
 						</li>
