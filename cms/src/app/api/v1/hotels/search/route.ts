@@ -12,7 +12,8 @@ export const dynamic = 'force-dynamic'
  * POST /api/v1/hotels/search
  *
  * Body (JSON):
- *   - cityCode:  string (IATA city code, required)
+ *   - regionId:  number (ETG region ID, preferred — skips city lookup)
+ *   - cityCode:  string (IATA city code — used if regionId not provided)
  *   - checkin:   string (YYYY-MM-DD, required)
  *   - checkout:  string (YYYY-MM-DD, required)
  *   - guests:    Array<{ adults: number, children?: number[] }> (required, 1 item = 1 room)
@@ -49,7 +50,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       { status: 400 },
     )
   }
-  const { cityCode, checkin, checkout, guests, residency, currency, language } = validation.data
+  const { regionId: validatedRegionId, cityCode, checkin, checkout, guests, residency, currency, language } = validation.data
 
   // Phase 9.5: optional amenities filter (AND logic)
   const amenities: string[] = Array.isArray((body as Record<string, unknown>).amenities)
@@ -57,27 +58,42 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     : []
 
   try {
-    // Step 3 — Look up city → etgRegionId
     const payload = await getPayload({ config })
-    const citiesResult = await payload.find({
-      collection: 'cities',
-      where: { iataCode: { equals: cityCode } },
-      limit: 1,
-    })
-    const city = citiesResult.docs[0]
-    if (!city || !city.etgRegionId) {
+    let regionId: number
+
+    // Step 3 — Resolve regionId: use directly if provided, else look up city → etgRegionId
+    if (validatedRegionId) {
+      regionId = validatedRegionId
+    } else if (cityCode) {
+      const citiesResult = await payload.find({
+        collection: 'cities',
+        where: { iataCode: { equals: cityCode } },
+        limit: 1,
+      })
+      const city = citiesResult.docs[0]
+      if (!city || !city.etgRegionId) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: {
+              code: 'NOT_FOUND',
+              message: `City "${cityCode}" not found or has no ETG region mapping`,
+            },
+          },
+          { status: 404 },
+        )
+      }
+      regionId = city.etgRegionId as number
+    } else {
+      // Should not happen — validator ensures one is present
       return NextResponse.json(
         {
           success: false,
-          error: {
-            code: 'NOT_FOUND',
-            message: `City "${cityCode}" not found or has no ETG region mapping`,
-          },
+          error: { code: 'VALIDATION_ERROR', message: 'regionId or cityCode required' },
         },
-        { status: 404 },
+        { status: 400 },
       )
     }
-    const regionId: number = city.etgRegionId as number
 
     // Step 4 — Call ETG SERP
     const serpResults = await hotelProvider.searchByRegion({
@@ -91,16 +107,17 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     })
 
     // Step 5 — Enrich from CMS (static + reviews + POI + package policy)
+    // Pass requested currency to ensure consistent display (ETG may return mixed currencies)
     const enricher = new HotelEnricher(payload)
-    const hotels = await enricher.enrich(serpResults, language)
+    const hotels = await enricher.enrich(serpResults, language, currency)
 
     // Phase 9.5: Apply amenities filter (AND logic — hotel must have ALL requested amenities)
     const filteredHotels = amenities.length > 0
-      ? hotels.filter(card => amenities.every(a => card.hotel.amenities.includes(a)))
+      ? hotels.filter(card => card.hotel && amenities.every(a => card.hotel!.amenities.includes(a)))
       : hotels
 
     // Step 6 — Return cached response (TTL = 900s)
-    const responseCurrency = serpResults[0]?.currency ?? currency
+    // Use requested currency (not ETG response) for consistent display
     return cachedJsonResponse(
       {
         success: true,
@@ -112,7 +129,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
           regionId,
           total: filteredHotels.length,
         },
-        data: { hotels: filteredHotels, currency: responseCurrency },
+        data: { hotels: filteredHotels, currency },
       },
       900,
     )

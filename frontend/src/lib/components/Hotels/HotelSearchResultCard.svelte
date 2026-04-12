@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import type { Pathname } from '$app/types';
-	import { cn } from '$lib/utils';
+	import { cn, currencyData } from '$lib/utils';
 	import HotelRatingBadge from '$lib/components/Hotels/HotelRatingBadge.svelte';
 	import IconKidStar from '$lib/components/icons/IconKidStar.svelte';
 	import type { HotelSearchCard } from '$lib/types/hotels';
@@ -31,7 +31,10 @@
 	const reviewsText = $derived(reviewCount !== null ? `${reviewCount} отзывов` : '');
 	const price = $derived(card.rate.price);
 	const isPackage = $derived(card.rate.isPackage);
-	const currency = $derived(card.rate.currency ?? '₽');
+	const currencyCode = $derived(card.rate.currency ?? 'RUB');
+	const currencySymbol = $derived(
+		currencyData.find((c) => c.code === currencyCode)?.symbol ?? currencyCode
+	);
 
 	let currentImg = $state(0);
 
@@ -186,7 +189,7 @@
 					<p class="text-[16px] leading-[22px] font-medium text-[#989898]">Цена по запросу</p>
 				{:else}
 					<p class="text-[18px] leading-[22px] font-medium text-[#1D1D1B]">
-						от {formatPrice(price)}&nbsp;₽
+						от {formatPrice(price)}&nbsp;{currencySymbol}
 					</p>
 					<p class="text-[12px] leading-3.5 text-[#989898]">за ночь</p>
 				{/if}
@@ -311,7 +314,7 @@
 				{:else}
 					<div class="flex flex-col">
 						<p class="text-[20px] leading-[22px] font-medium text-[#1D1D1B]">
-							от {formatPrice(price)}&nbsp;₽
+							от {formatPrice(price)}&nbsp;{currencySymbol}
 						</p>
 						<p class="text-[12px] leading-3.5 text-[#515151]">за ночь</p>
 					</div>

@@ -243,12 +243,14 @@
 		});
 		await goto(`/hotels/search?${params}`, { replaceState: false, keepFocus: true });
 
-		// Build API request
+		// Build API request — use regionId (parsed from cityCode which is ETG region ID)
+		const regionId = parseInt(cityCode, 10);
 		const request: HotelSearchRequest = {
-			cityCode,
+			regionId: isNaN(regionId) ? undefined : regionId,
 			checkin,
 			checkout,
-			guests: [{ adults, children: children > 0 ? Array(children).fill(7) : undefined }]
+			guests: [{ adults, children: children > 0 ? Array(children).fill(7) : undefined }],
+			currency: sp.currency
 		};
 
 		// Add amenity filter to API request if set

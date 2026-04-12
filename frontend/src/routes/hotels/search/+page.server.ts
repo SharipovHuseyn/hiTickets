@@ -10,13 +10,16 @@ import type { PageServerLoad } from './$types';
  * Hotel search itself runs client-side (ETG SERP latency ~3-8 s)
  * so we do NOT fetch results here.
  */
-export const load: PageServerLoad = async ({ url }) => {
+export const load: PageServerLoad = async ({ url, locals }) => {
 	const city = url.searchParams.get('city')?.trim() || '';
 	const cityCode = url.searchParams.get('cityCode')?.trim().toUpperCase() || '';
 	const checkin = parseDate(url.searchParams.get('checkin'));
 	const checkout = parseDate(url.searchParams.get('checkout'));
 	const adults = clamp(parseInt(url.searchParams.get('adults') ?? '2', 10), 1, 10);
 	const children = clamp(parseInt(url.searchParams.get('children') ?? '0', 10), 0, 6);
+
+	// User preferences from hooks.server.ts
+	const currency = locals.userPrefs?.currency || 'RUB';
 
 	return {
 		searchParams: {
@@ -25,7 +28,8 @@ export const load: PageServerLoad = async ({ url }) => {
 			checkin,
 			checkout,
 			adults,
-			children
+			children,
+			currency
 		}
 	};
 };

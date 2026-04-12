@@ -77,13 +77,17 @@ export class HotelEnricher {
   /**
    * Enriches SERP results with static hotel data, reviews, and POI.
    *
-   * @param results - Raw SERP search results from HotelProvider
-   * @param locale  - 'ru' | 'en' for localized fields
+   * @param results  - Raw SERP search results from HotelProvider
+   * @param locale   - 'ru' | 'en' for localized fields
+   * @param currency - Requested currency code (from user preferences). ETG converts
+   *                   prices but may return original supplier currency_code in response.
+   *                   We use the requested currency for consistent display.
    * @returns Enriched hotel cards ready for API response
    */
   async enrich(
     results: HotelSearchResult[],
     locale: string = 'ru',
+    currency: string = 'RUB',
   ): Promise<EnrichedHotelCard[]> {
     if (results.length === 0) return []
 
@@ -101,7 +105,8 @@ export class HotelEnricher {
       hotel: staticMap.get(r.hid) ?? null,
       rate: {
         price: r.isPackage ? null : r.price, // package policy: hide standalone price
-        currency: r.isPackage ? null : r.currency,
+        // Use requested currency, not ETG response currency (may differ per supplier)
+        currency: r.isPackage ? null : currency,
         matchHash: r.matchHash,
         bookHash: r.bookHash,
         isPackage: r.isPackage,

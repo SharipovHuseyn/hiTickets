@@ -35,7 +35,10 @@ const MAX_HOTEL_IDS = 200
 
 /** Shape of the incoming POST body for region search */
 export interface SearchRequestBody {
-  cityCode: string
+  /** IATA city code (e.g. "MOW") — used if regionId not provided */
+  cityCode?: string
+  /** ETG region ID — preferred, skips city lookup */
+  regionId?: number
   checkin: string
   checkout: string
   residency?: string
@@ -233,7 +236,10 @@ function validateOptionalFields(
 // --- Public validators ---
 
 export interface ValidatedSearchParams {
-  cityCode: string
+  /** IATA city code (e.g. "MOW") — present if regionId not provided */
+  cityCode?: string
+  /** ETG region ID — preferred, skips city lookup */
+  regionId?: number
   checkin: string
   checkout: string
   residency: string
@@ -243,7 +249,8 @@ export interface ValidatedSearchParams {
 }
 
 /**
- * Validates POST body for `POST /api/v1/hotels/search` (region search by cityCode).
+ * Validates POST body for `POST /api/v1/hotels/search`.
+ * Accepts either `regionId` (ETG region ID, preferred) or `cityCode` (IATA code).
  */
 export function validateSearchRequest(
   body: unknown,
@@ -255,9 +262,16 @@ export function validateSearchRequest(
   const b = body as Record<string, unknown>
   const errors: string[] = []
 
-  // cityCode (required)
-  if (typeof b.cityCode !== 'string' || b.cityCode.trim().length === 0) {
-    errors.push('cityCode: required, must be a non-empty string (IATA city code)')
+  // regionId OR cityCode (one required)
+  let regionId: number | undefined
+  let cityCode: string | undefined
+
+  if (typeof b.regionId === 'number' && Number.isInteger(b.regionId) && b.regionId > 0) {
+    regionId = b.regionId
+  } else if (typeof b.cityCode === 'string' && b.cityCode.trim().length > 0) {
+    cityCode = b.cityCode.trim()
+  } else {
+    errors.push('Either regionId (positive integer) or cityCode (non-empty string) is required')
   }
 
   // Dates
@@ -276,7 +290,8 @@ export function validateSearchRequest(
   return {
     valid: true,
     data: {
-      cityCode: (b.cityCode as string).trim(),
+      regionId,
+      cityCode,
       checkin: dates!.checkin,
       checkout: dates!.checkout,
       residency: opts.residency,

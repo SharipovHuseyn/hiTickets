@@ -1,15 +1,14 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import IconChevronRight from '$lib/assets/figma/icons/IconChevronRight.svelte';
 	import IconLocationPin from '$lib/assets/figma/icons/IconLocationPin.svelte';
 	import IconQuestionBubbles from '$lib/assets/figma/icons/IconQuestionBubbles.svelte';
 	import IconShield from '$lib/assets/figma/icons/IconShield.svelte';
 	import IconWallet from '$lib/assets/figma/icons/IconWallet.svelte';
 	import HotelsAutocomplete from '$lib/components/Hotels/HotelsAutocomplete.svelte';
-	import DateInput from '$lib/components/SearchForm/DateInput.svelte';
+	import HotelsDatePicker from '$lib/components/Hotels/HotelsDatePicker.svelte';
+	import GuestsSelector from '$lib/components/Hotels/GuestsSelector.svelte';
 	import { cn } from '$lib/utils';
-	import { clickOutside } from '$lib/utils/clickOutside';
 
 	interface Props {
 		className?: string;
@@ -23,15 +22,7 @@
 	let checkIn = $state('');
 	let checkOut = $state('');
 	let adults = $state(2);
-	let children = $state(1);
-	let showGuestsDropdown = $state(false);
-
-	const guestsLabel = $derived.by(() => {
-		const parts: string[] = [];
-		if (adults > 0) parts.push(`${adults} ${adults === 1 ? 'взрослый' : 'взрослых'}`);
-		if (children > 0) parts.push(`${children} ${children === 1 ? 'ребёнок' : 'ребёнка'}`);
-		return parts.length > 0 ? parts.join(', ') : 'Гости';
-	});
+	let children = $state(0);
 
 	const popularDestinations = ['Москва', 'Сочи', 'Карелия', 'Казань', 'Санкт-Петербург'];
 
@@ -89,7 +80,7 @@
 				<div class="flex w-full flex-col gap-2 desktop:flex-row">
 					<!-- Destination: 357px fixed на desktop -->
 					<div
-						class="relative h-[65px] w-full overflow-hidden rounded-sm bg-white desktop:w-[357px] desktop:shrink-0"
+						class="relative h-[65px] w-full rounded-sm bg-white desktop:w-[357px] desktop:shrink-0"
 					>
 						<HotelsAutocomplete
 							bind:value={destination}
@@ -110,51 +101,18 @@
 					</div>
 
 					<!-- Dates: 376px fixed на desktop -->
-					<div
-						class="flex h-[65px] w-full items-center overflow-hidden rounded-sm bg-white desktop:w-[376px] desktop:shrink-0"
-					>
-						<DateInput
-							bind:value={checkIn}
-							placeholder="Заезд"
-							name="check-in"
-							showClose={!!checkIn}
-							className="rounded-l-sm border-r"
-						/>
-						<DateInput
-							bind:value={checkOut}
-							placeholder="Выезд"
-							name="check-out"
-							showClose={!!checkOut}
-							className="rounded-r-sm border-l"
-						/>
-					</div>
+					<HotelsDatePicker
+						bind:checkIn
+						bind:checkOut
+						className="w-full desktop:w-[376px] desktop:shrink-0"
+					/>
 
 					<!-- Guests: flex-1 на desktop -->
-					<div
-						class="relative w-full desktop:w-auto desktop:flex-1"
-						use:clickOutside={() => {
-							showGuestsDropdown = false;
-						}}
-					>
-						<button
-							type="button"
-							onclick={() => (showGuestsDropdown = !showGuestsDropdown)}
-							class="flex h-[65px] w-full items-center rounded-sm border-2 border-transparent bg-white px-5 py-4 transition-all hover:bg-gray-100 focus:border-accent-blue focus:outline-none active:bg-gray-200"
-						>
-							<div class="flex items-center gap-[7px]">
-								<span class="text-base font-normal whitespace-nowrap text-black">{guestsLabel}</span
-								>
-								<IconChevronRight
-									class={cn(
-										'size-6 text-accent-blue transition-transform',
-										showGuestsDropdown && 'rotate-90'
-									)}
-									aria-hidden="true"
-								/>
-							</div>
-						</button>
-						<!-- TODO: guests dropdown (adults/children selector) -->
-					</div>
+					<GuestsSelector
+						bind:adults
+						bind:children
+						className="w-full desktop:w-auto desktop:flex-1"
+					/>
 
 					<!-- Search Button: 163px fixed на desktop -->
 					<button

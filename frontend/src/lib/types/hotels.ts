@@ -8,7 +8,10 @@ export interface GuestRoom {
 
 /** Parameters for searching hotels in a city. */
 export interface HotelSearchRequest {
-	cityCode: string;
+	/** ETG region ID (preferred — skips city lookup) */
+	regionId?: number;
+	/** IATA city code (used if regionId not provided) */
+	cityCode?: string;
 	checkin: string; // 'YYYY-MM-DD'
 	checkout: string; // 'YYYY-MM-DD'
 	guests: GuestRoom[];
