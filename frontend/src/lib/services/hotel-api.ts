@@ -125,10 +125,7 @@ export class HotelApiClient {
 
 				// Network or other unexpected error
 				console.error('[HOTEL_API] Network error:', err);
-				throw new HotelApiError(
-					err instanceof Error ? err.message : 'Network error',
-					0
-				);
+				throw new HotelApiError(err instanceof Error ? err.message : 'Network error', 0);
 			}
 		}
 

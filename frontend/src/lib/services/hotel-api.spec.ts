@@ -168,9 +168,7 @@ describe('HotelApiClient', () => {
 	});
 
 	it('should throw HotelApiError on timeout', async () => {
-		mockFetch.mockRejectedValueOnce(
-			new DOMException('The operation was aborted', 'TimeoutError')
-		);
+		mockFetch.mockRejectedValueOnce(new DOMException('The operation was aborted', 'TimeoutError'));
 
 		const client = new HotelApiClient('/api/v1/hotels', { timeout: 1 });
 		const params = createSearchRequest();

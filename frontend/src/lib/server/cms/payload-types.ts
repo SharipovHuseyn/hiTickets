@@ -13,252 +13,264 @@
  * via the `definition` "supportedTimezones".
  */
 export type SupportedTimezones =
-  | 'Pacific/Midway'
-  | 'Pacific/Niue'
-  | 'Pacific/Honolulu'
-  | 'Pacific/Rarotonga'
-  | 'America/Anchorage'
-  | 'Pacific/Gambier'
-  | 'America/Los_Angeles'
-  | 'America/Tijuana'
-  | 'America/Denver'
-  | 'America/Phoenix'
-  | 'America/Chicago'
-  | 'America/Guatemala'
-  | 'America/New_York'
-  | 'America/Bogota'
-  | 'America/Caracas'
-  | 'America/Santiago'
-  | 'America/Buenos_Aires'
-  | 'America/Sao_Paulo'
-  | 'Atlantic/South_Georgia'
-  | 'Atlantic/Azores'
-  | 'Atlantic/Cape_Verde'
-  | 'Europe/London'
-  | 'Europe/Berlin'
-  | 'Africa/Lagos'
-  | 'Europe/Athens'
-  | 'Africa/Cairo'
-  | 'Europe/Moscow'
-  | 'Asia/Riyadh'
-  | 'Asia/Dubai'
-  | 'Asia/Baku'
-  | 'Asia/Karachi'
-  | 'Asia/Tashkent'
-  | 'Asia/Calcutta'
-  | 'Asia/Dhaka'
-  | 'Asia/Almaty'
-  | 'Asia/Jakarta'
-  | 'Asia/Bangkok'
-  | 'Asia/Shanghai'
-  | 'Asia/Singapore'
-  | 'Asia/Tokyo'
-  | 'Asia/Seoul'
-  | 'Australia/Brisbane'
-  | 'Australia/Sydney'
-  | 'Pacific/Guam'
-  | 'Pacific/Noumea'
-  | 'Pacific/Auckland'
-  | 'Pacific/Fiji';
+	| 'Pacific/Midway'
+	| 'Pacific/Niue'
+	| 'Pacific/Honolulu'
+	| 'Pacific/Rarotonga'
+	| 'America/Anchorage'
+	| 'Pacific/Gambier'
+	| 'America/Los_Angeles'
+	| 'America/Tijuana'
+	| 'America/Denver'
+	| 'America/Phoenix'
+	| 'America/Chicago'
+	| 'America/Guatemala'
+	| 'America/New_York'
+	| 'America/Bogota'
+	| 'America/Caracas'
+	| 'America/Santiago'
+	| 'America/Buenos_Aires'
+	| 'America/Sao_Paulo'
+	| 'Atlantic/South_Georgia'
+	| 'Atlantic/Azores'
+	| 'Atlantic/Cape_Verde'
+	| 'Europe/London'
+	| 'Europe/Berlin'
+	| 'Africa/Lagos'
+	| 'Europe/Athens'
+	| 'Africa/Cairo'
+	| 'Europe/Moscow'
+	| 'Asia/Riyadh'
+	| 'Asia/Dubai'
+	| 'Asia/Baku'
+	| 'Asia/Karachi'
+	| 'Asia/Tashkent'
+	| 'Asia/Calcutta'
+	| 'Asia/Dhaka'
+	| 'Asia/Almaty'
+	| 'Asia/Jakarta'
+	| 'Asia/Bangkok'
+	| 'Asia/Shanghai'
+	| 'Asia/Singapore'
+	| 'Asia/Tokyo'
+	| 'Asia/Seoul'
+	| 'Australia/Brisbane'
+	| 'Australia/Sydney'
+	| 'Pacific/Guam'
+	| 'Pacific/Noumea'
+	| 'Pacific/Auckland'
+	| 'Pacific/Fiji';
 
 export interface Config {
-  auth: {
-    users: UserAuthOperations;
-  };
-  blocks: {};
-  collections: {
-    users: User;
-    media: Media;
-    'direction-categories': DirectionCategory;
-    'direction-slides': DirectionSlide;
-    'blog-categories': BlogCategory;
-    'blog-articles': BlogArticle;
-    cities: City;
-    countries: Country;
-    airports: Airport;
-    airlines: Airline;
-    'flights-route-pages': FlightsRoutePage;
-    'travelpayouts-cache': TravelpayoutsCache;
-    'etg-hotels': EtgHotel;
-    'etg-reviews': EtgReview;
-    'etg-poi': EtgPoi;
-    'payload-locked-documents': PayloadLockedDocument;
-    'payload-preferences': PayloadPreference;
-    'payload-migrations': PayloadMigration;
-  };
-  collectionsJoins: {};
-  collectionsSelect: {
-    users: UsersSelect<false> | UsersSelect<true>;
-    media: MediaSelect<false> | MediaSelect<true>;
-    'direction-categories': DirectionCategoriesSelect<false> | DirectionCategoriesSelect<true>;
-    'direction-slides': DirectionSlidesSelect<false> | DirectionSlidesSelect<true>;
-    'blog-categories': BlogCategoriesSelect<false> | BlogCategoriesSelect<true>;
-    'blog-articles': BlogArticlesSelect<false> | BlogArticlesSelect<true>;
-    cities: CitiesSelect<false> | CitiesSelect<true>;
-    countries: CountriesSelect<false> | CountriesSelect<true>;
-    airports: AirportsSelect<false> | AirportsSelect<true>;
-    airlines: AirlinesSelect<false> | AirlinesSelect<true>;
-    'flights-route-pages': FlightsRoutePagesSelect<false> | FlightsRoutePagesSelect<true>;
-    'travelpayouts-cache': TravelpayoutsCacheSelect<false> | TravelpayoutsCacheSelect<true>;
-    'etg-hotels': EtgHotelsSelect<false> | EtgHotelsSelect<true>;
-    'etg-reviews': EtgReviewsSelect<false> | EtgReviewsSelect<true>;
-    'etg-poi': EtgPoiSelect<false> | EtgPoiSelect<true>;
-    'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
-    'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
-    'payload-migrations': PayloadMigrationsSelect<false> | PayloadMigrationsSelect<true>;
-  };
-  db: {
-    defaultIDType: string;
-  };
-  fallbackLocale: ('false' | 'none' | 'null') | false | null | ('ru' | 'en') | ('ru' | 'en')[];
-  globals: {
-    'site-globals': SiteGlobal;
-    'privacy-policy': PrivacyPolicy;
-    'terms-of-use': TermsOfUse;
-    'flight-navigation': FlightNavigation;
-    'airlines-page': AirlinesPage;
-    'airports-page': AirportsPage;
-    'cities-page': CitiesPage;
-    'countries-page': CountriesPage;
-    'airlines-flights-page': AirlinesFlightsPage;
-    'airports-flights-page': AirportsFlightsPage;
-    'cities-flights-page': CitiesFlightsPage;
-    'countries-flights-page': CountriesFlightsPage;
-    'flights-page': FlightsPage;
-    'flights-routes-page': FlightsRoutesPage;
-    'flights-search-page': FlightsSearchPage;
-    'flights-route-details-page': FlightsRouteDetailsPage;
-    'hotels-page': HotelsPage;
-    'hotels-search-page': HotelsSearchPage;
-    'hotels-hotel-details-page': HotelsHotelDetailsPage;
-    'railways-page': RailwaysPage;
-    'railways-routes-page': RailwaysRoutesPage;
-    'railways-route-details-page': RailwaysRouteDetailsPage;
-    'railways-search-page': RailwaysSearchPage;
-    'railways-stations-page': RailwaysStationsPage;
-    'railways-station-details-page': RailwaysStationDetailsPage;
-    'railways-trains-page': RailwaysTrainsPage;
-    'railways-train-details-page': RailwaysTrainDetailsPage;
-  };
-  globalsSelect: {
-    'site-globals': SiteGlobalsSelect<false> | SiteGlobalsSelect<true>;
-    'privacy-policy': PrivacyPolicySelect<false> | PrivacyPolicySelect<true>;
-    'terms-of-use': TermsOfUseSelect<false> | TermsOfUseSelect<true>;
-    'flight-navigation': FlightNavigationSelect<false> | FlightNavigationSelect<true>;
-    'airlines-page': AirlinesPageSelect<false> | AirlinesPageSelect<true>;
-    'airports-page': AirportsPageSelect<false> | AirportsPageSelect<true>;
-    'cities-page': CitiesPageSelect<false> | CitiesPageSelect<true>;
-    'countries-page': CountriesPageSelect<false> | CountriesPageSelect<true>;
-    'airlines-flights-page': AirlinesFlightsPageSelect<false> | AirlinesFlightsPageSelect<true>;
-    'airports-flights-page': AirportsFlightsPageSelect<false> | AirportsFlightsPageSelect<true>;
-    'cities-flights-page': CitiesFlightsPageSelect<false> | CitiesFlightsPageSelect<true>;
-    'countries-flights-page': CountriesFlightsPageSelect<false> | CountriesFlightsPageSelect<true>;
-    'flights-page': FlightsPageSelect<false> | FlightsPageSelect<true>;
-    'flights-routes-page': FlightsRoutesPageSelect<false> | FlightsRoutesPageSelect<true>;
-    'flights-search-page': FlightsSearchPageSelect<false> | FlightsSearchPageSelect<true>;
-    'flights-route-details-page': FlightsRouteDetailsPageSelect<false> | FlightsRouteDetailsPageSelect<true>;
-    'hotels-page': HotelsPageSelect<false> | HotelsPageSelect<true>;
-    'hotels-search-page': HotelsSearchPageSelect<false> | HotelsSearchPageSelect<true>;
-    'hotels-hotel-details-page': HotelsHotelDetailsPageSelect<false> | HotelsHotelDetailsPageSelect<true>;
-    'railways-page': RailwaysPageSelect<false> | RailwaysPageSelect<true>;
-    'railways-routes-page': RailwaysRoutesPageSelect<false> | RailwaysRoutesPageSelect<true>;
-    'railways-route-details-page': RailwaysRouteDetailsPageSelect<false> | RailwaysRouteDetailsPageSelect<true>;
-    'railways-search-page': RailwaysSearchPageSelect<false> | RailwaysSearchPageSelect<true>;
-    'railways-stations-page': RailwaysStationsPageSelect<false> | RailwaysStationsPageSelect<true>;
-    'railways-station-details-page': RailwaysStationDetailsPageSelect<false> | RailwaysStationDetailsPageSelect<true>;
-    'railways-trains-page': RailwaysTrainsPageSelect<false> | RailwaysTrainsPageSelect<true>;
-    'railways-train-details-page': RailwaysTrainDetailsPageSelect<false> | RailwaysTrainDetailsPageSelect<true>;
-  };
-  locale: 'ru' | 'en';
-  widgets: {
-    collections: CollectionsWidget;
-  };
-  user: User;
-  jobs: {
-    tasks: unknown;
-    workflows: unknown;
-  };
+	auth: {
+		users: UserAuthOperations;
+	};
+	blocks: {};
+	collections: {
+		users: User;
+		media: Media;
+		'direction-categories': DirectionCategory;
+		'direction-slides': DirectionSlide;
+		'blog-categories': BlogCategory;
+		'blog-articles': BlogArticle;
+		cities: City;
+		countries: Country;
+		airports: Airport;
+		airlines: Airline;
+		'flights-route-pages': FlightsRoutePage;
+		'travelpayouts-cache': TravelpayoutsCache;
+		'etg-hotels': EtgHotel;
+		'etg-reviews': EtgReview;
+		'etg-poi': EtgPoi;
+		'payload-locked-documents': PayloadLockedDocument;
+		'payload-preferences': PayloadPreference;
+		'payload-migrations': PayloadMigration;
+	};
+	collectionsJoins: {};
+	collectionsSelect: {
+		users: UsersSelect<false> | UsersSelect<true>;
+		media: MediaSelect<false> | MediaSelect<true>;
+		'direction-categories': DirectionCategoriesSelect<false> | DirectionCategoriesSelect<true>;
+		'direction-slides': DirectionSlidesSelect<false> | DirectionSlidesSelect<true>;
+		'blog-categories': BlogCategoriesSelect<false> | BlogCategoriesSelect<true>;
+		'blog-articles': BlogArticlesSelect<false> | BlogArticlesSelect<true>;
+		cities: CitiesSelect<false> | CitiesSelect<true>;
+		countries: CountriesSelect<false> | CountriesSelect<true>;
+		airports: AirportsSelect<false> | AirportsSelect<true>;
+		airlines: AirlinesSelect<false> | AirlinesSelect<true>;
+		'flights-route-pages': FlightsRoutePagesSelect<false> | FlightsRoutePagesSelect<true>;
+		'travelpayouts-cache': TravelpayoutsCacheSelect<false> | TravelpayoutsCacheSelect<true>;
+		'etg-hotels': EtgHotelsSelect<false> | EtgHotelsSelect<true>;
+		'etg-reviews': EtgReviewsSelect<false> | EtgReviewsSelect<true>;
+		'etg-poi': EtgPoiSelect<false> | EtgPoiSelect<true>;
+		'payload-locked-documents':
+			| PayloadLockedDocumentsSelect<false>
+			| PayloadLockedDocumentsSelect<true>;
+		'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
+		'payload-migrations': PayloadMigrationsSelect<false> | PayloadMigrationsSelect<true>;
+	};
+	db: {
+		defaultIDType: string;
+	};
+	fallbackLocale: ('false' | 'none' | 'null') | false | null | ('ru' | 'en') | ('ru' | 'en')[];
+	globals: {
+		'site-globals': SiteGlobal;
+		'privacy-policy': PrivacyPolicy;
+		'terms-of-use': TermsOfUse;
+		'flight-navigation': FlightNavigation;
+		'airlines-page': AirlinesPage;
+		'airports-page': AirportsPage;
+		'cities-page': CitiesPage;
+		'countries-page': CountriesPage;
+		'airlines-flights-page': AirlinesFlightsPage;
+		'airports-flights-page': AirportsFlightsPage;
+		'cities-flights-page': CitiesFlightsPage;
+		'countries-flights-page': CountriesFlightsPage;
+		'flights-page': FlightsPage;
+		'flights-routes-page': FlightsRoutesPage;
+		'flights-search-page': FlightsSearchPage;
+		'flights-route-details-page': FlightsRouteDetailsPage;
+		'hotels-page': HotelsPage;
+		'hotels-search-page': HotelsSearchPage;
+		'hotels-hotel-details-page': HotelsHotelDetailsPage;
+		'railways-page': RailwaysPage;
+		'railways-routes-page': RailwaysRoutesPage;
+		'railways-route-details-page': RailwaysRouteDetailsPage;
+		'railways-search-page': RailwaysSearchPage;
+		'railways-stations-page': RailwaysStationsPage;
+		'railways-station-details-page': RailwaysStationDetailsPage;
+		'railways-trains-page': RailwaysTrainsPage;
+		'railways-train-details-page': RailwaysTrainDetailsPage;
+	};
+	globalsSelect: {
+		'site-globals': SiteGlobalsSelect<false> | SiteGlobalsSelect<true>;
+		'privacy-policy': PrivacyPolicySelect<false> | PrivacyPolicySelect<true>;
+		'terms-of-use': TermsOfUseSelect<false> | TermsOfUseSelect<true>;
+		'flight-navigation': FlightNavigationSelect<false> | FlightNavigationSelect<true>;
+		'airlines-page': AirlinesPageSelect<false> | AirlinesPageSelect<true>;
+		'airports-page': AirportsPageSelect<false> | AirportsPageSelect<true>;
+		'cities-page': CitiesPageSelect<false> | CitiesPageSelect<true>;
+		'countries-page': CountriesPageSelect<false> | CountriesPageSelect<true>;
+		'airlines-flights-page': AirlinesFlightsPageSelect<false> | AirlinesFlightsPageSelect<true>;
+		'airports-flights-page': AirportsFlightsPageSelect<false> | AirportsFlightsPageSelect<true>;
+		'cities-flights-page': CitiesFlightsPageSelect<false> | CitiesFlightsPageSelect<true>;
+		'countries-flights-page': CountriesFlightsPageSelect<false> | CountriesFlightsPageSelect<true>;
+		'flights-page': FlightsPageSelect<false> | FlightsPageSelect<true>;
+		'flights-routes-page': FlightsRoutesPageSelect<false> | FlightsRoutesPageSelect<true>;
+		'flights-search-page': FlightsSearchPageSelect<false> | FlightsSearchPageSelect<true>;
+		'flights-route-details-page':
+			| FlightsRouteDetailsPageSelect<false>
+			| FlightsRouteDetailsPageSelect<true>;
+		'hotels-page': HotelsPageSelect<false> | HotelsPageSelect<true>;
+		'hotels-search-page': HotelsSearchPageSelect<false> | HotelsSearchPageSelect<true>;
+		'hotels-hotel-details-page':
+			| HotelsHotelDetailsPageSelect<false>
+			| HotelsHotelDetailsPageSelect<true>;
+		'railways-page': RailwaysPageSelect<false> | RailwaysPageSelect<true>;
+		'railways-routes-page': RailwaysRoutesPageSelect<false> | RailwaysRoutesPageSelect<true>;
+		'railways-route-details-page':
+			| RailwaysRouteDetailsPageSelect<false>
+			| RailwaysRouteDetailsPageSelect<true>;
+		'railways-search-page': RailwaysSearchPageSelect<false> | RailwaysSearchPageSelect<true>;
+		'railways-stations-page': RailwaysStationsPageSelect<false> | RailwaysStationsPageSelect<true>;
+		'railways-station-details-page':
+			| RailwaysStationDetailsPageSelect<false>
+			| RailwaysStationDetailsPageSelect<true>;
+		'railways-trains-page': RailwaysTrainsPageSelect<false> | RailwaysTrainsPageSelect<true>;
+		'railways-train-details-page':
+			| RailwaysTrainDetailsPageSelect<false>
+			| RailwaysTrainDetailsPageSelect<true>;
+	};
+	locale: 'ru' | 'en';
+	widgets: {
+		collections: CollectionsWidget;
+	};
+	user: User;
+	jobs: {
+		tasks: unknown;
+		workflows: unknown;
+	};
 }
 export interface UserAuthOperations {
-  forgotPassword: {
-    email: string;
-    password: string;
-  };
-  login: {
-    email: string;
-    password: string;
-  };
-  registerFirstUser: {
-    email: string;
-    password: string;
-  };
-  unlock: {
-    email: string;
-    password: string;
-  };
+	forgotPassword: {
+		email: string;
+		password: string;
+	};
+	login: {
+		email: string;
+		password: string;
+	};
+	registerFirstUser: {
+		email: string;
+		password: string;
+	};
+	unlock: {
+		email: string;
+		password: string;
+	};
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
  */
 export interface User {
-  id: string;
-  updatedAt: string;
-  createdAt: string;
-  email: string;
-  resetPasswordToken?: string | null;
-  resetPasswordExpiration?: string | null;
-  salt?: string | null;
-  hash?: string | null;
-  loginAttempts?: number | null;
-  lockUntil?: string | null;
-  sessions?:
-    | {
-        id: string;
-        createdAt?: string | null;
-        expiresAt: string;
-      }[]
-    | null;
-  password?: string | null;
-  collection: 'users';
+	id: string;
+	updatedAt: string;
+	createdAt: string;
+	email: string;
+	resetPasswordToken?: string | null;
+	resetPasswordExpiration?: string | null;
+	salt?: string | null;
+	hash?: string | null;
+	loginAttempts?: number | null;
+	lockUntil?: string | null;
+	sessions?:
+		| {
+				id: string;
+				createdAt?: string | null;
+				expiresAt: string;
+		  }[]
+		| null;
+	password?: string | null;
+	collection: 'users';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media".
  */
 export interface Media {
-  id: string;
-  alt: string;
-  prefix?: string | null;
-  updatedAt: string;
-  createdAt: string;
-  url?: string | null;
-  thumbnailURL?: string | null;
-  filename?: string | null;
-  mimeType?: string | null;
-  filesize?: number | null;
-  width?: number | null;
-  height?: number | null;
-  focalX?: number | null;
-  focalY?: number | null;
-  sizes?: {
-    thumbnail?: {
-      url?: string | null;
-      width?: number | null;
-      height?: number | null;
-      mimeType?: string | null;
-      filesize?: number | null;
-      filename?: string | null;
-    };
-    large?: {
-      url?: string | null;
-      width?: number | null;
-      height?: number | null;
-      mimeType?: string | null;
-      filesize?: number | null;
-      filename?: string | null;
-    };
-  };
+	id: string;
+	alt: string;
+	prefix?: string | null;
+	updatedAt: string;
+	createdAt: string;
+	url?: string | null;
+	thumbnailURL?: string | null;
+	filename?: string | null;
+	mimeType?: string | null;
+	filesize?: number | null;
+	width?: number | null;
+	height?: number | null;
+	focalX?: number | null;
+	focalY?: number | null;
+	sizes?: {
+		thumbnail?: {
+			url?: string | null;
+			width?: number | null;
+			height?: number | null;
+			mimeType?: string | null;
+			filesize?: number | null;
+			filename?: string | null;
+		};
+		large?: {
+			url?: string | null;
+			width?: number | null;
+			height?: number | null;
+			mimeType?: string | null;
+			filesize?: number | null;
+			filename?: string | null;
+		};
+	};
 }
 /**
  * Категории направлений для группировки слайдов
@@ -267,25 +279,25 @@ export interface Media {
  * via the `definition` "direction-categories".
  */
 export interface DirectionCategory {
-  id: string;
-  /**
-   * Например: "Популярные направления", "Европа", "Азия"
-   */
-  name: string;
-  /**
-   * URL-совместимое название (например: popular, europe, asia)
-   */
-  slug: string;
-  /**
-   * Используется для сортировки категорий в списке
-   */
-  order?: number | null;
-  /**
-   * Неактивные категории не будут отображаться на сайте
-   */
-  isActive?: boolean | null;
-  updatedAt: string;
-  createdAt: string;
+	id: string;
+	/**
+	 * Например: "Популярные направления", "Европа", "Азия"
+	 */
+	name: string;
+	/**
+	 * URL-совместимое название (например: popular, europe, asia)
+	 */
+	slug: string;
+	/**
+	 * Используется для сортировки категорий в списке
+	 */
+	order?: number | null;
+	/**
+	 * Неактивные категории не будут отображаться на сайте
+	 */
+	isActive?: boolean | null;
+	updatedAt: string;
+	createdAt: string;
 }
 /**
  * Слайды для секции направлений
@@ -294,22 +306,22 @@ export interface DirectionCategory {
  * via the `definition` "direction-slides".
  */
 export interface DirectionSlide {
-  id: string;
-  title: string;
-  subtitle?: string | null;
-  image: string | Media;
-  link?: string | null;
-  /**
-   * Выберите категории, к которым относится этот слайд
-   */
-  categories: (string | DirectionCategory)[];
-  isVisible?: boolean | null;
-  /**
-   * Используется для упорядочивания слайдов в слайдере
-   */
-  order?: number | null;
-  updatedAt: string;
-  createdAt: string;
+	id: string;
+	title: string;
+	subtitle?: string | null;
+	image: string | Media;
+	link?: string | null;
+	/**
+	 * Выберите категории, к которым относится этот слайд
+	 */
+	categories: (string | DirectionCategory)[];
+	isVisible?: boolean | null;
+	/**
+	 * Используется для упорядочивания слайдов в слайдере
+	 */
+	order?: number | null;
+	updatedAt: string;
+	createdAt: string;
 }
 /**
  * Категории блога
@@ -318,11 +330,11 @@ export interface DirectionSlide {
  * via the `definition` "blog-categories".
  */
 export interface BlogCategory {
-  id: string;
-  name: string;
-  slug: string;
-  updatedAt: string;
-  createdAt: string;
+	id: string;
+	name: string;
+	slug: string;
+	updatedAt: string;
+	createdAt: string;
 }
 /**
  * Статьи блога
@@ -331,60 +343,60 @@ export interface BlogCategory {
  * via the `definition` "blog-articles".
  */
 export interface BlogArticle {
-  id: string;
-  title: string;
-  /**
-   * Максимум 160 символов. Используется в SEO.
-   */
-  excerpt: string;
-  slug: string;
-  content: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  };
-  meta?: {
-    title?: string | null;
-    description?: string | null;
-    /**
-     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
-     */
-    image?: (string | null) | Media;
-    /**
-     * Каноническая ссылка на страницу
-     */
-    canonical?: string | null;
-    /**
-     * Директивы для поисковых роботов
-     */
-    robots?: ('index, follow' | 'noindex, follow' | 'index, nofollow' | 'noindex, nofollow') | null;
-    /**
-     * Автор контента
-     */
-    author?: string | null;
-    /**
-     * Издатель контента
-     */
-    publisher?: string | null;
-    twitterFields?: {
-      /**
-       * Тип Twitter-карточки
-       */
-      twitterCard?: ('summary_large_image' | 'summary' | 'app' | 'player') | null;
-    };
-  };
-  updatedAt: string;
-  createdAt: string;
+	id: string;
+	title: string;
+	/**
+	 * Максимум 160 символов. Используется в SEO.
+	 */
+	excerpt: string;
+	slug: string;
+	content: {
+		root: {
+			type: string;
+			children: {
+				type: any;
+				version: number;
+				[k: string]: unknown;
+			}[];
+			direction: ('ltr' | 'rtl') | null;
+			format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+			indent: number;
+			version: number;
+		};
+		[k: string]: unknown;
+	};
+	meta?: {
+		title?: string | null;
+		description?: string | null;
+		/**
+		 * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+		 */
+		image?: (string | null) | Media;
+		/**
+		 * Каноническая ссылка на страницу
+		 */
+		canonical?: string | null;
+		/**
+		 * Директивы для поисковых роботов
+		 */
+		robots?: ('index, follow' | 'noindex, follow' | 'index, nofollow' | 'noindex, nofollow') | null;
+		/**
+		 * Автор контента
+		 */
+		author?: string | null;
+		/**
+		 * Издатель контента
+		 */
+		publisher?: string | null;
+		twitterFields?: {
+			/**
+			 * Тип Twitter-карточки
+			 */
+			twitterCard?: ('summary_large_image' | 'summary' | 'app' | 'player') | null;
+		};
+	};
+	updatedAt: string;
+	createdAt: string;
 }
 /**
  * Города
@@ -393,161 +405,161 @@ export interface BlogArticle {
  * via the `definition` "cities".
  */
 export interface City {
-  id: string;
-  name: string;
-  slug: string;
-  /**
-   * Трёхбуквенный IATA-код. Например: MOW, HKT, JFK
-   */
-  iataCode: string;
-  /**
-   * Например: Phuket International Airport
-   */
-  fullName?: string | null;
-  /**
-   * Связь с коллекцией Countries. Автоматически устанавливается по countryCode
-   */
-  country?: (string | null) | Country;
-  /**
-   * Двухбуквенный код страны. Например: US, GB, DE
-   */
-  countryCode?: string | null;
-  /**
-   * Например: America/New_York, Europe/London
-   */
-  timeZone?: string | null;
-  coordinates?: {
-    lat?: number | null;
-    lon?: number | null;
-  };
-  /**
-   * Все аэропорты, расположенные в этом городе
-   */
-  airports?: (string | Airport)[] | null;
-  hasFlightableAirport?: boolean | null;
-  cases?: {
-    /**
-     * Кому? Чему? Например: Мейкону
-     */
-    da?: string | null;
-    /**
-     * О ком? О чём? Где? Например: Мейконе
-     */
-    pr?: string | null;
-    /**
-     * Кого? Чего? Например: Мейкона
-     */
-    ro?: string | null;
-    /**
-     * Кто? Что? Например: Мейкон
-     */
-    su?: string | null;
-    /**
-     * Кем? Чем? Например: Мейконом
-     */
-    tv?: string | null;
-    /**
-     * Кого? Что? Куда? Например: в Мейкон
-     */
-    vi?: string | null;
-  };
-  statistics?: {
-    /**
-     * Например: Прямые рейсы на Пхукет летают из 57 городов
-     */
-    directFlightsFromCities?: number | null;
-    /**
-     * Количество прямых рейсов в этот город из разных городов
-     */
-    directFlightsToCity?: number | null;
-    /**
-     * Количество городов, из которых есть рейсы в этот город
-     */
-    citiesToCity?: number | null;
-    /**
-     * Количество аэропортов в городе с рейсами
-     */
-    airportsCount?: number | null;
-    /**
-     * Например: На Пхукет летает 46 авиакомпаний
-     */
-    airlinesCount?: number | null;
-    /**
-     * Когда последний раз обновлялась статистика города
-     */
-    factsLastUpdated?: string | null;
-  };
-  about?: {
-    title?: string | null;
-    /**
-     * Основной текст о городе
-     */
-    description?: {
-      root: {
-        type: string;
-        children: {
-          type: any;
-          version: number;
-          [k: string]: unknown;
-        }[];
-        direction: ('ltr' | 'rtl') | null;
-        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-        indent: number;
-        version: number;
-      };
-      [k: string]: unknown;
-    } | null;
-  };
-  /**
-   * Данные для интеграции с ETG Hotels
-   */
-  hotels?: {
-    /**
-     * ID региона в системе ETG для поиска отелей
-     */
-    etgRegionId?: number | null;
-    /**
-     * Число отелей в городе (обновляется при импорте)
-     */
-    etgHotelCount?: number | null;
-  };
-  image?: (string | null) | Media;
-  /**
-   * Идентификатор региона в ETG/Ostrovok. Заполняется скриптом сопоставления регионов (Phase 4).
-   */
-  etgRegionId?: number | null;
-  meta?: {
-    title?: string | null;
-    description?: string | null;
-    /**
-     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
-     */
-    image?: (string | null) | Media;
-    /**
-     * Каноническая ссылка на страницу
-     */
-    canonical?: string | null;
-    /**
-     * Директивы для поисковых роботов
-     */
-    robots?: ('index, follow' | 'noindex, follow' | 'index, nofollow' | 'noindex, nofollow') | null;
-    /**
-     * Автор контента
-     */
-    author?: string | null;
-    /**
-     * Издатель контента
-     */
-    publisher?: string | null;
-    twitterFields?: {
-      /**
-       * Тип Twitter-карточки
-       */
-      twitterCard?: ('summary_large_image' | 'summary' | 'app' | 'player') | null;
-    };
-  };
-  updatedAt: string;
-  createdAt: string;
+	id: string;
+	name: string;
+	slug: string;
+	/**
+	 * Трёхбуквенный IATA-код. Например: MOW, HKT, JFK
+	 */
+	iataCode: string;
+	/**
+	 * Например: Phuket International Airport
+	 */
+	fullName?: string | null;
+	/**
+	 * Связь с коллекцией Countries. Автоматически устанавливается по countryCode
+	 */
+	country?: (string | null) | Country;
+	/**
+	 * Двухбуквенный код страны. Например: US, GB, DE
+	 */
+	countryCode?: string | null;
+	/**
+	 * Например: America/New_York, Europe/London
+	 */
+	timeZone?: string | null;
+	coordinates?: {
+		lat?: number | null;
+		lon?: number | null;
+	};
+	/**
+	 * Все аэропорты, расположенные в этом городе
+	 */
+	airports?: (string | Airport)[] | null;
+	hasFlightableAirport?: boolean | null;
+	cases?: {
+		/**
+		 * Кому? Чему? Например: Мейкону
+		 */
+		da?: string | null;
+		/**
+		 * О ком? О чём? Где? Например: Мейконе
+		 */
+		pr?: string | null;
+		/**
+		 * Кого? Чего? Например: Мейкона
+		 */
+		ro?: string | null;
+		/**
+		 * Кто? Что? Например: Мейкон
+		 */
+		su?: string | null;
+		/**
+		 * Кем? Чем? Например: Мейконом
+		 */
+		tv?: string | null;
+		/**
+		 * Кого? Что? Куда? Например: в Мейкон
+		 */
+		vi?: string | null;
+	};
+	statistics?: {
+		/**
+		 * Например: Прямые рейсы на Пхукет летают из 57 городов
+		 */
+		directFlightsFromCities?: number | null;
+		/**
+		 * Количество прямых рейсов в этот город из разных городов
+		 */
+		directFlightsToCity?: number | null;
+		/**
+		 * Количество городов, из которых есть рейсы в этот город
+		 */
+		citiesToCity?: number | null;
+		/**
+		 * Количество аэропортов в городе с рейсами
+		 */
+		airportsCount?: number | null;
+		/**
+		 * Например: На Пхукет летает 46 авиакомпаний
+		 */
+		airlinesCount?: number | null;
+		/**
+		 * Когда последний раз обновлялась статистика города
+		 */
+		factsLastUpdated?: string | null;
+	};
+	about?: {
+		title?: string | null;
+		/**
+		 * Основной текст о городе
+		 */
+		description?: {
+			root: {
+				type: string;
+				children: {
+					type: any;
+					version: number;
+					[k: string]: unknown;
+				}[];
+				direction: ('ltr' | 'rtl') | null;
+				format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+				indent: number;
+				version: number;
+			};
+			[k: string]: unknown;
+		} | null;
+	};
+	/**
+	 * Данные для интеграции с ETG Hotels
+	 */
+	hotels?: {
+		/**
+		 * ID региона в системе ETG для поиска отелей
+		 */
+		etgRegionId?: number | null;
+		/**
+		 * Число отелей в городе (обновляется при импорте)
+		 */
+		etgHotelCount?: number | null;
+	};
+	image?: (string | null) | Media;
+	/**
+	 * Идентификатор региона в ETG/Ostrovok. Заполняется скриптом сопоставления регионов (Phase 4).
+	 */
+	etgRegionId?: number | null;
+	meta?: {
+		title?: string | null;
+		description?: string | null;
+		/**
+		 * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+		 */
+		image?: (string | null) | Media;
+		/**
+		 * Каноническая ссылка на страницу
+		 */
+		canonical?: string | null;
+		/**
+		 * Директивы для поисковых роботов
+		 */
+		robots?: ('index, follow' | 'noindex, follow' | 'index, nofollow' | 'noindex, nofollow') | null;
+		/**
+		 * Автор контента
+		 */
+		author?: string | null;
+		/**
+		 * Издатель контента
+		 */
+		publisher?: string | null;
+		twitterFields?: {
+			/**
+			 * Тип Twitter-карточки
+			 */
+			twitterCard?: ('summary_large_image' | 'summary' | 'app' | 'player') | null;
+		};
+	};
+	updatedAt: string;
+	createdAt: string;
 }
 /**
  * Страны
@@ -556,136 +568,136 @@ export interface City {
  * via the `definition` "countries".
  */
 export interface Country {
-  id: string;
-  name: string;
-  slug: string;
-  /**
-   * Двухбуквенный код ISO 3166-1 alpha-2. Например: RU, US, DE
-   */
-  isoCode: string;
-  statistics?: {
-    /**
-     * Например: 142 прямых рейса в Таиланд
-     */
-    directFlights?: number | null;
-    /**
-     * Например: Прямые рейсы в Таиланд летают из 142 городов
-     */
-    directFlightsFromCities?: number | null;
-    /**
-     * Например: В Таиланд летает 121 авиакомпания
-     */
-    airlinesCount?: number | null;
-    /**
-     * Например: 27 аэропортов Таиланда
-     */
-    airportsCount?: number | null;
-    /**
-     * Автоматически обновляется при пересчете статистики через API
-     */
-    factsLastUpdated?: string | null;
-  };
-  about?: {
-    image?: (string | null) | Media;
-    title?: string | null;
-    /**
-     * Основной текст о стране
-     */
-    description?: {
-      root: {
-        type: string;
-        children: {
-          type: any;
-          version: number;
-          [k: string]: unknown;
-        }[];
-        direction: ('ltr' | 'rtl') | null;
-        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-        indent: number;
-        version: number;
-      };
-      [k: string]: unknown;
-    } | null;
-  };
-  geography?: {
-    /**
-     * Главный город страны. Связь с коллекцией Cities.
-     */
-    capital?: (string | null) | City;
-    /**
-     * Например: Europe, Asia, Americas
-     */
-    region?: string | null;
-    /**
-     * Например: Western Europe, Southern Asia
-     */
-    subregion?: string | null;
-    /**
-     * Географическая площадь страны в квадратных километрах
-     */
-    area?: number | null;
-    /**
-     * Численность населения страны
-     */
-    population?: number | null;
-  };
-  /**
-   * Данные для интеграции с ETG Hotels
-   */
-  hotels?: {
-    /**
-     * ID региона-страны в системе ETG
-     */
-    etgRegionId?: number | null;
-    /**
-     * Число отелей в стране (обновляется при импорте)
-     */
-    etgHotelCount?: number | null;
-  };
-  /**
-   * Все города, принадлежащие этой стране
-   */
-  cities?: (string | City)[] | null;
-  /**
-   * Аэропорты отслеживания для билетов в эту страну, не более 5
-   */
-  airports?: (string | Airport)[] | null;
-  /**
-   * Идентификатор региона в ETG/Ostrovok. Заполняется скриптом сопоставления регионов (Phase 4).
-   */
-  etgRegionId?: number | null;
-  meta?: {
-    title?: string | null;
-    description?: string | null;
-    /**
-     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
-     */
-    image?: (string | null) | Media;
-    /**
-     * Каноническая ссылка на страницу
-     */
-    canonical?: string | null;
-    /**
-     * Директивы для поисковых роботов
-     */
-    robots?: ('index, follow' | 'noindex, follow' | 'index, nofollow' | 'noindex, nofollow') | null;
-    /**
-     * Автор контента
-     */
-    author?: string | null;
-    /**
-     * Издатель контента
-     */
-    publisher?: string | null;
-    twitterFields?: {
-      /**
-       * Тип Twitter-карточки
-       */
-      twitterCard?: ('summary_large_image' | 'summary' | 'app' | 'player') | null;
-    };
-  };
-  updatedAt: string;
-  createdAt: string;
+	id: string;
+	name: string;
+	slug: string;
+	/**
+	 * Двухбуквенный код ISO 3166-1 alpha-2. Например: RU, US, DE
+	 */
+	isoCode: string;
+	statistics?: {
+		/**
+		 * Например: 142 прямых рейса в Таиланд
+		 */
+		directFlights?: number | null;
+		/**
+		 * Например: Прямые рейсы в Таиланд летают из 142 городов
+		 */
+		directFlightsFromCities?: number | null;
+		/**
+		 * Например: В Таиланд летает 121 авиакомпания
+		 */
+		airlinesCount?: number | null;
+		/**
+		 * Например: 27 аэропортов Таиланда
+		 */
+		airportsCount?: number | null;
+		/**
+		 * Автоматически обновляется при пересчете статистики через API
+		 */
+		factsLastUpdated?: string | null;
+	};
+	about?: {
+		image?: (string | null) | Media;
+		title?: string | null;
+		/**
+		 * Основной текст о стране
+		 */
+		description?: {
+			root: {
+				type: string;
+				children: {
+					type: any;
+					version: number;
+					[k: string]: unknown;
+				}[];
+				direction: ('ltr' | 'rtl') | null;
+				format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+				indent: number;
+				version: number;
+			};
+			[k: string]: unknown;
+		} | null;
+	};
+	geography?: {
+		/**
+		 * Главный город страны. Связь с коллекцией Cities.
+		 */
+		capital?: (string | null) | City;
+		/**
+		 * Например: Europe, Asia, Americas
+		 */
+		region?: string | null;
+		/**
+		 * Например: Western Europe, Southern Asia
+		 */
+		subregion?: string | null;
+		/**
+		 * Географическая площадь страны в квадратных километрах
+		 */
+		area?: number | null;
+		/**
+		 * Численность населения страны
+		 */
+		population?: number | null;
+	};
+	/**
+	 * Данные для интеграции с ETG Hotels
+	 */
+	hotels?: {
+		/**
+		 * ID региона-страны в системе ETG
+		 */
+		etgRegionId?: number | null;
+		/**
+		 * Число отелей в стране (обновляется при импорте)
+		 */
+		etgHotelCount?: number | null;
+	};
+	/**
+	 * Все города, принадлежащие этой стране
+	 */
+	cities?: (string | City)[] | null;
+	/**
+	 * Аэропорты отслеживания для билетов в эту страну, не более 5
+	 */
+	airports?: (string | Airport)[] | null;
+	/**
+	 * Идентификатор региона в ETG/Ostrovok. Заполняется скриптом сопоставления регионов (Phase 4).
+	 */
+	etgRegionId?: number | null;
+	meta?: {
+		title?: string | null;
+		description?: string | null;
+		/**
+		 * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+		 */
+		image?: (string | null) | Media;
+		/**
+		 * Каноническая ссылка на страницу
+		 */
+		canonical?: string | null;
+		/**
+		 * Директивы для поисковых роботов
+		 */
+		robots?: ('index, follow' | 'noindex, follow' | 'index, nofollow' | 'noindex, nofollow') | null;
+		/**
+		 * Автор контента
+		 */
+		author?: string | null;
+		/**
+		 * Издатель контента
+		 */
+		publisher?: string | null;
+		twitterFields?: {
+			/**
+			 * Тип Twitter-карточки
+			 */
+			twitterCard?: ('summary_large_image' | 'summary' | 'app' | 'player') | null;
+		};
+	};
+	updatedAt: string;
+	createdAt: string;
 }
 /**
  * Аэропорты
@@ -694,107 +706,107 @@ export interface Country {
  * via the `definition` "airports".
  */
 export interface Airport {
-  id: string;
-  name: string;
-  slug: string;
-  /**
-   * Трёхбуквенный IATA-код. Например: SVO, DME, JFK
-   */
-  iataCode: string;
-  /**
-   * Связь с коллекцией Cities (автоматически устанавливается по cityCode)
-   */
-  city?: (string | null) | City;
-  /**
-   * Трёхбуквенный код города. Например: MOW, NYC
-   */
-  cityCode?: string | null;
-  /**
-   * Связь с коллекцией Countries (автоматически устанавливается по countryCode)
-   */
-  country?: (string | null) | Country;
-  /**
-   * Двухбуквенный код страны. Например: US, RU, GB
-   */
-  countryCode?: string | null;
-  /**
-   * Например: America/New_York, Europe/Moscow
-   */
-  timeZone?: string | null;
-  coordinates?: {
-    lat?: number | null;
-    lon?: number | null;
-  };
-  flightable?: boolean | null;
-  /**
-   * Расстояние от аэропорта до центра города в километрах
-   */
-  distanceToCityCenter?: number | null;
-  /**
-   * Внутренний код станции в Яндекс.Расписаниях. Автоматически запрашивается при первом обращении к аэропорту через API.
-   */
-  yandexCode?: string | null;
-  /**
-   * Статистические данные об аэропорте
-   */
-  statistics?: {
-    /**
-     * Число уникальных направлений с прямыми рейсами из этого аэропорта
-     */
-    directionsFromAirport?: number | null;
-    /**
-     * Число авиакомпаний, обслуживающих рейсы в/из этого аэропорта
-     */
-    airlinesCount?: number | null;
-    /**
-     * Число направлений с прямыми рейсами из аэропорта
-     */
-    directFlightsFrom?: number | null;
-    /**
-     * Число направлений с прямыми рейсами в аэропорт
-     */
-    directFlightsTo?: number | null;
-    /**
-     * Число городов, из которых есть прямые рейсы в этот аэропорт
-     */
-    citiesCount?: number | null;
-    /**
-     * Когда статистика аэропорта была обновлена в последний раз (TTL: 30 дней)
-     */
-    statisticsUpdatedAt?: string | null;
-  };
-  meta?: {
-    title?: string | null;
-    description?: string | null;
-    /**
-     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
-     */
-    image?: (string | null) | Media;
-    /**
-     * Каноническая ссылка на страницу
-     */
-    canonical?: string | null;
-    /**
-     * Директивы для поисковых роботов
-     */
-    robots?: ('index, follow' | 'noindex, follow' | 'index, nofollow' | 'noindex, nofollow') | null;
-    /**
-     * Автор контента
-     */
-    author?: string | null;
-    /**
-     * Издатель контента
-     */
-    publisher?: string | null;
-    twitterFields?: {
-      /**
-       * Тип Twitter-карточки
-       */
-      twitterCard?: ('summary_large_image' | 'summary' | 'app' | 'player') | null;
-    };
-  };
-  updatedAt: string;
-  createdAt: string;
+	id: string;
+	name: string;
+	slug: string;
+	/**
+	 * Трёхбуквенный IATA-код. Например: SVO, DME, JFK
+	 */
+	iataCode: string;
+	/**
+	 * Связь с коллекцией Cities (автоматически устанавливается по cityCode)
+	 */
+	city?: (string | null) | City;
+	/**
+	 * Трёхбуквенный код города. Например: MOW, NYC
+	 */
+	cityCode?: string | null;
+	/**
+	 * Связь с коллекцией Countries (автоматически устанавливается по countryCode)
+	 */
+	country?: (string | null) | Country;
+	/**
+	 * Двухбуквенный код страны. Например: US, RU, GB
+	 */
+	countryCode?: string | null;
+	/**
+	 * Например: America/New_York, Europe/Moscow
+	 */
+	timeZone?: string | null;
+	coordinates?: {
+		lat?: number | null;
+		lon?: number | null;
+	};
+	flightable?: boolean | null;
+	/**
+	 * Расстояние от аэропорта до центра города в километрах
+	 */
+	distanceToCityCenter?: number | null;
+	/**
+	 * Внутренний код станции в Яндекс.Расписаниях. Автоматически запрашивается при первом обращении к аэропорту через API.
+	 */
+	yandexCode?: string | null;
+	/**
+	 * Статистические данные об аэропорте
+	 */
+	statistics?: {
+		/**
+		 * Число уникальных направлений с прямыми рейсами из этого аэропорта
+		 */
+		directionsFromAirport?: number | null;
+		/**
+		 * Число авиакомпаний, обслуживающих рейсы в/из этого аэропорта
+		 */
+		airlinesCount?: number | null;
+		/**
+		 * Число направлений с прямыми рейсами из аэропорта
+		 */
+		directFlightsFrom?: number | null;
+		/**
+		 * Число направлений с прямыми рейсами в аэропорт
+		 */
+		directFlightsTo?: number | null;
+		/**
+		 * Число городов, из которых есть прямые рейсы в этот аэропорт
+		 */
+		citiesCount?: number | null;
+		/**
+		 * Когда статистика аэропорта была обновлена в последний раз (TTL: 30 дней)
+		 */
+		statisticsUpdatedAt?: string | null;
+	};
+	meta?: {
+		title?: string | null;
+		description?: string | null;
+		/**
+		 * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+		 */
+		image?: (string | null) | Media;
+		/**
+		 * Каноническая ссылка на страницу
+		 */
+		canonical?: string | null;
+		/**
+		 * Директивы для поисковых роботов
+		 */
+		robots?: ('index, follow' | 'noindex, follow' | 'index, nofollow' | 'noindex, nofollow') | null;
+		/**
+		 * Автор контента
+		 */
+		author?: string | null;
+		/**
+		 * Издатель контента
+		 */
+		publisher?: string | null;
+		twitterFields?: {
+			/**
+			 * Тип Twitter-карточки
+			 */
+			twitterCard?: ('summary_large_image' | 'summary' | 'app' | 'player') | null;
+		};
+	};
+	updatedAt: string;
+	createdAt: string;
 }
 /**
  * Авиакомпании
@@ -803,110 +815,110 @@ export interface Airport {
  * via the `definition` "airlines".
  */
 export interface Airline {
-  id: string;
-  name: string;
-  slug: string;
-  /**
-   * Двухбуквенный код. Например: SU, LH, AA, QR
-   */
-  iataCode: string;
-  /**
-   * Трёхбуквенный код. Например: AFL, DLH, AAL
-   */
-  icaoCode?: string | null;
-  /**
-   * Является ли авиакомпания лоукостером
-   */
-  isLowcost?: boolean | null;
-  /**
-   * Статистические данные об авиакомпании
-   */
-  facts?: {
-    /**
-     * Количество городов, в которые летает авиакомпания
-     */
-    citiesCount?: number | null;
-    /**
-     * Количество стран, в которые летает авиакомпания
-     */
-    countriesCount?: number | null;
-    /**
-     * Количество аэропортов, с которыми работает авиакомпания
-     */
-    airportsCount?: number | null;
-  };
-  airlineLuggageRules?: {
-    content?: {
-      root: {
-        type: string;
-        children: {
-          type: any;
-          version: number;
-          [k: string]: unknown;
-        }[];
-        direction: ('ltr' | 'rtl') | null;
-        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-        indent: number;
-        version: number;
-      };
-      [k: string]: unknown;
-    } | null;
-  };
-  airlineDetails?: {
-    content?: {
-      root: {
-        type: string;
-        children: {
-          type: any;
-          version: number;
-          [k: string]: unknown;
-        }[];
-        direction: ('ltr' | 'rtl') | null;
-        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-        indent: number;
-        version: number;
-      };
-      [k: string]: unknown;
-    } | null;
-  };
-  airlineContact?: {
-    website?: string | null;
-    phone?: string | null;
-    address?: string | null;
-    fleet?: string | null;
-  };
-  meta?: {
-    title?: string | null;
-    description?: string | null;
-    /**
-     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
-     */
-    image?: (string | null) | Media;
-    /**
-     * Каноническая ссылка на страницу
-     */
-    canonical?: string | null;
-    /**
-     * Директивы для поисковых роботов
-     */
-    robots?: ('index, follow' | 'noindex, follow' | 'index, nofollow' | 'noindex, nofollow') | null;
-    /**
-     * Автор контента
-     */
-    author?: string | null;
-    /**
-     * Издатель контента
-     */
-    publisher?: string | null;
-    twitterFields?: {
-      /**
-       * Тип Twitter-карточки
-       */
-      twitterCard?: ('summary_large_image' | 'summary' | 'app' | 'player') | null;
-    };
-  };
-  updatedAt: string;
-  createdAt: string;
+	id: string;
+	name: string;
+	slug: string;
+	/**
+	 * Двухбуквенный код. Например: SU, LH, AA, QR
+	 */
+	iataCode: string;
+	/**
+	 * Трёхбуквенный код. Например: AFL, DLH, AAL
+	 */
+	icaoCode?: string | null;
+	/**
+	 * Является ли авиакомпания лоукостером
+	 */
+	isLowcost?: boolean | null;
+	/**
+	 * Статистические данные об авиакомпании
+	 */
+	facts?: {
+		/**
+		 * Количество городов, в которые летает авиакомпания
+		 */
+		citiesCount?: number | null;
+		/**
+		 * Количество стран, в которые летает авиакомпания
+		 */
+		countriesCount?: number | null;
+		/**
+		 * Количество аэропортов, с которыми работает авиакомпания
+		 */
+		airportsCount?: number | null;
+	};
+	airlineLuggageRules?: {
+		content?: {
+			root: {
+				type: string;
+				children: {
+					type: any;
+					version: number;
+					[k: string]: unknown;
+				}[];
+				direction: ('ltr' | 'rtl') | null;
+				format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+				indent: number;
+				version: number;
+			};
+			[k: string]: unknown;
+		} | null;
+	};
+	airlineDetails?: {
+		content?: {
+			root: {
+				type: string;
+				children: {
+					type: any;
+					version: number;
+					[k: string]: unknown;
+				}[];
+				direction: ('ltr' | 'rtl') | null;
+				format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+				indent: number;
+				version: number;
+			};
+			[k: string]: unknown;
+		} | null;
+	};
+	airlineContact?: {
+		website?: string | null;
+		phone?: string | null;
+		address?: string | null;
+		fleet?: string | null;
+	};
+	meta?: {
+		title?: string | null;
+		description?: string | null;
+		/**
+		 * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+		 */
+		image?: (string | null) | Media;
+		/**
+		 * Каноническая ссылка на страницу
+		 */
+		canonical?: string | null;
+		/**
+		 * Директивы для поисковых роботов
+		 */
+		robots?: ('index, follow' | 'noindex, follow' | 'index, nofollow' | 'noindex, nofollow') | null;
+		/**
+		 * Автор контента
+		 */
+		author?: string | null;
+		/**
+		 * Издатель контента
+		 */
+		publisher?: string | null;
+		twitterFields?: {
+			/**
+			 * Тип Twitter-карточки
+			 */
+			twitterCard?: ('summary_large_image' | 'summary' | 'app' | 'player') | null;
+		};
+	};
+	updatedAt: string;
+	createdAt: string;
 }
 /**
  * Страницы маршрутов авиабилетов
@@ -915,46 +927,46 @@ export interface Airline {
  * via the `definition` "flights-route-pages".
  */
 export interface FlightsRoutePage {
-  id: string;
-  origin: string | City;
-  destination: string | City;
-  /**
-   * Формируется автоматически: <origin.iataCode>-<destination.iataCode>
-   */
-  slug: string;
-  facts?: {
-    averageFlightTime?: string | null;
-    distance?: string | null;
-    currentTimeDifference?: string | null;
-    flightsPerWeek?: number | null;
-    lowestPrice?: number | null;
-    averageTicketPrice?: number | null;
-    earliestDeparture?: string | null;
-    latestDeparture?: string | null;
-  };
-  updatedAt: string;
-  createdAt: string;
+	id: string;
+	origin: string | City;
+	destination: string | City;
+	/**
+	 * Формируется автоматически: <origin.iataCode>-<destination.iataCode>
+	 */
+	slug: string;
+	facts?: {
+		averageFlightTime?: string | null;
+		distance?: string | null;
+		currentTimeDifference?: string | null;
+		flightsPerWeek?: number | null;
+		lowestPrice?: number | null;
+		averageTicketPrice?: number | null;
+		earliestDeparture?: string | null;
+		latestDeparture?: string | null;
+	};
+	updatedAt: string;
+	createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "travelpayouts-cache".
  */
 export interface TravelpayoutsCache {
-  id: string;
-  key: string;
-  provider: string;
-  data:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
-  expiresAt: string;
-  updatedAt: string;
-  createdAt: string;
+	id: string;
+	key: string;
+	provider: string;
+	data:
+		| {
+				[k: string]: unknown;
+		  }
+		| unknown[]
+		| string
+		| number
+		| boolean
+		| null;
+	expiresAt: string;
+	updatedAt: string;
+	createdAt: string;
 }
 /**
  * Отели ETG (статические данные из dump)
@@ -963,150 +975,150 @@ export interface TravelpayoutsCache {
  * via the `definition` "etg-hotels".
  */
 export interface EtgHotel {
-  id: string;
-  /**
-   * Уникальный идентификатор отеля в системе ETG
-   */
-  hid: number;
-  name: string;
-  /**
-   * Полный адрес отеля
-   */
-  address?: string | null;
-  latitude?: number | null;
-  longitude?: number | null;
-  /**
-   * Тип размещения: hotel, hostel, apartment и др.
-   */
-  kind?: string | null;
-  /**
-   * Рейтинг отеля (0-5 звезд)
-   */
-  starRating?: number | null;
-  /**
-   * Формат HH:MM, например 14:00
-   */
-  checkInTime?: string | null;
-  /**
-   * Формат HH:MM, например 12:00
-   */
-  checkOutTime?: string | null;
-  /**
-   * Удобства отеля по категориям (из ETG amenity_groups)
-   */
-  amenityGroups?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
-  /**
-   * URL фотографий с размерами (из ETG images_ext). Только для отображения, не для индексации.
-   */
-  imagesExt?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
-  /**
-   * Структура политик отмены и бронирования (из ETG metapolicy_struct). Обязательно к отображению.
-   */
-  metapolicyStruct?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
-  /**
-   * Структурированное описание отеля (из ETG description_struct). Только для отображения, не для индексации.
-   */
-  descriptionStruct?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
-  /**
-   * ID региона ETG для связи с Cities/Countries
-   */
-  etgRegionId?: number | null;
-  /**
-   * Типы номеров отеля (из ETG room_groups)
-   */
-  roomGroups?:
-    | {
-        /**
-         * Уникальный ID группы номеров в системе ETG
-         */
-        roomGroupId?: number | null;
-        /**
-         * Название типа номера (локализованное)
-         */
-        name?: string | null;
-        /**
-         * Массив URL изображений с размерами
-         */
-        imagesExt?:
-          | {
-              [k: string]: unknown;
-            }
-          | unknown[]
-          | string
-          | number
-          | boolean
-          | null;
-        /**
-         * Массив кодов удобств номера
-         */
-        amenities?:
-          | {
-              [k: string]: unknown;
-            }
-          | unknown[]
-          | string
-          | number
-          | boolean
-          | null;
-        /**
-         * Расширенная структура данных группы номеров ETG
-         */
-        rgExt?:
-          | {
-              [k: string]: unknown;
-            }
-          | unknown[]
-          | string
-          | number
-          | boolean
-          | null;
-        id?: string | null;
-        blockName?: string | null;
-        blockType: 'etg-room-group';
-      }[]
-    | null;
-  /**
-   * Отель закрыт или удален из системы ETG
-   */
-  isClosed?: boolean | null;
-  /**
-   * Дата последнего обновления данных из ETG
-   */
-  lastUpdated?: string | null;
-  updatedAt: string;
-  createdAt: string;
+	id: string;
+	/**
+	 * Уникальный идентификатор отеля в системе ETG
+	 */
+	hid: number;
+	name: string;
+	/**
+	 * Полный адрес отеля
+	 */
+	address?: string | null;
+	latitude?: number | null;
+	longitude?: number | null;
+	/**
+	 * Тип размещения: hotel, hostel, apartment и др.
+	 */
+	kind?: string | null;
+	/**
+	 * Рейтинг отеля (0-5 звезд)
+	 */
+	starRating?: number | null;
+	/**
+	 * Формат HH:MM, например 14:00
+	 */
+	checkInTime?: string | null;
+	/**
+	 * Формат HH:MM, например 12:00
+	 */
+	checkOutTime?: string | null;
+	/**
+	 * Удобства отеля по категориям (из ETG amenity_groups)
+	 */
+	amenityGroups?:
+		| {
+				[k: string]: unknown;
+		  }
+		| unknown[]
+		| string
+		| number
+		| boolean
+		| null;
+	/**
+	 * URL фотографий с размерами (из ETG images_ext). Только для отображения, не для индексации.
+	 */
+	imagesExt?:
+		| {
+				[k: string]: unknown;
+		  }
+		| unknown[]
+		| string
+		| number
+		| boolean
+		| null;
+	/**
+	 * Структура политик отмены и бронирования (из ETG metapolicy_struct). Обязательно к отображению.
+	 */
+	metapolicyStruct?:
+		| {
+				[k: string]: unknown;
+		  }
+		| unknown[]
+		| string
+		| number
+		| boolean
+		| null;
+	/**
+	 * Структурированное описание отеля (из ETG description_struct). Только для отображения, не для индексации.
+	 */
+	descriptionStruct?:
+		| {
+				[k: string]: unknown;
+		  }
+		| unknown[]
+		| string
+		| number
+		| boolean
+		| null;
+	/**
+	 * ID региона ETG для связи с Cities/Countries
+	 */
+	etgRegionId?: number | null;
+	/**
+	 * Типы номеров отеля (из ETG room_groups)
+	 */
+	roomGroups?:
+		| {
+				/**
+				 * Уникальный ID группы номеров в системе ETG
+				 */
+				roomGroupId?: number | null;
+				/**
+				 * Название типа номера (локализованное)
+				 */
+				name?: string | null;
+				/**
+				 * Массив URL изображений с размерами
+				 */
+				imagesExt?:
+					| {
+							[k: string]: unknown;
+					  }
+					| unknown[]
+					| string
+					| number
+					| boolean
+					| null;
+				/**
+				 * Массив кодов удобств номера
+				 */
+				amenities?:
+					| {
+							[k: string]: unknown;
+					  }
+					| unknown[]
+					| string
+					| number
+					| boolean
+					| null;
+				/**
+				 * Расширенная структура данных группы номеров ETG
+				 */
+				rgExt?:
+					| {
+							[k: string]: unknown;
+					  }
+					| unknown[]
+					| string
+					| number
+					| boolean
+					| null;
+				id?: string | null;
+				blockName?: string | null;
+				blockType: 'etg-room-group';
+		  }[]
+		| null;
+	/**
+	 * Отель закрыт или удален из системы ETG
+	 */
+	isClosed?: boolean | null;
+	/**
+	 * Дата последнего обновления данных из ETG
+	 */
+	lastUpdated?: string | null;
+	updatedAt: string;
+	createdAt: string;
 }
 /**
  * Отзывы об отелях ETG (из reviews dump)
@@ -1115,37 +1127,37 @@ export interface EtgHotel {
  * via the `definition` "etg-reviews".
  */
 export interface EtgReview {
-  id: string;
-  /**
-   * ETG hotel ID (links to EtgHotels)
-   */
-  hid: number;
-  /**
-   * Array of review objects (author, text, rating, dates). Cannot be indexed per ETG compliance.
-   */
-  reviews?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
-  /**
-   * Total number of reviews
-   */
-  reviewCount?: number | null;
-  /**
-   * Average review rating
-   */
-  averageRating?: number | null;
-  /**
-   * Last ETG update
-   */
-  lastUpdated?: string | null;
-  updatedAt: string;
-  createdAt: string;
+	id: string;
+	/**
+	 * ETG hotel ID (links to EtgHotels)
+	 */
+	hid: number;
+	/**
+	 * Array of review objects (author, text, rating, dates). Cannot be indexed per ETG compliance.
+	 */
+	reviews?:
+		| {
+				[k: string]: unknown;
+		  }
+		| unknown[]
+		| string
+		| number
+		| boolean
+		| null;
+	/**
+	 * Total number of reviews
+	 */
+	reviewCount?: number | null;
+	/**
+	 * Average review rating
+	 */
+	averageRating?: number | null;
+	/**
+	 * Last ETG update
+	 */
+	lastUpdated?: string | null;
+	updatedAt: string;
+	createdAt: string;
 }
 /**
  * Точки интереса рядом с отелями (из ETG POI dump)
@@ -1154,637 +1166,637 @@ export interface EtgReview {
  * via the `definition` "etg-poi".
  */
 export interface EtgPoi {
-  id: string;
-  /**
-   * ETG hotel ID (links to EtgHotels)
-   */
-  hid: number;
-  /**
-   * Array of POI objects (poi_name, poi_name_en, poi_type, poi_subtype, distance). Cannot be indexed per ETG compliance.
-   */
-  pois?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
-  /**
-   * Last ETG update
-   */
-  lastUpdated?: string | null;
-  updatedAt: string;
-  createdAt: string;
+	id: string;
+	/**
+	 * ETG hotel ID (links to EtgHotels)
+	 */
+	hid: number;
+	/**
+	 * Array of POI objects (poi_name, poi_name_en, poi_type, poi_subtype, distance). Cannot be indexed per ETG compliance.
+	 */
+	pois?:
+		| {
+				[k: string]: unknown;
+		  }
+		| unknown[]
+		| string
+		| number
+		| boolean
+		| null;
+	/**
+	 * Last ETG update
+	 */
+	lastUpdated?: string | null;
+	updatedAt: string;
+	createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-locked-documents".
  */
 export interface PayloadLockedDocument {
-  id: string;
-  document?:
-    | ({
-        relationTo: 'users';
-        value: string | User;
-      } | null)
-    | ({
-        relationTo: 'media';
-        value: string | Media;
-      } | null)
-    | ({
-        relationTo: 'direction-categories';
-        value: string | DirectionCategory;
-      } | null)
-    | ({
-        relationTo: 'direction-slides';
-        value: string | DirectionSlide;
-      } | null)
-    | ({
-        relationTo: 'blog-categories';
-        value: string | BlogCategory;
-      } | null)
-    | ({
-        relationTo: 'blog-articles';
-        value: string | BlogArticle;
-      } | null)
-    | ({
-        relationTo: 'cities';
-        value: string | City;
-      } | null)
-    | ({
-        relationTo: 'countries';
-        value: string | Country;
-      } | null)
-    | ({
-        relationTo: 'airports';
-        value: string | Airport;
-      } | null)
-    | ({
-        relationTo: 'airlines';
-        value: string | Airline;
-      } | null)
-    | ({
-        relationTo: 'flights-route-pages';
-        value: string | FlightsRoutePage;
-      } | null)
-    | ({
-        relationTo: 'travelpayouts-cache';
-        value: string | TravelpayoutsCache;
-      } | null)
-    | ({
-        relationTo: 'etg-hotels';
-        value: string | EtgHotel;
-      } | null)
-    | ({
-        relationTo: 'etg-reviews';
-        value: string | EtgReview;
-      } | null)
-    | ({
-        relationTo: 'etg-poi';
-        value: string | EtgPoi;
-      } | null);
-  globalSlug?: string | null;
-  user: {
-    relationTo: 'users';
-    value: string | User;
-  };
-  updatedAt: string;
-  createdAt: string;
+	id: string;
+	document?:
+		| ({
+				relationTo: 'users';
+				value: string | User;
+		  } | null)
+		| ({
+				relationTo: 'media';
+				value: string | Media;
+		  } | null)
+		| ({
+				relationTo: 'direction-categories';
+				value: string | DirectionCategory;
+		  } | null)
+		| ({
+				relationTo: 'direction-slides';
+				value: string | DirectionSlide;
+		  } | null)
+		| ({
+				relationTo: 'blog-categories';
+				value: string | BlogCategory;
+		  } | null)
+		| ({
+				relationTo: 'blog-articles';
+				value: string | BlogArticle;
+		  } | null)
+		| ({
+				relationTo: 'cities';
+				value: string | City;
+		  } | null)
+		| ({
+				relationTo: 'countries';
+				value: string | Country;
+		  } | null)
+		| ({
+				relationTo: 'airports';
+				value: string | Airport;
+		  } | null)
+		| ({
+				relationTo: 'airlines';
+				value: string | Airline;
+		  } | null)
+		| ({
+				relationTo: 'flights-route-pages';
+				value: string | FlightsRoutePage;
+		  } | null)
+		| ({
+				relationTo: 'travelpayouts-cache';
+				value: string | TravelpayoutsCache;
+		  } | null)
+		| ({
+				relationTo: 'etg-hotels';
+				value: string | EtgHotel;
+		  } | null)
+		| ({
+				relationTo: 'etg-reviews';
+				value: string | EtgReview;
+		  } | null)
+		| ({
+				relationTo: 'etg-poi';
+				value: string | EtgPoi;
+		  } | null);
+	globalSlug?: string | null;
+	user: {
+		relationTo: 'users';
+		value: string | User;
+	};
+	updatedAt: string;
+	createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-preferences".
  */
 export interface PayloadPreference {
-  id: string;
-  user: {
-    relationTo: 'users';
-    value: string | User;
-  };
-  key?: string | null;
-  value?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
-  updatedAt: string;
-  createdAt: string;
+	id: string;
+	user: {
+		relationTo: 'users';
+		value: string | User;
+	};
+	key?: string | null;
+	value?:
+		| {
+				[k: string]: unknown;
+		  }
+		| unknown[]
+		| string
+		| number
+		| boolean
+		| null;
+	updatedAt: string;
+	createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-migrations".
  */
 export interface PayloadMigration {
-  id: string;
-  name?: string | null;
-  batch?: number | null;
-  updatedAt: string;
-  createdAt: string;
+	id: string;
+	name?: string | null;
+	batch?: number | null;
+	updatedAt: string;
+	createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users_select".
  */
 export interface UsersSelect<T extends boolean = true> {
-  updatedAt?: T;
-  createdAt?: T;
-  email?: T;
-  resetPasswordToken?: T;
-  resetPasswordExpiration?: T;
-  salt?: T;
-  hash?: T;
-  loginAttempts?: T;
-  lockUntil?: T;
-  sessions?:
-    | T
-    | {
-        id?: T;
-        createdAt?: T;
-        expiresAt?: T;
-      };
+	updatedAt?: T;
+	createdAt?: T;
+	email?: T;
+	resetPasswordToken?: T;
+	resetPasswordExpiration?: T;
+	salt?: T;
+	hash?: T;
+	loginAttempts?: T;
+	lockUntil?: T;
+	sessions?:
+		| T
+		| {
+				id?: T;
+				createdAt?: T;
+				expiresAt?: T;
+		  };
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media_select".
  */
 export interface MediaSelect<T extends boolean = true> {
-  alt?: T;
-  prefix?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  url?: T;
-  thumbnailURL?: T;
-  filename?: T;
-  mimeType?: T;
-  filesize?: T;
-  width?: T;
-  height?: T;
-  focalX?: T;
-  focalY?: T;
-  sizes?:
-    | T
-    | {
-        thumbnail?:
-          | T
-          | {
-              url?: T;
-              width?: T;
-              height?: T;
-              mimeType?: T;
-              filesize?: T;
-              filename?: T;
-            };
-        large?:
-          | T
-          | {
-              url?: T;
-              width?: T;
-              height?: T;
-              mimeType?: T;
-              filesize?: T;
-              filename?: T;
-            };
-      };
+	alt?: T;
+	prefix?: T;
+	updatedAt?: T;
+	createdAt?: T;
+	url?: T;
+	thumbnailURL?: T;
+	filename?: T;
+	mimeType?: T;
+	filesize?: T;
+	width?: T;
+	height?: T;
+	focalX?: T;
+	focalY?: T;
+	sizes?:
+		| T
+		| {
+				thumbnail?:
+					| T
+					| {
+							url?: T;
+							width?: T;
+							height?: T;
+							mimeType?: T;
+							filesize?: T;
+							filename?: T;
+					  };
+				large?:
+					| T
+					| {
+							url?: T;
+							width?: T;
+							height?: T;
+							mimeType?: T;
+							filesize?: T;
+							filename?: T;
+					  };
+		  };
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "direction-categories_select".
  */
 export interface DirectionCategoriesSelect<T extends boolean = true> {
-  name?: T;
-  slug?: T;
-  order?: T;
-  isActive?: T;
-  updatedAt?: T;
-  createdAt?: T;
+	name?: T;
+	slug?: T;
+	order?: T;
+	isActive?: T;
+	updatedAt?: T;
+	createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "direction-slides_select".
  */
 export interface DirectionSlidesSelect<T extends boolean = true> {
-  title?: T;
-  subtitle?: T;
-  image?: T;
-  link?: T;
-  categories?: T;
-  isVisible?: T;
-  order?: T;
-  updatedAt?: T;
-  createdAt?: T;
+	title?: T;
+	subtitle?: T;
+	image?: T;
+	link?: T;
+	categories?: T;
+	isVisible?: T;
+	order?: T;
+	updatedAt?: T;
+	createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "blog-categories_select".
  */
 export interface BlogCategoriesSelect<T extends boolean = true> {
-  name?: T;
-  slug?: T;
-  updatedAt?: T;
-  createdAt?: T;
+	name?: T;
+	slug?: T;
+	updatedAt?: T;
+	createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "blog-articles_select".
  */
 export interface BlogArticlesSelect<T extends boolean = true> {
-  title?: T;
-  excerpt?: T;
-  slug?: T;
-  content?: T;
-  meta?:
-    | T
-    | {
-        title?: T;
-        description?: T;
-        image?: T;
-        canonical?: T;
-        robots?: T;
-        author?: T;
-        publisher?: T;
-        twitterFields?:
-          | T
-          | {
-              twitterCard?: T;
-            };
-      };
-  updatedAt?: T;
-  createdAt?: T;
+	title?: T;
+	excerpt?: T;
+	slug?: T;
+	content?: T;
+	meta?:
+		| T
+		| {
+				title?: T;
+				description?: T;
+				image?: T;
+				canonical?: T;
+				robots?: T;
+				author?: T;
+				publisher?: T;
+				twitterFields?:
+					| T
+					| {
+							twitterCard?: T;
+					  };
+		  };
+	updatedAt?: T;
+	createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "cities_select".
  */
 export interface CitiesSelect<T extends boolean = true> {
-  name?: T;
-  slug?: T;
-  iataCode?: T;
-  fullName?: T;
-  country?: T;
-  countryCode?: T;
-  timeZone?: T;
-  coordinates?:
-    | T
-    | {
-        lat?: T;
-        lon?: T;
-      };
-  airports?: T;
-  hasFlightableAirport?: T;
-  cases?:
-    | T
-    | {
-        da?: T;
-        pr?: T;
-        ro?: T;
-        su?: T;
-        tv?: T;
-        vi?: T;
-      };
-  statistics?:
-    | T
-    | {
-        directFlightsFromCities?: T;
-        directFlightsToCity?: T;
-        citiesToCity?: T;
-        airportsCount?: T;
-        airlinesCount?: T;
-        factsLastUpdated?: T;
-      };
-  about?:
-    | T
-    | {
-        title?: T;
-        description?: T;
-      };
-  hotels?:
-    | T
-    | {
-        etgRegionId?: T;
-        etgHotelCount?: T;
-      };
-  image?: T;
-  etgRegionId?: T;
-  meta?:
-    | T
-    | {
-        title?: T;
-        description?: T;
-        image?: T;
-        canonical?: T;
-        robots?: T;
-        author?: T;
-        publisher?: T;
-        twitterFields?:
-          | T
-          | {
-              twitterCard?: T;
-            };
-      };
-  updatedAt?: T;
-  createdAt?: T;
+	name?: T;
+	slug?: T;
+	iataCode?: T;
+	fullName?: T;
+	country?: T;
+	countryCode?: T;
+	timeZone?: T;
+	coordinates?:
+		| T
+		| {
+				lat?: T;
+				lon?: T;
+		  };
+	airports?: T;
+	hasFlightableAirport?: T;
+	cases?:
+		| T
+		| {
+				da?: T;
+				pr?: T;
+				ro?: T;
+				su?: T;
+				tv?: T;
+				vi?: T;
+		  };
+	statistics?:
+		| T
+		| {
+				directFlightsFromCities?: T;
+				directFlightsToCity?: T;
+				citiesToCity?: T;
+				airportsCount?: T;
+				airlinesCount?: T;
+				factsLastUpdated?: T;
+		  };
+	about?:
+		| T
+		| {
+				title?: T;
+				description?: T;
+		  };
+	hotels?:
+		| T
+		| {
+				etgRegionId?: T;
+				etgHotelCount?: T;
+		  };
+	image?: T;
+	etgRegionId?: T;
+	meta?:
+		| T
+		| {
+				title?: T;
+				description?: T;
+				image?: T;
+				canonical?: T;
+				robots?: T;
+				author?: T;
+				publisher?: T;
+				twitterFields?:
+					| T
+					| {
+							twitterCard?: T;
+					  };
+		  };
+	updatedAt?: T;
+	createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "countries_select".
  */
 export interface CountriesSelect<T extends boolean = true> {
-  name?: T;
-  slug?: T;
-  isoCode?: T;
-  statistics?:
-    | T
-    | {
-        directFlights?: T;
-        directFlightsFromCities?: T;
-        airlinesCount?: T;
-        airportsCount?: T;
-        factsLastUpdated?: T;
-      };
-  about?:
-    | T
-    | {
-        image?: T;
-        title?: T;
-        description?: T;
-      };
-  geography?:
-    | T
-    | {
-        capital?: T;
-        region?: T;
-        subregion?: T;
-        area?: T;
-        population?: T;
-      };
-  hotels?:
-    | T
-    | {
-        etgRegionId?: T;
-        etgHotelCount?: T;
-      };
-  cities?: T;
-  airports?: T;
-  etgRegionId?: T;
-  meta?:
-    | T
-    | {
-        title?: T;
-        description?: T;
-        image?: T;
-        canonical?: T;
-        robots?: T;
-        author?: T;
-        publisher?: T;
-        twitterFields?:
-          | T
-          | {
-              twitterCard?: T;
-            };
-      };
-  updatedAt?: T;
-  createdAt?: T;
+	name?: T;
+	slug?: T;
+	isoCode?: T;
+	statistics?:
+		| T
+		| {
+				directFlights?: T;
+				directFlightsFromCities?: T;
+				airlinesCount?: T;
+				airportsCount?: T;
+				factsLastUpdated?: T;
+		  };
+	about?:
+		| T
+		| {
+				image?: T;
+				title?: T;
+				description?: T;
+		  };
+	geography?:
+		| T
+		| {
+				capital?: T;
+				region?: T;
+				subregion?: T;
+				area?: T;
+				population?: T;
+		  };
+	hotels?:
+		| T
+		| {
+				etgRegionId?: T;
+				etgHotelCount?: T;
+		  };
+	cities?: T;
+	airports?: T;
+	etgRegionId?: T;
+	meta?:
+		| T
+		| {
+				title?: T;
+				description?: T;
+				image?: T;
+				canonical?: T;
+				robots?: T;
+				author?: T;
+				publisher?: T;
+				twitterFields?:
+					| T
+					| {
+							twitterCard?: T;
+					  };
+		  };
+	updatedAt?: T;
+	createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "airports_select".
  */
 export interface AirportsSelect<T extends boolean = true> {
-  name?: T;
-  slug?: T;
-  iataCode?: T;
-  city?: T;
-  cityCode?: T;
-  country?: T;
-  countryCode?: T;
-  timeZone?: T;
-  coordinates?:
-    | T
-    | {
-        lat?: T;
-        lon?: T;
-      };
-  flightable?: T;
-  distanceToCityCenter?: T;
-  yandexCode?: T;
-  statistics?:
-    | T
-    | {
-        directionsFromAirport?: T;
-        airlinesCount?: T;
-        directFlightsFrom?: T;
-        directFlightsTo?: T;
-        citiesCount?: T;
-        statisticsUpdatedAt?: T;
-      };
-  meta?:
-    | T
-    | {
-        title?: T;
-        description?: T;
-        image?: T;
-        canonical?: T;
-        robots?: T;
-        author?: T;
-        publisher?: T;
-        twitterFields?:
-          | T
-          | {
-              twitterCard?: T;
-            };
-      };
-  updatedAt?: T;
-  createdAt?: T;
+	name?: T;
+	slug?: T;
+	iataCode?: T;
+	city?: T;
+	cityCode?: T;
+	country?: T;
+	countryCode?: T;
+	timeZone?: T;
+	coordinates?:
+		| T
+		| {
+				lat?: T;
+				lon?: T;
+		  };
+	flightable?: T;
+	distanceToCityCenter?: T;
+	yandexCode?: T;
+	statistics?:
+		| T
+		| {
+				directionsFromAirport?: T;
+				airlinesCount?: T;
+				directFlightsFrom?: T;
+				directFlightsTo?: T;
+				citiesCount?: T;
+				statisticsUpdatedAt?: T;
+		  };
+	meta?:
+		| T
+		| {
+				title?: T;
+				description?: T;
+				image?: T;
+				canonical?: T;
+				robots?: T;
+				author?: T;
+				publisher?: T;
+				twitterFields?:
+					| T
+					| {
+							twitterCard?: T;
+					  };
+		  };
+	updatedAt?: T;
+	createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "airlines_select".
  */
 export interface AirlinesSelect<T extends boolean = true> {
-  name?: T;
-  slug?: T;
-  iataCode?: T;
-  icaoCode?: T;
-  isLowcost?: T;
-  facts?:
-    | T
-    | {
-        citiesCount?: T;
-        countriesCount?: T;
-        airportsCount?: T;
-      };
-  airlineLuggageRules?:
-    | T
-    | {
-        content?: T;
-      };
-  airlineDetails?:
-    | T
-    | {
-        content?: T;
-      };
-  airlineContact?:
-    | T
-    | {
-        website?: T;
-        phone?: T;
-        address?: T;
-        fleet?: T;
-      };
-  meta?:
-    | T
-    | {
-        title?: T;
-        description?: T;
-        image?: T;
-        canonical?: T;
-        robots?: T;
-        author?: T;
-        publisher?: T;
-        twitterFields?:
-          | T
-          | {
-              twitterCard?: T;
-            };
-      };
-  updatedAt?: T;
-  createdAt?: T;
+	name?: T;
+	slug?: T;
+	iataCode?: T;
+	icaoCode?: T;
+	isLowcost?: T;
+	facts?:
+		| T
+		| {
+				citiesCount?: T;
+				countriesCount?: T;
+				airportsCount?: T;
+		  };
+	airlineLuggageRules?:
+		| T
+		| {
+				content?: T;
+		  };
+	airlineDetails?:
+		| T
+		| {
+				content?: T;
+		  };
+	airlineContact?:
+		| T
+		| {
+				website?: T;
+				phone?: T;
+				address?: T;
+				fleet?: T;
+		  };
+	meta?:
+		| T
+		| {
+				title?: T;
+				description?: T;
+				image?: T;
+				canonical?: T;
+				robots?: T;
+				author?: T;
+				publisher?: T;
+				twitterFields?:
+					| T
+					| {
+							twitterCard?: T;
+					  };
+		  };
+	updatedAt?: T;
+	createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "flights-route-pages_select".
  */
 export interface FlightsRoutePagesSelect<T extends boolean = true> {
-  origin?: T;
-  destination?: T;
-  slug?: T;
-  facts?:
-    | T
-    | {
-        averageFlightTime?: T;
-        distance?: T;
-        currentTimeDifference?: T;
-        flightsPerWeek?: T;
-        lowestPrice?: T;
-        averageTicketPrice?: T;
-        earliestDeparture?: T;
-        latestDeparture?: T;
-      };
-  updatedAt?: T;
-  createdAt?: T;
+	origin?: T;
+	destination?: T;
+	slug?: T;
+	facts?:
+		| T
+		| {
+				averageFlightTime?: T;
+				distance?: T;
+				currentTimeDifference?: T;
+				flightsPerWeek?: T;
+				lowestPrice?: T;
+				averageTicketPrice?: T;
+				earliestDeparture?: T;
+				latestDeparture?: T;
+		  };
+	updatedAt?: T;
+	createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "travelpayouts-cache_select".
  */
 export interface TravelpayoutsCacheSelect<T extends boolean = true> {
-  key?: T;
-  provider?: T;
-  data?: T;
-  expiresAt?: T;
-  updatedAt?: T;
-  createdAt?: T;
+	key?: T;
+	provider?: T;
+	data?: T;
+	expiresAt?: T;
+	updatedAt?: T;
+	createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "etg-hotels_select".
  */
 export interface EtgHotelsSelect<T extends boolean = true> {
-  hid?: T;
-  name?: T;
-  address?: T;
-  latitude?: T;
-  longitude?: T;
-  kind?: T;
-  starRating?: T;
-  checkInTime?: T;
-  checkOutTime?: T;
-  amenityGroups?: T;
-  imagesExt?: T;
-  metapolicyStruct?: T;
-  descriptionStruct?: T;
-  etgRegionId?: T;
-  roomGroups?:
-    | T
-    | {
-        'etg-room-group'?:
-          | T
-          | {
-              roomGroupId?: T;
-              name?: T;
-              imagesExt?: T;
-              amenities?: T;
-              rgExt?: T;
-              id?: T;
-              blockName?: T;
-            };
-      };
-  isClosed?: T;
-  lastUpdated?: T;
-  updatedAt?: T;
-  createdAt?: T;
+	hid?: T;
+	name?: T;
+	address?: T;
+	latitude?: T;
+	longitude?: T;
+	kind?: T;
+	starRating?: T;
+	checkInTime?: T;
+	checkOutTime?: T;
+	amenityGroups?: T;
+	imagesExt?: T;
+	metapolicyStruct?: T;
+	descriptionStruct?: T;
+	etgRegionId?: T;
+	roomGroups?:
+		| T
+		| {
+				'etg-room-group'?:
+					| T
+					| {
+							roomGroupId?: T;
+							name?: T;
+							imagesExt?: T;
+							amenities?: T;
+							rgExt?: T;
+							id?: T;
+							blockName?: T;
+					  };
+		  };
+	isClosed?: T;
+	lastUpdated?: T;
+	updatedAt?: T;
+	createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "etg-reviews_select".
  */
 export interface EtgReviewsSelect<T extends boolean = true> {
-  hid?: T;
-  reviews?: T;
-  reviewCount?: T;
-  averageRating?: T;
-  lastUpdated?: T;
-  updatedAt?: T;
-  createdAt?: T;
+	hid?: T;
+	reviews?: T;
+	reviewCount?: T;
+	averageRating?: T;
+	lastUpdated?: T;
+	updatedAt?: T;
+	createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "etg-poi_select".
  */
 export interface EtgPoiSelect<T extends boolean = true> {
-  hid?: T;
-  pois?: T;
-  lastUpdated?: T;
-  updatedAt?: T;
-  createdAt?: T;
+	hid?: T;
+	pois?: T;
+	lastUpdated?: T;
+	updatedAt?: T;
+	createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-locked-documents_select".
  */
 export interface PayloadLockedDocumentsSelect<T extends boolean = true> {
-  document?: T;
-  globalSlug?: T;
-  user?: T;
-  updatedAt?: T;
-  createdAt?: T;
+	document?: T;
+	globalSlug?: T;
+	user?: T;
+	updatedAt?: T;
+	createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-preferences_select".
  */
 export interface PayloadPreferencesSelect<T extends boolean = true> {
-  user?: T;
-  key?: T;
-  value?: T;
-  updatedAt?: T;
-  createdAt?: T;
+	user?: T;
+	key?: T;
+	value?: T;
+	updatedAt?: T;
+	createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-migrations_select".
  */
 export interface PayloadMigrationsSelect<T extends boolean = true> {
-  name?: T;
-  batch?: T;
-  updatedAt?: T;
-  createdAt?: T;
+	name?: T;
+	batch?: T;
+	updatedAt?: T;
+	createdAt?: T;
 }
 /**
  * Глобальные настройки сайта: логотип, социальные сети, SEO-суффиксы, footer
@@ -1793,44 +1805,44 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
  * via the `definition` "site-globals".
  */
 export interface SiteGlobal {
-  id: string;
-  logoImage?: {
-    src?: (string | null) | Media;
-    alt?: string | null;
-  };
-  social?: {
-    telegramBotLink?: string | null;
-    emailForFeedback?: string | null;
-    telegramLink?: string | null;
-    vkLink?: string | null;
-    dzenLink?: string | null;
-  };
-  seoGlobals?: {
-    titleSuffix?: string | null;
-    descriptionSuffix?: string | null;
-    metaAuthor?: string | null;
-    metaPublisher?: string | null;
-  };
-  twitterGlobals?: {
-    twitterSite?: string | null;
-    twitterCreator?: string | null;
-  };
-  ogGlobals?: {
-    ogSiteName?: string | null;
-  };
-  footer?: {
-    important?: {
-      description?: string | null;
-    };
-    copyright?: {
-      description?: string | null;
-    };
-  };
-  searchSettings?: {
-    checkAviasalesAvailability?: boolean | null;
-  };
-  updatedAt?: string | null;
-  createdAt?: string | null;
+	id: string;
+	logoImage?: {
+		src?: (string | null) | Media;
+		alt?: string | null;
+	};
+	social?: {
+		telegramBotLink?: string | null;
+		emailForFeedback?: string | null;
+		telegramLink?: string | null;
+		vkLink?: string | null;
+		dzenLink?: string | null;
+	};
+	seoGlobals?: {
+		titleSuffix?: string | null;
+		descriptionSuffix?: string | null;
+		metaAuthor?: string | null;
+		metaPublisher?: string | null;
+	};
+	twitterGlobals?: {
+		twitterSite?: string | null;
+		twitterCreator?: string | null;
+	};
+	ogGlobals?: {
+		ogSiteName?: string | null;
+	};
+	footer?: {
+		important?: {
+			description?: string | null;
+		};
+		copyright?: {
+			description?: string | null;
+		};
+	};
+	searchSettings?: {
+		checkAviasalesAvailability?: boolean | null;
+	};
+	updatedAt?: string | null;
+	createdAt?: string | null;
 }
 /**
  * Политика конфиденциальности
@@ -1839,55 +1851,55 @@ export interface SiteGlobal {
  * via the `definition` "privacy-policy".
  */
 export interface PrivacyPolicy {
-  id: string;
-  heading: string;
-  content: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  };
-  meta?: {
-    title?: string | null;
-    description?: string | null;
-    /**
-     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
-     */
-    image?: (string | null) | Media;
-    /**
-     * Каноническая ссылка на страницу
-     */
-    canonical?: string | null;
-    /**
-     * Директивы для поисковых роботов
-     */
-    robots?: ('index, follow' | 'noindex, follow' | 'index, nofollow' | 'noindex, nofollow') | null;
-    /**
-     * Автор контента
-     */
-    author?: string | null;
-    /**
-     * Издатель контента
-     */
-    publisher?: string | null;
-    twitterFields?: {
-      /**
-       * Тип Twitter-карточки
-       */
-      twitterCard?: ('summary_large_image' | 'summary' | 'app' | 'player') | null;
-    };
-  };
-  updatedAt?: string | null;
-  createdAt?: string | null;
+	id: string;
+	heading: string;
+	content: {
+		root: {
+			type: string;
+			children: {
+				type: any;
+				version: number;
+				[k: string]: unknown;
+			}[];
+			direction: ('ltr' | 'rtl') | null;
+			format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+			indent: number;
+			version: number;
+		};
+		[k: string]: unknown;
+	};
+	meta?: {
+		title?: string | null;
+		description?: string | null;
+		/**
+		 * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+		 */
+		image?: (string | null) | Media;
+		/**
+		 * Каноническая ссылка на страницу
+		 */
+		canonical?: string | null;
+		/**
+		 * Директивы для поисковых роботов
+		 */
+		robots?: ('index, follow' | 'noindex, follow' | 'index, nofollow' | 'noindex, nofollow') | null;
+		/**
+		 * Автор контента
+		 */
+		author?: string | null;
+		/**
+		 * Издатель контента
+		 */
+		publisher?: string | null;
+		twitterFields?: {
+			/**
+			 * Тип Twitter-карточки
+			 */
+			twitterCard?: ('summary_large_image' | 'summary' | 'app' | 'player') | null;
+		};
+	};
+	updatedAt?: string | null;
+	createdAt?: string | null;
 }
 /**
  * Правила пользования
@@ -1896,55 +1908,55 @@ export interface PrivacyPolicy {
  * via the `definition` "terms-of-use".
  */
 export interface TermsOfUse {
-  id: string;
-  heading: string;
-  content: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  };
-  meta?: {
-    title?: string | null;
-    description?: string | null;
-    /**
-     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
-     */
-    image?: (string | null) | Media;
-    /**
-     * Каноническая ссылка на страницу
-     */
-    canonical?: string | null;
-    /**
-     * Директивы для поисковых роботов
-     */
-    robots?: ('index, follow' | 'noindex, follow' | 'index, nofollow' | 'noindex, nofollow') | null;
-    /**
-     * Автор контента
-     */
-    author?: string | null;
-    /**
-     * Издатель контента
-     */
-    publisher?: string | null;
-    twitterFields?: {
-      /**
-       * Тип Twitter-карточки
-       */
-      twitterCard?: ('summary_large_image' | 'summary' | 'app' | 'player') | null;
-    };
-  };
-  updatedAt?: string | null;
-  createdAt?: string | null;
+	id: string;
+	heading: string;
+	content: {
+		root: {
+			type: string;
+			children: {
+				type: any;
+				version: number;
+				[k: string]: unknown;
+			}[];
+			direction: ('ltr' | 'rtl') | null;
+			format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+			indent: number;
+			version: number;
+		};
+		[k: string]: unknown;
+	};
+	meta?: {
+		title?: string | null;
+		description?: string | null;
+		/**
+		 * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+		 */
+		image?: (string | null) | Media;
+		/**
+		 * Каноническая ссылка на страницу
+		 */
+		canonical?: string | null;
+		/**
+		 * Директивы для поисковых роботов
+		 */
+		robots?: ('index, follow' | 'noindex, follow' | 'index, nofollow' | 'noindex, nofollow') | null;
+		/**
+		 * Автор контента
+		 */
+		author?: string | null;
+		/**
+		 * Издатель контента
+		 */
+		publisher?: string | null;
+		twitterFields?: {
+			/**
+			 * Тип Twitter-карточки
+			 */
+			twitterCard?: ('summary_large_image' | 'summary' | 'app' | 'player') | null;
+		};
+	};
+	updatedAt?: string | null;
+	createdAt?: string | null;
 }
 /**
  * Навигация по авиаперелетам - управление ссылками в футере
@@ -1953,29 +1965,29 @@ export interface TermsOfUse {
  * via the `definition` "flight-navigation".
  */
 export interface FlightNavigation {
-  id: string;
-  /**
-   * Страны управляются через глобальную настройку "Страны" (максимум 7)
-   */
-  showCountries?: boolean | null;
-  /**
-   * Города управляются через глобальную настройку "Города" (максимум 7)
-   */
-  showCities?: boolean | null;
-  /**
-   * Авиакомпании управляются через глобальную настройку "Авиакомпании" (максимум 7)
-   */
-  showAirlines?: boolean | null;
-  /**
-   * Аэропорты управляются через глобальную настройку "Аэропорты" (максимум 7)
-   */
-  showAirports?: boolean | null;
-  /**
-   * Маршруты управляются через глобальную настройку "Авиа маршруты" (максимум 7)
-   */
-  showRoutes?: boolean | null;
-  updatedAt?: string | null;
-  createdAt?: string | null;
+	id: string;
+	/**
+	 * Страны управляются через глобальную настройку "Страны" (максимум 7)
+	 */
+	showCountries?: boolean | null;
+	/**
+	 * Города управляются через глобальную настройку "Города" (максимум 7)
+	 */
+	showCities?: boolean | null;
+	/**
+	 * Авиакомпании управляются через глобальную настройку "Авиакомпании" (максимум 7)
+	 */
+	showAirlines?: boolean | null;
+	/**
+	 * Аэропорты управляются через глобальную настройку "Аэропорты" (максимум 7)
+	 */
+	showAirports?: boolean | null;
+	/**
+	 * Маршруты управляются через глобальную настройку "Авиа маршруты" (максимум 7)
+	 */
+	showRoutes?: boolean | null;
+	updatedAt?: string | null;
+	createdAt?: string | null;
 }
 /**
  * Страница списка авиакомпаний
@@ -1984,69 +1996,69 @@ export interface FlightNavigation {
  * via the `definition` "airlines-page".
  */
 export interface AirlinesPage {
-  id: string;
-  hero: {
-    title: string;
-    subtitle?: string | null;
-    backgroundImage?: {
-      src?: (string | null) | Media;
-      alt?: string | null;
-    };
-  };
-  seoBlock?: {
-    title?: string | null;
-    text?: {
-      root: {
-        type: string;
-        children: {
-          type: any;
-          version: number;
-          [k: string]: unknown;
-        }[];
-        direction: ('ltr' | 'rtl') | null;
-        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-        indent: number;
-        version: number;
-      };
-      [k: string]: unknown;
-    } | null;
-    Image?: {
-      src?: (string | null) | Media;
-      alt?: string | null;
-    };
-  };
-  meta?: {
-    title?: string | null;
-    description?: string | null;
-    /**
-     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
-     */
-    image?: (string | null) | Media;
-    /**
-     * Каноническая ссылка на страницу
-     */
-    canonical?: string | null;
-    /**
-     * Директивы для поисковых роботов
-     */
-    robots?: ('index, follow' | 'noindex, follow' | 'index, nofollow' | 'noindex, nofollow') | null;
-    /**
-     * Автор контента
-     */
-    author?: string | null;
-    /**
-     * Издатель контента
-     */
-    publisher?: string | null;
-    twitterFields?: {
-      /**
-       * Тип Twitter-карточки
-       */
-      twitterCard?: ('summary_large_image' | 'summary' | 'app' | 'player') | null;
-    };
-  };
-  updatedAt?: string | null;
-  createdAt?: string | null;
+	id: string;
+	hero: {
+		title: string;
+		subtitle?: string | null;
+		backgroundImage?: {
+			src?: (string | null) | Media;
+			alt?: string | null;
+		};
+	};
+	seoBlock?: {
+		title?: string | null;
+		text?: {
+			root: {
+				type: string;
+				children: {
+					type: any;
+					version: number;
+					[k: string]: unknown;
+				}[];
+				direction: ('ltr' | 'rtl') | null;
+				format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+				indent: number;
+				version: number;
+			};
+			[k: string]: unknown;
+		} | null;
+		Image?: {
+			src?: (string | null) | Media;
+			alt?: string | null;
+		};
+	};
+	meta?: {
+		title?: string | null;
+		description?: string | null;
+		/**
+		 * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+		 */
+		image?: (string | null) | Media;
+		/**
+		 * Каноническая ссылка на страницу
+		 */
+		canonical?: string | null;
+		/**
+		 * Директивы для поисковых роботов
+		 */
+		robots?: ('index, follow' | 'noindex, follow' | 'index, nofollow' | 'noindex, nofollow') | null;
+		/**
+		 * Автор контента
+		 */
+		author?: string | null;
+		/**
+		 * Издатель контента
+		 */
+		publisher?: string | null;
+		twitterFields?: {
+			/**
+			 * Тип Twitter-карточки
+			 */
+			twitterCard?: ('summary_large_image' | 'summary' | 'app' | 'player') | null;
+		};
+	};
+	updatedAt?: string | null;
+	createdAt?: string | null;
 }
 /**
  * Страница списка аэропортов
@@ -2055,69 +2067,69 @@ export interface AirlinesPage {
  * via the `definition` "airports-page".
  */
 export interface AirportsPage {
-  id: string;
-  hero: {
-    title: string;
-    subtitle?: string | null;
-    backgroundImage?: {
-      src?: (string | null) | Media;
-      alt?: string | null;
-    };
-  };
-  seoBlock?: {
-    title?: string | null;
-    text?: {
-      root: {
-        type: string;
-        children: {
-          type: any;
-          version: number;
-          [k: string]: unknown;
-        }[];
-        direction: ('ltr' | 'rtl') | null;
-        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-        indent: number;
-        version: number;
-      };
-      [k: string]: unknown;
-    } | null;
-    Image?: {
-      src?: (string | null) | Media;
-      alt?: string | null;
-    };
-  };
-  meta?: {
-    title?: string | null;
-    description?: string | null;
-    /**
-     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
-     */
-    image?: (string | null) | Media;
-    /**
-     * Каноническая ссылка на страницу
-     */
-    canonical?: string | null;
-    /**
-     * Директивы для поисковых роботов
-     */
-    robots?: ('index, follow' | 'noindex, follow' | 'index, nofollow' | 'noindex, nofollow') | null;
-    /**
-     * Автор контента
-     */
-    author?: string | null;
-    /**
-     * Издатель контента
-     */
-    publisher?: string | null;
-    twitterFields?: {
-      /**
-       * Тип Twitter-карточки
-       */
-      twitterCard?: ('summary_large_image' | 'summary' | 'app' | 'player') | null;
-    };
-  };
-  updatedAt?: string | null;
-  createdAt?: string | null;
+	id: string;
+	hero: {
+		title: string;
+		subtitle?: string | null;
+		backgroundImage?: {
+			src?: (string | null) | Media;
+			alt?: string | null;
+		};
+	};
+	seoBlock?: {
+		title?: string | null;
+		text?: {
+			root: {
+				type: string;
+				children: {
+					type: any;
+					version: number;
+					[k: string]: unknown;
+				}[];
+				direction: ('ltr' | 'rtl') | null;
+				format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+				indent: number;
+				version: number;
+			};
+			[k: string]: unknown;
+		} | null;
+		Image?: {
+			src?: (string | null) | Media;
+			alt?: string | null;
+		};
+	};
+	meta?: {
+		title?: string | null;
+		description?: string | null;
+		/**
+		 * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+		 */
+		image?: (string | null) | Media;
+		/**
+		 * Каноническая ссылка на страницу
+		 */
+		canonical?: string | null;
+		/**
+		 * Директивы для поисковых роботов
+		 */
+		robots?: ('index, follow' | 'noindex, follow' | 'index, nofollow' | 'noindex, nofollow') | null;
+		/**
+		 * Автор контента
+		 */
+		author?: string | null;
+		/**
+		 * Издатель контента
+		 */
+		publisher?: string | null;
+		twitterFields?: {
+			/**
+			 * Тип Twitter-карточки
+			 */
+			twitterCard?: ('summary_large_image' | 'summary' | 'app' | 'player') | null;
+		};
+	};
+	updatedAt?: string | null;
+	createdAt?: string | null;
 }
 /**
  * Страница списка городов
@@ -2126,69 +2138,69 @@ export interface AirportsPage {
  * via the `definition` "cities-page".
  */
 export interface CitiesPage {
-  id: string;
-  hero: {
-    title: string;
-    subtitle?: string | null;
-    backgroundImage?: {
-      src?: (string | null) | Media;
-      alt?: string | null;
-    };
-  };
-  seoBlock?: {
-    title?: string | null;
-    text?: {
-      root: {
-        type: string;
-        children: {
-          type: any;
-          version: number;
-          [k: string]: unknown;
-        }[];
-        direction: ('ltr' | 'rtl') | null;
-        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-        indent: number;
-        version: number;
-      };
-      [k: string]: unknown;
-    } | null;
-    Image?: {
-      src?: (string | null) | Media;
-      alt?: string | null;
-    };
-  };
-  meta?: {
-    title?: string | null;
-    description?: string | null;
-    /**
-     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
-     */
-    image?: (string | null) | Media;
-    /**
-     * Каноническая ссылка на страницу
-     */
-    canonical?: string | null;
-    /**
-     * Директивы для поисковых роботов
-     */
-    robots?: ('index, follow' | 'noindex, follow' | 'index, nofollow' | 'noindex, nofollow') | null;
-    /**
-     * Автор контента
-     */
-    author?: string | null;
-    /**
-     * Издатель контента
-     */
-    publisher?: string | null;
-    twitterFields?: {
-      /**
-       * Тип Twitter-карточки
-       */
-      twitterCard?: ('summary_large_image' | 'summary' | 'app' | 'player') | null;
-    };
-  };
-  updatedAt?: string | null;
-  createdAt?: string | null;
+	id: string;
+	hero: {
+		title: string;
+		subtitle?: string | null;
+		backgroundImage?: {
+			src?: (string | null) | Media;
+			alt?: string | null;
+		};
+	};
+	seoBlock?: {
+		title?: string | null;
+		text?: {
+			root: {
+				type: string;
+				children: {
+					type: any;
+					version: number;
+					[k: string]: unknown;
+				}[];
+				direction: ('ltr' | 'rtl') | null;
+				format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+				indent: number;
+				version: number;
+			};
+			[k: string]: unknown;
+		} | null;
+		Image?: {
+			src?: (string | null) | Media;
+			alt?: string | null;
+		};
+	};
+	meta?: {
+		title?: string | null;
+		description?: string | null;
+		/**
+		 * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+		 */
+		image?: (string | null) | Media;
+		/**
+		 * Каноническая ссылка на страницу
+		 */
+		canonical?: string | null;
+		/**
+		 * Директивы для поисковых роботов
+		 */
+		robots?: ('index, follow' | 'noindex, follow' | 'index, nofollow' | 'noindex, nofollow') | null;
+		/**
+		 * Автор контента
+		 */
+		author?: string | null;
+		/**
+		 * Издатель контента
+		 */
+		publisher?: string | null;
+		twitterFields?: {
+			/**
+			 * Тип Twitter-карточки
+			 */
+			twitterCard?: ('summary_large_image' | 'summary' | 'app' | 'player') | null;
+		};
+	};
+	updatedAt?: string | null;
+	createdAt?: string | null;
 }
 /**
  * Страница списка стран
@@ -2197,69 +2209,69 @@ export interface CitiesPage {
  * via the `definition` "countries-page".
  */
 export interface CountriesPage {
-  id: string;
-  hero: {
-    title: string;
-    subtitle?: string | null;
-    backgroundImage?: {
-      src?: (string | null) | Media;
-      alt?: string | null;
-    };
-  };
-  seoBlock?: {
-    title?: string | null;
-    text?: {
-      root: {
-        type: string;
-        children: {
-          type: any;
-          version: number;
-          [k: string]: unknown;
-        }[];
-        direction: ('ltr' | 'rtl') | null;
-        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-        indent: number;
-        version: number;
-      };
-      [k: string]: unknown;
-    } | null;
-    Image?: {
-      src?: (string | null) | Media;
-      alt?: string | null;
-    };
-  };
-  meta?: {
-    title?: string | null;
-    description?: string | null;
-    /**
-     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
-     */
-    image?: (string | null) | Media;
-    /**
-     * Каноническая ссылка на страницу
-     */
-    canonical?: string | null;
-    /**
-     * Директивы для поисковых роботов
-     */
-    robots?: ('index, follow' | 'noindex, follow' | 'index, nofollow' | 'noindex, nofollow') | null;
-    /**
-     * Автор контента
-     */
-    author?: string | null;
-    /**
-     * Издатель контента
-     */
-    publisher?: string | null;
-    twitterFields?: {
-      /**
-       * Тип Twitter-карточки
-       */
-      twitterCard?: ('summary_large_image' | 'summary' | 'app' | 'player') | null;
-    };
-  };
-  updatedAt?: string | null;
-  createdAt?: string | null;
+	id: string;
+	hero: {
+		title: string;
+		subtitle?: string | null;
+		backgroundImage?: {
+			src?: (string | null) | Media;
+			alt?: string | null;
+		};
+	};
+	seoBlock?: {
+		title?: string | null;
+		text?: {
+			root: {
+				type: string;
+				children: {
+					type: any;
+					version: number;
+					[k: string]: unknown;
+				}[];
+				direction: ('ltr' | 'rtl') | null;
+				format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+				indent: number;
+				version: number;
+			};
+			[k: string]: unknown;
+		} | null;
+		Image?: {
+			src?: (string | null) | Media;
+			alt?: string | null;
+		};
+	};
+	meta?: {
+		title?: string | null;
+		description?: string | null;
+		/**
+		 * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+		 */
+		image?: (string | null) | Media;
+		/**
+		 * Каноническая ссылка на страницу
+		 */
+		canonical?: string | null;
+		/**
+		 * Директивы для поисковых роботов
+		 */
+		robots?: ('index, follow' | 'noindex, follow' | 'index, nofollow' | 'noindex, nofollow') | null;
+		/**
+		 * Автор контента
+		 */
+		author?: string | null;
+		/**
+		 * Издатель контента
+		 */
+		publisher?: string | null;
+		twitterFields?: {
+			/**
+			 * Тип Twitter-карточки
+			 */
+			twitterCard?: ('summary_large_image' | 'summary' | 'app' | 'player') | null;
+		};
+	};
+	updatedAt?: string | null;
+	createdAt?: string | null;
 }
 /**
  * Страница рейсов конкретной авиакомпании
@@ -2268,109 +2280,109 @@ export interface CountriesPage {
  * via the `definition` "airlines-flights-page".
  */
 export interface AirlinesFlightsPage {
-  id: string;
-  hero: {
-    title: string;
-    subtitle?: string | null;
-    backgroundImage?: {
-      src?: (string | null) | Media;
-      alt?: string | null;
-    };
-  };
-  seoBlock?: {
-    title?: string | null;
-    text?: {
-      root: {
-        type: string;
-        children: {
-          type: any;
-          version: number;
-          [k: string]: unknown;
-        }[];
-        direction: ('ltr' | 'rtl') | null;
-        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-        indent: number;
-        version: number;
-      };
-      [k: string]: unknown;
-    } | null;
-    Image?: {
-      src?: (string | null) | Media;
-      alt?: string | null;
-    };
-  };
-  airlineLuggageRules?: {
-    content?: {
-      root: {
-        type: string;
-        children: {
-          type: any;
-          version: number;
-          [k: string]: unknown;
-        }[];
-        direction: ('ltr' | 'rtl') | null;
-        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-        indent: number;
-        version: number;
-      };
-      [k: string]: unknown;
-    } | null;
-  };
-  airlineDetails?: {
-    content?: {
-      root: {
-        type: string;
-        children: {
-          type: any;
-          version: number;
-          [k: string]: unknown;
-        }[];
-        direction: ('ltr' | 'rtl') | null;
-        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-        indent: number;
-        version: number;
-      };
-      [k: string]: unknown;
-    } | null;
-  };
-  airlineContact?: {
-    website?: string | null;
-    phone?: string | null;
-    address?: string | null;
-    fleet?: string | null;
-  };
-  meta?: {
-    title?: string | null;
-    description?: string | null;
-    /**
-     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
-     */
-    image?: (string | null) | Media;
-    /**
-     * Каноническая ссылка на страницу
-     */
-    canonical?: string | null;
-    /**
-     * Директивы для поисковых роботов
-     */
-    robots?: ('index, follow' | 'noindex, follow' | 'index, nofollow' | 'noindex, nofollow') | null;
-    /**
-     * Автор контента
-     */
-    author?: string | null;
-    /**
-     * Издатель контента
-     */
-    publisher?: string | null;
-    twitterFields?: {
-      /**
-       * Тип Twitter-карточки
-       */
-      twitterCard?: ('summary_large_image' | 'summary' | 'app' | 'player') | null;
-    };
-  };
-  updatedAt?: string | null;
-  createdAt?: string | null;
+	id: string;
+	hero: {
+		title: string;
+		subtitle?: string | null;
+		backgroundImage?: {
+			src?: (string | null) | Media;
+			alt?: string | null;
+		};
+	};
+	seoBlock?: {
+		title?: string | null;
+		text?: {
+			root: {
+				type: string;
+				children: {
+					type: any;
+					version: number;
+					[k: string]: unknown;
+				}[];
+				direction: ('ltr' | 'rtl') | null;
+				format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+				indent: number;
+				version: number;
+			};
+			[k: string]: unknown;
+		} | null;
+		Image?: {
+			src?: (string | null) | Media;
+			alt?: string | null;
+		};
+	};
+	airlineLuggageRules?: {
+		content?: {
+			root: {
+				type: string;
+				children: {
+					type: any;
+					version: number;
+					[k: string]: unknown;
+				}[];
+				direction: ('ltr' | 'rtl') | null;
+				format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+				indent: number;
+				version: number;
+			};
+			[k: string]: unknown;
+		} | null;
+	};
+	airlineDetails?: {
+		content?: {
+			root: {
+				type: string;
+				children: {
+					type: any;
+					version: number;
+					[k: string]: unknown;
+				}[];
+				direction: ('ltr' | 'rtl') | null;
+				format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+				indent: number;
+				version: number;
+			};
+			[k: string]: unknown;
+		} | null;
+	};
+	airlineContact?: {
+		website?: string | null;
+		phone?: string | null;
+		address?: string | null;
+		fleet?: string | null;
+	};
+	meta?: {
+		title?: string | null;
+		description?: string | null;
+		/**
+		 * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+		 */
+		image?: (string | null) | Media;
+		/**
+		 * Каноническая ссылка на страницу
+		 */
+		canonical?: string | null;
+		/**
+		 * Директивы для поисковых роботов
+		 */
+		robots?: ('index, follow' | 'noindex, follow' | 'index, nofollow' | 'noindex, nofollow') | null;
+		/**
+		 * Автор контента
+		 */
+		author?: string | null;
+		/**
+		 * Издатель контента
+		 */
+		publisher?: string | null;
+		twitterFields?: {
+			/**
+			 * Тип Twitter-карточки
+			 */
+			twitterCard?: ('summary_large_image' | 'summary' | 'app' | 'player') | null;
+		};
+	};
+	updatedAt?: string | null;
+	createdAt?: string | null;
 }
 /**
  * Страница рейсов конкретного аэропорта
@@ -2379,69 +2391,69 @@ export interface AirlinesFlightsPage {
  * via the `definition` "airports-flights-page".
  */
 export interface AirportsFlightsPage {
-  id: string;
-  hero: {
-    title: string;
-    subtitle?: string | null;
-    backgroundImage?: {
-      src?: (string | null) | Media;
-      alt?: string | null;
-    };
-  };
-  seoBlock?: {
-    title?: string | null;
-    text?: {
-      root: {
-        type: string;
-        children: {
-          type: any;
-          version: number;
-          [k: string]: unknown;
-        }[];
-        direction: ('ltr' | 'rtl') | null;
-        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-        indent: number;
-        version: number;
-      };
-      [k: string]: unknown;
-    } | null;
-    Image?: {
-      src?: (string | null) | Media;
-      alt?: string | null;
-    };
-  };
-  meta?: {
-    title?: string | null;
-    description?: string | null;
-    /**
-     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
-     */
-    image?: (string | null) | Media;
-    /**
-     * Каноническая ссылка на страницу
-     */
-    canonical?: string | null;
-    /**
-     * Директивы для поисковых роботов
-     */
-    robots?: ('index, follow' | 'noindex, follow' | 'index, nofollow' | 'noindex, nofollow') | null;
-    /**
-     * Автор контента
-     */
-    author?: string | null;
-    /**
-     * Издатель контента
-     */
-    publisher?: string | null;
-    twitterFields?: {
-      /**
-       * Тип Twitter-карточки
-       */
-      twitterCard?: ('summary_large_image' | 'summary' | 'app' | 'player') | null;
-    };
-  };
-  updatedAt?: string | null;
-  createdAt?: string | null;
+	id: string;
+	hero: {
+		title: string;
+		subtitle?: string | null;
+		backgroundImage?: {
+			src?: (string | null) | Media;
+			alt?: string | null;
+		};
+	};
+	seoBlock?: {
+		title?: string | null;
+		text?: {
+			root: {
+				type: string;
+				children: {
+					type: any;
+					version: number;
+					[k: string]: unknown;
+				}[];
+				direction: ('ltr' | 'rtl') | null;
+				format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+				indent: number;
+				version: number;
+			};
+			[k: string]: unknown;
+		} | null;
+		Image?: {
+			src?: (string | null) | Media;
+			alt?: string | null;
+		};
+	};
+	meta?: {
+		title?: string | null;
+		description?: string | null;
+		/**
+		 * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+		 */
+		image?: (string | null) | Media;
+		/**
+		 * Каноническая ссылка на страницу
+		 */
+		canonical?: string | null;
+		/**
+		 * Директивы для поисковых роботов
+		 */
+		robots?: ('index, follow' | 'noindex, follow' | 'index, nofollow' | 'noindex, nofollow') | null;
+		/**
+		 * Автор контента
+		 */
+		author?: string | null;
+		/**
+		 * Издатель контента
+		 */
+		publisher?: string | null;
+		twitterFields?: {
+			/**
+			 * Тип Twitter-карточки
+			 */
+			twitterCard?: ('summary_large_image' | 'summary' | 'app' | 'player') | null;
+		};
+	};
+	updatedAt?: string | null;
+	createdAt?: string | null;
 }
 /**
  * Страница рейсов конкретного города
@@ -2450,69 +2462,69 @@ export interface AirportsFlightsPage {
  * via the `definition` "cities-flights-page".
  */
 export interface CitiesFlightsPage {
-  id: string;
-  hero: {
-    title: string;
-    subtitle?: string | null;
-    backgroundImage?: {
-      src?: (string | null) | Media;
-      alt?: string | null;
-    };
-  };
-  seoBlock?: {
-    title?: string | null;
-    text?: {
-      root: {
-        type: string;
-        children: {
-          type: any;
-          version: number;
-          [k: string]: unknown;
-        }[];
-        direction: ('ltr' | 'rtl') | null;
-        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-        indent: number;
-        version: number;
-      };
-      [k: string]: unknown;
-    } | null;
-    Image?: {
-      src?: (string | null) | Media;
-      alt?: string | null;
-    };
-  };
-  meta?: {
-    title?: string | null;
-    description?: string | null;
-    /**
-     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
-     */
-    image?: (string | null) | Media;
-    /**
-     * Каноническая ссылка на страницу
-     */
-    canonical?: string | null;
-    /**
-     * Директивы для поисковых роботов
-     */
-    robots?: ('index, follow' | 'noindex, follow' | 'index, nofollow' | 'noindex, nofollow') | null;
-    /**
-     * Автор контента
-     */
-    author?: string | null;
-    /**
-     * Издатель контента
-     */
-    publisher?: string | null;
-    twitterFields?: {
-      /**
-       * Тип Twitter-карточки
-       */
-      twitterCard?: ('summary_large_image' | 'summary' | 'app' | 'player') | null;
-    };
-  };
-  updatedAt?: string | null;
-  createdAt?: string | null;
+	id: string;
+	hero: {
+		title: string;
+		subtitle?: string | null;
+		backgroundImage?: {
+			src?: (string | null) | Media;
+			alt?: string | null;
+		};
+	};
+	seoBlock?: {
+		title?: string | null;
+		text?: {
+			root: {
+				type: string;
+				children: {
+					type: any;
+					version: number;
+					[k: string]: unknown;
+				}[];
+				direction: ('ltr' | 'rtl') | null;
+				format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+				indent: number;
+				version: number;
+			};
+			[k: string]: unknown;
+		} | null;
+		Image?: {
+			src?: (string | null) | Media;
+			alt?: string | null;
+		};
+	};
+	meta?: {
+		title?: string | null;
+		description?: string | null;
+		/**
+		 * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+		 */
+		image?: (string | null) | Media;
+		/**
+		 * Каноническая ссылка на страницу
+		 */
+		canonical?: string | null;
+		/**
+		 * Директивы для поисковых роботов
+		 */
+		robots?: ('index, follow' | 'noindex, follow' | 'index, nofollow' | 'noindex, nofollow') | null;
+		/**
+		 * Автор контента
+		 */
+		author?: string | null;
+		/**
+		 * Издатель контента
+		 */
+		publisher?: string | null;
+		twitterFields?: {
+			/**
+			 * Тип Twitter-карточки
+			 */
+			twitterCard?: ('summary_large_image' | 'summary' | 'app' | 'player') | null;
+		};
+	};
+	updatedAt?: string | null;
+	createdAt?: string | null;
 }
 /**
  * Страница рейсов в конкретную страну
@@ -2521,69 +2533,69 @@ export interface CitiesFlightsPage {
  * via the `definition` "countries-flights-page".
  */
 export interface CountriesFlightsPage {
-  id: string;
-  hero: {
-    title: string;
-    subtitle?: string | null;
-    backgroundImage?: {
-      src?: (string | null) | Media;
-      alt?: string | null;
-    };
-  };
-  seoBlock?: {
-    title?: string | null;
-    text?: {
-      root: {
-        type: string;
-        children: {
-          type: any;
-          version: number;
-          [k: string]: unknown;
-        }[];
-        direction: ('ltr' | 'rtl') | null;
-        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-        indent: number;
-        version: number;
-      };
-      [k: string]: unknown;
-    } | null;
-    Image?: {
-      src?: (string | null) | Media;
-      alt?: string | null;
-    };
-  };
-  meta?: {
-    title?: string | null;
-    description?: string | null;
-    /**
-     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
-     */
-    image?: (string | null) | Media;
-    /**
-     * Каноническая ссылка на страницу
-     */
-    canonical?: string | null;
-    /**
-     * Директивы для поисковых роботов
-     */
-    robots?: ('index, follow' | 'noindex, follow' | 'index, nofollow' | 'noindex, nofollow') | null;
-    /**
-     * Автор контента
-     */
-    author?: string | null;
-    /**
-     * Издатель контента
-     */
-    publisher?: string | null;
-    twitterFields?: {
-      /**
-       * Тип Twitter-карточки
-       */
-      twitterCard?: ('summary_large_image' | 'summary' | 'app' | 'player') | null;
-    };
-  };
-  updatedAt?: string | null;
-  createdAt?: string | null;
+	id: string;
+	hero: {
+		title: string;
+		subtitle?: string | null;
+		backgroundImage?: {
+			src?: (string | null) | Media;
+			alt?: string | null;
+		};
+	};
+	seoBlock?: {
+		title?: string | null;
+		text?: {
+			root: {
+				type: string;
+				children: {
+					type: any;
+					version: number;
+					[k: string]: unknown;
+				}[];
+				direction: ('ltr' | 'rtl') | null;
+				format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+				indent: number;
+				version: number;
+			};
+			[k: string]: unknown;
+		} | null;
+		Image?: {
+			src?: (string | null) | Media;
+			alt?: string | null;
+		};
+	};
+	meta?: {
+		title?: string | null;
+		description?: string | null;
+		/**
+		 * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+		 */
+		image?: (string | null) | Media;
+		/**
+		 * Каноническая ссылка на страницу
+		 */
+		canonical?: string | null;
+		/**
+		 * Директивы для поисковых роботов
+		 */
+		robots?: ('index, follow' | 'noindex, follow' | 'index, nofollow' | 'noindex, nofollow') | null;
+		/**
+		 * Автор контента
+		 */
+		author?: string | null;
+		/**
+		 * Издатель контента
+		 */
+		publisher?: string | null;
+		twitterFields?: {
+			/**
+			 * Тип Twitter-карточки
+			 */
+			twitterCard?: ('summary_large_image' | 'summary' | 'app' | 'player') | null;
+		};
+	};
+	updatedAt?: string | null;
+	createdAt?: string | null;
 }
 /**
  * Главная страница авиабилетов
@@ -2592,69 +2604,69 @@ export interface CountriesFlightsPage {
  * via the `definition` "flights-page".
  */
 export interface FlightsPage {
-  id: string;
-  hero: {
-    title: string;
-    subtitle?: string | null;
-    backgroundImage?: {
-      src?: (string | null) | Media;
-      alt?: string | null;
-    };
-  };
-  seoBlock?: {
-    title?: string | null;
-    text?: {
-      root: {
-        type: string;
-        children: {
-          type: any;
-          version: number;
-          [k: string]: unknown;
-        }[];
-        direction: ('ltr' | 'rtl') | null;
-        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-        indent: number;
-        version: number;
-      };
-      [k: string]: unknown;
-    } | null;
-    Image?: {
-      src?: (string | null) | Media;
-      alt?: string | null;
-    };
-  };
-  meta?: {
-    title?: string | null;
-    description?: string | null;
-    /**
-     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
-     */
-    image?: (string | null) | Media;
-    /**
-     * Каноническая ссылка на страницу
-     */
-    canonical?: string | null;
-    /**
-     * Директивы для поисковых роботов
-     */
-    robots?: ('index, follow' | 'noindex, follow' | 'index, nofollow' | 'noindex, nofollow') | null;
-    /**
-     * Автор контента
-     */
-    author?: string | null;
-    /**
-     * Издатель контента
-     */
-    publisher?: string | null;
-    twitterFields?: {
-      /**
-       * Тип Twitter-карточки
-       */
-      twitterCard?: ('summary_large_image' | 'summary' | 'app' | 'player') | null;
-    };
-  };
-  updatedAt?: string | null;
-  createdAt?: string | null;
+	id: string;
+	hero: {
+		title: string;
+		subtitle?: string | null;
+		backgroundImage?: {
+			src?: (string | null) | Media;
+			alt?: string | null;
+		};
+	};
+	seoBlock?: {
+		title?: string | null;
+		text?: {
+			root: {
+				type: string;
+				children: {
+					type: any;
+					version: number;
+					[k: string]: unknown;
+				}[];
+				direction: ('ltr' | 'rtl') | null;
+				format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+				indent: number;
+				version: number;
+			};
+			[k: string]: unknown;
+		} | null;
+		Image?: {
+			src?: (string | null) | Media;
+			alt?: string | null;
+		};
+	};
+	meta?: {
+		title?: string | null;
+		description?: string | null;
+		/**
+		 * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+		 */
+		image?: (string | null) | Media;
+		/**
+		 * Каноническая ссылка на страницу
+		 */
+		canonical?: string | null;
+		/**
+		 * Директивы для поисковых роботов
+		 */
+		robots?: ('index, follow' | 'noindex, follow' | 'index, nofollow' | 'noindex, nofollow') | null;
+		/**
+		 * Автор контента
+		 */
+		author?: string | null;
+		/**
+		 * Издатель контента
+		 */
+		publisher?: string | null;
+		twitterFields?: {
+			/**
+			 * Тип Twitter-карточки
+			 */
+			twitterCard?: ('summary_large_image' | 'summary' | 'app' | 'player') | null;
+		};
+	};
+	updatedAt?: string | null;
+	createdAt?: string | null;
 }
 /**
  * Страница списка авиамаршрутов
@@ -2663,69 +2675,69 @@ export interface FlightsPage {
  * via the `definition` "flights-routes-page".
  */
 export interface FlightsRoutesPage {
-  id: string;
-  hero: {
-    title: string;
-    subtitle?: string | null;
-    backgroundImage?: {
-      src?: (string | null) | Media;
-      alt?: string | null;
-    };
-  };
-  seoBlock?: {
-    title?: string | null;
-    text?: {
-      root: {
-        type: string;
-        children: {
-          type: any;
-          version: number;
-          [k: string]: unknown;
-        }[];
-        direction: ('ltr' | 'rtl') | null;
-        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-        indent: number;
-        version: number;
-      };
-      [k: string]: unknown;
-    } | null;
-    Image?: {
-      src?: (string | null) | Media;
-      alt?: string | null;
-    };
-  };
-  meta?: {
-    title?: string | null;
-    description?: string | null;
-    /**
-     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
-     */
-    image?: (string | null) | Media;
-    /**
-     * Каноническая ссылка на страницу
-     */
-    canonical?: string | null;
-    /**
-     * Директивы для поисковых роботов
-     */
-    robots?: ('index, follow' | 'noindex, follow' | 'index, nofollow' | 'noindex, nofollow') | null;
-    /**
-     * Автор контента
-     */
-    author?: string | null;
-    /**
-     * Издатель контента
-     */
-    publisher?: string | null;
-    twitterFields?: {
-      /**
-       * Тип Twitter-карточки
-       */
-      twitterCard?: ('summary_large_image' | 'summary' | 'app' | 'player') | null;
-    };
-  };
-  updatedAt?: string | null;
-  createdAt?: string | null;
+	id: string;
+	hero: {
+		title: string;
+		subtitle?: string | null;
+		backgroundImage?: {
+			src?: (string | null) | Media;
+			alt?: string | null;
+		};
+	};
+	seoBlock?: {
+		title?: string | null;
+		text?: {
+			root: {
+				type: string;
+				children: {
+					type: any;
+					version: number;
+					[k: string]: unknown;
+				}[];
+				direction: ('ltr' | 'rtl') | null;
+				format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+				indent: number;
+				version: number;
+			};
+			[k: string]: unknown;
+		} | null;
+		Image?: {
+			src?: (string | null) | Media;
+			alt?: string | null;
+		};
+	};
+	meta?: {
+		title?: string | null;
+		description?: string | null;
+		/**
+		 * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+		 */
+		image?: (string | null) | Media;
+		/**
+		 * Каноническая ссылка на страницу
+		 */
+		canonical?: string | null;
+		/**
+		 * Директивы для поисковых роботов
+		 */
+		robots?: ('index, follow' | 'noindex, follow' | 'index, nofollow' | 'noindex, nofollow') | null;
+		/**
+		 * Автор контента
+		 */
+		author?: string | null;
+		/**
+		 * Издатель контента
+		 */
+		publisher?: string | null;
+		twitterFields?: {
+			/**
+			 * Тип Twitter-карточки
+			 */
+			twitterCard?: ('summary_large_image' | 'summary' | 'app' | 'player') | null;
+		};
+	};
+	updatedAt?: string | null;
+	createdAt?: string | null;
 }
 /**
  * Страница поиска авиабилетов
@@ -2734,69 +2746,69 @@ export interface FlightsRoutesPage {
  * via the `definition` "flights-search-page".
  */
 export interface FlightsSearchPage {
-  id: string;
-  hero: {
-    title: string;
-    subtitle?: string | null;
-    backgroundImage?: {
-      src?: (string | null) | Media;
-      alt?: string | null;
-    };
-  };
-  seoBlock?: {
-    title?: string | null;
-    text?: {
-      root: {
-        type: string;
-        children: {
-          type: any;
-          version: number;
-          [k: string]: unknown;
-        }[];
-        direction: ('ltr' | 'rtl') | null;
-        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-        indent: number;
-        version: number;
-      };
-      [k: string]: unknown;
-    } | null;
-    Image?: {
-      src?: (string | null) | Media;
-      alt?: string | null;
-    };
-  };
-  meta?: {
-    title?: string | null;
-    description?: string | null;
-    /**
-     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
-     */
-    image?: (string | null) | Media;
-    /**
-     * Каноническая ссылка на страницу
-     */
-    canonical?: string | null;
-    /**
-     * Директивы для поисковых роботов
-     */
-    robots?: ('index, follow' | 'noindex, follow' | 'index, nofollow' | 'noindex, nofollow') | null;
-    /**
-     * Автор контента
-     */
-    author?: string | null;
-    /**
-     * Издатель контента
-     */
-    publisher?: string | null;
-    twitterFields?: {
-      /**
-       * Тип Twitter-карточки
-       */
-      twitterCard?: ('summary_large_image' | 'summary' | 'app' | 'player') | null;
-    };
-  };
-  updatedAt?: string | null;
-  createdAt?: string | null;
+	id: string;
+	hero: {
+		title: string;
+		subtitle?: string | null;
+		backgroundImage?: {
+			src?: (string | null) | Media;
+			alt?: string | null;
+		};
+	};
+	seoBlock?: {
+		title?: string | null;
+		text?: {
+			root: {
+				type: string;
+				children: {
+					type: any;
+					version: number;
+					[k: string]: unknown;
+				}[];
+				direction: ('ltr' | 'rtl') | null;
+				format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+				indent: number;
+				version: number;
+			};
+			[k: string]: unknown;
+		} | null;
+		Image?: {
+			src?: (string | null) | Media;
+			alt?: string | null;
+		};
+	};
+	meta?: {
+		title?: string | null;
+		description?: string | null;
+		/**
+		 * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+		 */
+		image?: (string | null) | Media;
+		/**
+		 * Каноническая ссылка на страницу
+		 */
+		canonical?: string | null;
+		/**
+		 * Директивы для поисковых роботов
+		 */
+		robots?: ('index, follow' | 'noindex, follow' | 'index, nofollow' | 'noindex, nofollow') | null;
+		/**
+		 * Автор контента
+		 */
+		author?: string | null;
+		/**
+		 * Издатель контента
+		 */
+		publisher?: string | null;
+		twitterFields?: {
+			/**
+			 * Тип Twitter-карточки
+			 */
+			twitterCard?: ('summary_large_image' | 'summary' | 'app' | 'player') | null;
+		};
+	};
+	updatedAt?: string | null;
+	createdAt?: string | null;
 }
 /**
  * Страница детальной информации об авиамаршруте
@@ -2805,69 +2817,69 @@ export interface FlightsSearchPage {
  * via the `definition` "flights-route-details-page".
  */
 export interface FlightsRouteDetailsPage {
-  id: string;
-  hero: {
-    title: string;
-    subtitle?: string | null;
-    backgroundImage?: {
-      src?: (string | null) | Media;
-      alt?: string | null;
-    };
-  };
-  seoBlock?: {
-    title?: string | null;
-    text?: {
-      root: {
-        type: string;
-        children: {
-          type: any;
-          version: number;
-          [k: string]: unknown;
-        }[];
-        direction: ('ltr' | 'rtl') | null;
-        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-        indent: number;
-        version: number;
-      };
-      [k: string]: unknown;
-    } | null;
-    Image?: {
-      src?: (string | null) | Media;
-      alt?: string | null;
-    };
-  };
-  meta?: {
-    title?: string | null;
-    description?: string | null;
-    /**
-     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
-     */
-    image?: (string | null) | Media;
-    /**
-     * Каноническая ссылка на страницу
-     */
-    canonical?: string | null;
-    /**
-     * Директивы для поисковых роботов
-     */
-    robots?: ('index, follow' | 'noindex, follow' | 'index, nofollow' | 'noindex, nofollow') | null;
-    /**
-     * Автор контента
-     */
-    author?: string | null;
-    /**
-     * Издатель контента
-     */
-    publisher?: string | null;
-    twitterFields?: {
-      /**
-       * Тип Twitter-карточки
-       */
-      twitterCard?: ('summary_large_image' | 'summary' | 'app' | 'player') | null;
-    };
-  };
-  updatedAt?: string | null;
-  createdAt?: string | null;
+	id: string;
+	hero: {
+		title: string;
+		subtitle?: string | null;
+		backgroundImage?: {
+			src?: (string | null) | Media;
+			alt?: string | null;
+		};
+	};
+	seoBlock?: {
+		title?: string | null;
+		text?: {
+			root: {
+				type: string;
+				children: {
+					type: any;
+					version: number;
+					[k: string]: unknown;
+				}[];
+				direction: ('ltr' | 'rtl') | null;
+				format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+				indent: number;
+				version: number;
+			};
+			[k: string]: unknown;
+		} | null;
+		Image?: {
+			src?: (string | null) | Media;
+			alt?: string | null;
+		};
+	};
+	meta?: {
+		title?: string | null;
+		description?: string | null;
+		/**
+		 * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+		 */
+		image?: (string | null) | Media;
+		/**
+		 * Каноническая ссылка на страницу
+		 */
+		canonical?: string | null;
+		/**
+		 * Директивы для поисковых роботов
+		 */
+		robots?: ('index, follow' | 'noindex, follow' | 'index, nofollow' | 'noindex, nofollow') | null;
+		/**
+		 * Автор контента
+		 */
+		author?: string | null;
+		/**
+		 * Издатель контента
+		 */
+		publisher?: string | null;
+		twitterFields?: {
+			/**
+			 * Тип Twitter-карточки
+			 */
+			twitterCard?: ('summary_large_image' | 'summary' | 'app' | 'player') | null;
+		};
+	};
+	updatedAt?: string | null;
+	createdAt?: string | null;
 }
 /**
  * Главная страница отелей
@@ -2876,69 +2888,69 @@ export interface FlightsRouteDetailsPage {
  * via the `definition` "hotels-page".
  */
 export interface HotelsPage {
-  id: string;
-  hero: {
-    title: string;
-    subtitle?: string | null;
-    backgroundImage?: {
-      src?: (string | null) | Media;
-      alt?: string | null;
-    };
-  };
-  seoBlock?: {
-    title?: string | null;
-    text?: {
-      root: {
-        type: string;
-        children: {
-          type: any;
-          version: number;
-          [k: string]: unknown;
-        }[];
-        direction: ('ltr' | 'rtl') | null;
-        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-        indent: number;
-        version: number;
-      };
-      [k: string]: unknown;
-    } | null;
-    Image?: {
-      src?: (string | null) | Media;
-      alt?: string | null;
-    };
-  };
-  meta?: {
-    title?: string | null;
-    description?: string | null;
-    /**
-     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
-     */
-    image?: (string | null) | Media;
-    /**
-     * Каноническая ссылка на страницу
-     */
-    canonical?: string | null;
-    /**
-     * Директивы для поисковых роботов
-     */
-    robots?: ('index, follow' | 'noindex, follow' | 'index, nofollow' | 'noindex, nofollow') | null;
-    /**
-     * Автор контента
-     */
-    author?: string | null;
-    /**
-     * Издатель контента
-     */
-    publisher?: string | null;
-    twitterFields?: {
-      /**
-       * Тип Twitter-карточки
-       */
-      twitterCard?: ('summary_large_image' | 'summary' | 'app' | 'player') | null;
-    };
-  };
-  updatedAt?: string | null;
-  createdAt?: string | null;
+	id: string;
+	hero: {
+		title: string;
+		subtitle?: string | null;
+		backgroundImage?: {
+			src?: (string | null) | Media;
+			alt?: string | null;
+		};
+	};
+	seoBlock?: {
+		title?: string | null;
+		text?: {
+			root: {
+				type: string;
+				children: {
+					type: any;
+					version: number;
+					[k: string]: unknown;
+				}[];
+				direction: ('ltr' | 'rtl') | null;
+				format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+				indent: number;
+				version: number;
+			};
+			[k: string]: unknown;
+		} | null;
+		Image?: {
+			src?: (string | null) | Media;
+			alt?: string | null;
+		};
+	};
+	meta?: {
+		title?: string | null;
+		description?: string | null;
+		/**
+		 * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+		 */
+		image?: (string | null) | Media;
+		/**
+		 * Каноническая ссылка на страницу
+		 */
+		canonical?: string | null;
+		/**
+		 * Директивы для поисковых роботов
+		 */
+		robots?: ('index, follow' | 'noindex, follow' | 'index, nofollow' | 'noindex, nofollow') | null;
+		/**
+		 * Автор контента
+		 */
+		author?: string | null;
+		/**
+		 * Издатель контента
+		 */
+		publisher?: string | null;
+		twitterFields?: {
+			/**
+			 * Тип Twitter-карточки
+			 */
+			twitterCard?: ('summary_large_image' | 'summary' | 'app' | 'player') | null;
+		};
+	};
+	updatedAt?: string | null;
+	createdAt?: string | null;
 }
 /**
  * Страница поиска отелей
@@ -2947,69 +2959,69 @@ export interface HotelsPage {
  * via the `definition` "hotels-search-page".
  */
 export interface HotelsSearchPage {
-  id: string;
-  hero: {
-    title: string;
-    subtitle?: string | null;
-    backgroundImage?: {
-      src?: (string | null) | Media;
-      alt?: string | null;
-    };
-  };
-  seoBlock?: {
-    title?: string | null;
-    text?: {
-      root: {
-        type: string;
-        children: {
-          type: any;
-          version: number;
-          [k: string]: unknown;
-        }[];
-        direction: ('ltr' | 'rtl') | null;
-        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-        indent: number;
-        version: number;
-      };
-      [k: string]: unknown;
-    } | null;
-    Image?: {
-      src?: (string | null) | Media;
-      alt?: string | null;
-    };
-  };
-  meta?: {
-    title?: string | null;
-    description?: string | null;
-    /**
-     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
-     */
-    image?: (string | null) | Media;
-    /**
-     * Каноническая ссылка на страницу
-     */
-    canonical?: string | null;
-    /**
-     * Директивы для поисковых роботов
-     */
-    robots?: ('index, follow' | 'noindex, follow' | 'index, nofollow' | 'noindex, nofollow') | null;
-    /**
-     * Автор контента
-     */
-    author?: string | null;
-    /**
-     * Издатель контента
-     */
-    publisher?: string | null;
-    twitterFields?: {
-      /**
-       * Тип Twitter-карточки
-       */
-      twitterCard?: ('summary_large_image' | 'summary' | 'app' | 'player') | null;
-    };
-  };
-  updatedAt?: string | null;
-  createdAt?: string | null;
+	id: string;
+	hero: {
+		title: string;
+		subtitle?: string | null;
+		backgroundImage?: {
+			src?: (string | null) | Media;
+			alt?: string | null;
+		};
+	};
+	seoBlock?: {
+		title?: string | null;
+		text?: {
+			root: {
+				type: string;
+				children: {
+					type: any;
+					version: number;
+					[k: string]: unknown;
+				}[];
+				direction: ('ltr' | 'rtl') | null;
+				format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+				indent: number;
+				version: number;
+			};
+			[k: string]: unknown;
+		} | null;
+		Image?: {
+			src?: (string | null) | Media;
+			alt?: string | null;
+		};
+	};
+	meta?: {
+		title?: string | null;
+		description?: string | null;
+		/**
+		 * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+		 */
+		image?: (string | null) | Media;
+		/**
+		 * Каноническая ссылка на страницу
+		 */
+		canonical?: string | null;
+		/**
+		 * Директивы для поисковых роботов
+		 */
+		robots?: ('index, follow' | 'noindex, follow' | 'index, nofollow' | 'noindex, nofollow') | null;
+		/**
+		 * Автор контента
+		 */
+		author?: string | null;
+		/**
+		 * Издатель контента
+		 */
+		publisher?: string | null;
+		twitterFields?: {
+			/**
+			 * Тип Twitter-карточки
+			 */
+			twitterCard?: ('summary_large_image' | 'summary' | 'app' | 'player') | null;
+		};
+	};
+	updatedAt?: string | null;
+	createdAt?: string | null;
 }
 /**
  * Страница детальной информации об отеле
@@ -3018,69 +3030,69 @@ export interface HotelsSearchPage {
  * via the `definition` "hotels-hotel-details-page".
  */
 export interface HotelsHotelDetailsPage {
-  id: string;
-  hero: {
-    title: string;
-    subtitle?: string | null;
-    backgroundImage?: {
-      src?: (string | null) | Media;
-      alt?: string | null;
-    };
-  };
-  seoBlock?: {
-    title?: string | null;
-    text?: {
-      root: {
-        type: string;
-        children: {
-          type: any;
-          version: number;
-          [k: string]: unknown;
-        }[];
-        direction: ('ltr' | 'rtl') | null;
-        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-        indent: number;
-        version: number;
-      };
-      [k: string]: unknown;
-    } | null;
-    Image?: {
-      src?: (string | null) | Media;
-      alt?: string | null;
-    };
-  };
-  meta?: {
-    title?: string | null;
-    description?: string | null;
-    /**
-     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
-     */
-    image?: (string | null) | Media;
-    /**
-     * Каноническая ссылка на страницу
-     */
-    canonical?: string | null;
-    /**
-     * Директивы для поисковых роботов
-     */
-    robots?: ('index, follow' | 'noindex, follow' | 'index, nofollow' | 'noindex, nofollow') | null;
-    /**
-     * Автор контента
-     */
-    author?: string | null;
-    /**
-     * Издатель контента
-     */
-    publisher?: string | null;
-    twitterFields?: {
-      /**
-       * Тип Twitter-карточки
-       */
-      twitterCard?: ('summary_large_image' | 'summary' | 'app' | 'player') | null;
-    };
-  };
-  updatedAt?: string | null;
-  createdAt?: string | null;
+	id: string;
+	hero: {
+		title: string;
+		subtitle?: string | null;
+		backgroundImage?: {
+			src?: (string | null) | Media;
+			alt?: string | null;
+		};
+	};
+	seoBlock?: {
+		title?: string | null;
+		text?: {
+			root: {
+				type: string;
+				children: {
+					type: any;
+					version: number;
+					[k: string]: unknown;
+				}[];
+				direction: ('ltr' | 'rtl') | null;
+				format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+				indent: number;
+				version: number;
+			};
+			[k: string]: unknown;
+		} | null;
+		Image?: {
+			src?: (string | null) | Media;
+			alt?: string | null;
+		};
+	};
+	meta?: {
+		title?: string | null;
+		description?: string | null;
+		/**
+		 * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+		 */
+		image?: (string | null) | Media;
+		/**
+		 * Каноническая ссылка на страницу
+		 */
+		canonical?: string | null;
+		/**
+		 * Директивы для поисковых роботов
+		 */
+		robots?: ('index, follow' | 'noindex, follow' | 'index, nofollow' | 'noindex, nofollow') | null;
+		/**
+		 * Автор контента
+		 */
+		author?: string | null;
+		/**
+		 * Издатель контента
+		 */
+		publisher?: string | null;
+		twitterFields?: {
+			/**
+			 * Тип Twitter-карточки
+			 */
+			twitterCard?: ('summary_large_image' | 'summary' | 'app' | 'player') | null;
+		};
+	};
+	updatedAt?: string | null;
+	createdAt?: string | null;
 }
 /**
  * Главная страница ж/д билетов
@@ -3089,69 +3101,69 @@ export interface HotelsHotelDetailsPage {
  * via the `definition` "railways-page".
  */
 export interface RailwaysPage {
-  id: string;
-  hero: {
-    title: string;
-    subtitle?: string | null;
-    backgroundImage?: {
-      src?: (string | null) | Media;
-      alt?: string | null;
-    };
-  };
-  seoBlock?: {
-    title?: string | null;
-    text?: {
-      root: {
-        type: string;
-        children: {
-          type: any;
-          version: number;
-          [k: string]: unknown;
-        }[];
-        direction: ('ltr' | 'rtl') | null;
-        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-        indent: number;
-        version: number;
-      };
-      [k: string]: unknown;
-    } | null;
-    Image?: {
-      src?: (string | null) | Media;
-      alt?: string | null;
-    };
-  };
-  meta?: {
-    title?: string | null;
-    description?: string | null;
-    /**
-     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
-     */
-    image?: (string | null) | Media;
-    /**
-     * Каноническая ссылка на страницу
-     */
-    canonical?: string | null;
-    /**
-     * Директивы для поисковых роботов
-     */
-    robots?: ('index, follow' | 'noindex, follow' | 'index, nofollow' | 'noindex, nofollow') | null;
-    /**
-     * Автор контента
-     */
-    author?: string | null;
-    /**
-     * Издатель контента
-     */
-    publisher?: string | null;
-    twitterFields?: {
-      /**
-       * Тип Twitter-карточки
-       */
-      twitterCard?: ('summary_large_image' | 'summary' | 'app' | 'player') | null;
-    };
-  };
-  updatedAt?: string | null;
-  createdAt?: string | null;
+	id: string;
+	hero: {
+		title: string;
+		subtitle?: string | null;
+		backgroundImage?: {
+			src?: (string | null) | Media;
+			alt?: string | null;
+		};
+	};
+	seoBlock?: {
+		title?: string | null;
+		text?: {
+			root: {
+				type: string;
+				children: {
+					type: any;
+					version: number;
+					[k: string]: unknown;
+				}[];
+				direction: ('ltr' | 'rtl') | null;
+				format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+				indent: number;
+				version: number;
+			};
+			[k: string]: unknown;
+		} | null;
+		Image?: {
+			src?: (string | null) | Media;
+			alt?: string | null;
+		};
+	};
+	meta?: {
+		title?: string | null;
+		description?: string | null;
+		/**
+		 * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+		 */
+		image?: (string | null) | Media;
+		/**
+		 * Каноническая ссылка на страницу
+		 */
+		canonical?: string | null;
+		/**
+		 * Директивы для поисковых роботов
+		 */
+		robots?: ('index, follow' | 'noindex, follow' | 'index, nofollow' | 'noindex, nofollow') | null;
+		/**
+		 * Автор контента
+		 */
+		author?: string | null;
+		/**
+		 * Издатель контента
+		 */
+		publisher?: string | null;
+		twitterFields?: {
+			/**
+			 * Тип Twitter-карточки
+			 */
+			twitterCard?: ('summary_large_image' | 'summary' | 'app' | 'player') | null;
+		};
+	};
+	updatedAt?: string | null;
+	createdAt?: string | null;
 }
 /**
  * Страница списка ж/д маршрутов
@@ -3160,69 +3172,69 @@ export interface RailwaysPage {
  * via the `definition` "railways-routes-page".
  */
 export interface RailwaysRoutesPage {
-  id: string;
-  hero: {
-    title: string;
-    subtitle?: string | null;
-    backgroundImage?: {
-      src?: (string | null) | Media;
-      alt?: string | null;
-    };
-  };
-  seoBlock?: {
-    title?: string | null;
-    text?: {
-      root: {
-        type: string;
-        children: {
-          type: any;
-          version: number;
-          [k: string]: unknown;
-        }[];
-        direction: ('ltr' | 'rtl') | null;
-        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-        indent: number;
-        version: number;
-      };
-      [k: string]: unknown;
-    } | null;
-    Image?: {
-      src?: (string | null) | Media;
-      alt?: string | null;
-    };
-  };
-  meta?: {
-    title?: string | null;
-    description?: string | null;
-    /**
-     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
-     */
-    image?: (string | null) | Media;
-    /**
-     * Каноническая ссылка на страницу
-     */
-    canonical?: string | null;
-    /**
-     * Директивы для поисковых роботов
-     */
-    robots?: ('index, follow' | 'noindex, follow' | 'index, nofollow' | 'noindex, nofollow') | null;
-    /**
-     * Автор контента
-     */
-    author?: string | null;
-    /**
-     * Издатель контента
-     */
-    publisher?: string | null;
-    twitterFields?: {
-      /**
-       * Тип Twitter-карточки
-       */
-      twitterCard?: ('summary_large_image' | 'summary' | 'app' | 'player') | null;
-    };
-  };
-  updatedAt?: string | null;
-  createdAt?: string | null;
+	id: string;
+	hero: {
+		title: string;
+		subtitle?: string | null;
+		backgroundImage?: {
+			src?: (string | null) | Media;
+			alt?: string | null;
+		};
+	};
+	seoBlock?: {
+		title?: string | null;
+		text?: {
+			root: {
+				type: string;
+				children: {
+					type: any;
+					version: number;
+					[k: string]: unknown;
+				}[];
+				direction: ('ltr' | 'rtl') | null;
+				format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+				indent: number;
+				version: number;
+			};
+			[k: string]: unknown;
+		} | null;
+		Image?: {
+			src?: (string | null) | Media;
+			alt?: string | null;
+		};
+	};
+	meta?: {
+		title?: string | null;
+		description?: string | null;
+		/**
+		 * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+		 */
+		image?: (string | null) | Media;
+		/**
+		 * Каноническая ссылка на страницу
+		 */
+		canonical?: string | null;
+		/**
+		 * Директивы для поисковых роботов
+		 */
+		robots?: ('index, follow' | 'noindex, follow' | 'index, nofollow' | 'noindex, nofollow') | null;
+		/**
+		 * Автор контента
+		 */
+		author?: string | null;
+		/**
+		 * Издатель контента
+		 */
+		publisher?: string | null;
+		twitterFields?: {
+			/**
+			 * Тип Twitter-карточки
+			 */
+			twitterCard?: ('summary_large_image' | 'summary' | 'app' | 'player') | null;
+		};
+	};
+	updatedAt?: string | null;
+	createdAt?: string | null;
 }
 /**
  * Страница детальной информации о ж/д маршруте
@@ -3231,69 +3243,69 @@ export interface RailwaysRoutesPage {
  * via the `definition` "railways-route-details-page".
  */
 export interface RailwaysRouteDetailsPage {
-  id: string;
-  hero: {
-    title: string;
-    subtitle?: string | null;
-    backgroundImage?: {
-      src?: (string | null) | Media;
-      alt?: string | null;
-    };
-  };
-  seoBlock?: {
-    title?: string | null;
-    text?: {
-      root: {
-        type: string;
-        children: {
-          type: any;
-          version: number;
-          [k: string]: unknown;
-        }[];
-        direction: ('ltr' | 'rtl') | null;
-        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-        indent: number;
-        version: number;
-      };
-      [k: string]: unknown;
-    } | null;
-    Image?: {
-      src?: (string | null) | Media;
-      alt?: string | null;
-    };
-  };
-  meta?: {
-    title?: string | null;
-    description?: string | null;
-    /**
-     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
-     */
-    image?: (string | null) | Media;
-    /**
-     * Каноническая ссылка на страницу
-     */
-    canonical?: string | null;
-    /**
-     * Директивы для поисковых роботов
-     */
-    robots?: ('index, follow' | 'noindex, follow' | 'index, nofollow' | 'noindex, nofollow') | null;
-    /**
-     * Автор контента
-     */
-    author?: string | null;
-    /**
-     * Издатель контента
-     */
-    publisher?: string | null;
-    twitterFields?: {
-      /**
-       * Тип Twitter-карточки
-       */
-      twitterCard?: ('summary_large_image' | 'summary' | 'app' | 'player') | null;
-    };
-  };
-  updatedAt?: string | null;
-  createdAt?: string | null;
+	id: string;
+	hero: {
+		title: string;
+		subtitle?: string | null;
+		backgroundImage?: {
+			src?: (string | null) | Media;
+			alt?: string | null;
+		};
+	};
+	seoBlock?: {
+		title?: string | null;
+		text?: {
+			root: {
+				type: string;
+				children: {
+					type: any;
+					version: number;
+					[k: string]: unknown;
+				}[];
+				direction: ('ltr' | 'rtl') | null;
+				format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+				indent: number;
+				version: number;
+			};
+			[k: string]: unknown;
+		} | null;
+		Image?: {
+			src?: (string | null) | Media;
+			alt?: string | null;
+		};
+	};
+	meta?: {
+		title?: string | null;
+		description?: string | null;
+		/**
+		 * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+		 */
+		image?: (string | null) | Media;
+		/**
+		 * Каноническая ссылка на страницу
+		 */
+		canonical?: string | null;
+		/**
+		 * Директивы для поисковых роботов
+		 */
+		robots?: ('index, follow' | 'noindex, follow' | 'index, nofollow' | 'noindex, nofollow') | null;
+		/**
+		 * Автор контента
+		 */
+		author?: string | null;
+		/**
+		 * Издатель контента
+		 */
+		publisher?: string | null;
+		twitterFields?: {
+			/**
+			 * Тип Twitter-карточки
+			 */
+			twitterCard?: ('summary_large_image' | 'summary' | 'app' | 'player') | null;
+		};
+	};
+	updatedAt?: string | null;
+	createdAt?: string | null;
 }
 /**
  * Страница поиска ж/д билетов
@@ -3302,69 +3314,69 @@ export interface RailwaysRouteDetailsPage {
  * via the `definition` "railways-search-page".
  */
 export interface RailwaysSearchPage {
-  id: string;
-  hero: {
-    title: string;
-    subtitle?: string | null;
-    backgroundImage?: {
-      src?: (string | null) | Media;
-      alt?: string | null;
-    };
-  };
-  seoBlock?: {
-    title?: string | null;
-    text?: {
-      root: {
-        type: string;
-        children: {
-          type: any;
-          version: number;
-          [k: string]: unknown;
-        }[];
-        direction: ('ltr' | 'rtl') | null;
-        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-        indent: number;
-        version: number;
-      };
-      [k: string]: unknown;
-    } | null;
-    Image?: {
-      src?: (string | null) | Media;
-      alt?: string | null;
-    };
-  };
-  meta?: {
-    title?: string | null;
-    description?: string | null;
-    /**
-     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
-     */
-    image?: (string | null) | Media;
-    /**
-     * Каноническая ссылка на страницу
-     */
-    canonical?: string | null;
-    /**
-     * Директивы для поисковых роботов
-     */
-    robots?: ('index, follow' | 'noindex, follow' | 'index, nofollow' | 'noindex, nofollow') | null;
-    /**
-     * Автор контента
-     */
-    author?: string | null;
-    /**
-     * Издатель контента
-     */
-    publisher?: string | null;
-    twitterFields?: {
-      /**
-       * Тип Twitter-карточки
-       */
-      twitterCard?: ('summary_large_image' | 'summary' | 'app' | 'player') | null;
-    };
-  };
-  updatedAt?: string | null;
-  createdAt?: string | null;
+	id: string;
+	hero: {
+		title: string;
+		subtitle?: string | null;
+		backgroundImage?: {
+			src?: (string | null) | Media;
+			alt?: string | null;
+		};
+	};
+	seoBlock?: {
+		title?: string | null;
+		text?: {
+			root: {
+				type: string;
+				children: {
+					type: any;
+					version: number;
+					[k: string]: unknown;
+				}[];
+				direction: ('ltr' | 'rtl') | null;
+				format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+				indent: number;
+				version: number;
+			};
+			[k: string]: unknown;
+		} | null;
+		Image?: {
+			src?: (string | null) | Media;
+			alt?: string | null;
+		};
+	};
+	meta?: {
+		title?: string | null;
+		description?: string | null;
+		/**
+		 * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+		 */
+		image?: (string | null) | Media;
+		/**
+		 * Каноническая ссылка на страницу
+		 */
+		canonical?: string | null;
+		/**
+		 * Директивы для поисковых роботов
+		 */
+		robots?: ('index, follow' | 'noindex, follow' | 'index, nofollow' | 'noindex, nofollow') | null;
+		/**
+		 * Автор контента
+		 */
+		author?: string | null;
+		/**
+		 * Издатель контента
+		 */
+		publisher?: string | null;
+		twitterFields?: {
+			/**
+			 * Тип Twitter-карточки
+			 */
+			twitterCard?: ('summary_large_image' | 'summary' | 'app' | 'player') | null;
+		};
+	};
+	updatedAt?: string | null;
+	createdAt?: string | null;
 }
 /**
  * Страница списка ж/д станций
@@ -3373,69 +3385,69 @@ export interface RailwaysSearchPage {
  * via the `definition` "railways-stations-page".
  */
 export interface RailwaysStationsPage {
-  id: string;
-  hero: {
-    title: string;
-    subtitle?: string | null;
-    backgroundImage?: {
-      src?: (string | null) | Media;
-      alt?: string | null;
-    };
-  };
-  seoBlock?: {
-    title?: string | null;
-    text?: {
-      root: {
-        type: string;
-        children: {
-          type: any;
-          version: number;
-          [k: string]: unknown;
-        }[];
-        direction: ('ltr' | 'rtl') | null;
-        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-        indent: number;
-        version: number;
-      };
-      [k: string]: unknown;
-    } | null;
-    Image?: {
-      src?: (string | null) | Media;
-      alt?: string | null;
-    };
-  };
-  meta?: {
-    title?: string | null;
-    description?: string | null;
-    /**
-     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
-     */
-    image?: (string | null) | Media;
-    /**
-     * Каноническая ссылка на страницу
-     */
-    canonical?: string | null;
-    /**
-     * Директивы для поисковых роботов
-     */
-    robots?: ('index, follow' | 'noindex, follow' | 'index, nofollow' | 'noindex, nofollow') | null;
-    /**
-     * Автор контента
-     */
-    author?: string | null;
-    /**
-     * Издатель контента
-     */
-    publisher?: string | null;
-    twitterFields?: {
-      /**
-       * Тип Twitter-карточки
-       */
-      twitterCard?: ('summary_large_image' | 'summary' | 'app' | 'player') | null;
-    };
-  };
-  updatedAt?: string | null;
-  createdAt?: string | null;
+	id: string;
+	hero: {
+		title: string;
+		subtitle?: string | null;
+		backgroundImage?: {
+			src?: (string | null) | Media;
+			alt?: string | null;
+		};
+	};
+	seoBlock?: {
+		title?: string | null;
+		text?: {
+			root: {
+				type: string;
+				children: {
+					type: any;
+					version: number;
+					[k: string]: unknown;
+				}[];
+				direction: ('ltr' | 'rtl') | null;
+				format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+				indent: number;
+				version: number;
+			};
+			[k: string]: unknown;
+		} | null;
+		Image?: {
+			src?: (string | null) | Media;
+			alt?: string | null;
+		};
+	};
+	meta?: {
+		title?: string | null;
+		description?: string | null;
+		/**
+		 * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+		 */
+		image?: (string | null) | Media;
+		/**
+		 * Каноническая ссылка на страницу
+		 */
+		canonical?: string | null;
+		/**
+		 * Директивы для поисковых роботов
+		 */
+		robots?: ('index, follow' | 'noindex, follow' | 'index, nofollow' | 'noindex, nofollow') | null;
+		/**
+		 * Автор контента
+		 */
+		author?: string | null;
+		/**
+		 * Издатель контента
+		 */
+		publisher?: string | null;
+		twitterFields?: {
+			/**
+			 * Тип Twitter-карточки
+			 */
+			twitterCard?: ('summary_large_image' | 'summary' | 'app' | 'player') | null;
+		};
+	};
+	updatedAt?: string | null;
+	createdAt?: string | null;
 }
 /**
  * Страница детальной информации о ж/д станции
@@ -3444,69 +3456,69 @@ export interface RailwaysStationsPage {
  * via the `definition` "railways-station-details-page".
  */
 export interface RailwaysStationDetailsPage {
-  id: string;
-  hero: {
-    title: string;
-    subtitle?: string | null;
-    backgroundImage?: {
-      src?: (string | null) | Media;
-      alt?: string | null;
-    };
-  };
-  seoBlock?: {
-    title?: string | null;
-    text?: {
-      root: {
-        type: string;
-        children: {
-          type: any;
-          version: number;
-          [k: string]: unknown;
-        }[];
-        direction: ('ltr' | 'rtl') | null;
-        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-        indent: number;
-        version: number;
-      };
-      [k: string]: unknown;
-    } | null;
-    Image?: {
-      src?: (string | null) | Media;
-      alt?: string | null;
-    };
-  };
-  meta?: {
-    title?: string | null;
-    description?: string | null;
-    /**
-     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
-     */
-    image?: (string | null) | Media;
-    /**
-     * Каноническая ссылка на страницу
-     */
-    canonical?: string | null;
-    /**
-     * Директивы для поисковых роботов
-     */
-    robots?: ('index, follow' | 'noindex, follow' | 'index, nofollow' | 'noindex, nofollow') | null;
-    /**
-     * Автор контента
-     */
-    author?: string | null;
-    /**
-     * Издатель контента
-     */
-    publisher?: string | null;
-    twitterFields?: {
-      /**
-       * Тип Twitter-карточки
-       */
-      twitterCard?: ('summary_large_image' | 'summary' | 'app' | 'player') | null;
-    };
-  };
-  updatedAt?: string | null;
-  createdAt?: string | null;
+	id: string;
+	hero: {
+		title: string;
+		subtitle?: string | null;
+		backgroundImage?: {
+			src?: (string | null) | Media;
+			alt?: string | null;
+		};
+	};
+	seoBlock?: {
+		title?: string | null;
+		text?: {
+			root: {
+				type: string;
+				children: {
+					type: any;
+					version: number;
+					[k: string]: unknown;
+				}[];
+				direction: ('ltr' | 'rtl') | null;
+				format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+				indent: number;
+				version: number;
+			};
+			[k: string]: unknown;
+		} | null;
+		Image?: {
+			src?: (string | null) | Media;
+			alt?: string | null;
+		};
+	};
+	meta?: {
+		title?: string | null;
+		description?: string | null;
+		/**
+		 * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+		 */
+		image?: (string | null) | Media;
+		/**
+		 * Каноническая ссылка на страницу
+		 */
+		canonical?: string | null;
+		/**
+		 * Директивы для поисковых роботов
+		 */
+		robots?: ('index, follow' | 'noindex, follow' | 'index, nofollow' | 'noindex, nofollow') | null;
+		/**
+		 * Автор контента
+		 */
+		author?: string | null;
+		/**
+		 * Издатель контента
+		 */
+		publisher?: string | null;
+		twitterFields?: {
+			/**
+			 * Тип Twitter-карточки
+			 */
+			twitterCard?: ('summary_large_image' | 'summary' | 'app' | 'player') | null;
+		};
+	};
+	updatedAt?: string | null;
+	createdAt?: string | null;
 }
 /**
  * Страница списка поездов
@@ -3515,69 +3527,69 @@ export interface RailwaysStationDetailsPage {
  * via the `definition` "railways-trains-page".
  */
 export interface RailwaysTrainsPage {
-  id: string;
-  hero: {
-    title: string;
-    subtitle?: string | null;
-    backgroundImage?: {
-      src?: (string | null) | Media;
-      alt?: string | null;
-    };
-  };
-  seoBlock?: {
-    title?: string | null;
-    text?: {
-      root: {
-        type: string;
-        children: {
-          type: any;
-          version: number;
-          [k: string]: unknown;
-        }[];
-        direction: ('ltr' | 'rtl') | null;
-        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-        indent: number;
-        version: number;
-      };
-      [k: string]: unknown;
-    } | null;
-    Image?: {
-      src?: (string | null) | Media;
-      alt?: string | null;
-    };
-  };
-  meta?: {
-    title?: string | null;
-    description?: string | null;
-    /**
-     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
-     */
-    image?: (string | null) | Media;
-    /**
-     * Каноническая ссылка на страницу
-     */
-    canonical?: string | null;
-    /**
-     * Директивы для поисковых роботов
-     */
-    robots?: ('index, follow' | 'noindex, follow' | 'index, nofollow' | 'noindex, nofollow') | null;
-    /**
-     * Автор контента
-     */
-    author?: string | null;
-    /**
-     * Издатель контента
-     */
-    publisher?: string | null;
-    twitterFields?: {
-      /**
-       * Тип Twitter-карточки
-       */
-      twitterCard?: ('summary_large_image' | 'summary' | 'app' | 'player') | null;
-    };
-  };
-  updatedAt?: string | null;
-  createdAt?: string | null;
+	id: string;
+	hero: {
+		title: string;
+		subtitle?: string | null;
+		backgroundImage?: {
+			src?: (string | null) | Media;
+			alt?: string | null;
+		};
+	};
+	seoBlock?: {
+		title?: string | null;
+		text?: {
+			root: {
+				type: string;
+				children: {
+					type: any;
+					version: number;
+					[k: string]: unknown;
+				}[];
+				direction: ('ltr' | 'rtl') | null;
+				format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+				indent: number;
+				version: number;
+			};
+			[k: string]: unknown;
+		} | null;
+		Image?: {
+			src?: (string | null) | Media;
+			alt?: string | null;
+		};
+	};
+	meta?: {
+		title?: string | null;
+		description?: string | null;
+		/**
+		 * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+		 */
+		image?: (string | null) | Media;
+		/**
+		 * Каноническая ссылка на страницу
+		 */
+		canonical?: string | null;
+		/**
+		 * Директивы для поисковых роботов
+		 */
+		robots?: ('index, follow' | 'noindex, follow' | 'index, nofollow' | 'noindex, nofollow') | null;
+		/**
+		 * Автор контента
+		 */
+		author?: string | null;
+		/**
+		 * Издатель контента
+		 */
+		publisher?: string | null;
+		twitterFields?: {
+			/**
+			 * Тип Twitter-карточки
+			 */
+			twitterCard?: ('summary_large_image' | 'summary' | 'app' | 'player') | null;
+		};
+	};
+	updatedAt?: string | null;
+	createdAt?: string | null;
 }
 /**
  * Страница детальной информации о поезде
@@ -3586,1363 +3598,1362 @@ export interface RailwaysTrainsPage {
  * via the `definition` "railways-train-details-page".
  */
 export interface RailwaysTrainDetailsPage {
-  id: string;
-  hero: {
-    title: string;
-    subtitle?: string | null;
-    backgroundImage?: {
-      src?: (string | null) | Media;
-      alt?: string | null;
-    };
-  };
-  seoBlock?: {
-    title?: string | null;
-    text?: {
-      root: {
-        type: string;
-        children: {
-          type: any;
-          version: number;
-          [k: string]: unknown;
-        }[];
-        direction: ('ltr' | 'rtl') | null;
-        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-        indent: number;
-        version: number;
-      };
-      [k: string]: unknown;
-    } | null;
-    Image?: {
-      src?: (string | null) | Media;
-      alt?: string | null;
-    };
-  };
-  meta?: {
-    title?: string | null;
-    description?: string | null;
-    /**
-     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
-     */
-    image?: (string | null) | Media;
-    /**
-     * Каноническая ссылка на страницу
-     */
-    canonical?: string | null;
-    /**
-     * Директивы для поисковых роботов
-     */
-    robots?: ('index, follow' | 'noindex, follow' | 'index, nofollow' | 'noindex, nofollow') | null;
-    /**
-     * Автор контента
-     */
-    author?: string | null;
-    /**
-     * Издатель контента
-     */
-    publisher?: string | null;
-    twitterFields?: {
-      /**
-       * Тип Twitter-карточки
-       */
-      twitterCard?: ('summary_large_image' | 'summary' | 'app' | 'player') | null;
-    };
-  };
-  updatedAt?: string | null;
-  createdAt?: string | null;
+	id: string;
+	hero: {
+		title: string;
+		subtitle?: string | null;
+		backgroundImage?: {
+			src?: (string | null) | Media;
+			alt?: string | null;
+		};
+	};
+	seoBlock?: {
+		title?: string | null;
+		text?: {
+			root: {
+				type: string;
+				children: {
+					type: any;
+					version: number;
+					[k: string]: unknown;
+				}[];
+				direction: ('ltr' | 'rtl') | null;
+				format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+				indent: number;
+				version: number;
+			};
+			[k: string]: unknown;
+		} | null;
+		Image?: {
+			src?: (string | null) | Media;
+			alt?: string | null;
+		};
+	};
+	meta?: {
+		title?: string | null;
+		description?: string | null;
+		/**
+		 * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+		 */
+		image?: (string | null) | Media;
+		/**
+		 * Каноническая ссылка на страницу
+		 */
+		canonical?: string | null;
+		/**
+		 * Директивы для поисковых роботов
+		 */
+		robots?: ('index, follow' | 'noindex, follow' | 'index, nofollow' | 'noindex, nofollow') | null;
+		/**
+		 * Автор контента
+		 */
+		author?: string | null;
+		/**
+		 * Издатель контента
+		 */
+		publisher?: string | null;
+		twitterFields?: {
+			/**
+			 * Тип Twitter-карточки
+			 */
+			twitterCard?: ('summary_large_image' | 'summary' | 'app' | 'player') | null;
+		};
+	};
+	updatedAt?: string | null;
+	createdAt?: string | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "site-globals_select".
  */
 export interface SiteGlobalsSelect<T extends boolean = true> {
-  logoImage?:
-    | T
-    | {
-        src?: T;
-        alt?: T;
-      };
-  social?:
-    | T
-    | {
-        telegramBotLink?: T;
-        emailForFeedback?: T;
-        telegramLink?: T;
-        vkLink?: T;
-        dzenLink?: T;
-      };
-  seoGlobals?:
-    | T
-    | {
-        titleSuffix?: T;
-        descriptionSuffix?: T;
-        metaAuthor?: T;
-        metaPublisher?: T;
-      };
-  twitterGlobals?:
-    | T
-    | {
-        twitterSite?: T;
-        twitterCreator?: T;
-      };
-  ogGlobals?:
-    | T
-    | {
-        ogSiteName?: T;
-      };
-  footer?:
-    | T
-    | {
-        important?:
-          | T
-          | {
-              description?: T;
-            };
-        copyright?:
-          | T
-          | {
-              description?: T;
-            };
-      };
-  searchSettings?:
-    | T
-    | {
-        checkAviasalesAvailability?: T;
-      };
-  updatedAt?: T;
-  createdAt?: T;
-  globalType?: T;
+	logoImage?:
+		| T
+		| {
+				src?: T;
+				alt?: T;
+		  };
+	social?:
+		| T
+		| {
+				telegramBotLink?: T;
+				emailForFeedback?: T;
+				telegramLink?: T;
+				vkLink?: T;
+				dzenLink?: T;
+		  };
+	seoGlobals?:
+		| T
+		| {
+				titleSuffix?: T;
+				descriptionSuffix?: T;
+				metaAuthor?: T;
+				metaPublisher?: T;
+		  };
+	twitterGlobals?:
+		| T
+		| {
+				twitterSite?: T;
+				twitterCreator?: T;
+		  };
+	ogGlobals?:
+		| T
+		| {
+				ogSiteName?: T;
+		  };
+	footer?:
+		| T
+		| {
+				important?:
+					| T
+					| {
+							description?: T;
+					  };
+				copyright?:
+					| T
+					| {
+							description?: T;
+					  };
+		  };
+	searchSettings?:
+		| T
+		| {
+				checkAviasalesAvailability?: T;
+		  };
+	updatedAt?: T;
+	createdAt?: T;
+	globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "privacy-policy_select".
  */
 export interface PrivacyPolicySelect<T extends boolean = true> {
-  heading?: T;
-  content?: T;
-  meta?:
-    | T
-    | {
-        title?: T;
-        description?: T;
-        image?: T;
-        canonical?: T;
-        robots?: T;
-        author?: T;
-        publisher?: T;
-        twitterFields?:
-          | T
-          | {
-              twitterCard?: T;
-            };
-      };
-  updatedAt?: T;
-  createdAt?: T;
-  globalType?: T;
+	heading?: T;
+	content?: T;
+	meta?:
+		| T
+		| {
+				title?: T;
+				description?: T;
+				image?: T;
+				canonical?: T;
+				robots?: T;
+				author?: T;
+				publisher?: T;
+				twitterFields?:
+					| T
+					| {
+							twitterCard?: T;
+					  };
+		  };
+	updatedAt?: T;
+	createdAt?: T;
+	globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "terms-of-use_select".
  */
 export interface TermsOfUseSelect<T extends boolean = true> {
-  heading?: T;
-  content?: T;
-  meta?:
-    | T
-    | {
-        title?: T;
-        description?: T;
-        image?: T;
-        canonical?: T;
-        robots?: T;
-        author?: T;
-        publisher?: T;
-        twitterFields?:
-          | T
-          | {
-              twitterCard?: T;
-            };
-      };
-  updatedAt?: T;
-  createdAt?: T;
-  globalType?: T;
+	heading?: T;
+	content?: T;
+	meta?:
+		| T
+		| {
+				title?: T;
+				description?: T;
+				image?: T;
+				canonical?: T;
+				robots?: T;
+				author?: T;
+				publisher?: T;
+				twitterFields?:
+					| T
+					| {
+							twitterCard?: T;
+					  };
+		  };
+	updatedAt?: T;
+	createdAt?: T;
+	globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "flight-navigation_select".
  */
 export interface FlightNavigationSelect<T extends boolean = true> {
-  showCountries?: T;
-  showCities?: T;
-  showAirlines?: T;
-  showAirports?: T;
-  showRoutes?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  globalType?: T;
+	showCountries?: T;
+	showCities?: T;
+	showAirlines?: T;
+	showAirports?: T;
+	showRoutes?: T;
+	updatedAt?: T;
+	createdAt?: T;
+	globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "airlines-page_select".
  */
 export interface AirlinesPageSelect<T extends boolean = true> {
-  hero?:
-    | T
-    | {
-        title?: T;
-        subtitle?: T;
-        backgroundImage?:
-          | T
-          | {
-              src?: T;
-              alt?: T;
-            };
-      };
-  seoBlock?:
-    | T
-    | {
-        title?: T;
-        text?: T;
-        Image?:
-          | T
-          | {
-              src?: T;
-              alt?: T;
-            };
-      };
-  meta?:
-    | T
-    | {
-        title?: T;
-        description?: T;
-        image?: T;
-        canonical?: T;
-        robots?: T;
-        author?: T;
-        publisher?: T;
-        twitterFields?:
-          | T
-          | {
-              twitterCard?: T;
-            };
-      };
-  updatedAt?: T;
-  createdAt?: T;
-  globalType?: T;
+	hero?:
+		| T
+		| {
+				title?: T;
+				subtitle?: T;
+				backgroundImage?:
+					| T
+					| {
+							src?: T;
+							alt?: T;
+					  };
+		  };
+	seoBlock?:
+		| T
+		| {
+				title?: T;
+				text?: T;
+				Image?:
+					| T
+					| {
+							src?: T;
+							alt?: T;
+					  };
+		  };
+	meta?:
+		| T
+		| {
+				title?: T;
+				description?: T;
+				image?: T;
+				canonical?: T;
+				robots?: T;
+				author?: T;
+				publisher?: T;
+				twitterFields?:
+					| T
+					| {
+							twitterCard?: T;
+					  };
+		  };
+	updatedAt?: T;
+	createdAt?: T;
+	globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "airports-page_select".
  */
 export interface AirportsPageSelect<T extends boolean = true> {
-  hero?:
-    | T
-    | {
-        title?: T;
-        subtitle?: T;
-        backgroundImage?:
-          | T
-          | {
-              src?: T;
-              alt?: T;
-            };
-      };
-  seoBlock?:
-    | T
-    | {
-        title?: T;
-        text?: T;
-        Image?:
-          | T
-          | {
-              src?: T;
-              alt?: T;
-            };
-      };
-  meta?:
-    | T
-    | {
-        title?: T;
-        description?: T;
-        image?: T;
-        canonical?: T;
-        robots?: T;
-        author?: T;
-        publisher?: T;
-        twitterFields?:
-          | T
-          | {
-              twitterCard?: T;
-            };
-      };
-  updatedAt?: T;
-  createdAt?: T;
-  globalType?: T;
+	hero?:
+		| T
+		| {
+				title?: T;
+				subtitle?: T;
+				backgroundImage?:
+					| T
+					| {
+							src?: T;
+							alt?: T;
+					  };
+		  };
+	seoBlock?:
+		| T
+		| {
+				title?: T;
+				text?: T;
+				Image?:
+					| T
+					| {
+							src?: T;
+							alt?: T;
+					  };
+		  };
+	meta?:
+		| T
+		| {
+				title?: T;
+				description?: T;
+				image?: T;
+				canonical?: T;
+				robots?: T;
+				author?: T;
+				publisher?: T;
+				twitterFields?:
+					| T
+					| {
+							twitterCard?: T;
+					  };
+		  };
+	updatedAt?: T;
+	createdAt?: T;
+	globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "cities-page_select".
  */
 export interface CitiesPageSelect<T extends boolean = true> {
-  hero?:
-    | T
-    | {
-        title?: T;
-        subtitle?: T;
-        backgroundImage?:
-          | T
-          | {
-              src?: T;
-              alt?: T;
-            };
-      };
-  seoBlock?:
-    | T
-    | {
-        title?: T;
-        text?: T;
-        Image?:
-          | T
-          | {
-              src?: T;
-              alt?: T;
-            };
-      };
-  meta?:
-    | T
-    | {
-        title?: T;
-        description?: T;
-        image?: T;
-        canonical?: T;
-        robots?: T;
-        author?: T;
-        publisher?: T;
-        twitterFields?:
-          | T
-          | {
-              twitterCard?: T;
-            };
-      };
-  updatedAt?: T;
-  createdAt?: T;
-  globalType?: T;
+	hero?:
+		| T
+		| {
+				title?: T;
+				subtitle?: T;
+				backgroundImage?:
+					| T
+					| {
+							src?: T;
+							alt?: T;
+					  };
+		  };
+	seoBlock?:
+		| T
+		| {
+				title?: T;
+				text?: T;
+				Image?:
+					| T
+					| {
+							src?: T;
+							alt?: T;
+					  };
+		  };
+	meta?:
+		| T
+		| {
+				title?: T;
+				description?: T;
+				image?: T;
+				canonical?: T;
+				robots?: T;
+				author?: T;
+				publisher?: T;
+				twitterFields?:
+					| T
+					| {
+							twitterCard?: T;
+					  };
+		  };
+	updatedAt?: T;
+	createdAt?: T;
+	globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "countries-page_select".
  */
 export interface CountriesPageSelect<T extends boolean = true> {
-  hero?:
-    | T
-    | {
-        title?: T;
-        subtitle?: T;
-        backgroundImage?:
-          | T
-          | {
-              src?: T;
-              alt?: T;
-            };
-      };
-  seoBlock?:
-    | T
-    | {
-        title?: T;
-        text?: T;
-        Image?:
-          | T
-          | {
-              src?: T;
-              alt?: T;
-            };
-      };
-  meta?:
-    | T
-    | {
-        title?: T;
-        description?: T;
-        image?: T;
-        canonical?: T;
-        robots?: T;
-        author?: T;
-        publisher?: T;
-        twitterFields?:
-          | T
-          | {
-              twitterCard?: T;
-            };
-      };
-  updatedAt?: T;
-  createdAt?: T;
-  globalType?: T;
+	hero?:
+		| T
+		| {
+				title?: T;
+				subtitle?: T;
+				backgroundImage?:
+					| T
+					| {
+							src?: T;
+							alt?: T;
+					  };
+		  };
+	seoBlock?:
+		| T
+		| {
+				title?: T;
+				text?: T;
+				Image?:
+					| T
+					| {
+							src?: T;
+							alt?: T;
+					  };
+		  };
+	meta?:
+		| T
+		| {
+				title?: T;
+				description?: T;
+				image?: T;
+				canonical?: T;
+				robots?: T;
+				author?: T;
+				publisher?: T;
+				twitterFields?:
+					| T
+					| {
+							twitterCard?: T;
+					  };
+		  };
+	updatedAt?: T;
+	createdAt?: T;
+	globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "airlines-flights-page_select".
  */
 export interface AirlinesFlightsPageSelect<T extends boolean = true> {
-  hero?:
-    | T
-    | {
-        title?: T;
-        subtitle?: T;
-        backgroundImage?:
-          | T
-          | {
-              src?: T;
-              alt?: T;
-            };
-      };
-  seoBlock?:
-    | T
-    | {
-        title?: T;
-        text?: T;
-        Image?:
-          | T
-          | {
-              src?: T;
-              alt?: T;
-            };
-      };
-  airlineLuggageRules?:
-    | T
-    | {
-        content?: T;
-      };
-  airlineDetails?:
-    | T
-    | {
-        content?: T;
-      };
-  airlineContact?:
-    | T
-    | {
-        website?: T;
-        phone?: T;
-        address?: T;
-        fleet?: T;
-      };
-  meta?:
-    | T
-    | {
-        title?: T;
-        description?: T;
-        image?: T;
-        canonical?: T;
-        robots?: T;
-        author?: T;
-        publisher?: T;
-        twitterFields?:
-          | T
-          | {
-              twitterCard?: T;
-            };
-      };
-  updatedAt?: T;
-  createdAt?: T;
-  globalType?: T;
+	hero?:
+		| T
+		| {
+				title?: T;
+				subtitle?: T;
+				backgroundImage?:
+					| T
+					| {
+							src?: T;
+							alt?: T;
+					  };
+		  };
+	seoBlock?:
+		| T
+		| {
+				title?: T;
+				text?: T;
+				Image?:
+					| T
+					| {
+							src?: T;
+							alt?: T;
+					  };
+		  };
+	airlineLuggageRules?:
+		| T
+		| {
+				content?: T;
+		  };
+	airlineDetails?:
+		| T
+		| {
+				content?: T;
+		  };
+	airlineContact?:
+		| T
+		| {
+				website?: T;
+				phone?: T;
+				address?: T;
+				fleet?: T;
+		  };
+	meta?:
+		| T
+		| {
+				title?: T;
+				description?: T;
+				image?: T;
+				canonical?: T;
+				robots?: T;
+				author?: T;
+				publisher?: T;
+				twitterFields?:
+					| T
+					| {
+							twitterCard?: T;
+					  };
+		  };
+	updatedAt?: T;
+	createdAt?: T;
+	globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "airports-flights-page_select".
  */
 export interface AirportsFlightsPageSelect<T extends boolean = true> {
-  hero?:
-    | T
-    | {
-        title?: T;
-        subtitle?: T;
-        backgroundImage?:
-          | T
-          | {
-              src?: T;
-              alt?: T;
-            };
-      };
-  seoBlock?:
-    | T
-    | {
-        title?: T;
-        text?: T;
-        Image?:
-          | T
-          | {
-              src?: T;
-              alt?: T;
-            };
-      };
-  meta?:
-    | T
-    | {
-        title?: T;
-        description?: T;
-        image?: T;
-        canonical?: T;
-        robots?: T;
-        author?: T;
-        publisher?: T;
-        twitterFields?:
-          | T
-          | {
-              twitterCard?: T;
-            };
-      };
-  updatedAt?: T;
-  createdAt?: T;
-  globalType?: T;
+	hero?:
+		| T
+		| {
+				title?: T;
+				subtitle?: T;
+				backgroundImage?:
+					| T
+					| {
+							src?: T;
+							alt?: T;
+					  };
+		  };
+	seoBlock?:
+		| T
+		| {
+				title?: T;
+				text?: T;
+				Image?:
+					| T
+					| {
+							src?: T;
+							alt?: T;
+					  };
+		  };
+	meta?:
+		| T
+		| {
+				title?: T;
+				description?: T;
+				image?: T;
+				canonical?: T;
+				robots?: T;
+				author?: T;
+				publisher?: T;
+				twitterFields?:
+					| T
+					| {
+							twitterCard?: T;
+					  };
+		  };
+	updatedAt?: T;
+	createdAt?: T;
+	globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "cities-flights-page_select".
  */
 export interface CitiesFlightsPageSelect<T extends boolean = true> {
-  hero?:
-    | T
-    | {
-        title?: T;
-        subtitle?: T;
-        backgroundImage?:
-          | T
-          | {
-              src?: T;
-              alt?: T;
-            };
-      };
-  seoBlock?:
-    | T
-    | {
-        title?: T;
-        text?: T;
-        Image?:
-          | T
-          | {
-              src?: T;
-              alt?: T;
-            };
-      };
-  meta?:
-    | T
-    | {
-        title?: T;
-        description?: T;
-        image?: T;
-        canonical?: T;
-        robots?: T;
-        author?: T;
-        publisher?: T;
-        twitterFields?:
-          | T
-          | {
-              twitterCard?: T;
-            };
-      };
-  updatedAt?: T;
-  createdAt?: T;
-  globalType?: T;
+	hero?:
+		| T
+		| {
+				title?: T;
+				subtitle?: T;
+				backgroundImage?:
+					| T
+					| {
+							src?: T;
+							alt?: T;
+					  };
+		  };
+	seoBlock?:
+		| T
+		| {
+				title?: T;
+				text?: T;
+				Image?:
+					| T
+					| {
+							src?: T;
+							alt?: T;
+					  };
+		  };
+	meta?:
+		| T
+		| {
+				title?: T;
+				description?: T;
+				image?: T;
+				canonical?: T;
+				robots?: T;
+				author?: T;
+				publisher?: T;
+				twitterFields?:
+					| T
+					| {
+							twitterCard?: T;
+					  };
+		  };
+	updatedAt?: T;
+	createdAt?: T;
+	globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "countries-flights-page_select".
  */
 export interface CountriesFlightsPageSelect<T extends boolean = true> {
-  hero?:
-    | T
-    | {
-        title?: T;
-        subtitle?: T;
-        backgroundImage?:
-          | T
-          | {
-              src?: T;
-              alt?: T;
-            };
-      };
-  seoBlock?:
-    | T
-    | {
-        title?: T;
-        text?: T;
-        Image?:
-          | T
-          | {
-              src?: T;
-              alt?: T;
-            };
-      };
-  meta?:
-    | T
-    | {
-        title?: T;
-        description?: T;
-        image?: T;
-        canonical?: T;
-        robots?: T;
-        author?: T;
-        publisher?: T;
-        twitterFields?:
-          | T
-          | {
-              twitterCard?: T;
-            };
-      };
-  updatedAt?: T;
-  createdAt?: T;
-  globalType?: T;
+	hero?:
+		| T
+		| {
+				title?: T;
+				subtitle?: T;
+				backgroundImage?:
+					| T
+					| {
+							src?: T;
+							alt?: T;
+					  };
+		  };
+	seoBlock?:
+		| T
+		| {
+				title?: T;
+				text?: T;
+				Image?:
+					| T
+					| {
+							src?: T;
+							alt?: T;
+					  };
+		  };
+	meta?:
+		| T
+		| {
+				title?: T;
+				description?: T;
+				image?: T;
+				canonical?: T;
+				robots?: T;
+				author?: T;
+				publisher?: T;
+				twitterFields?:
+					| T
+					| {
+							twitterCard?: T;
+					  };
+		  };
+	updatedAt?: T;
+	createdAt?: T;
+	globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "flights-page_select".
  */
 export interface FlightsPageSelect<T extends boolean = true> {
-  hero?:
-    | T
-    | {
-        title?: T;
-        subtitle?: T;
-        backgroundImage?:
-          | T
-          | {
-              src?: T;
-              alt?: T;
-            };
-      };
-  seoBlock?:
-    | T
-    | {
-        title?: T;
-        text?: T;
-        Image?:
-          | T
-          | {
-              src?: T;
-              alt?: T;
-            };
-      };
-  meta?:
-    | T
-    | {
-        title?: T;
-        description?: T;
-        image?: T;
-        canonical?: T;
-        robots?: T;
-        author?: T;
-        publisher?: T;
-        twitterFields?:
-          | T
-          | {
-              twitterCard?: T;
-            };
-      };
-  updatedAt?: T;
-  createdAt?: T;
-  globalType?: T;
+	hero?:
+		| T
+		| {
+				title?: T;
+				subtitle?: T;
+				backgroundImage?:
+					| T
+					| {
+							src?: T;
+							alt?: T;
+					  };
+		  };
+	seoBlock?:
+		| T
+		| {
+				title?: T;
+				text?: T;
+				Image?:
+					| T
+					| {
+							src?: T;
+							alt?: T;
+					  };
+		  };
+	meta?:
+		| T
+		| {
+				title?: T;
+				description?: T;
+				image?: T;
+				canonical?: T;
+				robots?: T;
+				author?: T;
+				publisher?: T;
+				twitterFields?:
+					| T
+					| {
+							twitterCard?: T;
+					  };
+		  };
+	updatedAt?: T;
+	createdAt?: T;
+	globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "flights-routes-page_select".
  */
 export interface FlightsRoutesPageSelect<T extends boolean = true> {
-  hero?:
-    | T
-    | {
-        title?: T;
-        subtitle?: T;
-        backgroundImage?:
-          | T
-          | {
-              src?: T;
-              alt?: T;
-            };
-      };
-  seoBlock?:
-    | T
-    | {
-        title?: T;
-        text?: T;
-        Image?:
-          | T
-          | {
-              src?: T;
-              alt?: T;
-            };
-      };
-  meta?:
-    | T
-    | {
-        title?: T;
-        description?: T;
-        image?: T;
-        canonical?: T;
-        robots?: T;
-        author?: T;
-        publisher?: T;
-        twitterFields?:
-          | T
-          | {
-              twitterCard?: T;
-            };
-      };
-  updatedAt?: T;
-  createdAt?: T;
-  globalType?: T;
+	hero?:
+		| T
+		| {
+				title?: T;
+				subtitle?: T;
+				backgroundImage?:
+					| T
+					| {
+							src?: T;
+							alt?: T;
+					  };
+		  };
+	seoBlock?:
+		| T
+		| {
+				title?: T;
+				text?: T;
+				Image?:
+					| T
+					| {
+							src?: T;
+							alt?: T;
+					  };
+		  };
+	meta?:
+		| T
+		| {
+				title?: T;
+				description?: T;
+				image?: T;
+				canonical?: T;
+				robots?: T;
+				author?: T;
+				publisher?: T;
+				twitterFields?:
+					| T
+					| {
+							twitterCard?: T;
+					  };
+		  };
+	updatedAt?: T;
+	createdAt?: T;
+	globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "flights-search-page_select".
  */
 export interface FlightsSearchPageSelect<T extends boolean = true> {
-  hero?:
-    | T
-    | {
-        title?: T;
-        subtitle?: T;
-        backgroundImage?:
-          | T
-          | {
-              src?: T;
-              alt?: T;
-            };
-      };
-  seoBlock?:
-    | T
-    | {
-        title?: T;
-        text?: T;
-        Image?:
-          | T
-          | {
-              src?: T;
-              alt?: T;
-            };
-      };
-  meta?:
-    | T
-    | {
-        title?: T;
-        description?: T;
-        image?: T;
-        canonical?: T;
-        robots?: T;
-        author?: T;
-        publisher?: T;
-        twitterFields?:
-          | T
-          | {
-              twitterCard?: T;
-            };
-      };
-  updatedAt?: T;
-  createdAt?: T;
-  globalType?: T;
+	hero?:
+		| T
+		| {
+				title?: T;
+				subtitle?: T;
+				backgroundImage?:
+					| T
+					| {
+							src?: T;
+							alt?: T;
+					  };
+		  };
+	seoBlock?:
+		| T
+		| {
+				title?: T;
+				text?: T;
+				Image?:
+					| T
+					| {
+							src?: T;
+							alt?: T;
+					  };
+		  };
+	meta?:
+		| T
+		| {
+				title?: T;
+				description?: T;
+				image?: T;
+				canonical?: T;
+				robots?: T;
+				author?: T;
+				publisher?: T;
+				twitterFields?:
+					| T
+					| {
+							twitterCard?: T;
+					  };
+		  };
+	updatedAt?: T;
+	createdAt?: T;
+	globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "flights-route-details-page_select".
  */
 export interface FlightsRouteDetailsPageSelect<T extends boolean = true> {
-  hero?:
-    | T
-    | {
-        title?: T;
-        subtitle?: T;
-        backgroundImage?:
-          | T
-          | {
-              src?: T;
-              alt?: T;
-            };
-      };
-  seoBlock?:
-    | T
-    | {
-        title?: T;
-        text?: T;
-        Image?:
-          | T
-          | {
-              src?: T;
-              alt?: T;
-            };
-      };
-  meta?:
-    | T
-    | {
-        title?: T;
-        description?: T;
-        image?: T;
-        canonical?: T;
-        robots?: T;
-        author?: T;
-        publisher?: T;
-        twitterFields?:
-          | T
-          | {
-              twitterCard?: T;
-            };
-      };
-  updatedAt?: T;
-  createdAt?: T;
-  globalType?: T;
+	hero?:
+		| T
+		| {
+				title?: T;
+				subtitle?: T;
+				backgroundImage?:
+					| T
+					| {
+							src?: T;
+							alt?: T;
+					  };
+		  };
+	seoBlock?:
+		| T
+		| {
+				title?: T;
+				text?: T;
+				Image?:
+					| T
+					| {
+							src?: T;
+							alt?: T;
+					  };
+		  };
+	meta?:
+		| T
+		| {
+				title?: T;
+				description?: T;
+				image?: T;
+				canonical?: T;
+				robots?: T;
+				author?: T;
+				publisher?: T;
+				twitterFields?:
+					| T
+					| {
+							twitterCard?: T;
+					  };
+		  };
+	updatedAt?: T;
+	createdAt?: T;
+	globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "hotels-page_select".
  */
 export interface HotelsPageSelect<T extends boolean = true> {
-  hero?:
-    | T
-    | {
-        title?: T;
-        subtitle?: T;
-        backgroundImage?:
-          | T
-          | {
-              src?: T;
-              alt?: T;
-            };
-      };
-  seoBlock?:
-    | T
-    | {
-        title?: T;
-        text?: T;
-        Image?:
-          | T
-          | {
-              src?: T;
-              alt?: T;
-            };
-      };
-  meta?:
-    | T
-    | {
-        title?: T;
-        description?: T;
-        image?: T;
-        canonical?: T;
-        robots?: T;
-        author?: T;
-        publisher?: T;
-        twitterFields?:
-          | T
-          | {
-              twitterCard?: T;
-            };
-      };
-  updatedAt?: T;
-  createdAt?: T;
-  globalType?: T;
+	hero?:
+		| T
+		| {
+				title?: T;
+				subtitle?: T;
+				backgroundImage?:
+					| T
+					| {
+							src?: T;
+							alt?: T;
+					  };
+		  };
+	seoBlock?:
+		| T
+		| {
+				title?: T;
+				text?: T;
+				Image?:
+					| T
+					| {
+							src?: T;
+							alt?: T;
+					  };
+		  };
+	meta?:
+		| T
+		| {
+				title?: T;
+				description?: T;
+				image?: T;
+				canonical?: T;
+				robots?: T;
+				author?: T;
+				publisher?: T;
+				twitterFields?:
+					| T
+					| {
+							twitterCard?: T;
+					  };
+		  };
+	updatedAt?: T;
+	createdAt?: T;
+	globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "hotels-search-page_select".
  */
 export interface HotelsSearchPageSelect<T extends boolean = true> {
-  hero?:
-    | T
-    | {
-        title?: T;
-        subtitle?: T;
-        backgroundImage?:
-          | T
-          | {
-              src?: T;
-              alt?: T;
-            };
-      };
-  seoBlock?:
-    | T
-    | {
-        title?: T;
-        text?: T;
-        Image?:
-          | T
-          | {
-              src?: T;
-              alt?: T;
-            };
-      };
-  meta?:
-    | T
-    | {
-        title?: T;
-        description?: T;
-        image?: T;
-        canonical?: T;
-        robots?: T;
-        author?: T;
-        publisher?: T;
-        twitterFields?:
-          | T
-          | {
-              twitterCard?: T;
-            };
-      };
-  updatedAt?: T;
-  createdAt?: T;
-  globalType?: T;
+	hero?:
+		| T
+		| {
+				title?: T;
+				subtitle?: T;
+				backgroundImage?:
+					| T
+					| {
+							src?: T;
+							alt?: T;
+					  };
+		  };
+	seoBlock?:
+		| T
+		| {
+				title?: T;
+				text?: T;
+				Image?:
+					| T
+					| {
+							src?: T;
+							alt?: T;
+					  };
+		  };
+	meta?:
+		| T
+		| {
+				title?: T;
+				description?: T;
+				image?: T;
+				canonical?: T;
+				robots?: T;
+				author?: T;
+				publisher?: T;
+				twitterFields?:
+					| T
+					| {
+							twitterCard?: T;
+					  };
+		  };
+	updatedAt?: T;
+	createdAt?: T;
+	globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "hotels-hotel-details-page_select".
  */
 export interface HotelsHotelDetailsPageSelect<T extends boolean = true> {
-  hero?:
-    | T
-    | {
-        title?: T;
-        subtitle?: T;
-        backgroundImage?:
-          | T
-          | {
-              src?: T;
-              alt?: T;
-            };
-      };
-  seoBlock?:
-    | T
-    | {
-        title?: T;
-        text?: T;
-        Image?:
-          | T
-          | {
-              src?: T;
-              alt?: T;
-            };
-      };
-  meta?:
-    | T
-    | {
-        title?: T;
-        description?: T;
-        image?: T;
-        canonical?: T;
-        robots?: T;
-        author?: T;
-        publisher?: T;
-        twitterFields?:
-          | T
-          | {
-              twitterCard?: T;
-            };
-      };
-  updatedAt?: T;
-  createdAt?: T;
-  globalType?: T;
+	hero?:
+		| T
+		| {
+				title?: T;
+				subtitle?: T;
+				backgroundImage?:
+					| T
+					| {
+							src?: T;
+							alt?: T;
+					  };
+		  };
+	seoBlock?:
+		| T
+		| {
+				title?: T;
+				text?: T;
+				Image?:
+					| T
+					| {
+							src?: T;
+							alt?: T;
+					  };
+		  };
+	meta?:
+		| T
+		| {
+				title?: T;
+				description?: T;
+				image?: T;
+				canonical?: T;
+				robots?: T;
+				author?: T;
+				publisher?: T;
+				twitterFields?:
+					| T
+					| {
+							twitterCard?: T;
+					  };
+		  };
+	updatedAt?: T;
+	createdAt?: T;
+	globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "railways-page_select".
  */
 export interface RailwaysPageSelect<T extends boolean = true> {
-  hero?:
-    | T
-    | {
-        title?: T;
-        subtitle?: T;
-        backgroundImage?:
-          | T
-          | {
-              src?: T;
-              alt?: T;
-            };
-      };
-  seoBlock?:
-    | T
-    | {
-        title?: T;
-        text?: T;
-        Image?:
-          | T
-          | {
-              src?: T;
-              alt?: T;
-            };
-      };
-  meta?:
-    | T
-    | {
-        title?: T;
-        description?: T;
-        image?: T;
-        canonical?: T;
-        robots?: T;
-        author?: T;
-        publisher?: T;
-        twitterFields?:
-          | T
-          | {
-              twitterCard?: T;
-            };
-      };
-  updatedAt?: T;
-  createdAt?: T;
-  globalType?: T;
+	hero?:
+		| T
+		| {
+				title?: T;
+				subtitle?: T;
+				backgroundImage?:
+					| T
+					| {
+							src?: T;
+							alt?: T;
+					  };
+		  };
+	seoBlock?:
+		| T
+		| {
+				title?: T;
+				text?: T;
+				Image?:
+					| T
+					| {
+							src?: T;
+							alt?: T;
+					  };
+		  };
+	meta?:
+		| T
+		| {
+				title?: T;
+				description?: T;
+				image?: T;
+				canonical?: T;
+				robots?: T;
+				author?: T;
+				publisher?: T;
+				twitterFields?:
+					| T
+					| {
+							twitterCard?: T;
+					  };
+		  };
+	updatedAt?: T;
+	createdAt?: T;
+	globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "railways-routes-page_select".
  */
 export interface RailwaysRoutesPageSelect<T extends boolean = true> {
-  hero?:
-    | T
-    | {
-        title?: T;
-        subtitle?: T;
-        backgroundImage?:
-          | T
-          | {
-              src?: T;
-              alt?: T;
-            };
-      };
-  seoBlock?:
-    | T
-    | {
-        title?: T;
-        text?: T;
-        Image?:
-          | T
-          | {
-              src?: T;
-              alt?: T;
-            };
-      };
-  meta?:
-    | T
-    | {
-        title?: T;
-        description?: T;
-        image?: T;
-        canonical?: T;
-        robots?: T;
-        author?: T;
-        publisher?: T;
-        twitterFields?:
-          | T
-          | {
-              twitterCard?: T;
-            };
-      };
-  updatedAt?: T;
-  createdAt?: T;
-  globalType?: T;
+	hero?:
+		| T
+		| {
+				title?: T;
+				subtitle?: T;
+				backgroundImage?:
+					| T
+					| {
+							src?: T;
+							alt?: T;
+					  };
+		  };
+	seoBlock?:
+		| T
+		| {
+				title?: T;
+				text?: T;
+				Image?:
+					| T
+					| {
+							src?: T;
+							alt?: T;
+					  };
+		  };
+	meta?:
+		| T
+		| {
+				title?: T;
+				description?: T;
+				image?: T;
+				canonical?: T;
+				robots?: T;
+				author?: T;
+				publisher?: T;
+				twitterFields?:
+					| T
+					| {
+							twitterCard?: T;
+					  };
+		  };
+	updatedAt?: T;
+	createdAt?: T;
+	globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "railways-route-details-page_select".
  */
 export interface RailwaysRouteDetailsPageSelect<T extends boolean = true> {
-  hero?:
-    | T
-    | {
-        title?: T;
-        subtitle?: T;
-        backgroundImage?:
-          | T
-          | {
-              src?: T;
-              alt?: T;
-            };
-      };
-  seoBlock?:
-    | T
-    | {
-        title?: T;
-        text?: T;
-        Image?:
-          | T
-          | {
-              src?: T;
-              alt?: T;
-            };
-      };
-  meta?:
-    | T
-    | {
-        title?: T;
-        description?: T;
-        image?: T;
-        canonical?: T;
-        robots?: T;
-        author?: T;
-        publisher?: T;
-        twitterFields?:
-          | T
-          | {
-              twitterCard?: T;
-            };
-      };
-  updatedAt?: T;
-  createdAt?: T;
-  globalType?: T;
+	hero?:
+		| T
+		| {
+				title?: T;
+				subtitle?: T;
+				backgroundImage?:
+					| T
+					| {
+							src?: T;
+							alt?: T;
+					  };
+		  };
+	seoBlock?:
+		| T
+		| {
+				title?: T;
+				text?: T;
+				Image?:
+					| T
+					| {
+							src?: T;
+							alt?: T;
+					  };
+		  };
+	meta?:
+		| T
+		| {
+				title?: T;
+				description?: T;
+				image?: T;
+				canonical?: T;
+				robots?: T;
+				author?: T;
+				publisher?: T;
+				twitterFields?:
+					| T
+					| {
+							twitterCard?: T;
+					  };
+		  };
+	updatedAt?: T;
+	createdAt?: T;
+	globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "railways-search-page_select".
  */
 export interface RailwaysSearchPageSelect<T extends boolean = true> {
-  hero?:
-    | T
-    | {
-        title?: T;
-        subtitle?: T;
-        backgroundImage?:
-          | T
-          | {
-              src?: T;
-              alt?: T;
-            };
-      };
-  seoBlock?:
-    | T
-    | {
-        title?: T;
-        text?: T;
-        Image?:
-          | T
-          | {
-              src?: T;
-              alt?: T;
-            };
-      };
-  meta?:
-    | T
-    | {
-        title?: T;
-        description?: T;
-        image?: T;
-        canonical?: T;
-        robots?: T;
-        author?: T;
-        publisher?: T;
-        twitterFields?:
-          | T
-          | {
-              twitterCard?: T;
-            };
-      };
-  updatedAt?: T;
-  createdAt?: T;
-  globalType?: T;
+	hero?:
+		| T
+		| {
+				title?: T;
+				subtitle?: T;
+				backgroundImage?:
+					| T
+					| {
+							src?: T;
+							alt?: T;
+					  };
+		  };
+	seoBlock?:
+		| T
+		| {
+				title?: T;
+				text?: T;
+				Image?:
+					| T
+					| {
+							src?: T;
+							alt?: T;
+					  };
+		  };
+	meta?:
+		| T
+		| {
+				title?: T;
+				description?: T;
+				image?: T;
+				canonical?: T;
+				robots?: T;
+				author?: T;
+				publisher?: T;
+				twitterFields?:
+					| T
+					| {
+							twitterCard?: T;
+					  };
+		  };
+	updatedAt?: T;
+	createdAt?: T;
+	globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "railways-stations-page_select".
  */
 export interface RailwaysStationsPageSelect<T extends boolean = true> {
-  hero?:
-    | T
-    | {
-        title?: T;
-        subtitle?: T;
-        backgroundImage?:
-          | T
-          | {
-              src?: T;
-              alt?: T;
-            };
-      };
-  seoBlock?:
-    | T
-    | {
-        title?: T;
-        text?: T;
-        Image?:
-          | T
-          | {
-              src?: T;
-              alt?: T;
-            };
-      };
-  meta?:
-    | T
-    | {
-        title?: T;
-        description?: T;
-        image?: T;
-        canonical?: T;
-        robots?: T;
-        author?: T;
-        publisher?: T;
-        twitterFields?:
-          | T
-          | {
-              twitterCard?: T;
-            };
-      };
-  updatedAt?: T;
-  createdAt?: T;
-  globalType?: T;
+	hero?:
+		| T
+		| {
+				title?: T;
+				subtitle?: T;
+				backgroundImage?:
+					| T
+					| {
+							src?: T;
+							alt?: T;
+					  };
+		  };
+	seoBlock?:
+		| T
+		| {
+				title?: T;
+				text?: T;
+				Image?:
+					| T
+					| {
+							src?: T;
+							alt?: T;
+					  };
+		  };
+	meta?:
+		| T
+		| {
+				title?: T;
+				description?: T;
+				image?: T;
+				canonical?: T;
+				robots?: T;
+				author?: T;
+				publisher?: T;
+				twitterFields?:
+					| T
+					| {
+							twitterCard?: T;
+					  };
+		  };
+	updatedAt?: T;
+	createdAt?: T;
+	globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "railways-station-details-page_select".
  */
 export interface RailwaysStationDetailsPageSelect<T extends boolean = true> {
-  hero?:
-    | T
-    | {
-        title?: T;
-        subtitle?: T;
-        backgroundImage?:
-          | T
-          | {
-              src?: T;
-              alt?: T;
-            };
-      };
-  seoBlock?:
-    | T
-    | {
-        title?: T;
-        text?: T;
-        Image?:
-          | T
-          | {
-              src?: T;
-              alt?: T;
-            };
-      };
-  meta?:
-    | T
-    | {
-        title?: T;
-        description?: T;
-        image?: T;
-        canonical?: T;
-        robots?: T;
-        author?: T;
-        publisher?: T;
-        twitterFields?:
-          | T
-          | {
-              twitterCard?: T;
-            };
-      };
-  updatedAt?: T;
-  createdAt?: T;
-  globalType?: T;
+	hero?:
+		| T
+		| {
+				title?: T;
+				subtitle?: T;
+				backgroundImage?:
+					| T
+					| {
+							src?: T;
+							alt?: T;
+					  };
+		  };
+	seoBlock?:
+		| T
+		| {
+				title?: T;
+				text?: T;
+				Image?:
+					| T
+					| {
+							src?: T;
+							alt?: T;
+					  };
+		  };
+	meta?:
+		| T
+		| {
+				title?: T;
+				description?: T;
+				image?: T;
+				canonical?: T;
+				robots?: T;
+				author?: T;
+				publisher?: T;
+				twitterFields?:
+					| T
+					| {
+							twitterCard?: T;
+					  };
+		  };
+	updatedAt?: T;
+	createdAt?: T;
+	globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "railways-trains-page_select".
  */
 export interface RailwaysTrainsPageSelect<T extends boolean = true> {
-  hero?:
-    | T
-    | {
-        title?: T;
-        subtitle?: T;
-        backgroundImage?:
-          | T
-          | {
-              src?: T;
-              alt?: T;
-            };
-      };
-  seoBlock?:
-    | T
-    | {
-        title?: T;
-        text?: T;
-        Image?:
-          | T
-          | {
-              src?: T;
-              alt?: T;
-            };
-      };
-  meta?:
-    | T
-    | {
-        title?: T;
-        description?: T;
-        image?: T;
-        canonical?: T;
-        robots?: T;
-        author?: T;
-        publisher?: T;
-        twitterFields?:
-          | T
-          | {
-              twitterCard?: T;
-            };
-      };
-  updatedAt?: T;
-  createdAt?: T;
-  globalType?: T;
+	hero?:
+		| T
+		| {
+				title?: T;
+				subtitle?: T;
+				backgroundImage?:
+					| T
+					| {
+							src?: T;
+							alt?: T;
+					  };
+		  };
+	seoBlock?:
+		| T
+		| {
+				title?: T;
+				text?: T;
+				Image?:
+					| T
+					| {
+							src?: T;
+							alt?: T;
+					  };
+		  };
+	meta?:
+		| T
+		| {
+				title?: T;
+				description?: T;
+				image?: T;
+				canonical?: T;
+				robots?: T;
+				author?: T;
+				publisher?: T;
+				twitterFields?:
+					| T
+					| {
+							twitterCard?: T;
+					  };
+		  };
+	updatedAt?: T;
+	createdAt?: T;
+	globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "railways-train-details-page_select".
  */
 export interface RailwaysTrainDetailsPageSelect<T extends boolean = true> {
-  hero?:
-    | T
-    | {
-        title?: T;
-        subtitle?: T;
-        backgroundImage?:
-          | T
-          | {
-              src?: T;
-              alt?: T;
-            };
-      };
-  seoBlock?:
-    | T
-    | {
-        title?: T;
-        text?: T;
-        Image?:
-          | T
-          | {
-              src?: T;
-              alt?: T;
-            };
-      };
-  meta?:
-    | T
-    | {
-        title?: T;
-        description?: T;
-        image?: T;
-        canonical?: T;
-        robots?: T;
-        author?: T;
-        publisher?: T;
-        twitterFields?:
-          | T
-          | {
-              twitterCard?: T;
-            };
-      };
-  updatedAt?: T;
-  createdAt?: T;
-  globalType?: T;
+	hero?:
+		| T
+		| {
+				title?: T;
+				subtitle?: T;
+				backgroundImage?:
+					| T
+					| {
+							src?: T;
+							alt?: T;
+					  };
+		  };
+	seoBlock?:
+		| T
+		| {
+				title?: T;
+				text?: T;
+				Image?:
+					| T
+					| {
+							src?: T;
+							alt?: T;
+					  };
+		  };
+	meta?:
+		| T
+		| {
+				title?: T;
+				description?: T;
+				image?: T;
+				canonical?: T;
+				robots?: T;
+				author?: T;
+				publisher?: T;
+				twitterFields?:
+					| T
+					| {
+							twitterCard?: T;
+					  };
+		  };
+	updatedAt?: T;
+	createdAt?: T;
+	globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "collections_widget".
  */
 export interface CollectionsWidget {
-  data?: {
-    [k: string]: unknown;
-  };
-  width: 'full';
+	data?: {
+		[k: string]: unknown;
+	};
+	width: 'full';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "auth".
  */
 export interface Auth {
-  [k: string]: unknown;
+	[k: string]: unknown;
 }
-
 
 // NOTE: The `declare module 'payload'` block from the original CMS payload-types.ts
 // is intentionally omitted here — the 'payload' package is not installed in the

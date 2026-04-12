@@ -1,9 +1,4 @@
-import type {
-	HotelPageRequest,
-	HotelPageData,
-	RoomRate,
-	StoreStatus
-} from '$lib/types/hotels';
+import type { HotelPageRequest, HotelPageData, RoomRate, StoreStatus } from '$lib/types/hotels';
 import { HotelApiClient } from '$lib/services/hotel-api';
 
 /**

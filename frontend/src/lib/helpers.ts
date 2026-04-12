@@ -9,7 +9,11 @@ function filterDataBySearchValue<T extends { name?: string }>(data: T[], value: 
 	});
 }
 
-export function filterAndSearch<T extends { name?: string }>(data: T[], char: string, search: string) {
+export function filterAndSearch<T extends { name?: string }>(
+	data: T[],
+	char: string,
+	search: string
+) {
 	let filteredData = data;
 
 	if (char) {

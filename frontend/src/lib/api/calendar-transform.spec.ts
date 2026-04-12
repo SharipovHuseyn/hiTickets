@@ -245,7 +245,13 @@ describe('calendar-transform', () => {
 					fetchedAt: '2026-01-24T00:00:00Z'
 				}
 			];
-			const stats = { minPrice: 5000, maxPrice: 5000, avgPrice: 5000, daysWithPrices: 1, groupBy: 'departure_at' as const };
+			const stats = {
+				minPrice: 5000,
+				maxPrice: 5000,
+				avgPrice: 5000,
+				daysWithPrices: 1,
+				groupBy: 'departure_at' as const
+			};
 
 			const result = groupPricesByDay(enrichWithCategories(prices, stats));
 
@@ -281,7 +287,13 @@ describe('calendar-transform', () => {
 					fetchedAt: '2026-01-24T00:00:00Z'
 				}
 			];
-			const stats = { minPrice: 5000, maxPrice: 6000, avgPrice: 5500, daysWithPrices: 1, groupBy: 'departure_at' as const };
+			const stats = {
+				minPrice: 5000,
+				maxPrice: 6000,
+				avgPrice: 5500,
+				daysWithPrices: 1,
+				groupBy: 'departure_at' as const
+			};
 
 			const result = groupPricesByDay(enrichWithCategories(prices, stats));
 
@@ -316,7 +328,13 @@ describe('calendar-transform', () => {
 					fetchedAt: '2026-01-24T00:00:00Z'
 				}
 			];
-			const stats = { minPrice: 1000, maxPrice: 5000, avgPrice: 3000, daysWithPrices: 2, groupBy: 'departure_at' as const };
+			const stats = {
+				minPrice: 1000,
+				maxPrice: 5000,
+				avgPrice: 3000,
+				daysWithPrices: 2,
+				groupBy: 'departure_at' as const
+			};
 
 			const result = groupPricesByDay(enrichWithCategories(prices, stats));
 

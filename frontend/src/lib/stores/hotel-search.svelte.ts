@@ -1,8 +1,4 @@
-import type {
-	HotelSearchRequest,
-	HotelSearchCard,
-	StoreStatus
-} from '$lib/types/hotels';
+import type { HotelSearchRequest, HotelSearchCard, StoreStatus } from '$lib/types/hotels';
 import { HotelApiClient } from '$lib/services/hotel-api';
 
 /**
@@ -119,16 +115,36 @@ export function createHotelSearchStore(client: HotelApiClient = new HotelApiClie
 	}
 
 	return {
-		get status() { return status; },
-		get params() { return params; },
-		get results() { return results; },
-		get total() { return total; },
-		get currency() { return currency; },
-		get error() { return error; },
-		get visibleResults() { return computeVisibleResults(); },
-		get isLoading() { return status === 'loading'; },
-		get hasError() { return status === 'error'; },
-		get isEmpty() { return status === 'success' && results.length === 0; },
+		get status() {
+			return status;
+		},
+		get params() {
+			return params;
+		},
+		get results() {
+			return results;
+		},
+		get total() {
+			return total;
+		},
+		get currency() {
+			return currency;
+		},
+		get error() {
+			return error;
+		},
+		get visibleResults() {
+			return computeVisibleResults();
+		},
+		get isLoading() {
+			return status === 'loading';
+		},
+		get hasError() {
+			return status === 'error';
+		},
+		get isEmpty() {
+			return status === 'success' && results.length === 0;
+		},
 		search,
 		reset,
 		filterByAmenities,

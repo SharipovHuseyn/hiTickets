@@ -2,11 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { flushSync } from 'svelte';
 import { createHotelSearchStore } from './hotel-search.svelte';
 import type { HotelApiClient } from '$lib/services/hotel-api';
-import type {
-	HotelSearchCard,
-	HotelSearchRequest,
-	HotelSearchResponse
-} from '$lib/types/hotels';
+import type { HotelSearchCard, HotelSearchRequest, HotelSearchResponse } from '$lib/types/hotels';
 
 // --- Factory helpers ---
 
@@ -197,25 +193,46 @@ describe('createHotelSearchStore', () => {
 				createSearchCard({
 					hid: 1,
 					hotel: {
-						hid: 1, name: 'Hotel A', starRating: 4, primaryPhoto: null,
-						images: [], address: null, kind: 'hotel',
-						latitude: null, longitude: null, amenities: ['wifi', 'pool']
+						hid: 1,
+						name: 'Hotel A',
+						starRating: 4,
+						primaryPhoto: null,
+						images: [],
+						address: null,
+						kind: 'hotel',
+						latitude: null,
+						longitude: null,
+						amenities: ['wifi', 'pool']
 					}
 				}),
 				createSearchCard({
 					hid: 2,
 					hotel: {
-						hid: 2, name: 'Hotel B', starRating: 3, primaryPhoto: null,
-						images: [], address: null, kind: 'hotel',
-						latitude: null, longitude: null, amenities: ['wifi']
+						hid: 2,
+						name: 'Hotel B',
+						starRating: 3,
+						primaryPhoto: null,
+						images: [],
+						address: null,
+						kind: 'hotel',
+						latitude: null,
+						longitude: null,
+						amenities: ['wifi']
 					}
 				}),
 				createSearchCard({
 					hid: 3,
 					hotel: {
-						hid: 3, name: 'Hotel C', starRating: 5, primaryPhoto: null,
-						images: [], address: null, kind: 'hotel',
-						latitude: null, longitude: null, amenities: ['pool']
+						hid: 3,
+						name: 'Hotel C',
+						starRating: 5,
+						primaryPhoto: null,
+						images: [],
+						address: null,
+						kind: 'hotel',
+						latitude: null,
+						longitude: null,
+						amenities: ['pool']
 					}
 				})
 			];
@@ -238,25 +255,46 @@ describe('createHotelSearchStore', () => {
 				createSearchCard({
 					hid: 1,
 					hotel: {
-						hid: 1, name: 'Hotel A', starRating: 4, primaryPhoto: null,
-						images: [], address: null, kind: 'hotel',
-						latitude: null, longitude: null, amenities: ['wifi', 'pool']
+						hid: 1,
+						name: 'Hotel A',
+						starRating: 4,
+						primaryPhoto: null,
+						images: [],
+						address: null,
+						kind: 'hotel',
+						latitude: null,
+						longitude: null,
+						amenities: ['wifi', 'pool']
 					}
 				}),
 				createSearchCard({
 					hid: 2,
 					hotel: {
-						hid: 2, name: 'Hotel B', starRating: 3, primaryPhoto: null,
-						images: [], address: null, kind: 'hotel',
-						latitude: null, longitude: null, amenities: ['wifi']
+						hid: 2,
+						name: 'Hotel B',
+						starRating: 3,
+						primaryPhoto: null,
+						images: [],
+						address: null,
+						kind: 'hotel',
+						latitude: null,
+						longitude: null,
+						amenities: ['wifi']
 					}
 				}),
 				createSearchCard({
 					hid: 3,
 					hotel: {
-						hid: 3, name: 'Hotel C', starRating: 5, primaryPhoto: null,
-						images: [], address: null, kind: 'hotel',
-						latitude: null, longitude: null, amenities: ['pool']
+						hid: 3,
+						name: 'Hotel C',
+						starRating: 5,
+						primaryPhoto: null,
+						images: [],
+						address: null,
+						kind: 'hotel',
+						latitude: null,
+						longitude: null,
+						amenities: ['pool']
 					}
 				})
 			];
