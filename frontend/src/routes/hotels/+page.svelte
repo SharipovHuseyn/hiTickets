@@ -178,7 +178,7 @@
 			<p>Положительные отзывы говорят сами за себя</p>
 		</div>
 		<ScrollRow>
-			{#each hotelReviews as review (review.hotelName)}
+			{#each hotelReviews as review (review.id)}
 				<HotelReviewCard
 					hotelName={review.hotelName}
 					hotelHref={review.hotelHref as any}
