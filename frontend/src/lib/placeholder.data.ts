@@ -112,7 +112,7 @@ export interface MenuBlock {
 	title: string;
 	url: string;
 	image: { url: string; alt: string };
-	items: { name: string; url: Pathname }[];
+	items: { name: string; url: string }[];
 }
 
 export const mainMenuData: MenuBlock[] = [
@@ -178,7 +178,6 @@ export const mainMenuData: MenuBlock[] = [
 // ----- HOTELS PAGE: SERVICE CARDS (О сервисе) -----
 import IconHotelBig from '$lib/components/icons/IconHotelBig.svelte';
 import IconPhoneBig from '$lib/components/icons/IconPhoneBig.svelte';
-import type { Pathname } from '$app/types';
 export const hotelServiceCards = [
 	{
 		title: 'Проверенные отели от партнёров',

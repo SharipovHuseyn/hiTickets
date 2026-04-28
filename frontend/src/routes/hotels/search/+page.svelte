@@ -17,6 +17,7 @@
 	import { createHotelSearchStore } from '$lib/stores/hotel-search.svelte';
 	import type { HotelSearchRequest } from '$lib/types/hotels';
 	import type { Pathname } from '$app/types';
+	import { resolve } from '$app/paths';
 
 	// Sort options mapping to store sort fields
 	const SORT_OPTIONS = [
@@ -243,7 +244,7 @@
 			adults: String(adults),
 			children: String(children)
 		});
-		await goto(`/hotels/search?${params}`, { replaceState: false, keepFocus: true });
+		await goto(resolve(`/hotels/search?${params}`), { replaceState: false, keepFocus: true });
 
 		// Build API request based on selection kind
 		const request: HotelSearchRequest = {

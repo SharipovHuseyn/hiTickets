@@ -26,6 +26,8 @@
 	const address = $derived(card.hotel?.address ?? '');
 	// Room amenities from first room group (resolved with icon URLs from CMS)
 	const roomAmenities = $derived(card.hotel?.roomAmenities ?? []);
+	// Hotel metapolicies resolved from metapolicy_struct
+	const metapolicies = $derived(card.hotel?.metapolicies ?? []);
 	const rating = $derived(card.reviews.averageRating);
 	const ratingLabel = $derived(rating !== null ? formatRatingLabel(rating) : '');
 	const reviewCount = $derived(card.reviews.reviewCount);
@@ -148,7 +150,7 @@
 		<div class="flex items-center justify-between gap-2">
 			<div class="flex items-center gap-[3px]">
 				{#each Array.from({ length: stars }, (_, i) => i) as i (`mobile-star-${i}`)}
-					<IconKidStar class="size-[13px] text-[#E27618]" />
+					<IconKidStar class="size-[13px] text-[#E27618]" data-testid={`mobile-star-${i}`} />
 				{/each}
 			</div>
 			{#if address}
@@ -185,6 +187,35 @@
 				{#if roomAmenities.length > 4}
 					<div class="flex items-center rounded-[7px] bg-[#F3F9FF] px-[7px] py-1">
 						<span class="text-[12px] leading-3.5 text-[#989898]">+{roomAmenities.length - 4}</span>
+					</div>
+				{/if}
+			</div>
+		{/if}
+
+		<!-- Metapolicy icons -->
+		{#if metapolicies.length > 0}
+			<div class="flex flex-wrap gap-1.5">
+				{#each metapolicies.slice(0, 4) as policy (policy.code)}
+					<div
+						class="flex items-center justify-center rounded-[7px] bg-[#FFF7EC] p-1.5"
+						title={policy.label}
+					>
+						{#if policy.iconUrl}
+							<img
+								src={policy.iconUrl}
+								alt={policy.label}
+								width="16"
+								height="16"
+								class="size-4 shrink-0"
+							/>
+						{:else}
+							<span class="text-[10px] text-[#989898]">{policy.label}</span>
+						{/if}
+					</div>
+				{/each}
+				{#if metapolicies.length > 4}
+					<div class="flex items-center rounded-[7px] bg-[#FFF7EC] px-[7px] py-1">
+						<span class="text-[12px] leading-3.5 text-[#989898]">+{metapolicies.length - 4}</span>
 					</div>
 				{/if}
 			</div>
@@ -322,6 +353,22 @@
 									height="20"
 									class="size-5 shrink-0"
 									title={amenity.label}
+								/>
+							{/if}
+						{/each}
+					</div>
+				{/if}
+				{#if metapolicies.length > 0}
+					<div class="hidden shrink-0 flex-wrap justify-end gap-1 tablet:flex" style="width: 101px">
+						{#each metapolicies.slice(0, 6) as policy (policy.code)}
+							{#if policy.iconUrl}
+								<img
+									src={policy.iconUrl}
+									alt={policy.label}
+									width="20"
+									height="20"
+									class="size-5 shrink-0"
+									title={policy.label}
 								/>
 							{/if}
 						{/each}

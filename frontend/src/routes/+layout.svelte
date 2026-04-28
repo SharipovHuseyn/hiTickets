@@ -14,6 +14,9 @@
 	import '../app.css';
 	import type { LayoutData } from './$types';
 	import { initializeLayout } from './layout.svelte';
+	import { browser, dev } from '$app/environment';
+	import { Agentation } from 'sv-agentation';
+	import { PUBLIC_WORKSPACE_ROOT_PATH } from '$env/static/public';
 
 	let { children, data }: { children: any; data: LayoutData } = $props();
 
@@ -52,6 +55,10 @@
 <svelte:head>
 	<link rel="icon" href={favicon} />
 </svelte:head>
+
+{#if browser && dev}
+	<Agentation {PUBLIC_WORKSPACE_ROOT_PATH} />
+{/if}
 
 <ModeWatcher />
 

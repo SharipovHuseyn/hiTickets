@@ -55,9 +55,7 @@ describe('HotelsAutocomplete', () => {
 
 	it('renders input with placeholder', async () => {
 		const onselect = vi.fn();
-		render(HotelsAutocomplete, {
-			props: { value: '', cityCode: '', kind: '' as const, onselect }
-		});
+		render(HotelsAutocomplete, { value: '', cityCode: '', kind: '' as const, onselect });
 
 		const input = page.getByRole('textbox');
 		await expect.element(input).toBeInTheDocument();
@@ -67,7 +65,11 @@ describe('HotelsAutocomplete', () => {
 	it('renders with custom placeholder', async () => {
 		const onselect = vi.fn();
 		render(HotelsAutocomplete, {
-			props: { value: '', cityCode: '', kind: '' as const, placeholder: 'Введите город', onselect }
+			value: '',
+			cityCode: '',
+			kind: '' as const,
+			placeholder: 'Введите город',
+			onselect
 		});
 
 		const input = page.getByRole('textbox');
@@ -81,9 +83,7 @@ describe('HotelsAutocomplete', () => {
 		);
 
 		const onselect = vi.fn();
-		render(HotelsAutocomplete, {
-			props: { value: '', cityCode: '', kind: '' as const, onselect }
-		});
+		render(HotelsAutocomplete, { value: '', cityCode: '', kind: '' as const, onselect });
 
 		const input = page.getByRole('textbox');
 		await typeAndWait(input, 'Мос');
@@ -99,9 +99,7 @@ describe('HotelsAutocomplete', () => {
 		);
 
 		const onselect = vi.fn();
-		render(HotelsAutocomplete, {
-			props: { value: '', cityCode: '', kind: '' as const, onselect }
-		});
+		render(HotelsAutocomplete, { value: '', cityCode: '', kind: '' as const, onselect });
 
 		const input = page.getByRole('textbox');
 		await typeAndWait(input, 'Хилтон');
@@ -113,9 +111,7 @@ describe('HotelsAutocomplete', () => {
 		globalThis.fetch = mockFetchWith([], []);
 
 		const onselect = vi.fn();
-		render(HotelsAutocomplete, {
-			props: { value: '', cityCode: '', kind: '' as const, onselect }
-		});
+		render(HotelsAutocomplete, { value: '', cityCode: '', kind: '' as const, onselect });
 
 		const input = page.getByRole('textbox');
 		await typeAndWait(input, 'ZZZZZ');
@@ -130,9 +126,7 @@ describe('HotelsAutocomplete', () => {
 		);
 
 		const onselect = vi.fn();
-		render(HotelsAutocomplete, {
-			props: { value: '', cityCode: '', kind: '' as const, onselect }
-		});
+		render(HotelsAutocomplete, { value: '', cityCode: '', kind: '' as const, onselect });
 
 		const input = page.getByRole('textbox');
 		await typeAndWait(input, 'Мос');
@@ -155,9 +149,7 @@ describe('HotelsAutocomplete', () => {
 		);
 
 		const onselect = vi.fn();
-		render(HotelsAutocomplete, {
-			props: { value: '', cityCode: '', kind: '' as const, onselect }
-		});
+		render(HotelsAutocomplete, { value: '', cityCode: '', kind: '' as const, onselect });
 
 		const input = page.getByRole('textbox');
 		await typeAndWait(input, 'Космос');
@@ -180,9 +172,7 @@ describe('HotelsAutocomplete', () => {
 		);
 
 		const onselect = vi.fn();
-		render(HotelsAutocomplete, {
-			props: { value: '', cityCode: '', kind: '' as const, onselect }
-		});
+		render(HotelsAutocomplete, { value: '', cityCode: '', kind: '' as const, onselect });
 
 		const input = page.getByRole('textbox');
 		await typeAndWait(input, 'Мос');
@@ -204,9 +194,7 @@ describe('HotelsAutocomplete', () => {
 		);
 
 		const onselect = vi.fn();
-		render(HotelsAutocomplete, {
-			props: { value: '', cityCode: '', kind: '' as const, onselect }
-		});
+		render(HotelsAutocomplete, { value: '', cityCode: '', kind: '' as const, onselect });
 
 		const input = page.getByRole('textbox');
 		await typeAndWait(input, 'Мо');
@@ -227,9 +215,7 @@ describe('HotelsAutocomplete', () => {
 		);
 
 		const onselect = vi.fn();
-		render(HotelsAutocomplete, {
-			props: { value: '', cityCode: '', kind: '' as const, onselect }
-		});
+		render(HotelsAutocomplete, { value: '', cityCode: '', kind: '' as const, onselect });
 
 		const input = page.getByRole('textbox');
 		await typeAndWait(input, 'Мо');
@@ -253,9 +239,7 @@ describe('HotelsAutocomplete', () => {
 		);
 
 		const onselect = vi.fn();
-		render(HotelsAutocomplete, {
-			props: { value: '', cityCode: '', kind: '' as const, onselect }
-		});
+		render(HotelsAutocomplete, { value: '', cityCode: '', kind: '' as const, onselect });
 
 		const input = page.getByRole('textbox');
 		await typeAndWait(input, 'Мос');
@@ -274,9 +258,7 @@ describe('HotelsAutocomplete', () => {
 		globalThis.fetch = mockFetchWith([], []);
 
 		const onselect = vi.fn();
-		render(HotelsAutocomplete, {
-			props: { value: '', cityCode: '', kind: '' as const, onselect }
-		});
+		render(HotelsAutocomplete, { value: '', cityCode: '', kind: '' as const, onselect });
 
 		const input = page.getByRole('textbox');
 		await input.fill('М');
@@ -293,9 +275,7 @@ describe('HotelsAutocomplete', () => {
 		);
 
 		const onselect = vi.fn();
-		render(HotelsAutocomplete, {
-			props: { value: '', cityCode: '', kind: '' as const, onselect }
-		});
+		render(HotelsAutocomplete, { value: '', cityCode: '', kind: '' as const, onselect });
 
 		const input = page.getByRole('textbox');
 		await typeAndWait(input, 'Ант');

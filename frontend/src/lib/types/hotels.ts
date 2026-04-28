@@ -82,6 +82,13 @@ export interface ResolvedRoomAmenity {
 	iconUrl: string | null;
 }
 
+/** Resolved metapolicy with icon URL from CMS */
+export interface ResolvedMetapolicy {
+	code: string;
+	label: string;
+	iconUrl: string | null;
+}
+
 /** Static hotel information (name, photos, location, amenities). */
 export interface HotelStatic {
 	hid: number;
@@ -94,7 +101,8 @@ export interface HotelStatic {
 	latitude: number | null;
 	longitude: number | null;
 	amenities: string[];
-	roomAmenities: ResolvedRoomAmenity[]; // amenities from first room group with resolved icons
+	roomAmenities?: ResolvedRoomAmenity[]; // amenities from first room group with resolved icons
+	metapolicies?: ResolvedMetapolicy[];
 }
 
 /** Pricing and booking info for the cheapest available rate. */
@@ -105,11 +113,11 @@ export interface HotelRate {
 	bookHash: string | null;
 	isPackage: boolean;
 	/** Meal type code: 'ro'|'breakfast'|'half'|'full'|'all' (null if not available in SERP) */
-	meal: string | null;
+	meal?: string | null;
 	/** True if free cancellation is available */
-	freeCancellation: boolean | null;
+	freeCancellation?: boolean | null;
 	/** Payment type: 'now' | 'at_property' | null */
-	paymentType: string | null;
+	paymentType?: string | null;
 }
 
 /** Aggregated review score and count. */
