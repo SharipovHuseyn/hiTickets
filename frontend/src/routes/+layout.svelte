@@ -20,6 +20,7 @@
 
 	let { children, data }: { children: any; data: LayoutData } = $props();
 
+	const PUBLIC_WORKSPACE_ROOT = PUBLIC_WORKSPACE_ROOT_PATH || '';
 	const isHotelsPage = $derived(page.url.pathname === '/hotels');
 	const isHotelsSubPage = $derived(page.url.pathname.startsWith('/hotels/'));
 	const heroImageUrl = $derived(isHotelsPage ? '/hotels-hero-bg.png' : heroSectionState.image.url);
@@ -57,7 +58,7 @@
 </svelte:head>
 
 {#if browser && dev}
-	<Agentation {PUBLIC_WORKSPACE_ROOT_PATH} />
+	<Agentation {PUBLIC_WORKSPACE_ROOT} />
 {/if}
 
 <ModeWatcher />
