@@ -3,6 +3,9 @@ services:
     build:
       context: "../frontend"
       dockerfile: "../frontend/Dockerfile"
+      args:
+        PUBLIC_YANDEX_MAP_KEY: ${PUBLIC_YANDEX_MAP_KEY}
+        PUBLIC_WORKSPACE_ROOT_PATH: ${PUBLIC_WORKSPACE_ROOT_PATH}
     container_name: frontend
     restart: always
     environment:
@@ -12,7 +15,6 @@ services:
       PORT: ${FRONTEND_LOADBALANCER_PORT}
       PAYLOAD_API_URL: ${PAYLOAD_API_URL}
       S3_ENDPOINT: ${S3_ENDPOINT}
-      PUBLIC_WORKSPACE_ROOT_PATH: ${PUBLIC_WORKSPACE_ROOT_PATH}
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.frontend.rule=Host(`${FRONTEND_HOST}`)"

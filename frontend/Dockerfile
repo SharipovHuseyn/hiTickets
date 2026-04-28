@@ -17,6 +17,12 @@ RUN pnpm install --frozen-lockfile
 # Копируем остальные файлы исходного кода
 COPY . .
 
+# Переменные окружения, необходимые при сборке ($env/static/public)
+ARG PUBLIC_YANDEX_MAP_KEY
+ARG PUBLIC_WORKSPACE_ROOT_PATH
+ENV PUBLIC_YANDEX_MAP_KEY=$PUBLIC_YANDEX_MAP_KEY
+ENV PUBLIC_WORKSPACE_ROOT_PATH=$PUBLIC_WORKSPACE_ROOT_PATH
+
 # Выполняем сборку SvelteKit-приложения
 RUN pnpm run build
 
