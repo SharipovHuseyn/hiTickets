@@ -1,5 +1,7 @@
 <script lang="ts">
+	import { browser } from '$app/environment';
 	import { page } from '$app/state';
+	import { PUBLIC_YANDEX_MAP_KEY } from '$env/static/public';
 	import { goto } from '$app/navigation';
 	import HotelSearchResultCard from '$lib/components/Hotels/HotelSearchResultCard.svelte';
 	import HotelSearchFilters from '$lib/components/Hotels/HotelSearchFilters.svelte';
@@ -10,14 +12,109 @@
 	import * as Section from '$lib/components/Section';
 	import DateInput from '$lib/components/SearchForm/DateInput.svelte';
 	import { hotelDestinationCards, hotelNavigationData } from '$lib/placeholder.data';
-	import { cn } from '$lib/utils';
+	import { cn } from '$lib/utils.js';
 	import IconChevronRight from '$lib/assets/figma/icons/IconChevronRight.svelte';
 	import { clickOutside } from '$lib/utils/clickOutside';
+	import { onMount } from 'svelte';
 	import { fly } from 'svelte/transition';
 	import { createHotelSearchStore } from '$lib/stores/hotel-search.svelte';
 	import type { HotelSearchRequest } from '$lib/types/hotels';
 	import type { Pathname } from '$app/types';
 	import { resolve } from '$app/paths';
+
+	type MapCoordinates = [number, number];
+	type MapBounds = [MapCoordinates, MapCoordinates];
+
+	interface HotelMapPoint {
+		id: number;
+		name: string;
+		address: string | null;
+		imageUrl: string;
+		starsText: string;
+		href: string;
+		coordinates: MapCoordinates;
+	}
+
+	interface YandexPlacemark {
+		geometry: {
+			getCoordinates: () => MapCoordinates;
+		};
+	}
+
+	interface YandexClusterer {
+		add: (objects: YandexPlacemark[] | YandexPlacemark) => void;
+		removeAll: () => void;
+		getBounds: () => MapBounds | null;
+	}
+
+	interface YandexGeoObjectCollection {
+		add: (object: YandexClusterer | YandexPlacemark) => void;
+	}
+
+	interface YandexMapInstance {
+		geoObjects: YandexGeoObjectCollection;
+		setBounds: (bounds: MapBounds, options?: Record<string, unknown>) => void;
+		setCenter: (center: MapCoordinates, zoom?: number) => void;
+		container: {
+			fitToViewport: () => void;
+		};
+		destroy: () => void;
+	}
+
+	interface YandexMapsNamespace {
+		ready: (callback: () => void) => void;
+		Map: new (
+			container: HTMLElement | string,
+			state: { center: MapCoordinates; zoom: number },
+			options?: Record<string, unknown>
+		) => YandexMapInstance;
+		Clusterer: new (options?: Record<string, unknown>) => YandexClusterer;
+		Placemark: new (
+			coordinates: MapCoordinates,
+			properties?: Record<string, unknown>,
+			options?: Record<string, unknown>
+		) => YandexPlacemark;
+		templateLayoutFactory: {
+			createClass: (template: string) => unknown;
+		};
+	}
+
+	interface MapViewInstance {
+		map: YandexMapInstance;
+		clusterer: YandexClusterer;
+	}
+
+	const DEFAULT_MAP_CENTER: MapCoordinates = [55.751244, 37.618423];
+	const DEFAULT_MAP_ZOOM = 10;
+	const SINGLE_RESULT_ZOOM = 14;
+	const MAP_SYNC_OPTIONS = { checkZoomRange: true, zoomMargin: 32 };
+	const INITIAL_PAGE_SIZE = 30;
+	const MAP_BALLOON_TEMPLATE = `
+		<div style="position:relative;width:369px;height:129px;background:#FFFFFF;border-radius:13px;overflow:hidden;box-shadow:0 12px 28px rgba(16,24,40,0.16);font-family:inherit;">
+			<a href="{{ properties.href }}" style="display:grid;grid-template-columns:148px 1fr;width:100%;height:100%;text-decoration:none;">
+				<div style="width:148px;height:129px;background:#515151;overflow:hidden;border-radius:13px 0 0 13px;">
+					<img src="{{ properties.imageUrl }}" alt="{{ properties.name }}" style="display:block;width:148px;height:129px;object-fit:cover;" />
+				</div>
+				<div style="display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:15px 15px 15px 15px;min-width:0;">
+					<div style="max-width:191px;font-size:18px;line-height:1.12;font-weight:600;color:#1D1D1B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+						{{ properties.name }}
+					</div>
+					{% if properties.starsText %}
+						<div style="font-size:15px;line-height:1;color:#E27618;letter-spacing:1px;">{{ properties.starsText }}</div>
+					{% endif %}
+					{% if properties.address %}
+						<div style="max-width:191px;font-size:14px;line-height:1.35;color:#989898;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;">
+							{{ properties.address }}
+						</div>
+					{% endif %}
+				</div>
+			</a>
+		</div>
+	`;
+
+	function getYandexMapsGlobal(): YandexMapsNamespace | undefined {
+		return (window as Window & { ymaps?: YandexMapsNamespace }).ymaps;
+	}
 
 	// Sort options mapping to store sort fields
 	const SORT_OPTIONS = [
@@ -81,6 +178,14 @@
 	let showMap = $state(false);
 	let mobileSortOpen = $state(false);
 	let desktopSortOpen = $state(false);
+	let mapApiReady = $state(false);
+	let mapLoadError = $state<string | null>(null);
+	let desktopMapContainer = $state<HTMLDivElement | null>(null);
+	let mobileMapContainer = $state<HTMLDivElement | null>(null);
+	let desktopMap = $state<MapViewInstance | null>(null);
+	let mobileMap = $state<MapViewInstance | null>(null);
+	let yandexMaps: YandexMapsNamespace | null = null;
+	let placemarkBalloonLayout: unknown = null;
 
 	// Lock body scroll when overlays open
 	$effect(() => {
@@ -148,8 +253,39 @@
 		return results;
 	});
 
+	const mapPoints = $derived.by(() =>
+		displayResults
+			.map((card): HotelMapPoint | null => {
+				const latitude = card.hotel?.latitude;
+				const longitude = card.hotel?.longitude;
+
+				if (
+					typeof latitude !== 'number' ||
+					Number.isNaN(latitude) ||
+					typeof longitude !== 'number' ||
+					Number.isNaN(longitude)
+				) {
+					return null;
+				}
+
+				return {
+					id: card.hid,
+					name: card.hotel?.name ?? 'Отель',
+					address: card.hotel?.address ?? null,
+					imageUrl:
+						card.hotel?.images?.[0] ??
+						card.hotel?.primaryPhoto ??
+						'/country-placeholder.png',
+					starsText: '★'.repeat(Math.max(card.hotel?.starRating ?? 0, 0)),
+					href: resolve(hotelHref(card.hid) as any),
+					coordinates: [latitude, longitude]
+				};
+			})
+			.filter((point): point is HotelMapPoint => point !== null)
+	);
+
 	// ── Pagination ──
-	const PAGE_SIZE = 10;
+	const PAGE_SIZE = INITIAL_PAGE_SIZE;
 	let visibleCount = $state(PAGE_SIZE);
 
 	function resetPagination() {
@@ -230,6 +366,165 @@
 		resetPagination();
 	}
 
+	function waitForYandexMaps(timeoutMs = 15000): Promise<YandexMapsNamespace> {
+		if (!browser) {
+			return Promise.reject(new Error('Yandex Maps can only load in the browser'));
+		}
+
+		return new Promise((resolvePromise, reject) => {
+			const startedAt = Date.now();
+
+			const resolveIfReady = () => {
+				const maps = getYandexMapsGlobal();
+
+				if (!maps) {
+					if (Date.now() - startedAt >= timeoutMs) {
+						reject(new Error('Yandex Maps API did not finish loading'));
+						return;
+					}
+
+					window.setTimeout(resolveIfReady, 100);
+					return;
+				}
+
+				maps.ready(() => resolvePromise(maps));
+			};
+
+			resolveIfReady();
+		});
+	}
+
+	function createMapInstance(container: HTMLDivElement): MapViewInstance | null {
+		if (!yandexMaps) return null;
+
+		const map = new yandexMaps.Map(container, {
+			center: mapPoints[0]?.coordinates ?? DEFAULT_MAP_CENTER,
+			zoom: mapPoints.length > 0 ? SINGLE_RESULT_ZOOM : DEFAULT_MAP_ZOOM
+		});
+		const clusterer = new yandexMaps.Clusterer({
+			gridSize: 64,
+			minClusterSize: 2,
+			groupByCoordinates: false,
+			hasBalloon: false,
+			clusterDisableClickZoom: false,
+			useMapMargin: true,
+			zoomMargin: 32,
+			preset: 'islands#invertedBlueClusterIcons'
+		});
+
+		map.geoObjects.add(clusterer);
+
+		return { map, clusterer };
+	}
+
+	function syncMapMarkers(view: MapViewInstance | null) {
+		if (!view || !yandexMaps) return;
+
+		view.clusterer.removeAll();
+
+		if (mapPoints.length === 0) {
+			view.map.setCenter(DEFAULT_MAP_CENTER, DEFAULT_MAP_ZOOM);
+			return;
+		}
+
+		const placemarks = mapPoints.map(
+			(point) =>
+				new yandexMaps!.Placemark(
+					point.coordinates,
+					{
+						hintContent: point.name,
+						name: point.name,
+						address: point.address,
+						imageUrl: point.imageUrl,
+						starsText: point.starsText,
+						href: point.href
+					},
+					{
+						preset: 'islands#blueDotIcon',
+						hideIconOnBalloonOpen: false,
+						balloonShadow: false,
+						balloonPanelMaxMapArea: Infinity,
+						balloonMaxWidth: 369,
+						balloonContentLayout: placemarkBalloonLayout,
+						balloonPanelContentLayout: placemarkBalloonLayout
+					}
+				)
+		);
+
+		view.clusterer.add(placemarks);
+
+		if (mapPoints.length === 1) {
+			view.map.setCenter(mapPoints[0].coordinates, SINGLE_RESULT_ZOOM);
+			return;
+		}
+
+		const bounds = view.clusterer.getBounds();
+		if (bounds) {
+			view.map.setBounds(bounds, MAP_SYNC_OPTIONS);
+		}
+	}
+
+	function fitMapToViewport(view: MapViewInstance | null) {
+		if (!view) return;
+		window.requestAnimationFrame(() => {
+			view.map.container.fitToViewport();
+		});
+	}
+
+	$effect(() => {
+		if (!mapApiReady || !desktopMapContainer) return;
+
+		if (!desktopMap) {
+			desktopMap = createMapInstance(desktopMapContainer);
+		}
+
+		syncMapMarkers(desktopMap);
+		fitMapToViewport(desktopMap);
+	});
+
+	$effect(() => {
+		if (!mapApiReady || !showMap || !mobileMapContainer) return;
+
+		if (!mobileMap) {
+			mobileMap = createMapInstance(mobileMapContainer);
+		}
+
+		syncMapMarkers(mobileMap);
+		fitMapToViewport(mobileMap);
+	});
+
+	onMount(() => {
+		if (!PUBLIC_YANDEX_MAP_KEY) {
+			mapLoadError = 'Не задан PUBLIC_YANDEX_MAP_KEY';
+			return;
+		}
+
+		let disposed = false;
+
+		void waitForYandexMaps()
+			.then((maps) => {
+				if (disposed) return;
+
+				yandexMaps = maps;
+				placemarkBalloonLayout = maps.templateLayoutFactory.createClass(MAP_BALLOON_TEMPLATE);
+				mapApiReady = true;
+				mapLoadError = null;
+			})
+			.catch((error) => {
+				if (disposed) return;
+
+				mapLoadError = error instanceof Error ? error.message : 'Не удалось загрузить карту';
+			});
+
+		return () => {
+			disposed = true;
+			desktopMap?.map.destroy();
+			mobileMap?.map.destroy();
+			desktopMap = null;
+			mobileMap = null;
+		};
+	});
+
 	// ── Search ──
 	async function handleSearch() {
 		if (!cityCode || !checkin || !checkout) return;
@@ -288,6 +583,15 @@
 		return `/hotels/${hid}` as Pathname;
 	}
 </script>
+
+<svelte:head>
+	{#if PUBLIC_YANDEX_MAP_KEY}
+		<script
+			src={`https://api-maps.yandex.ru/2.1/?apikey=${PUBLIC_YANDEX_MAP_KEY}&lang=ru_RU`}
+			type="text/javascript"
+		></script>
+	{/if}
+</svelte:head>
 
 <!-- Поисковая форма (синяя шапка) -->
 <div class="rounded-b-[25px] bg-accent-blue">
@@ -504,10 +808,21 @@
 				</button>
 			</div>
 			<!-- Плейсхолдер карты -->
-			<div class="flex-1 bg-gray-200 dark:bg-gray-700">
-				<div class="flex h-full items-center justify-center">
-					<span class="text-[14px] text-gray-400">Карта появится после подключения</span>
-				</div>
+			<div class="relative flex-1 overflow-hidden bg-gray-200 dark:bg-gray-700">
+				<div bind:this={mobileMapContainer} class="h-full w-full"></div>
+				{#if !PUBLIC_YANDEX_MAP_KEY}
+					<div class="absolute inset-0 flex items-center justify-center bg-gray-200/90 dark:bg-gray-700/90">
+						<span class="px-4 text-center text-[14px] text-gray-500">Карта недоступна: не задан публичный API-ключ Yandex Maps</span>
+					</div>
+				{:else if mapLoadError}
+					<div class="absolute inset-0 flex items-center justify-center bg-gray-200/90 dark:bg-gray-700/90">
+						<span class="px-4 text-center text-[14px] text-gray-500">{mapLoadError}</span>
+					</div>
+				{:else if !mapApiReady}
+					<div class="absolute inset-0 flex items-center justify-center bg-gray-200/90 dark:bg-gray-700/90">
+						<span class="text-[14px] text-gray-400">Загрузка карты...</span>
+					</div>
+				{/if}
 			</div>
 		</div>
 	{/if}
@@ -1046,10 +1361,21 @@
 
 		<!-- Правая колонка: карта (только desktop) -->
 		<div class="hidden min-w-0 flex-1 desktop:block">
-			<div class="h-[500px] overflow-hidden rounded-[13px] bg-gray-200 dark:bg-gray-700">
-				<div class="flex h-full items-center justify-center">
-					<span class="text-[14px] text-gray-400">Карта</span>
-				</div>
+			<div class="relative h-[500px] overflow-hidden rounded-[13px] bg-gray-200 dark:bg-gray-700">
+				<div bind:this={desktopMapContainer} class="h-full w-full"></div>
+				{#if !PUBLIC_YANDEX_MAP_KEY}
+					<div class="absolute inset-0 flex items-center justify-center bg-gray-200/90 dark:bg-gray-700/90">
+						<span class="px-4 text-center text-[14px] text-gray-500">Карта недоступна: не задан публичный API-ключ Yandex Maps</span>
+					</div>
+				{:else if mapLoadError}
+					<div class="absolute inset-0 flex items-center justify-center bg-gray-200/90 dark:bg-gray-700/90">
+						<span class="px-4 text-center text-[14px] text-gray-500">{mapLoadError}</span>
+					</div>
+				{:else if !mapApiReady}
+					<div class="absolute inset-0 flex items-center justify-center bg-gray-200/90 dark:bg-gray-700/90">
+						<span class="text-[14px] text-gray-400">Загрузка карты...</span>
+					</div>
+				{/if}
 			</div>
 		</div>
 	</div>

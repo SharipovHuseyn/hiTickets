@@ -25,7 +25,7 @@ export const RoomAmenityIcons: CollectionConfig = {
       unique: true,
       index: true,
       admin: {
-        description: 'ETG код удобства (например: has-wifi, air-conditioning, has-tv)',
+        description: 'ETG код удобства (значения синхронизируются из ETG hotel/static)',
       },
     },
     {
@@ -41,9 +41,9 @@ export const RoomAmenityIcons: CollectionConfig = {
       name: 'icon',
       type: 'upload',
       relationTo: 'media',
-      required: true,
+      required: false,
       admin: {
-        description: 'Иконка (рекомендуется SVG 24x24)',
+        description: 'Иконка (рекомендуется SVG 24x24). Можно загрузить после ETG sync.',
       },
     },
   ],

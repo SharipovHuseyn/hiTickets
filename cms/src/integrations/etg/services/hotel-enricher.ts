@@ -17,6 +17,13 @@ export interface ResolvedRoomAmenity {
   iconUrl: string | null
 }
 
+/** Resolved hotel metapolicy with icon URL from CMS */
+export interface ResolvedMetapolicy {
+  code: string
+  label: string
+  iconUrl: string | null
+}
+
 export interface EnrichedHotelStatic {
   hid: number
   name: string | null
@@ -29,6 +36,7 @@ export interface EnrichedHotelStatic {
   images: string[] // gallery URLs (size-resolved from imagesExt)
   amenities: string[] // flat deduplicated amenity names (hotel-level)
   roomAmenities: ResolvedRoomAmenity[] // amenities from first room group with resolved icons
+  metapolicies: ResolvedMetapolicy[] // resolved metapolicy keys with optional icons
 }
 
 export interface EnrichedReviewData {
@@ -91,9 +99,16 @@ interface AmenityIconEntry {
   iconUrl: string | null
 }
 
+interface MetapolicyIconEntry {
+  label: string
+  iconUrl: string | null
+}
+
 export class HotelEnricher {
   private amenityIconsCache: Map<string, AmenityIconEntry> | null = null
   private amenityIconsCacheLocale: string | null = null
+  private metapolicyIconsCache: Map<string, MetapolicyIconEntry> | null = null
+  private metapolicyIconsCacheLocale: string | null = null
 
   constructor(private readonly payload: Payload) {}
 
@@ -206,6 +221,38 @@ export class HotelEnricher {
     })
   }
 
+  private hasMetapolicyValue(value: unknown): boolean {
+    if (value === null || value === undefined) return false
+    if (Array.isArray(value)) return value.length > 0
+    if (typeof value === 'string') return value.trim().length > 0
+    if (typeof value === 'boolean') return value
+    if (typeof value === 'number') return true
+    if (typeof value === 'object') return Object.keys(value as Record<string, unknown>).length > 0
+    return false
+  }
+
+  private extractMetapolicyCodes(metapolicyStruct: unknown): string[] {
+    if (!metapolicyStruct || typeof metapolicyStruct !== 'object') return []
+    const entries = Object.entries(metapolicyStruct as Record<string, unknown>)
+    return entries
+      .filter(([, value]) => this.hasMetapolicyValue(value))
+      .map(([key]) => key)
+  }
+
+  private resolveMetapolicies(
+    codes: string[],
+    iconsMap: Map<string, MetapolicyIconEntry>,
+  ): ResolvedMetapolicy[] {
+    return codes.map(code => {
+      const entry = iconsMap.get(code)
+      return {
+        code,
+        label: entry?.label ?? code,
+        iconUrl: entry?.iconUrl ?? null,
+      }
+    })
+  }
+
   /**
    * Load amenity icons mapping from CMS collection.
    * Caches result per locale for performance.
@@ -242,6 +289,33 @@ export class HotelEnricher {
     return map
   }
 
+  private async loadMetapolicyIcons(locale: string): Promise<Map<string, MetapolicyIconEntry>> {
+    if (this.metapolicyIconsCache && this.metapolicyIconsCacheLocale === locale) {
+      return this.metapolicyIconsCache
+    }
+
+    const result = await this.payload.find({
+      collection: 'hotel-metapolicy-icons',
+      limit: 500,
+      locale,
+      depth: 1,
+    })
+
+    const map = new Map<string, MetapolicyIconEntry>()
+    for (const doc of result.docs) {
+      const code = doc.code as string
+      const label = (doc.label as string) ?? code
+      const iconDoc = doc.icon as { url?: string } | null
+      const iconUrl = iconDoc?.url ?? null
+      map.set(code, { label, iconUrl })
+    }
+
+    this.metapolicyIconsCache = map
+    this.metapolicyIconsCacheLocale = locale
+
+    return map
+  }
+
   // --- Static hotel data ---
 
   private async fetchStaticData(
@@ -250,6 +324,7 @@ export class HotelEnricher {
   ): Promise<Map<number, EnrichedHotelStatic>> {
     // Load amenity icons mapping (cached)
     const amenityIconsMap = await this.loadAmenityIcons(locale)
+    const metapolicyIconsMap = await this.loadMetapolicyIcons(locale)
 
     const result = await this.payload.find({
       collection: 'etg-hotels',
@@ -262,6 +337,7 @@ export class HotelEnricher {
     for (const doc of result.docs) {
       const hid = doc.hid as number
       const roomAmenityCodes = this.extractRoomAmenityCodes(doc.roomGroups)
+      const metapolicyCodes = this.extractMetapolicyCodes(doc.metapolicyStruct)
       map.set(hid, {
         hid,
         name: (doc.name as string) ?? null,
@@ -274,6 +350,7 @@ export class HotelEnricher {
         images: this.resolveImageUrls(doc.imagesExt, '640x400', 10),
         amenities: this.flattenAmenities(doc.amenityGroups),
         roomAmenities: this.resolveRoomAmenities(roomAmenityCodes, amenityIconsMap),
+        metapolicies: this.resolveMetapolicies(metapolicyCodes, metapolicyIconsMap),
       })
     }
 

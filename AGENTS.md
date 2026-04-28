@@ -1,14 +1,34 @@
-# AGENTS.md
+# hitickets ticket and hotels aggregator
+
+## Mandatory Serena Protocol (MUST)
+
+For every NEW SESSION and immediately AFTER context compression:
+
+1. Call `serena_activate_project("mvp-bot-constructor")`
+2. Call `serena_initial_instructions()`
+3. Call `serena_get_current_config()`
+4. In the first user-facing reply print: `SERENA_READY: <version>, <project>`
+   Before steps 1-4, do NOT use non-Serena code exploration/edit tools.
+   Serena-first workflow:
+
+- discovery: `get_symbols_overview`, `find_symbol`, `search_for_pattern`
+- references: `find_referencing_symbols`
+- edits: `replace_symbol_body`, `replace_content`, `insert_before_symbol`, `insert_after_symbol`, `rename_symbol`, `safe_delete_symbol`
+  Fallback to non-Serena tools is allowed only if:
+  a) non-code file is required,
+  b) Serena tool failed for this operation,
+  c) user explicitly requested full-file read.
+  When fallback is used, state one-line reason.
 
 ## Repository Structure
 
 Monorepo with three packages (no workspace manager):
 
-| Directory | Stack | Port |
-|-----------|-------|------|
-| `cms/` | Payload CMS 3.x + Next.js 16 + MongoDB | 3000 |
-| `frontend/` | SvelteKit + Svelte 5 + Tailwind 4 | 5173 |
-| `devops/` | Docker Compose + Traefik configs | - |
+| Directory   | Stack                                  | Port |
+| ----------- | -------------------------------------- | ---- |
+| `cms/`      | Payload CMS 3.x + Next.js 16 + MongoDB | 3000 |
+| `frontend/` | SvelteKit + Svelte 5 + Tailwind 4      | 5173 |
+| `devops/`   | Docker Compose + Traefik configs       | -    |
 
 Each package has its own `pnpm` lockfile. Run commands from within each directory.
 
@@ -54,6 +74,7 @@ pnpm sync-cms-types   # Pull types from CMS
 ## Environment Setup
 
 CMS requires `.env` (copy from `.env.example`):
+
 - `DATABASE_URI` - MongoDB connection string
 - `PAYLOAD_SECRET` - Any secret string
 - `REDIS_URL` - Optional for caching (falls back to in-memory)
@@ -72,6 +93,7 @@ CMS requires `.env` (copy from `.env.example`):
 For all internal application links in `frontend/`, follow the SvelteKit internal link pattern and treat it as an architectural rule.
 
 Core requirements:
+
 - Internal links must use a dedicated shared type such as `AppHref`
 - Internal links must be rendered with `resolve(...)` from `$app/paths`
 - Components must not use local casts like `resolve(href as '/')`
@@ -81,6 +103,7 @@ Core requirements:
 - Hash anchors must use a dedicated shared type such as `AppAnchorHref`, not an inline template literal type repeated across components
 
 Required rendering pattern:
+
 ```ts
 import { resolve } from '$app/paths';
 import type { AppHref } from '$lib/types/navigation';
@@ -94,6 +117,7 @@ import type { AppAnchorHref } from '$lib/types/navigation';
 ```
 
 Do not do this for internal links:
+
 ```ts
 <a href={href}>...</a>
 <a href={resolve(href as '/')}>...</a>
@@ -101,6 +125,7 @@ const toHref = (value: string) => value as never;
 ```
 
 Full architecture documentation:
+
 - `docs/architecture/frontend-internal-links.md`
 
 When working on frontend components, always check and follow that document before changing link models or `href` rendering.
@@ -108,17 +133,20 @@ When working on frontend components, always check and follow that document befor
 ## Testing Structure
 
 CMS tests in `cms/tests/`:
+
 - `unit/` - Unit tests
 - `int/` - Integration tests (vitest: `*.int.spec.ts`)
 - `e2e/` - E2E tests (playwright)
 
 Frontend tests:
+
 - `src/**/*.spec.ts` - Unit tests (vitest browser)
 - `e2e/` - E2E tests (playwright)
 
 ## Docker
 
 Development stack via `devops/`:
+
 ```bash
 # From devops/
 docker compose -f backend.compose.yml up    # CMS + MongoDB + Redis

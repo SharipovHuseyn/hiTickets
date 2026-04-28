@@ -39,8 +39,12 @@ import SwithCircleHorizontalArrows from './SwithCircleHorizontalArrows.svelte';
 import BigSuitesDesktop from './BigSuites/desktop.svelte';
 import BigSuitesMobile from './BigSuites/mobile.svelte';
 import BigSuitesTablet from './BigSuites/tablet.svelte';
+import IconBlueCopy from './IconBlueCopy.svelte';
+import IconBluePinPoint from './IconBluePinPoint.svelte';
 
 export {
+	IconBlueCopy,
+	IconBluePinPoint,
 	IconAirplane45,
 	IconAirplaneBig,
 	IconAirplaneSmallUp,

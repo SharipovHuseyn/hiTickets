@@ -53,6 +53,9 @@ import { EtgHotels } from './collections/EtgHotels/config'
 import { EtgReviews } from './collections/EtgReviews/config'
 import { EtgPoi } from './collections/EtgPoi/config'
 import { RoomAmenityIcons } from './collections/RoomAmenityIcons/config'
+import { HotelMetapolicyIcons } from './collections/HotelMetapolicyIcons/config'
+import { syncRoomAmenities } from './integrations/etg/services/room-amenities-sync'
+import { syncHotelMetapolicyIcons } from './integrations/etg/services/hotel-metapolicy-icons-sync'
 import { cacheManager } from './integrations/travelpayouts'
 
 const filename = fileURLToPath(import.meta.url)
@@ -79,7 +82,7 @@ export default buildConfig({
     defaultLocale: 'ru',
     fallback: true,
   },
-  collections: [Users, Media, DirectionCategories, DirectionSlides, BlogCategories, BlogArticles, Cities, Countries, Airports, Airlines, FlightsRoutePages, TravelpayoutsCache, EtgHotels, EtgReviews, EtgPoi, RoomAmenityIcons],
+  collections: [Users, Media, DirectionCategories, DirectionSlides, BlogCategories, BlogArticles, Cities, Countries, Airports, Airlines, FlightsRoutePages, TravelpayoutsCache, EtgHotels, EtgReviews, EtgPoi, RoomAmenityIcons, HotelMetapolicyIcons],
   globals: [
     SiteGlobals,
     PrivacyPolicy,
@@ -130,6 +133,22 @@ export default buildConfig({
     // Инициализировать CacheManager с подключением к Redis
     await cacheManager.init(payload)
     payload.logger.info('💾 Travelpayouts CacheManager initialized')
+
+    if (process.env.ETG_SYNC_ROOM_AMENITIES_ON_BOOT === 'true') {
+      try {
+        await syncRoomAmenities(payload)
+      } catch (error) {
+        payload.logger.error({ err: error }, '[room-amenities-sync] Failed on startup')
+      }
+    }
+
+    if (process.env.ETG_SYNC_HOTEL_METAPOLICIES_ON_BOOT === 'true') {
+      try {
+        await syncHotelMetapolicyIcons(payload)
+      } catch (error) {
+        payload.logger.error({ err: error }, '[hotel-metapolicy-icons-sync] Failed on startup')
+      }
+    }
   },
   plugins: [
     payloadCloudPlugin(),

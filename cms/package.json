@@ -19,6 +19,8 @@
     "etg:import-hotels:ru": "cross-env NODE_OPTIONS=--no-deprecation tsx src/integrations/etg/scripts/import-hotels.ts --locale ru",
     "etg:import-hotels:en": "cross-env NODE_OPTIONS=--no-deprecation tsx src/integrations/etg/scripts/import-hotels.ts --locale en",
     "etg:import-hotels:all": "cross-env NODE_OPTIONS=--no-deprecation tsx src/integrations/etg/scripts/import-hotels.ts --all-locales",
+    "etg:sync-room-amenities": "cross-env NODE_OPTIONS=--no-deprecation tsx src/integrations/etg/scripts/sync-room-amenities.ts",
+    "etg:sync-hotel-metapolicies": "cross-env NODE_OPTIONS=--no-deprecation tsx src/integrations/etg/scripts/sync-hotel-metapolicies.ts",
     "etg:import-regions": "cross-env NODE_OPTIONS=--no-deprecation tsx src/integrations/etg/scripts/import-regions.ts",
     "etg:import-poi": "cross-env NODE_OPTIONS=--no-deprecation tsx src/integrations/etg/scripts/import-poi.ts",
     "etg:import-reviews": "cross-env NODE_OPTIONS=--no-deprecation tsx src/integrations/etg/scripts/import-reviews.ts",

@@ -83,6 +83,7 @@ export interface Config {
     'etg-reviews': EtgReview;
     'etg-poi': EtgPoi;
     'room-amenity-icons': RoomAmenityIcon;
+    'hotel-metapolicy-icons': HotelMetapolicyIcon;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
     'payload-migrations': PayloadMigration;
@@ -105,6 +106,7 @@ export interface Config {
     'etg-reviews': EtgReviewsSelect<false> | EtgReviewsSelect<true>;
     'etg-poi': EtgPoiSelect<false> | EtgPoiSelect<true>;
     'room-amenity-icons': RoomAmenityIconsSelect<false> | RoomAmenityIconsSelect<true>;
+    'hotel-metapolicy-icons': HotelMetapolicyIconsSelect<false> | HotelMetapolicyIconsSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
     'payload-migrations': PayloadMigrationsSelect<false> | PayloadMigrationsSelect<true>;
@@ -1189,7 +1191,7 @@ export interface EtgPoi {
 export interface RoomAmenityIcon {
   id: string;
   /**
-   * ETG код удобства (например: has-wifi, air-conditioning, has-tv)
+   * ETG код удобства (значения синхронизируются из ETG hotel/static)
    */
   code: string;
   /**
@@ -1197,9 +1199,32 @@ export interface RoomAmenityIcon {
    */
   label: string;
   /**
+   * Иконка (рекомендуется SVG 24x24). Можно загрузить после ETG sync.
+   */
+  icon?: (string | null) | Media;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Маппинг ETG metapolicy ключей на иконки
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "hotel-metapolicy-icons".
+ */
+export interface HotelMetapolicyIcon {
+  id: string;
+  /**
+   * ETG metapolicy ключ (например: parking, pets, shuttle)
+   */
+  code: string;
+  /**
+   * Название для карточки отеля
+   */
+  label: string;
+  /**
    * Иконка (рекомендуется SVG 24x24)
    */
-  icon: string | Media;
+  icon?: (string | null) | Media;
   updatedAt: string;
   createdAt: string;
 }
@@ -1273,6 +1298,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'room-amenity-icons';
         value: string | RoomAmenityIcon;
+      } | null)
+    | ({
+        relationTo: 'hotel-metapolicy-icons';
+        value: string | HotelMetapolicyIcon;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -1788,6 +1817,17 @@ export interface EtgPoiSelect<T extends boolean = true> {
  * via the `definition` "room-amenity-icons_select".
  */
 export interface RoomAmenityIconsSelect<T extends boolean = true> {
+  code?: T;
+  label?: T;
+  icon?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "hotel-metapolicy-icons_select".
+ */
+export interface HotelMetapolicyIconsSelect<T extends boolean = true> {
   code?: T;
   label?: T;
   icon?: T;
