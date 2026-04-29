@@ -8,6 +8,7 @@ import 'dotenv/config'
 
 import { getPayload } from 'payload'
 import config from '@payload-config'
+import { resolveScriptLocales } from '@/lib/i18n/cms-locales'
 import { getEtgConfig } from '../config'
 import { EtgHttpClient } from '../core/http-client'
 import { DumpDownloader } from '../utils/dump-downloader'
@@ -63,7 +64,7 @@ function printHelp(): void {
 Usage: pnpm etg:import-hotels [options]
 
 Options:
-  --locale, -l <locale>   Import single locale (ru or en)
+  --locale, -l <locale>   Import single CMS locale
   --all-locales, -a       Import all locales from Payload config
   --dry-run, -d           Parse but don't write to database
   --limit, -n <number>    Import only first N hotels (for testing)
@@ -74,29 +75,6 @@ Examples:
   pnpm etg:import-hotels --all-locales
   pnpm etg:import-hotels --locale en --dry-run --limit 100
 `)
-}
-
-// ============================================================
-// Locale Resolution
-// ============================================================
-
-// Hardcoded locales matching payload.config.ts
-// We cannot easily access the config at script startup since buildConfig returns a Promise
-const SUPPORTED_LOCALES = ['ru', 'en'] as const
-type SupportedLocale = (typeof SUPPORTED_LOCALES)[number]
-
-/**
- * Get supported locales.
- */
-function getPayloadLocales(): string[] {
-	return [...SUPPORTED_LOCALES]
-}
-
-/**
- * Validate that locale is supported by Payload.
- */
-function validateLocale(locale: string): locale is SupportedLocale {
-	return SUPPORTED_LOCALES.includes(locale as SupportedLocale)
 }
 
 // ============================================================
@@ -137,16 +115,18 @@ async function main(): Promise<void> {
 		process.exit(1)
 	}
 
-	// Determine locales to process
-	const locales = args.allLocales ? getPayloadLocales() : [args.locale!]
-
-	// Validate locales
-	for (const locale of locales) {
-		if (!validateLocale(locale)) {
-			console.error(`❌ Invalid locale: ${locale}. Supported: ${getPayloadLocales().join(', ')}`)
-			process.exit(1)
-		}
+	// Initialize Payload CMS
+	console.log('[import-hotels] Initializing Payload CMS...')
+	const payload = await getPayload({ config })
+	const localeResolution = resolveScriptLocales(args, payload.config)
+	const locales = localeResolution.locales
+	if (localeResolution.invalidLocale) {
+		console.error(
+			`❌ Invalid locale: ${localeResolution.invalidLocale}. Supported: ${localeResolution.validLocales.join(', ')}`,
+		)
+		process.exit(1)
 	}
+	console.log('[import-hotels] Payload CMS initialized\n')
 
 	console.log('[import-hotels] Starting ETG hotel import...')
 	console.log(`[import-hotels] Locales: ${locales.join(', ')}`)
@@ -157,11 +137,6 @@ async function main(): Promise<void> {
 		console.log(`[import-hotels] Limit: ${args.limit} hotels per locale`)
 	}
 	console.log()
-
-	// Initialize Payload CMS
-	console.log('[import-hotels] Initializing Payload CMS...')
-	const payload = await getPayload({ config })
-	console.log('[import-hotels] Payload CMS initialized\n')
 
 	// Initialize ETG client
 	console.log('[import-hotels] Initializing ETG client...')
@@ -238,7 +213,7 @@ async function main(): Promise<void> {
 			}
 		} else {
 			// Real import
-			const importer = new HotelDumpImporter(payload)
+			const importer = new HotelDumpImporter(payload, { locales })
 			const stats = await importer.importAll(transformedHotels())
 
 			console.log(`\n✅ Import complete for locale: ${locale}`)

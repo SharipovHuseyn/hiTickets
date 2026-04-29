@@ -4,6 +4,7 @@
 // from CMS MongoDB collections. Handles package policy enforcement.
 
 import type { Payload } from 'payload'
+import type { CmsLocale } from '@/app/api/v1/locale-utils'
 import type { HotelSearchResult } from '../providers/hotel/types'
 
 // ---------------------------------------------------------------------------
@@ -106,9 +107,9 @@ interface MetapolicyIconEntry {
 
 export class HotelEnricher {
   private amenityIconsCache: Map<string, AmenityIconEntry> | null = null
-  private amenityIconsCacheLocale: string | null = null
+  private amenityIconsCacheLocale: CmsLocale | null = null
   private metapolicyIconsCache: Map<string, MetapolicyIconEntry> | null = null
-  private metapolicyIconsCacheLocale: string | null = null
+  private metapolicyIconsCacheLocale: CmsLocale | null = null
 
   constructor(private readonly payload: Payload) {}
 
@@ -116,7 +117,7 @@ export class HotelEnricher {
    * Enriches SERP results with static hotel data, reviews, and POI.
    *
    * @param results  - Raw SERP search results from HotelProvider
-   * @param locale   - 'ru' | 'en' for localized fields
+   * @param locale   - Any supported CMS locale for localized fields
    * @param currency - Requested currency code (from user preferences). ETG converts
    *                   prices but may return original supplier currency_code in response.
    *                   We use the requested currency for consistent display.
@@ -124,7 +125,7 @@ export class HotelEnricher {
    */
   async enrich(
     results: HotelSearchResult[],
-    locale: string = 'ru',
+    locale: CmsLocale = 'ru',
     currency: string = 'RUB',
   ): Promise<EnrichedHotelCard[]> {
     if (results.length === 0) return []
@@ -258,7 +259,7 @@ export class HotelEnricher {
    * Caches result per locale for performance.
    * @param locale - Any supported locale code (ru, en, etc.)
    */
-  private async loadAmenityIcons(locale: string): Promise<Map<string, AmenityIconEntry>> {
+  private async loadAmenityIcons(locale: CmsLocale): Promise<Map<string, AmenityIconEntry>> {
     // Return cached if same locale
     if (this.amenityIconsCache && this.amenityIconsCacheLocale === locale) {
       return this.amenityIconsCache
@@ -289,7 +290,7 @@ export class HotelEnricher {
     return map
   }
 
-  private async loadMetapolicyIcons(locale: string): Promise<Map<string, MetapolicyIconEntry>> {
+  private async loadMetapolicyIcons(locale: CmsLocale): Promise<Map<string, MetapolicyIconEntry>> {
     if (this.metapolicyIconsCache && this.metapolicyIconsCacheLocale === locale) {
       return this.metapolicyIconsCache
     }
@@ -320,7 +321,7 @@ export class HotelEnricher {
 
   private async fetchStaticData(
     hids: number[],
-    locale: string,
+    locale: CmsLocale,
   ): Promise<Map<number, EnrichedHotelStatic>> {
     // Load amenity icons mapping (cached)
     const amenityIconsMap = await this.loadAmenityIcons(locale)

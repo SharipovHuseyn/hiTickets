@@ -76,7 +76,7 @@ export interface MergeContext {
   checkout: string;  // 'YYYY-MM-DD'
   guests: GuestRoom[];
   currency: string;
-  locale: string;    // 'ru' | 'en'
+  locale: string;
 }
 
 // ---------------------------------------------------------------------------

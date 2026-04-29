@@ -8,6 +8,7 @@ import 'dotenv/config'
 
 import { getPayload } from 'payload'
 import config from '@payload-config'
+import { resolveScriptLocales } from '@/lib/i18n/cms-locales'
 import { getEtgConfig } from '../config'
 import { EtgHttpClient } from '../core/http-client'
 import { DumpDownloader } from '../utils/dump-downloader'
@@ -68,7 +69,7 @@ Import ETG hotel reviews from dump files.
 IMPORTANT: TripAdvisor reviews are automatically filtered out per ETG compliance.
 
 Options:
-  --locale, -l <locale>   Import single locale (ru or en)
+  --locale, -l <locale>   Import single CMS locale
   --all-locales, -a       Import all locales from Payload config
   --dry-run, -d           Parse but don't write to database
   --limit, -n <number>    Import only first N hotel review records (for testing)
@@ -79,28 +80,6 @@ Examples:
   pnpm etg:import-reviews --all-locales
   pnpm etg:import-reviews --locale en --dry-run --limit 100
 `)
-}
-
-// ============================================================
-// Locale Resolution
-// ============================================================
-
-// Hardcoded locales matching payload.config.ts
-const SUPPORTED_LOCALES = ['ru', 'en'] as const
-type SupportedLocale = (typeof SUPPORTED_LOCALES)[number]
-
-/**
- * Get supported locales.
- */
-function getPayloadLocales(): string[] {
-	return [...SUPPORTED_LOCALES]
-}
-
-/**
- * Validate that locale is supported by Payload.
- */
-function validateLocale(locale: string): locale is SupportedLocale {
-	return SUPPORTED_LOCALES.includes(locale as SupportedLocale)
 }
 
 // ============================================================
@@ -141,16 +120,18 @@ async function main(): Promise<void> {
 		process.exit(1)
 	}
 
-	// Determine locales to process
-	const locales = args.allLocales ? getPayloadLocales() : [args.locale!]
-
-	// Validate locales
-	for (const locale of locales) {
-		if (!validateLocale(locale)) {
-			console.error(`Invalid locale: ${locale}. Supported: ${getPayloadLocales().join(', ')}`)
-			process.exit(1)
-		}
+	// Initialize Payload CMS
+	console.log('[import-reviews] Initializing Payload CMS...')
+	const payload = await getPayload({ config })
+	const localeResolution = resolveScriptLocales(args, payload.config)
+	const locales = localeResolution.locales
+	if (localeResolution.invalidLocale) {
+		console.error(
+			`Invalid locale: ${localeResolution.invalidLocale}. Supported: ${localeResolution.validLocales.join(', ')}`,
+		)
+		process.exit(1)
 	}
+	console.log('[import-reviews] Payload CMS initialized\n')
 
 	console.log('[import-reviews] Starting ETG reviews import...')
 	console.log(`[import-reviews] Locales: ${locales.join(', ')}`)
@@ -162,11 +143,6 @@ async function main(): Promise<void> {
 		console.log(`[import-reviews] Limit: ${args.limit} hotel records per locale`)
 	}
 	console.log()
-
-	// Initialize Payload CMS
-	console.log('[import-reviews] Initializing Payload CMS...')
-	const payload = await getPayload({ config })
-	console.log('[import-reviews] Payload CMS initialized\n')
 
 	// Initialize ETG client
 	console.log('[import-reviews] Initializing ETG client...')
@@ -235,7 +211,7 @@ async function main(): Promise<void> {
 			const samples: Array<{
 				hid: number
 				reviewCount: number
-				averageRating: number
+				averageRating: number | null
 			}> = []
 			for await (const record of transformedRecords()) {
 				n++

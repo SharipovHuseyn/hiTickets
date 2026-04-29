@@ -5,6 +5,7 @@ import { getPayload } from 'payload'
 import config from '@payload-config'
 import { hotelProvider, validateSearchByIdsRequest, HotelEnricher } from '@/integrations/etg'
 import { cachedJsonResponse } from '../../../cached-json-response'
+import { resolveLocale } from '../../../locale-utils'
 
 export const dynamic = 'force-dynamic'
 
@@ -69,8 +70,9 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     // Step 4 — Enrich from CMS (static + reviews + POI + package policy)
     // Pass requested currency to ensure consistent display (ETG may return mixed currencies)
     const payload = await getPayload({ config })
+    const localeResult = resolveLocale(language, payload.config)
     const enricher = new HotelEnricher(payload)
-    const hotels = await enricher.enrich(serpResults, language, currency)
+    const hotels = await enricher.enrich(serpResults, localeResult.locale, currency)
 
     console.log('[hotels/search/by-ids] Enriched hotels count:', hotels.length)
 

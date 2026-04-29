@@ -4,7 +4,7 @@
 
 For every NEW SESSION and immediately AFTER context compression:
 
-1. Call `serena_activate_project("mvp-bot-constructor")`
+1. Call `serena_activate_project("hitickets")`
 2. Call `serena_initial_instructions()`
 3. Call `serena_get_current_config()`
 4. In the first user-facing reply print: `SERENA_READY: <version>, <project>`

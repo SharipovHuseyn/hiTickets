@@ -36,10 +36,9 @@ export interface ImportOptions {
 	onProgress?: (stats: ImportStats) => void
 	/** Number of records between progress logs (default: 10000) */
 	progressInterval?: number
+	/** CMS locales to treat as localized object keys */
+	locales?: string[]
 }
-
-/** Supported locales for ETG hotels */
-const SUPPORTED_LOCALES = ['ru', 'en'] as const
 
 /**
  * Importer for ETG hotel dump data using MongoDB bulkWrite.
@@ -54,6 +53,7 @@ export class HotelDumpImporter {
 	private readonly batchSize: number
 	private readonly progressInterval: number
 	private readonly onProgress?: (stats: ImportStats) => void
+	private readonly locales: Set<string>
 
 	constructor(
 		private payload: Payload,
@@ -62,6 +62,7 @@ export class HotelDumpImporter {
 		this.batchSize = options.batchSize ?? 500
 		this.progressInterval = options.progressInterval ?? 10000
 		this.onProgress = options.onProgress
+		this.locales = new Set(options.locales ?? ['ru'])
 	}
 
 	/**
@@ -200,7 +201,7 @@ export class HotelDumpImporter {
 			if (value && typeof value === 'object' && !Array.isArray(value)) {
 				// Check if it's a locale object like { ru: "...", en: "..." }
 				const keys = Object.keys(value as object)
-				if (keys.length > 0 && keys.every((k) => SUPPORTED_LOCALES.includes(k as any))) {
+				if (keys.length > 0 && keys.every((k) => this.locales.has(k))) {
 					// Flatten to dot notation for each locale
 					for (const [locale, localeValue] of Object.entries(value as object)) {
 						doc[`${key}.${locale}`] = localeValue

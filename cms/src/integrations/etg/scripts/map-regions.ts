@@ -2,7 +2,7 @@ import 'dotenv/config'
 import * as fzstd from 'fzstd'
 import { getPayload } from 'payload'
 import config from '../../../payload.config'
-import { etgConfig } from '../config'
+import { getEtgConfig } from '../config'
 
 // ─── Pure matching functions (exported for unit testing) ──────────────────────
 
@@ -68,6 +68,8 @@ type Overrides = { cities: Record<string, string>; countries: Record<string, str
 
 async function mapRegions(): Promise<void> {
   console.log('[map-regions] Starting ETG region mapping...')
+
+  const etgConfig = getEtgConfig()
 
   const payload = await getPayload({ config })
 

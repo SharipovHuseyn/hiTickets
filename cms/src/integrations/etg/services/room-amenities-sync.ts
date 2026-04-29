@@ -1,5 +1,7 @@
 import type { Payload } from 'payload'
 
+import { getValidLocales, resolveLocale } from '@/lib/i18n/cms-locales'
+import type { CmsLocale } from '@/lib/i18n/cms-locales'
 import { getEtgConfig } from '../config'
 
 interface EtgLocalizedValue {
@@ -92,8 +94,8 @@ export async function syncRoomAmenities(payload: Payload): Promise<void> {
     return
   }
 
-  const localeCodes = payload.config.localization?.locales?.map(l => l.code) ?? []
-  const defaultLocale = payload.config.localization?.defaultLocale ?? 'ru'
+  const localeCodes = getValidLocales(payload.config)
+  const defaultLocale = resolveLocale(undefined, payload.config).locale
 
   let created = 0
   let updated = 0
@@ -102,7 +104,7 @@ export async function syncRoomAmenities(payload: Payload): Promise<void> {
     const code = amenity.name?.trim()
     if (!code) continue
 
-    const localizedLabel: Record<string, string> = {}
+    const localizedLabel: Partial<Record<CmsLocale, string>> = {}
     const etgLocaleMap = amenity.locale ?? {}
 
     for (const locale of localeCodes) {
@@ -148,25 +150,46 @@ export async function syncRoomAmenities(payload: Payload): Promise<void> {
       locale: 'all',
     })
 
-    const data: Record<string, unknown> = {
-      code,
-      label: localizedLabel,
-    }
+    const localizedEntries = Object.entries(localizedLabel) as Array<[CmsLocale, string]>
+    const defaultLocaleIndex = localizedEntries.findIndex(([locale]) => locale === defaultLocale)
+    const [primaryLocale, primaryLabel] =
+      defaultLocaleIndex >= 0
+        ? localizedEntries.splice(defaultLocaleIndex, 1)[0]
+        : localizedEntries.shift() ?? [defaultLocale, code]
 
     if (existing.totalDocs > 0) {
       await payload.update({
         collection: 'room-amenity-icons',
         id: existing.docs[0].id,
-        data,
-        locale: 'all',
+        data: { label: primaryLabel },
+        locale: primaryLocale,
       })
+      for (const [locale, label] of localizedEntries) {
+        await payload.update({
+          collection: 'room-amenity-icons',
+          id: existing.docs[0].id,
+          data: { label },
+          locale,
+        })
+      }
       updated++
     } else {
-      await payload.create({
+      const createdDoc = await payload.create({
         collection: 'room-amenity-icons',
-        data,
-        locale: 'all',
+        data: {
+          code,
+          label: primaryLabel,
+        },
+        locale: primaryLocale,
       })
+      for (const [locale, label] of localizedEntries) {
+        await payload.update({
+          collection: 'room-amenity-icons',
+          id: createdDoc.id,
+          data: { label },
+          locale,
+        })
+      }
       created++
     }
   }

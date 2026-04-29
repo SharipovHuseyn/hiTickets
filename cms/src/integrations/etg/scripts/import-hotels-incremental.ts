@@ -1,9 +1,10 @@
 import 'dotenv/config'
 import * as fzstd from 'fzstd'
 import { getPayload } from 'payload'
-import type { AnyBulkWriteOperation } from 'mongodb'
 import config from '../../../payload.config'
-import { etgConfig } from '../config'
+import { getEtgConfig } from '../config'
+import { resolveLocale } from '@/lib/i18n/cms-locales'
+import type { CmsLocale } from '@/lib/i18n/cms-locales'
 
 // ---------------------------------------------------------------------------
 // Types
@@ -26,6 +27,14 @@ export interface EtgIncrementalRecord {
 export interface ParsedIncrementalRecord {
   record: EtgIncrementalRecord
   isDeleted: boolean
+}
+
+type HotelBulkWriteOperation = {
+  updateOne: {
+    filter: { etgHotelId: number }
+    update: { $set: Record<string, unknown> }
+    upsert: boolean
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -67,7 +76,7 @@ export function parseIncrementalRecord(raw: EtgIncrementalRecord): ParsedIncreme
  */
 function buildHotelDocumentIncremental(
   record: EtgIncrementalRecord,
-  language: 'ru' | 'en',
+  language: CmsLocale,
 ): Record<string, unknown> {
   return {
     etgHotelId: record.id,
@@ -85,14 +94,14 @@ function buildHotelDocumentIncremental(
 }
 
 /**
- * Converts an array of parsed incremental records to AnyBulkWriteOperation[].
+ * Converts an array of parsed incremental records to bulkWrite operations.
  * - Active records: updateOne with full $set + upsert:true
  * - Deleted records: updateOne with { $set: { isClosed: true } } + upsert:false
  */
 export function buildIncrementalOps(
   records: ParsedIncrementalRecord[],
-  language: 'ru' | 'en',
-): AnyBulkWriteOperation[] {
+  language: CmsLocale,
+): HotelBulkWriteOperation[] {
   return records.map(({ record, isDeleted }) => {
     if (isDeleted) {
       return {
@@ -121,11 +130,11 @@ async function flushIncrementalBatch(
   records: EtgIncrementalRecord[],
   db: {
     bulkWrite: (
-      ops: AnyBulkWriteOperation[],
+      ops: HotelBulkWriteOperation[],
       opts: { ordered: boolean },
     ) => Promise<{ upsertedCount: number; modifiedCount: number }>
   },
-  language: 'ru' | 'en',
+  language: CmsLocale,
 ): Promise<{ added: number; updated: number; closed: number; errors: number }> {
   const parsed = records.map(parseIncrementalRecord)
   const ops = buildIncrementalOps(parsed, language)
@@ -169,12 +178,7 @@ const BATCH_SIZE = 500
 // ---------------------------------------------------------------------------
 
 async function importHotelsIncremental(): Promise<void> {
-  // Validate --language
-  if (!langArg || !['ru', 'en'].includes(langArg)) {
-    console.error('[import-hotels-incremental] --language ru|en is required')
-    process.exit(1)
-  }
-  const language = langArg as 'ru' | 'en'
+  const etgConfig = getEtgConfig()
 
   // Resolve target date
   let targetDate: string
@@ -188,11 +192,21 @@ async function importHotelsIncremental(): Promise<void> {
     process.exit(1)
   }
 
+  const payload = await getPayload({ config })
+  const localeResolution = resolveLocale(langArg, payload.config)
+
+  if (localeResolution.invalidLocale) {
+    console.error(
+      `[import-hotels-incremental] Invalid --language "${localeResolution.invalidLocale}". Supported CMS locales: ${localeResolution.validLocales.join(', ')}`,
+    )
+    process.exit(1)
+  }
+
+  const language = localeResolution.locale
+
   console.log(
     `[import-hotels-incremental] Starting incremental import for date: ${targetDate} (language: ${language})...`,
   )
-
-  const payload = await getPayload({ config })
 
   // Build auth header
   const credentials = `${etgConfig.keyId}:${etgConfig.apiKey}`

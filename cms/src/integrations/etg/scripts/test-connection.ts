@@ -4,10 +4,12 @@
 
 import 'dotenv/config'; // MUST be first — loads cms/.env before etgConfig is evaluated
 
-import { etgConfig } from '../config';
+import { getEtgConfig } from '../config';
 import { EtgHttpClient } from '../core/http-client';
 
 async function testConnection(): Promise<void> {
+  const etgConfig = getEtgConfig();
+
   console.log('[ETG] Testing connection to sandbox...');
   console.log(`[ETG] Base URL: ${etgConfig.baseUrl}`);
 

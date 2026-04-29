@@ -9,6 +9,7 @@
 
 import { getPayload } from 'payload'
 import config from '@payload-config'
+import type { CmsLocale } from '@/lib/i18n/cms-locales'
 import type {
   CmsHotelStatic,
   DescriptionSection,
@@ -160,7 +161,7 @@ export class HotelPageFetcher {
    * Fetch all CMS data for a hotel and transform it into CmsHotelStatic.
    * Returns null if the hotel is not found.
    */
-  async fetch(hid: string, locale: string): Promise<CmsHotelStatic | null> {
+  async fetch(hid: string, locale: CmsLocale): Promise<CmsHotelStatic | null> {
     const payload = await getPayload({ config })
     const numericHid = parseInt(hid, 10)
     if (isNaN(numericHid)) return null
@@ -171,7 +172,7 @@ export class HotelPageFetcher {
         collection: 'etg-hotels',
         where: { hid: { equals: numericHid } },
         limit: 1,
-        locale: locale as 'ru' | 'en',
+        locale,
       }),
       payload.find({
         collection: 'etg-reviews',

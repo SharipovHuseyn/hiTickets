@@ -16,11 +16,11 @@
 	import { initializeLayout } from './layout.svelte';
 	import { browser, dev } from '$app/environment';
 	import { Agentation } from 'sv-agentation';
-	// import { PUBLIC_WORKSPACE_ROOT_PATH } from '$env/static/public';
+	import { PUBLIC_WORKSPACE_ROOT_PATH } from '$env/static/public';
 
 	let { children, data }: { children: any; data: LayoutData } = $props();
 
-	// const PUBLIC_WORKSPACE_ROOT = PUBLIC_WORKSPACE_ROOT_PATH || '';
+	const PUBLIC_WORKSPACE_ROOT = PUBLIC_WORKSPACE_ROOT_PATH || '';
 	const isHotelsPage = $derived(page.url.pathname === '/hotels');
 	const isHotelsSubPage = $derived(page.url.pathname.startsWith('/hotels/'));
 	const heroImageUrl = $derived(isHotelsPage ? '/hotels-hero-bg.png' : heroSectionState.image.url);
@@ -57,9 +57,9 @@
 	<link rel="icon" href={favicon} />
 </svelte:head>
 
-<!-- {#if browser && dev}
+{#if browser && dev}
 	<Agentation {PUBLIC_WORKSPACE_ROOT} />
-{/if} -->
+{/if}
 
 <ModeWatcher />
 

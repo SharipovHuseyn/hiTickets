@@ -5,6 +5,7 @@ import { getPayload } from 'payload'
 import config from '@payload-config'
 import { hotelProvider, validateSearchRequest, HotelEnricher } from '@/integrations/etg'
 import { cachedJsonResponse } from '../../cached-json-response'
+import { resolveLocale } from '../../locale-utils'
 
 export const dynamic = 'force-dynamic'
 
@@ -59,6 +60,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
 
   try {
     const payload = await getPayload({ config })
+    const localeResult = resolveLocale(language, payload.config)
     let regionId: number
 
     // Step 3 — Resolve regionId: use directly if provided, else look up city → etgRegionId
@@ -109,7 +111,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     // Step 5 — Enrich from CMS (static + reviews + POI + package policy)
     // Pass requested currency to ensure consistent display (ETG may return mixed currencies)
     const enricher = new HotelEnricher(payload)
-    const hotels = await enricher.enrich(serpResults, language, currency)
+    const hotels = await enricher.enrich(serpResults, localeResult.locale, currency)
 
     // Phase 9.5: Apply amenities filter (AND logic — hotel must have ALL requested amenities)
     const filteredHotels = amenities.length > 0
