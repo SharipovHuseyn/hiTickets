@@ -24,7 +24,8 @@ export const POST: RequestHandler = async ({ request, fetch: serverFetch }) => {
 	const { query, language } = (body ?? {}) as Record<string, unknown>;
 	console.log(`[hotels/autocomplete proxy] query="${query}", language="${language ?? 'ru'}"`);
 
-	const cmsBaseUrl = process.env.CMS_URL || 'http://localhost:3000';
+	const cmsBaseUrl =
+		process.env.CMS_URL || 'http://localhost:3000';
 	const cmsUrl = `${cmsBaseUrl}/api/v1/hotels/autocomplete`;
 
 	try {

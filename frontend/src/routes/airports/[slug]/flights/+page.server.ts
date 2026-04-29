@@ -31,7 +31,7 @@ interface AirportPageEndpointData {
 	};
 }
 
-const PAYLOAD_API_URL = process.env.PAYLOAD_API_URL || 'http://localhost:3000/api';
+const CMS_API_URL = process.env.CMS_API_URL || 'http://localhost:3000/api';
 
 // ============================================
 // Loader: Airport Flights Page
@@ -45,7 +45,7 @@ export const load: PageServerLoad = async ({ params, locals, fetch }) => {
 	const requestedCurrency = currency || 'RUB';
 	const userGeoIata = locals.userGeo?.iataCode || null;
 
-	const endpointUrl = new URL(`${PAYLOAD_API_URL}/v1/airports/${slug}/page`);
+	const endpointUrl = new URL(`${CMS_API_URL}/v1/airports/${slug}/page`);
 	if (userGeoIata) endpointUrl.searchParams.set('origin', userGeoIata);
 	endpointUrl.searchParams.set('locale', requestedLocale);
 	endpointUrl.searchParams.set('currency', requestedCurrency);

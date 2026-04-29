@@ -8,7 +8,7 @@
 import type { NormalizedDirection } from './flights-types';
 import type { Airport } from './payload-types';
 
-const PAYLOAD_API_URL = process.env.PAYLOAD_API_URL || 'http://localhost:3000/api';
+const CMS_API_URL = process.env.CMS_API_URL || 'http://localhost:3000/api';
 
 /**
  * Aggregated facts about an airport
@@ -98,7 +98,7 @@ export async function persistAirportStatistics(
 	facts: AirportFacts
 ): Promise<void> {
 	try {
-		const url = `${PAYLOAD_API_URL}/airports/${airportId}`;
+		const url = `${CMS_API_URL}/airports/${airportId}`;
 		const payload = {
 			statistics: {
 				directionsFromAirport: facts.directionsFromAirport,

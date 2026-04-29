@@ -6,7 +6,7 @@ import type { CityPageResponse } from '$lib/server/cms/city-page-types';
 import { lexicalBlockToHtml } from '$lib/utils/lexical-converter';
 import type { LexicalBlock } from '$lib/utils/lexical-types';
 
-const PAYLOAD_API_URL = process.env.PAYLOAD_API_URL || 'http://localhost:3000/api';
+const CMS_API_URL = process.env.CMS_API_URL || 'http://localhost:3000/api';
 
 export const load: PageServerLoad = async ({ params, locals, fetch }) => {
 	const { slug } = params;
@@ -17,7 +17,7 @@ export const load: PageServerLoad = async ({ params, locals, fetch }) => {
 	const requestedCurrency = currency || 'RUB';
 
 	// Build URL with query params
-	const url = new URL(`${PAYLOAD_API_URL}/v1/cities/${slug}/page`);
+	const url = new URL(`${CMS_API_URL}/v1/cities/${slug}/page`);
 	if (userGeo) url.searchParams.set('origin', userGeo);
 	url.searchParams.set('locale', requestedLocale);
 	url.searchParams.set('currency', requestedCurrency);

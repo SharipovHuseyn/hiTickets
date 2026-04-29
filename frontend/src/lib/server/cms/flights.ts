@@ -17,8 +17,7 @@ import type {
 	SpecialOffersParams
 } from './flights-types';
 
-const PAYLOAD_API_URL = process.env.PAYLOAD_API_URL || 'http://localhost:3000/api';
-const CMS_URL = PAYLOAD_API_URL.replace(/\/api$/, '');
+const CMS_URL = process.env.CMS_URL || 'http://localhost:3000';
 
 console.log('[FLIGHTS_SERVER][INIT] CMS URL:', CMS_URL);
 

@@ -4,7 +4,7 @@ import type { CountryPageResponse } from '$lib/server/cms/country-page-types';
 import { lexicalBlockToHtml } from '$lib/utils/lexical-converter';
 import { aggregateFlightsByWeekdays } from '$lib/server/cms/aggregate-flights-by-weekdays';
 
-const PAYLOAD_API_URL = process.env.PAYLOAD_API_URL || 'http://localhost:3000/api';
+const CMS_API_URL = process.env.CMS_API_URL || 'http://localhost:3000/api';
 
 // ============================================
 // Loader: Country Flights Page (Unified Endpoint)
@@ -22,7 +22,7 @@ export const load: PageServerLoad = async ({ params, locals, fetch }) => {
 	// 1. Fetch data from unified endpoint
 	// ============================================
 
-	const url = new URL(`${PAYLOAD_API_URL}/v1/countries/${slug}/page`);
+	const url = new URL(`${CMS_API_URL}/v1/countries/${slug}/page`);
 	if (userGeo) url.searchParams.set('origin', userGeo);
 	url.searchParams.set('locale', requestedLocale);
 	url.searchParams.set('currency', requestedCurrency);

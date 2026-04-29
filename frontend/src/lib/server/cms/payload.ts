@@ -1,12 +1,12 @@
 import { PayloadSDK } from '@payloadcms/sdk';
 import type { Config } from './payload-types';
 
-const PAYLOAD_API_URL = process.env.PAYLOAD_API_URL || 'http://localhost:3000/api';
+const CMS_API_URL = process.env.CMS_API_URL || 'http://localhost:3000/api';
 
-console.log('[CMS_SDK][INIT] Initializing Payload SDK with baseURL:', PAYLOAD_API_URL);
+console.log('[CMS_SDK][INIT] Initializing Payload SDK with baseURL:', CMS_API_URL);
 
 const cms = new PayloadSDK<Config>({
-	baseURL: PAYLOAD_API_URL
+	baseURL: CMS_API_URL
 });
 
 export default cms;

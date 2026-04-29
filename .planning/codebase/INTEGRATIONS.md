@@ -222,7 +222,7 @@
 - `ETG_MARKER` — ETG affiliate marker for Ostrovok deep-links
 
 **Required env vars (Frontend):**
-- `PAYLOAD_API_URL` — CMS REST API URL (e.g., `http://payload:3000/api`)
+- `CMS_API_URL` — CMS REST API URL (e.g., `http://payload:3000/api`)
 
 **Optional env vars (Frontend):**
 - `S3_ENDPOINT` — S3 endpoint for media asset URLs

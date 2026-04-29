@@ -4,7 +4,7 @@ import type { PopularRoute, PopularRoutesResponse } from '$lib/server/cms/flight
 import { createCache } from '$lib/utils/cache.svelte';
 
 /** Базовый URL CMS API */
-const CMS_API_URL = import.meta.env.VITE_PAYLOAD_API_URL || 'http://localhost:3000/api';
+const CMS_API_URL = import.meta.env.VITE_CMS_API_URL || 'http://localhost:3000/api';
 
 // Кеш с TTL 1 час (популярные маршруты меняются редко)
 const popularRoutesCache = createCache<PopularRoutesResponse>({

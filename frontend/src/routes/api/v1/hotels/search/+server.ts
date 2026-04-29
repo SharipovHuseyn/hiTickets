@@ -11,7 +11,8 @@ import type { RequestHandler } from './$types';
 export const POST: RequestHandler = async ({ request, fetch: serverFetch }) => {
 	try {
 		const body = await request.json();
-		const cmsBaseUrl = process.env.CMS_URL || 'http://localhost:3000';
+		const cmsBaseUrl =
+			process.env.CMS_URL || 'http://localhost:3000';
 		const cmsUrl = `${cmsBaseUrl}/api/v1/hotels/search`;
 
 		const response = await serverFetch(cmsUrl, {

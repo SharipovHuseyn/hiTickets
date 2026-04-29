@@ -9,7 +9,7 @@ import type {
 import type { PageServerLoad } from './$types';
 import { lexicalBlockToHtml } from '$lib/utils/lexical-converter';
 
-const PAYLOAD_API_URL = process.env.PAYLOAD_API_URL || 'http://localhost:3000/api';
+const CMS_API_URL = process.env.CMS_API_URL || 'http://localhost:3000/api';
 
 // ============================================
 // Page Loader
@@ -29,7 +29,7 @@ export const load: PageServerLoad = async (event) => {
 		throw error(404, `Airline with slug "${params.slug}" not found`);
 	}
 
-	const endpointUrl = new URL(`${PAYLOAD_API_URL}/v1/airlines/${airlineDoc.iataCode}/page`);
+	const endpointUrl = new URL(`${CMS_API_URL}/v1/airlines/${airlineDoc.iataCode}/page`);
 	if (userGeo?.iataCode) {
 		endpointUrl.searchParams.set('origin', userGeo.iataCode);
 	}

@@ -97,7 +97,7 @@
 
 **Critical:**
 - `payload` 3.74.0 (`cms/`) - Core CMS engine
-- `@payloadcms/sdk` ^3.69.0 (`frontend/`) - Frontend accesses CMS via REST SDK at `PAYLOAD_API_URL`
+- `@payloadcms/sdk` ^3.69.0 (`frontend/`) - Frontend accesses CMS via REST SDK at `CMS_API_URL`
 - `redis` ^5.10.0 (`cms/`) - Direct Redis client for Travelpayouts cache L1
 - `@aws-sdk/client-s3` + `@aws-sdk/lib-storage` ^3.982.0 - S3 media uploads
 - `sharp` 0.34.5 - Image processing for Payload media uploads
@@ -133,7 +133,7 @@
 - `ETG_PARTNER_SLUG` - Ostrovok partner slug for affiliate deep-links
 
 **Environment (Frontend `frontend/.env`):**
-- `PAYLOAD_API_URL` - URL to Payload CMS REST API (e.g., `http://payload:3000/api`)
+- `CMS_API_URL` - URL to Payload CMS REST API (e.g., `http://payload:3000/api`)
 - `S3_ENDPOINT` - S3 endpoint for media URLs
 
 **Build:**

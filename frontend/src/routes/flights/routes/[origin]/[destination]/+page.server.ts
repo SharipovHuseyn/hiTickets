@@ -6,14 +6,14 @@ import { getFlightNavigationData } from '$lib/server/cms/flights';
 import type { NavigationParams } from '$lib/server/cms/flights-types';
 import type { RoutePageData, RoutePageMeta } from '$lib/server/cms/route-page-types';
 
-const PAYLOAD_API_URL = process.env.PAYLOAD_API_URL || 'http://localhost:3000/api';
+const CMS_API_URL = process.env.CMS_API_URL || 'http://localhost:3000/api';
 
 export const load: PageServerLoad = async ({ params, locals, fetch }) => {
 	const { origin, destination } = params;
 	const locale = locals.userPrefs?.locale ?? 'ru';
 	const currency = locals.userPrefs?.currency ?? 'RUB';
 
-	const endpointUrl = new URL(`${PAYLOAD_API_URL}/v1/routes/flights/page`);
+	const endpointUrl = new URL(`${CMS_API_URL}/v1/routes/flights/page`);
 	endpointUrl.searchParams.set('origin', origin.toUpperCase());
 	endpointUrl.searchParams.set('destination', destination.toUpperCase());
 	endpointUrl.searchParams.set('locale', locale);

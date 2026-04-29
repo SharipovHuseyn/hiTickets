@@ -7,10 +7,10 @@
 
 ## Tech Debt
 
-### PAYLOAD_API_URL duplicated across 7+ frontend files
-- Issue: `process.env.PAYLOAD_API_URL || 'http://localhost:3000/api'` is copy-pasted in every route and server file. A centralized `payload.ts` SDK client exists at `frontend/src/lib/server/cms/payload.ts` but is not used by the page server loaders.
+### CMS_API_URL duplicated across 7+ frontend files
+- Issue: `process.env.CMS_API_URL || 'http://localhost:3000/api'` is copy-pasted in every route and server file. A centralized `payload.ts` SDK client exists at `frontend/src/lib/server/cms/payload.ts` but is not used by the page server loaders.
 - Files: `frontend/src/routes/airports/[slug]/flights/+page.server.ts`, `frontend/src/routes/cities/[slug]/flights/+page.server.ts`, `frontend/src/routes/airlines/[slug]/flights/+page.server.ts`, `frontend/src/routes/countries/[slug]/flights/+page.server.ts`, `frontend/src/routes/flights/routes/[origin]/[destination]/+page.server.ts`, `frontend/src/lib/server/cms/flights.ts`, `frontend/src/lib/server/cms/airport-facts.ts`
-- Impact: Env var name typos or URL schema changes require hunting every file. Also inconsistency: one file uses `process.env.CMS_URL` (`frontend/src/routes/api/flights/country-cards/+server.ts`), another uses `VITE_PAYLOAD_API_URL` (`frontend/src/lib/api/popular-routes-client.ts`).
+- Impact: Env var name typos or URL schema changes require hunting every file. Also inconsistency: one file uses `process.env.CMS_URL` (`frontend/src/routes/api/flights/country-cards/+server.ts`), another uses `VITE_CMS_API_URL` (`frontend/src/lib/api/popular-routes-client.ts`).
 - Fix approach: Centralize into a single server-side constant module. Use the existing `frontend/src/lib/server/cms/payload.ts` or a new `frontend/src/lib/server/config.ts`.
 
 ### `type PayloadClient = any` in large route handlers

@@ -44,8 +44,8 @@ async function getCityBySlug(slug: string, locale?: LocaleOption): Promise<City 
 async function getCityAirports(
 	cityCode: string
 ): Promise<Array<{ iataCode: string; name: string }>> {
-	const PAYLOAD_API_URL = process.env.PAYLOAD_API_URL || 'http://localhost:3000/api';
-	const url = `${PAYLOAD_API_URL}/cities/${cityCode.toUpperCase()}/airports`;
+	const CMS_API_URL = process.env.CMS_API_URL || 'http://localhost:3000/api';
+	const url = `${CMS_API_URL}/cities/${cityCode.toUpperCase()}/airports`;
 
 	try {
 		const response = await fetch(url);

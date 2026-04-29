@@ -143,7 +143,7 @@
 - **Location:** `frontend/src/lib/server/`
 - **Sub-modules:**
   - `cms/api.ts` — typed wrappers around Payload SDK (`findInCollection`, `findGlobal`)
-  - `cms/payload.ts` — Payload SDK singleton initialized with `PAYLOAD_API_URL`
+  - `cms/payload.ts` — Payload SDK singleton initialized with `CMS_API_URL`
   - `cms/flights.ts` — typed fetch functions to CMS `/api/v1/travelpayouts/*` endpoints
   - `cms/cities.ts`, `cms/airlines.ts`, `cms/airports.ts`, `cms/countries.ts` — entity queries
   - `geo/index.ts` — `getUserGeolocation()` with multi-fallback strategy
