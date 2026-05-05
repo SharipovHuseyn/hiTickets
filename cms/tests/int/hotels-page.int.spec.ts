@@ -5,9 +5,9 @@ vi.mock('@payload-config', () => ({ default: {} }))
 const mockFindGlobal = vi.fn(async () => ({ id: 'global-hotels-page', title: 'Hotels' }))
 
 const countries = {
-  RU: { id: 'country-ru', isoCode: 'RU', slug: 'russia', name: 'Россия', etgRegionId: 1234 },
-  FR: { id: 'country-fr', isoCode: 'FR', slug: 'france', name: 'Франция', etgRegionId: 2345 },
-  DE: { id: 'country-de', isoCode: 'DE', slug: 'germany', name: 'Германия', etgRegionId: 3456 },
+  RU: { id: 'country-ru', isoCode: 'RU', slug: 'russia', name: 'Россия', hotels: { etgRegionId: 1234 } },
+  FR: { id: 'country-fr', isoCode: 'FR', slug: 'france', name: 'Франция', hotels: { etgRegionId: 2345 } },
+  DE: { id: 'country-de', isoCode: 'DE', slug: 'germany', name: 'Германия', hotels: { etgRegionId: 3456 } },
 } as const
 
 const cities = {
@@ -16,7 +16,7 @@ const cities = {
     slug: 'moscow',
     name: 'Москва',
     iataCode: 'MOW',
-    etgRegionId: 5001,
+    hotels: { etgRegionId: 5001 },
     country: countries.RU,
   },
   AER: {
@@ -24,7 +24,7 @@ const cities = {
     slug: 'sochi',
     name: 'Сочи',
     iataCode: 'AER',
-    etgRegionId: 5010,
+    hotels: { etgRegionId: 5010 },
     country: countries.RU,
   },
   LED: {
@@ -32,7 +32,7 @@ const cities = {
     slug: 'saint-petersburg',
     name: 'Санкт-Петербург',
     iataCode: 'LED',
-    etgRegionId: 5002,
+    hotels: { etgRegionId: 5002 },
     country: countries.RU,
   },
   CDG: {
@@ -40,7 +40,7 @@ const cities = {
     slug: 'paris',
     name: 'Париж',
     iataCode: 'CDG',
-    etgRegionId: 6001,
+    hotels: { etgRegionId: 6001 },
     country: countries.FR,
   },
 } as const
@@ -400,8 +400,8 @@ describe('GET /api/v1/hotels/page', () => {
     const { cacheManager } = await import('@/integrations/travelpayouts/core/cache-manager')
     ;(cacheManager as any).memoryCache.clear()
 
-    const originalAer = cities.AER.etgRegionId
-    ;(cities.AER as { etgRegionId: number | null }).etgRegionId = null
+    const originalAer = cities.AER.hotels.etgRegionId
+    ;(cities.AER as { hotels: { etgRegionId: number | null } }).hotels.etgRegionId = null
 
     const { GET } = await import('@/app/api/v1/hotels/page/route')
     const req = makeRequest('http://localhost/api/v1/hotels/page?origin=MOW&country=RU&locale=ru&currency=RUB')
@@ -410,7 +410,7 @@ describe('GET /api/v1/hotels/page', () => {
 
     expect(body.data.popularHotelsByCity).toEqual([])
 
-    ;(cities.AER as { etgRegionId: number | null }).etgRegionId = originalAer
+    ;(cities.AER as { hotels: { etgRegionId: number | null } }).hotels.etgRegionId = originalAer
   })
 
   it('reviewTitle maps averageRating correctly', async () => {

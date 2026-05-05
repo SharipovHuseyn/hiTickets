@@ -17,7 +17,10 @@ type PopularCity = {
   slug: string
   name: string
   iataCode: string
-  etgRegionId: number | null
+  etgRegionId?: number | null
+  hotels?: {
+    etgRegionId?: number | null
+  } | null
 }
 
 type CountryDoc = {
@@ -25,7 +28,10 @@ type CountryDoc = {
   isoCode: string
   slug: string
   name: string
-  etgRegionId: number | null
+  etgRegionId?: number | null
+  hotels?: {
+    etgRegionId?: number | null
+  } | null
 }
 
 type CityDoc = PopularCity & {
@@ -40,6 +46,10 @@ export function reviewTitle(avg: number | null): string | null {
   if (avg >= 7) return 'Хорошо'
   if (avg >= 6) return 'Неплохо'
   return 'Удовлетворительно'
+}
+
+function getEtgRegionId(entity: { etgRegionId?: number | null; hotels?: { etgRegionId?: number | null } | null } | null | undefined): number | null {
+  return entity?.etgRegionId ?? entity?.hotels?.etgRegionId ?? null
 }
 
 function buildDefaultDates(): { checkin: string; checkout: string } {
@@ -128,7 +138,7 @@ function mapPopularCity(city: CityDoc): PopularCity {
     slug: city.slug,
     name: city.name,
     iataCode: city.iataCode,
-    etgRegionId: city.etgRegionId ?? null,
+    etgRegionId: getEtgRegionId(city),
   }
 }
 
@@ -219,7 +229,7 @@ export async function GET(request: NextRequest) {
         isoCode: countryDoc.isoCode,
         slug: countryDoc.slug,
         name: countryDoc.name,
-        etgRegionId: countryDoc.etgRegionId ?? null,
+        etgRegionId: getEtgRegionId(countryDoc),
         cities: popularCities.map(mapPopularCity),
       }),
     })
@@ -258,7 +268,7 @@ export async function GET(request: NextRequest) {
               isoCode: countryItem.isoCode,
               slug: countryItem.slug,
               name: countryItem.name,
-              etgRegionId: countryItem.etgRegionId ?? null,
+              etgRegionId: getEtgRegionId(countryItem),
               cities: (countryCitiesResult.docs as CityDoc[]).map(mapPopularCity),
             }
           }),
@@ -275,10 +285,11 @@ export async function GET(request: NextRequest) {
         const groups = []
 
         for (const city of popularCities) {
-          if (!city.etgRegionId) continue
+          const cityEtgRegionId = getEtgRegionId(city)
+          if (!cityEtgRegionId) continue
 
           const serpResults = await hotelProvider.searchByRegion({
-            region_id: city.etgRegionId,
+            region_id: cityEtgRegionId,
             checkin,
             checkout,
             currency,
@@ -294,7 +305,7 @@ export async function GET(request: NextRequest) {
             citySlug: city.slug,
             cityName: city.name,
             iataCode: city.iataCode,
-            etgRegionId: city.etgRegionId ?? null,
+            etgRegionId: cityEtgRegionId,
             countrySlug: countryDoc.slug,
             countryName: countryDoc.name,
             isoCode: countryDoc.isoCode,
