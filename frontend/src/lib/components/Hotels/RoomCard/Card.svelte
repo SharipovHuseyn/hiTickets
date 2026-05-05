@@ -1,12 +1,16 @@
 <script lang="ts">
-	import type { Snippet } from 'svelte';
-
-	let { children }: { children: Snippet } = $props();
+	interface Props {
+		roomName: string;
+	}
+	let { roomName = "Номер отеля" }: Props = $props();
 </script>
 
-<section class="rounded-[15px] bg-white px-4">
+<!-- карточка с фото и базовой информацией -->
+<section class="grid-cols-1 gap-[15px] rounded-[15px] bg-white px-4">
 	<!-- photo gallery carousel -->
-    <!-- room title -->
-    <!-- room beds -->
-    <!-- room amenities -->
+	<div class="overflow-hidden rounded-lg">
+		<img src="" alt="" srcset="" />
+	</div>
+	<h4>{roomName}</h4>
+	<!-- room amentities -->
 </section>

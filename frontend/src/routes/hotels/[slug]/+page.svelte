@@ -1,8 +1,7 @@
 <script lang="ts">
-	import DataViewSection from '$lib/components/Hotels/DataViewSection/DataViewSection.svelte';
-	import CarrouselMobile from '$lib/components/Hotels/ReviewsCarousel/CarrouselMobile.svelte';
 	import IconBlueCopy from '$lib/components/icons/IconBlueCopy.svelte';
 	import IconBluePinPoint from '$lib/components/icons/IconBluePinPoint.svelte';
+	import { cn } from '$lib/utils';
 
 	// Props or data would go here
 	let count = 12; // Example count for extra photos
@@ -12,19 +11,20 @@
 			rating: 5,
 			author: 'Иван Иванов',
 			date: '2024-01-01',
-			text: 'Отличный отель, все было как задумано.'
+			text: 'Отличный отель, все было как задумано.',
 		},
 		{
 			rating: 4,
 			author: 'Мария Петрова',
 			date: '2024-01-02',
-			text: 'Хороший отель, но дорого.'
-		}
+			text: 'Хороший отель, но дорого.',
+		},
+
 	];
 </script>
 
 <!-- структура страницы просмотра информации об отеле -->
-<main class="container mx-auto">
+<main class="container mx-auto px-4 py-8">
 	<!-- основная двухколоночная композиция -->
 	<div class="flex flex-col gap-8 lg:flex-row">
 		<!-- левая колонка -->
@@ -126,13 +126,13 @@
 			</section>
 
 			<!-- mobile only: sections group -->
-			<div class="grid grid-cols-1 gap-4 px-4 desktop:hidden">
+			<div class="grid grid-cols-1 gap-4 desktop:hidden">
 				<!-- mini map section, price and booking button -->
 				<section class="grid w-full grid-cols-1 rounded-[15px] bg-white p-2.5 pb-0">
 					<!-- mini map container -->
 					<div class="h-30 rounded-[10px] bg-gray-200 p-2"></div>
 					<!-- hotel address -->
-					<div class="gap-3.5.5 flex items-center py-[15px]">
+					<div class="flex items-center gap-2.5 py-[15px]">
 						<span><IconBluePinPoint /></span>
 						<div class="flex w-full justify-between gap-4">
 							<div class="flex flex-col gap-1">
@@ -166,7 +166,7 @@
 						</div>
 					</div>
 					<!-- guests -->
-					<div class="gap-3.5.5 flex items-center px-5 py-4">
+					<div class="flex items-center gap-2.5 px-5 py-4">
 						<span class="">1 номер для 2 гостей (7 ночей)</span>
 					</div>
 					<!-- button: change -->
@@ -220,85 +220,23 @@
 
 			<!-- reviews carousel -->
 			<section class="mt-4">
-				<CarrouselMobile {reviews} />
+				{#each reviews as review}
+					<!-- review card -->
+				<div>
+
+					</div>
+				{/each}
 			</section>
 
 			<!-- блок: Популярные удобства -->
-			<section class="px-4">
-				<DataViewSection title="Популярные удобства" buttonName="Все удобства (14)">
-					<div class="grid grid-cols-1 gap-4">
-						<div class="flex items-center gap-3.5">
-							<!-- Иконка удобства -->
-							<div class="h-6 w-6 rounded-full bg-accent-blue"></div>
-							<span>Бесплатный интернет</span>
-						</div>
-						<div class="flex items-center gap-3.5">
-							<!-- Иконка удобства -->
-							<div class="h-6 w-6 rounded-full bg-accent-blue"></div>
-							<span>Подходит для инвалидов</span>
-						</div>
-						<div class="flex items-center gap-3.5">
-							<!-- Иконка удобства -->
-							<div class="h-6 w-6 rounded-full bg-accent-blue"></div>
-							<span>Парковка</span>
-						</div>
-						<div class="flex items-center gap-3.5">
-							<!-- Иконка удобства -->
-							<div class="h-6 w-6 rounded-full bg-accent-blue"></div>
-							<span>Бассейн</span>
-						</div>
-					</div>
-				</DataViewSection>
+			<section class="mt-4">
+				<!-- Содержимое удобств -->
 			</section>
 
 			<!-- блок: Что есть рядом -->
-			<section class="px-4">
-				<DataViewSection title="Что есть рядом" buttonName="Смотреть на карте (14)">
-					<div class="grid grid-cols-1 gap-4">
-						<div class="flex items-center justify-between gap-3.5">
-							<!-- Иконка удобства -->
-							<span>Сапсан Хин</span>
-							<span class="rounded-[40px] bg-gray-100 px-2.5 py-0.5">1,1 км</span>
-						</div>
-						<div class="flex items-center justify-between gap-3.5">
-							<!-- Иконка удобства -->
-							<span>Холм Кхао Ранг</span>
-							<span class="rounded-[40px] bg-gray-100 px-2.5 py-0.5">1,1 км</span>
-						</div>
-						<div class="flex items-center justify-between gap-3.5">
-							<!-- Иконка удобства -->
-							<span>Клиника Бангкок</span>
-							<span class="rounded-[40px] bg-gray-100 px-2.5 py-0.5">1,1 км</span>
-						</div>
-						<div class="flex items-center justify-between gap-3.5">
-							<!-- Иконка удобства -->
-							<span>Зоопарк Пхукета</span>
-							<span class="rounded-[40px] bg-gray-100 px-2.5 py-0.5">1,1 км</span>
-						</div>
-						<div class="flex items-center justify-between gap-3.5">
-							<!-- Иконка удобства -->
-							<span>Ват чалонг</span>
-							<span class="rounded-[40px] bg-gray-100 px-2.5 py-0.5">1,1 км</span>
-						</div>
-					</div>
-				</DataViewSection>
+			<section class="mt-4">
+				<!-- Содержимое что рядом -->
 			</section>
-
-			
-			<!-- MOBILE: карусел доступных номеров -->
-			 <div class="desktop:hidden">
-			 	<!-- фильтры номеров -->
-			 	<!-- карточки номеров -->
-			</div>
-
-			<div>
-				<h3>Об отеле и заселении</h3>
-				<div class="bg-white rounded-[15px] p-4">
-					<!-- render text?  -->
-					<p></p>
-				</div>
-			</div>
-
 		</div>
 
 		<!-- desktop layout only: правая колонка -->
@@ -309,7 +247,7 @@
 				<!-- mini map container -->
 				<div class="h-30 rounded-[10px] bg-gray-200 p-2"></div>
 				<!-- hotel address -->
-				<div class="gap-3.5.5 flex items-center py-[15px]">
+				<div class="flex items-center gap-2.5 py-[15px]">
 					<span><IconBluePinPoint /></span>
 					<div class="flex w-full justify-between gap-4">
 						<div class="flex flex-col gap-1">
@@ -343,7 +281,7 @@
 					</div>
 				</div>
 				<!-- guests -->
-				<div class="gap-3.5.5 flex items-center px-5 py-4">
+				<div class="flex items-center gap-2.5 px-5 py-4">
 					<span class="">1 номер для 2 гостей (7 ночей)</span>
 				</div>
 				<!-- button: change -->
