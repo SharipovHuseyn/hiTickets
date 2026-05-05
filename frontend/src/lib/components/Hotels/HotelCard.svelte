@@ -37,6 +37,8 @@
 		className = ''
 	}: Props = $props();
 
+	console.log('Amenities:', amenities);
+
 	let currentImg = $state(0);
 
 	function prevImg(e: MouseEvent) {
@@ -126,7 +128,7 @@
 
 	<!-- Контент-зона (перекрывает изображение снизу) -->
 	<div
-		class="absolute inset-x-0 top-[191px] h-[152px] rounded-[15px_15px_0_0] bg-section-bg px-[15px] pt-[15px]"
+		class="absolute inset-x-0 top-[191px] h-[152px] rounded-t-[15px] bg-section-bg px-[15px] pt-[15px]"
 	>
 		<!-- Строка: звёзды + локация -->
 		<div class="flex items-center justify-between">
@@ -135,22 +137,22 @@
 					<IconKidStar class="size-[13px] text-star-color" />
 				{/each}
 			</div>
-			<span class="p4 text-gray-500">{location}</span>
+			<span class="text-13 text-gray-500">{location}</span>
 		</div>
 
 		<!-- Название отеля -->
 		<a
 			href={resolve(href as any)}
-			class="p1 mt-[7px] block font-semibold text-base-text-color hover:text-accent-blue"
+			class="p1 mt-[7px] text-[17px] font-semibold text-black hover:text-accent-blue"
 		>
 			{name}
 		</a>
 
 		<!-- Удобства -->
-		<div class="mt-[10px] flex items-center gap-[7px]">
+		<div class="mt-2.5 flex items-center gap-[7px]">
 			{#each visibleAmenities as amenity (amenity)}
 				{@const Icon = amenityIconMap[amenity]}
-				<div class="flex items-center gap-[5px] rounded-[7px] bg-chip-bg px-[7px] py-[4px]">
+				<div class="flex items-center gap-[5px] rounded-[7px] bg-chip-bg px-[7px] py-1">
 					{#if Icon}
 						<Icon class="shrink-0 text-accent-blue" />
 					{/if}
@@ -158,16 +160,18 @@
 				</div>
 			{/each}
 			{#if extraCount > 0}
-				<div class="rounded-[7px] bg-chip-bg px-[7px] py-[4px]">
+				<div class="rounded-[7px] bg-chip-bg px-[7px] py-1">
 					<span class="p4 text-gray-500">+{extraCount}</span>
 				</div>
 			{/if}
 		</div>
 
 		<!-- Цена -->
-		<div class="mt-[10px] flex items-center gap-[10px]">
-			<span class="p1-medium text-base-text-color">от {formatPrice(price)} ₽</span>
-			<span class="p4 text-gray-600 dark:text-gray-400">за ночь</span>
+		<div class="mt-2.5 flex items-center gap-2.5">
+			<span class="p1-medium text-color text-lg tablet:text-22 desktop:text-lg"
+				>от {formatPrice(price)} ₽</span
+			>
+			<span class="p4 text-sm text-gray-600 dark:text-gray-400">за ночь</span>
 		</div>
 	</div>
 
