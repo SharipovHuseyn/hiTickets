@@ -142,6 +142,38 @@ function mapPopularCity(city: CityDoc): PopularCity {
   }
 }
 
+function sortHotelsByRatingDesc(
+  hotels: Array<{
+    hid: number
+    reviews?: { averageRating?: number | null; reviewCount?: number | null } | null
+  }>,
+) {
+  return hotels
+    .filter((hotel) => hotel.reviews?.averageRating !== null && hotel.reviews?.averageRating !== undefined)
+    .sort((a, b) => {
+      const aRating = a.reviews?.averageRating ?? null
+      const bRating = b.reviews?.averageRating ?? null
+      const aReviewCount = a.reviews?.reviewCount ?? null
+      const bReviewCount = b.reviews?.reviewCount ?? null
+
+      if (aRating === null) return 1
+      if (bRating === null) return -1
+
+      if (bRating !== aRating) {
+        return bRating - aRating
+      }
+
+      if (aReviewCount === null) return 1
+      if (bReviewCount === null) return -1
+
+      if (aReviewCount !== bReviewCount) {
+        return bReviewCount - aReviewCount
+      }
+
+      return a.hid - b.hid
+    })
+}
+
 export async function GET(request: NextRequest) {
   const { searchParams } = request.nextUrl
 
@@ -299,7 +331,12 @@ export async function GET(request: NextRequest) {
           })
 
           const enricher = new HotelEnricher(payload)
-          const hotels = await enricher.enrich(serpResults.slice(0, 50), locale, currency)
+          const hotels = sortHotelsByRatingDesc(await enricher.enrich(serpResults, locale, currency)).slice(
+            0,
+            50,
+          )
+
+          if (hotels.length === 0) continue
 
           groups.push({
             citySlug: city.slug,
@@ -334,7 +371,7 @@ export async function GET(request: NextRequest) {
           })
         }
 
-        return groups.filter((group) => group.hotels.length > 0)
+        return groups
       },
     })
 
@@ -379,6 +416,23 @@ export async function GET(request: NextRequest) {
         })
       },
     })
+
+    if (popularLayer.data.length === 0) {
+      return pageErrorResponse({
+        code: 'NOT_FOUND',
+        message: 'Popular hotels not found',
+        statusCode: 404,
+        meta: { locale, currency, origin, country },
+        emptyDataStructure: {
+          pageGlobalData,
+          discoverCountry: discoverLayer.data,
+          bestHotelDestinations: bestDestLayer.data,
+          popularHotelsByCity: [],
+          hotelReviews: reviewsLayer.data,
+          travelJournal: null,
+        },
+      })
+    }
 
     return pageSuccessResponse(
       {

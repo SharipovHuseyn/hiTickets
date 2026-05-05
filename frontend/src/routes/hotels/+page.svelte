@@ -31,6 +31,7 @@
 	let { data }: { data: PageData } = $props();
 
 	const hotelsPageData = data.hotelsPageData;
+	const hotelsPageError = data.hotelsPageError;
 	const pageData = data.pageData;
 
 	const discoverCountry = $derived(hotelsPageData?.discoverCountry ?? null);
@@ -40,6 +41,9 @@
 
 	const discoverCountryName = $derived(discoverCountry?.name ?? data.country);
 	const popularCountryName = $derived(discoverCountry?.name ?? data.country);
+	const popularHotelsErrorMessage = $derived(
+		hotelsPageError?.code === 'NOT_FOUND' ? hotelsPageError.message : null
+	);
 
 	const destinationCards = $derived(
 		(discoverCountry?.cities ?? []).map((city) => ({
@@ -222,31 +226,34 @@
 		</div>
 
 		<!-- Фильтр по городам -->
-		<ChipRow class="mb-5 tablet:justify-center">
-			{#each popularCities as city, index (`${city}-${index}`)}
-				<FilterCategoryButton onclick={() => (activeCity = city)} selected={activeCity === city}>
-					{city}
-				</FilterCategoryButton>
-			{/each}
-		</ChipRow>
+		{#if popularHotelsErrorMessage}
+			<p class="mb-3 text-center text-gray-500">{popularHotelsErrorMessage}</p>
+		{:else}
+			<ChipRow class="mb-5 tablet:justify-center">
+				{#each popularCities as city, index (`${city}-${index}`)}
+					<FilterCategoryButton onclick={() => (activeCity = city)} selected={activeCity === city}>
+						{city}
+					</FilterCategoryButton>
+				{/each}
+			</ChipRow>
 
-		<!-- Карточки -->
-		<ScrollRow>
-			{#each popularByCity[activeCity] ?? [] as hotel (hotel.id)}
-				<HotelCard
-					name={hotel.name}
-					href={hotel.href}
-					location={hotel.location}
-					stars={hotel.stars}
-					rating={hotel.rating}
-					ratingLabel={hotel.ratingLabel}
-					reviews={hotel.reviews}
-					amenities={hotel.amenities}
-					price={hotel.price}
-					images={hotel.images}
-				/>
-			{/each}
-		</ScrollRow>
+			<ScrollRow>
+				{#each popularByCity[activeCity] ?? [] as hotel (hotel.id)}
+					<HotelCard
+						name={hotel.name}
+						href={hotel.href}
+						location={hotel.location}
+						stars={hotel.stars}
+						rating={hotel.rating}
+						ratingLabel={hotel.ratingLabel}
+						reviews={hotel.reviews}
+						amenities={hotel.amenities}
+						price={hotel.price}
+						images={hotel.images}
+					/>
+				{/each}
+			</ScrollRow>
+		{/if}
 	</Section.Root>
 
 	<!-- Отзывы об отелях -->

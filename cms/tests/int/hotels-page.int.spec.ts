@@ -4,6 +4,18 @@ vi.mock('@payload-config', () => ({ default: {} }))
 
 const mockFindGlobal = vi.fn(async () => ({ id: 'global-hotels-page', title: 'Hotels' }))
 
+const hotelReviewMetaByHid: Record<number, { averageRating: number | null; reviewCount: number | null }> = {
+  9003: { averageRating: 8.5, reviewCount: 100 },
+  9004: { averageRating: 7.2, reviewCount: 55 },
+  9101: { averageRating: 9.6, reviewCount: 220 },
+  9102: { averageRating: 8.9, reviewCount: 180 },
+  9103: { averageRating: 7.4, reviewCount: 90 },
+  9201: { averageRating: 9.1, reviewCount: 50 },
+  9202: { averageRating: 9.1, reviewCount: 180 },
+  9203: { averageRating: null, reviewCount: 250 },
+  9204: { averageRating: 9.1, reviewCount: 180 },
+}
+
 const countries = {
   RU: { id: 'country-ru', isoCode: 'RU', slug: 'russia', name: 'Россия', hotels: { etgRegionId: 1234 } },
   FR: { id: 'country-fr', isoCode: 'FR', slug: 'france', name: 'Франция', hotels: { etgRegionId: 2345 } },
@@ -169,36 +181,43 @@ vi.mock('@/integrations/etg', async (importOriginal) => {
     },
     HotelEnricher: vi.fn(function (this: any) {
       this.enrich = vi.fn(async (serpResults: any[]) =>
-        serpResults.map((result) => ({
-          hid: result.hid,
-          hotel: {
+        serpResults.map((result) => {
+          const reviewMeta = hotelReviewMetaByHid[result.hid] ?? {
+            averageRating: 8.5,
+            reviewCount: 100,
+          }
+
+          return {
             hid: result.hid,
-            name: result.name,
-            starRating: result.stars,
-            primaryPhoto: null,
-            address: null,
-            kind: null,
-            latitude: null,
-            longitude: null,
-            images: [],
-            amenities: ['wifi', 'spa'],
-            roomAmenities: [],
-            metapolicies: [],
-            etgRegionId: 5010,
-          },
-          rate: {
-            price: result.price,
-            currency: result.currency,
-            matchHash: result.matchHash,
-            bookHash: result.bookHash,
-            isPackage: result.isPackage,
-            meal: result.meal,
-            freeCancellation: result.freeCancellation,
-            paymentType: result.paymentType,
-          },
-          reviews: { averageRating: 8.5, reviewCount: 100 },
-          pois: [],
-        })),
+            hotel: {
+              hid: result.hid,
+              name: result.name,
+              starRating: result.stars,
+              primaryPhoto: null,
+              address: null,
+              kind: null,
+              latitude: null,
+              longitude: null,
+              images: [],
+              amenities: ['wifi', 'spa'],
+              roomAmenities: [],
+              metapolicies: [],
+              etgRegionId: 5010,
+            },
+            rate: {
+              price: result.price,
+              currency: result.currency,
+              matchHash: result.matchHash,
+              bookHash: result.bookHash,
+              isPackage: result.isPackage,
+              meal: result.meal,
+              freeCancellation: result.freeCancellation,
+              paymentType: result.paymentType,
+            },
+            reviews: reviewMeta,
+            pois: [],
+          }
+        }),
       )
     }),
   }
@@ -385,6 +404,225 @@ describe('GET /api/v1/hotels/page', () => {
     expect(hotelCityCodes).toEqual(discoverCityCodes)
     expect(body.data.popularHotelsByCity[0].hotels[0]).toHaveProperty('hid')
     expect(body.data.popularHotelsByCity[0].hotels[0]).not.toHaveProperty('slug')
+  })
+
+  it('popularHotelsByCity sorts hotels by averageRating descending', async () => {
+    mockSearchByRegion.mockResolvedValueOnce([
+      {
+        hid: 9103,
+        name: 'Hotel Bronze',
+        stars: 3,
+        price: 6100,
+        currency: 'RUB',
+        matchHash: 'hash-aer-9103',
+        bookHash: 'book-aer-9103',
+        isPackage: false,
+        meal: 'ro',
+        freeCancellation: true,
+        paymentType: 'now',
+      },
+      {
+        hid: 9101,
+        name: 'Hotel Gold',
+        stars: 5,
+        price: 9600,
+        currency: 'RUB',
+        matchHash: 'hash-aer-9101',
+        bookHash: 'book-aer-9101',
+        isPackage: false,
+        meal: 'bb',
+        freeCancellation: true,
+        paymentType: 'now',
+      },
+      {
+        hid: 9102,
+        name: 'Hotel Silver',
+        stars: 4,
+        price: 7900,
+        currency: 'RUB',
+        matchHash: 'hash-aer-9102',
+        bookHash: 'book-aer-9102',
+        isPackage: false,
+        meal: 'bb',
+        freeCancellation: true,
+        paymentType: 'now',
+      },
+    ])
+
+    const { GET } = await import('@/app/api/v1/hotels/page/route')
+    const req = makeRequest('http://localhost/api/v1/hotels/page?origin=MOW&country=RU&locale=ru&currency=RUB')
+    const res = await GET(req)
+    const body = await res.json()
+
+    expect(res.status).toBe(200)
+    expect(body.data.popularHotelsByCity[0].hotels.map((hotel: any) => hotel.hid)).toEqual([
+      9101,
+      9102,
+      9103,
+    ])
+  })
+
+  it('popularHotelsByCity breaks same-rating ties by reviewCount descending and excludes unrated hotels', async () => {
+    mockSearchByRegion.mockResolvedValueOnce([
+      {
+        hid: 9201,
+        name: 'Hotel Tie Low Reviews',
+        stars: 4,
+        price: 7000,
+        currency: 'RUB',
+        matchHash: 'hash-aer-9201',
+        bookHash: 'book-aer-9201',
+        isPackage: false,
+        meal: 'bb',
+        freeCancellation: true,
+        paymentType: 'now',
+      },
+      {
+        hid: 9203,
+        name: 'Hotel No Rating',
+        stars: 5,
+        price: 8200,
+        currency: 'RUB',
+        matchHash: 'hash-aer-9203',
+        bookHash: 'book-aer-9203',
+        isPackage: false,
+        meal: 'bb',
+        freeCancellation: true,
+        paymentType: 'now',
+      },
+      {
+        hid: 9202,
+        name: 'Hotel Tie High Reviews',
+        stars: 4,
+        price: 7600,
+        currency: 'RUB',
+        matchHash: 'hash-aer-9202',
+        bookHash: 'book-aer-9202',
+        isPackage: false,
+        meal: 'bb',
+        freeCancellation: true,
+        paymentType: 'now',
+      },
+    ])
+
+    const { GET } = await import('@/app/api/v1/hotels/page/route')
+    const req = makeRequest('http://localhost/api/v1/hotels/page?origin=MOW&country=RU&locale=ru&currency=RUB')
+    const res = await GET(req)
+    const body = await res.json()
+
+    expect(res.status).toBe(200)
+    expect(body.data.popularHotelsByCity[0].hotels.map((hotel: any) => hotel.hid)).toEqual([
+      9202,
+      9201,
+    ])
+  })
+
+  it('popularHotelsByCity breaks full ties by hid ascending', async () => {
+    mockSearchByRegion.mockResolvedValueOnce([
+      {
+        hid: 9204,
+        name: 'Hotel Tie Same Reviews B',
+        stars: 4,
+        price: 7600,
+        currency: 'RUB',
+        matchHash: 'hash-aer-9204',
+        bookHash: 'book-aer-9204',
+        isPackage: false,
+        meal: 'bb',
+        freeCancellation: true,
+        paymentType: 'now',
+      },
+      {
+        hid: 9202,
+        name: 'Hotel Tie Same Reviews A',
+        stars: 4,
+        price: 7600,
+        currency: 'RUB',
+        matchHash: 'hash-aer-9202',
+        bookHash: 'book-aer-9202',
+        isPackage: false,
+        meal: 'bb',
+        freeCancellation: true,
+        paymentType: 'now',
+      },
+    ])
+
+    const { GET } = await import('@/app/api/v1/hotels/page/route')
+    const req = makeRequest('http://localhost/api/v1/hotels/page?origin=MOW&country=RU&locale=ru&currency=RUB')
+    const res = await GET(req)
+    const body = await res.json()
+
+    expect(res.status).toBe(200)
+    expect(body.data.popularHotelsByCity[0].hotels.map((hotel: any) => hotel.hid)).toEqual([
+      9202,
+      9204,
+    ])
+  })
+
+  it('popularHotelsByCity applies the 50-item limit after sorting', async () => {
+    const manyHotels = Array.from({ length: 55 }, (_, index) => {
+      const hid = 9301 + index
+      hotelReviewMetaByHid[hid] = {
+        averageRating: hid >= 9351 ? 9.5 + (hid - 9350) / 100 : 5 + index / 100,
+        reviewCount: 100 + index,
+      }
+
+      return {
+        hid,
+        name: `Hotel ${hid}`,
+        stars: 4,
+        price: 6000 + index,
+        currency: 'RUB',
+        matchHash: `hash-aer-${hid}`,
+        bookHash: `book-aer-${hid}`,
+        isPackage: false,
+        meal: 'bb',
+        freeCancellation: true,
+        paymentType: 'now',
+      }
+    })
+
+    mockSearchByRegion.mockResolvedValueOnce(manyHotels)
+
+    const { GET } = await import('@/app/api/v1/hotels/page/route')
+    const req = makeRequest('http://localhost/api/v1/hotels/page?origin=MOW&country=RU&locale=ru&currency=RUB')
+    const res = await GET(req)
+    const body = await res.json()
+    const hotelIds = body.data.popularHotelsByCity[0].hotels.map((hotel: any) => hotel.hid)
+
+    expect(res.status).toBe(200)
+    expect(hotelIds).toHaveLength(50)
+    expect(hotelIds).toEqual(expect.arrayContaining([9351, 9352, 9353, 9354, 9355]))
+    expect(hotelIds).not.toEqual(expect.arrayContaining([9301, 9302, 9303, 9304, 9305]))
+  })
+
+  it('returns explicit error when no rated hotels remain in popularHotelsByCity', async () => {
+    mockSearchByRegion.mockResolvedValueOnce([
+      {
+        hid: 9203,
+        name: 'Hotel No Rating',
+        stars: 5,
+        price: 8200,
+        currency: 'RUB',
+        matchHash: 'hash-aer-9203',
+        bookHash: 'book-aer-9203',
+        isPackage: false,
+        meal: 'bb',
+        freeCancellation: true,
+        paymentType: 'now',
+      },
+    ])
+
+    const { GET } = await import('@/app/api/v1/hotels/page/route')
+    const req = makeRequest('http://localhost/api/v1/hotels/page?origin=MOW&country=RU&locale=ru&currency=RUB')
+    const res = await GET(req)
+    const body = await res.json()
+
+    expect(res.status).toBe(404)
+    expect(body.success).toBe(false)
+    expect(body.error.code).toBe('NOT_FOUND')
+    expect(body.error.message).toBe('Popular hotels not found')
+    expect(body.data.popularHotelsByCity).toEqual([])
   })
 
   it('returns empty hotel groups when popular city has no etgRegionId', async () => {

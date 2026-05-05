@@ -66,6 +66,12 @@ export interface HotelsPageData {
 	travelJournal: null;
 }
 
+export interface HotelsPageError {
+	code: string;
+	message: string;
+	statusCode: number;
+}
+
 export const load: PageServerLoad = async ({ parent, fetch: serverFetch, locals }) => {
 	const { userGeo } = await parent();
 	const locale = (locals.userPrefs?.locale as LocaleOption) || 'ru';
@@ -74,6 +80,7 @@ export const load: PageServerLoad = async ({ parent, fetch: serverFetch, locals 
 	const origin = locals.userGeo?.iataCode || userGeo?.iataCode;
 
 	let hotelsPageData: HotelsPageData | null = null;
+	let hotelsPageError: HotelsPageError | null = null;
 	let pageData: Record<string, unknown> | null = null;
 
 	try {
@@ -90,10 +97,23 @@ export const load: PageServerLoad = async ({ parent, fetch: serverFetch, locals 
 				if (body.success && body.data) {
 					hotelsPageData = body.data as HotelsPageData;
 				} else {
+					if (body.data) {
+						hotelsPageData = body.data as HotelsPageData;
+					}
+					hotelsPageError = body.error as HotelsPageError;
 					console.error('[hotels +page.server] API error:', body.error);
 				}
 			} else {
-				console.error('[hotels +page.server] HTTP error:', response.status);
+				const body = await response.json().catch(() => null);
+				if (body?.data) {
+					hotelsPageData = body.data as HotelsPageData;
+				}
+				hotelsPageError = (body?.error as HotelsPageError | undefined) ?? {
+					code: 'HTTP_ERROR',
+					message: `Hotels page API request failed with status ${response.status}`,
+					statusCode: response.status
+				};
+				console.error('[hotels +page.server] HTTP error:', response.status, body?.error);
 			}
 		} else {
 			console.warn('[hotels +page.server] Skipping hotels page API request because origin is missing');
@@ -110,6 +130,7 @@ export const load: PageServerLoad = async ({ parent, fetch: serverFetch, locals 
 
 	return {
 		hotelsPageData,
+		hotelsPageError,
 		pageData,
 		userPrefs: locals.userPrefs,
 		locale,

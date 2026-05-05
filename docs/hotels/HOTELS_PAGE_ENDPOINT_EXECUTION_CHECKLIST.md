@@ -208,10 +208,16 @@ it('popularHotelsByCity uses the same popular cities as discoverCountry', async 
 
 1. Использовать только города из `discoverCountry` source of truth.
 2. Для каждого города с `etgRegionId` вызывать `hotelProvider.searchByRegion(...)`.
-3. Ограничивать выборку на город.
-4. Обогащать через `HotelEnricher`.
-5. Возвращать группы уже по выбранным городам.
-6. Добавить кеш:
+3. Обогащать через `HotelEnricher`.
+4. Исключать отели без `reviews.averageRating`.
+5. Сортировать отели внутри города:
+   - `averageRating DESC`
+   - `reviewCount DESC`
+   - `hid ASC`
+6. Ограничивать выборку на город только после фильтрации и сортировки.
+7. Не возвращать city group, если в нем не осталось отелей.
+8. Возвращать явную ошибку, если после обработки не осталось ни одного city group.
+9. Добавить кеш:
    - `hotels-popular:{country}:{origin}:{locale}:{currency}`
    - `PAGE_CACHE_TTL.POPULAR_ROUTES`
 
@@ -219,7 +225,73 @@ it('popularHotelsByCity uses the same popular cities as discoverCountry', async 
 
 - нет country-wide SERP с последующим хрупким remap
 - чипы городов и hotel groups синхронизированы
+- unrated hotels исключены из ответа
+- сортировка лучшего к худшему зафиксирована на backend
+- лимит `50` применяется после ranking
+- если города с отелями отсутствуют, endpoint возвращает ошибку для frontend
 - в отеле есть `hid`, нет `slug`
+
+### Дополнительные RED/GREEN срезы для `popularHotelsByCity`
+
+#### RED
+
+```ts
+it('popularHotelsByCity sorts hotels by averageRating descending', async () => {
+  // ...
+})
+```
+
+#### GREEN
+
+1. Отсортировать enriched hotels по `averageRating DESC`.
+
+#### RED
+
+```ts
+it('popularHotelsByCity uses reviewCount as tie-breaker for equal ratings', async () => {
+  // ...
+})
+```
+
+#### GREEN
+
+1. Добавить secondary sort по `reviewCount DESC`.
+
+#### RED
+
+```ts
+it('popularHotelsByCity excludes hotels without averageRating', async () => {
+  // ...
+})
+```
+
+#### GREEN
+
+1. Фильтровать отели без рейтинга до сортировки.
+
+#### RED
+
+```ts
+it('popularHotelsByCity limits hotels after filtering and sorting', async () => {
+  // ...
+})
+```
+
+#### GREEN
+
+1. Перенести ограничение `50` после filter/sort.
+
+#### RED
+
+```ts
+it('returns explicit error when no rated hotels remain for popular city groups', async () => {
+  // ...
+})
+```
+
+#### GREEN
+
+1. Возвращать ошибку для frontend, если `popularHotelsByCity` пуст после полной обработки.
 
 ---
 

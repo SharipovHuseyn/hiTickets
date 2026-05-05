@@ -298,15 +298,24 @@ Endpoint должен возвращать данные для следующи�
    - `checkin = завтра`
    - `checkout = завтра + 2 ночи`
 4. Для каждого города вызвать `hotelProvider.searchByRegion(...)` с `region_id = city.etgRegionId`.
-5. Ограничить выборку отелей на город.
-6. Обогатить результаты через `HotelEnricher`.
-7. Вернуть группы уже по тем городам, которые были выбраны в source of truth.
+5. Обогатить результаты через `HotelEnricher`.
+6. Исключить отели без `reviews.averageRating`.
+7. Отсортировать оставшиеся отели внутри каждого города:
+   - `reviews.averageRating` по убыванию
+   - при равном рейтинге `reviews.reviewCount` по убыванию
+   - при полном равенстве `hid` по возрастанию
+8. Ограничить выборку после фильтрации и сортировки: не более `50` отелей на город.
+9. Если после фильтрации у города не осталось отелей, не включать этот город в `popularHotelsByCity`.
+10. Если после обработки не осталось ни одного города с отелями, endpoint должен вернуть явную ошибку, чтобы frontend мог показать состояние `отели не найдены`.
+11. Вернуть группы уже по тем городам, которые были выбраны в source of truth.
 
 Важно:
 
 - не делать country-wide search с последующим сопоставлением `hotel.etgRegionId -> city.etgRegionId`
 - city groups должны строиться по заранее выбранным popular cities
 - UI-чипы и карточки должны опираться на один и тот же набор городов
+- отели без рейтинга не должны попадать в ответ
+- лимит `50` применяется только после фильтрации и сортировки
 
 Параметры запроса в ETG:
 
@@ -441,11 +450,15 @@ TTL:
    - `popularHotelsByCity = []`
 5. У popular city нет `etgRegionId`.
    - пропустить такой город в hotel search
-6. Upstream popular directions завершился ошибкой.
+6. У popular city есть `etgRegionId`, но после enrichment не осталось rated hotels.
+   - не включать такой город в `popularHotelsByCity`
+7. После обработки `popularHotelsByCity` пуст.
+   - вернуть явную ошибку для frontend, чтобы можно было показать состояние `отели не найдены`
+8. Upstream popular directions завершился ошибкой.
    - endpoint должен вернуть ошибку, потому что `bestHotelDestinations` обязательный блок
-7. В `bestHotelDestinations` могут встретиться страны, которых нет в CMS.
+9. В `bestHotelDestinations` могут встретиться страны, которых нет в CMS.
    - пропускать их
-8. В `etg-reviews` могут быть пустые массивы `reviews`.
+10. В `etg-reviews` могут быть пустые массивы `reviews`.
    - фильтровать безопасно
 
 ## Тестовое покрытие
@@ -462,8 +475,12 @@ TTL:
 6. `bestHotelDestinations` строится по popular directions и содержит страны с городами
 7. `popularHotelsByCity` строится только по тем же popular cities
 8. `popularHotelsByCity` не зависит от country-wide grouping по `hotel.etgRegionId`
-9. `hotelReviews` возвращает только `hid` и review fields
-10. Happy path возвращает все блоки и `travelJournal: null`
+9. `popularHotelsByCity` сортирует отели по рейтингу от лучших к худшим
+10. `popularHotelsByCity` исключает отели без рейтинга
+11. `popularHotelsByCity` применяет лимит `50` после фильтрации и сортировки
+12. endpoint возвращает явную ошибку, если после обработки нет ни одного города с отелями
+13. `hotelReviews` возвращает только `hid` и review fields
+14. Happy path возвращает все блоки и `travelJournal: null`
 
 ## Проверка реализации
 
@@ -472,6 +489,9 @@ TTL:
 3. `discoverCountry` строится из popular directions, а не из полного списка городов страны.
 4. `bestHotelDestinations` строится из того же directions source.
 5. `popularHotelsByCity` использует тот же список городов, что и `discoverCountry`.
-6. Во всех отелях используется только `hid`.
-7. В response нет hotel `slug`.
-8. Ключи кеша и TTL соответствуют новому контракту.
+6. `popularHotelsByCity` отдает только rated hotels в порядке `rating desc`, `reviewCount desc`, `hid asc`.
+7. Лимит `50` применяется после фильтрации и сортировки.
+8. Если hotel groups пусты, endpoint возвращает явную ошибку для frontend.
+9. Во всех отелях используется только `hid`.
+10. В response нет hotel `slug`.
+11. Ключи кеша и TTL соответствуют новому контракту.
