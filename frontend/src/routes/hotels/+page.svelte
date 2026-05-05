@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import type { Pathname } from '$app/types';
 	import BenefitsCard from '$lib/components/BenefitsCard.svelte';
 	import FilterCategoryButton from '$lib/components/FilterCategoryButton.svelte';
 	import ChipRow from '$lib/components/ChipRow.svelte';
@@ -16,25 +17,102 @@
 	import Breadcrumbs from '$lib/components/ui/Breadcrumbs.svelte';
 	import SubscriptionBanner from '$lib/components/SubscriptionBanner.svelte';
 	import MainPageSeoBlock from '$lib/components/MainPageSeoBlock.svelte';
+	import type { PageData } from './$types';
 	import {
 		hotelBlogArticles,
 		hotelBlogCategories,
 		hotelBookingSteps,
-		hotelCountryGroups,
-		hotelDestinationCards,
 		hotelServiceCards,
-		hotelPopularCities,
-		hotelPopularByCity,
-		hotelReviews,
 		hotelSeoBlock,
 		hotelFaq,
 		hotelNavigationData
 	} from '$lib/placeholder.data';
 
-	let activeCity = $state('Москва');
+	let { data }: { data: PageData } = $props();
+
+	const hotelsPageData = data.hotelsPageData;
+	const pageData = data.pageData;
+
+	const discoverCountry = $derived(hotelsPageData?.discoverCountry ?? null);
+	const bestHotelDestinations = $derived(hotelsPageData?.bestHotelDestinations ?? []);
+	const popularHotelsByCity = $derived(hotelsPageData?.popularHotelsByCity ?? []);
+	const hotelReviews = $derived(hotelsPageData?.hotelReviews ?? []);
+
+	const discoverCountryName = $derived(discoverCountry?.name ?? data.country);
+	const popularCountryName = $derived(discoverCountry?.name ?? data.country);
+
+	const destinationCards = $derived(
+		(discoverCountry?.cities ?? []).map((city) => ({
+			name: city.name,
+			href: `/hotels/search?country=${data.country}&city=${city.slug}` as Pathname,
+			img: '/country-placeholder.png'
+		}))
+	);
+
+	const countryGroups = $derived(
+		bestHotelDestinations.map((country) => ({
+			name: country.name,
+			href: `/hotels/search?country=${country.isoCode}` as Pathname,
+			img: '/country-placeholder.png',
+			cities: country.cities.map((city) => ({
+				name: city.name,
+				href: `/hotels/search?country=${country.isoCode}&city=${city.slug}` as Pathname
+			}))
+		}))
+	);
+
+	const popularCities = $derived(popularHotelsByCity.map((group) => group.cityName));
+
+	const popularByCity = $derived(
+		Object.fromEntries(
+			popularHotelsByCity.map((group) => [
+				group.cityName,
+				group.hotels.map((hotel) => ({
+					id: String(hotel.hid),
+					name: hotel.hotel_info.name ?? 'Отель',
+					href: `/hotels/search?country=${group.isoCode}&city=${group.citySlug}` as Pathname,
+					location: `${group.cityName}, ${group.countryName}`,
+					stars: hotel.hotel_info.starRating ?? 0,
+					rating: hotel.reviews.averageRating ?? 0,
+					ratingLabel: hotel.reviews.reviewTitle ?? 'Без оценки',
+					reviews:
+						hotel.reviews.reviewCount !== null
+							? `${hotel.reviews.reviewCount} отзывов`
+							: '',
+					amenities: hotel.hotel_info.amenities,
+					price: hotel.pricePerNight?.value ?? 0,
+					images: ['/country-placeholder.png']
+				}))
+			])
+		)
+	);
+
+	const reviewCards = $derived(
+		hotelReviews.map((review) => ({
+			id: String(review.hid),
+			hotelName: review.hotelName ?? 'Отель',
+			hotelHref: `/hotels/search` as Pathname,
+			hotelImg: '/country-placeholder.png',
+			location: discoverCountryName,
+			rating: review.rating ?? 0,
+			ratingLabel: review.rating !== null ? `${review.rating}/10` : 'Без оценки',
+			reviews: '',
+			reviewerLabel: review.author ?? 'Гость',
+			reviewStars: Math.max(1, Math.min(5, Math.round((review.rating ?? 0) / 2))),
+			reviewText: review.text ?? 'Отзыв отсутствует'
+		}))
+	);
+
+	let activeCity = $state('');
 
 	let blogFilter = $state<string | null>('Отели');
 	let openStep = $state<number | null>(0);
+
+	$effect(() => {
+		if (!activeCity && popularCities.length > 0) {
+			activeCity = popularCities[0];
+		}
+	});
 
 	const filteredArticles = $derived(
 		blogFilter ? hotelBlogArticles.filter((a) => a.category === blogFilter) : hotelBlogArticles
@@ -66,14 +144,14 @@
 	<!-- Рекомендации: Откройте для себя Россию -->
 	<Section.Root aria-labelledby="title-recommendations">
 		<div class="mb-[25px] flex flex-col gap-[13px] text-center">
-			<h2 id="title-recommendations">Откройте для себя Россию</h2>
+			<h2 id="title-recommendations">Откройте для себя {discoverCountryName}</h2>
 			<p>Варианты проживания на выходные</p>
 		</div>
 		<ScrollRow>
-			{#each hotelDestinationCards as card (card.name)}
+			{#each destinationCards as card (card.href)}
 				<HotelDestinationCard
 					name={card.name}
-					href={card.href as any}
+					href={card.href}
 					imgSrc={card.img}
 					className="h-[405px] w-[288px] shrink-0 tablet:h-[405px]"
 				/>
@@ -123,12 +201,12 @@
 			<p class="p3 text-center">Ищите по странам и планируйте своё идеальное путешествие</p>
 		</div>
 		<ScrollRow>
-			{#each hotelCountryGroups as country (country.name)}
+			{#each countryGroups as country (country.href)}
 				<HotelCountryCard
 					name={country.name}
-					href={country.href as any}
+					href={country.href}
 					imgSrc={country.img}
-					cities={country.cities.map((city) => ({ name: city.name, href: city.href as any }))}
+					cities={country.cities}
 					className="w-[288px] shrink-0"
 				/>
 			{/each}
@@ -139,13 +217,13 @@
 	<Section.Root aria-labelledby="title-popular-hotels">
 		<div class="mb-5 flex flex-col gap-[13px] text-center">
 			<h2 id="title-popular-hotels">
-				Популярные отели <span class="text-accent-blue">в России</span>
+				Популярные отели <span class="text-accent-blue">в {popularCountryName}</span>
 			</h2>
 		</div>
 
 		<!-- Фильтр по городам -->
 		<ChipRow class="mb-5 tablet:justify-center">
-			{#each hotelPopularCities as city (city)}
+			{#each popularCities as city, index (`${city}-${index}`)}
 				<FilterCategoryButton onclick={() => (activeCity = city)} selected={activeCity === city}>
 					{city}
 				</FilterCategoryButton>
@@ -154,7 +232,7 @@
 
 		<!-- Карточки -->
 		<ScrollRow>
-			{#each hotelPopularByCity[activeCity] ?? [] as hotel (hotel.name)}
+			{#each popularByCity[activeCity] ?? [] as hotel (hotel.id)}
 				<HotelCard
 					name={hotel.name}
 					href={hotel.href}
@@ -178,10 +256,10 @@
 			<p>Положительные отзывы говорят сами за себя</p>
 		</div>
 		<ScrollRow>
-			{#each hotelReviews as review (review.id)}
+			{#each reviewCards as review (review.id)}
 				<HotelReviewCard
 					hotelName={review.hotelName}
-					hotelHref={review.hotelHref as any}
+					hotelHref={review.hotelHref}
 					hotelImg={review.hotelImg}
 					location={review.location}
 					rating={review.rating}
@@ -242,9 +320,9 @@
 	<!-- SEO-блок -->
 	<Section.Root>
 		<MainPageSeoBlock
-			title={hotelSeoBlock.title}
-			subTitle={hotelSeoBlock.subTitle}
-			content={hotelSeoBlock.content}
+			title={(pageData?.heroTitle as string | undefined) ?? hotelSeoBlock.title}
+			subTitle={(pageData?.heroDescription as string | undefined) ?? hotelSeoBlock.subTitle}
+			content={(pageData?.seoText as string | undefined) ?? hotelSeoBlock.content}
 		/>
 	</Section.Root>
 

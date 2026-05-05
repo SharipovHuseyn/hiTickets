@@ -94,7 +94,6 @@ For all internal application links in `frontend/`, follow the SvelteKit internal
 
 Core requirements:
 
-- Internal links must use a dedicated shared type such as `AppHref`
 - Internal links must be rendered with `resolve(...)` from `$app/paths`
 - Components must not use local casts like `resolve(href as '/')`
 - Components must not introduce proxy helpers like `toHref(...)` only to satisfy typing

@@ -35,7 +35,7 @@
 	<!-- Cities list -->
 	<div class="flex min-h-[290px] flex-col px-[15px]">
 		<ul class="flex flex-col">
-			{#each cities.slice(0, 5) as city (city.name)}
+			{#each cities.slice(0, 5) as city (city.href)}
 				<li class="border-b border-gray-border last:border-0">
 					<a
 						href={resolve(city.href as any)}
