@@ -75,19 +75,18 @@ export interface HotelSearchCard {
 	pois: PoiItem[];
 }
 
-/** Resolved room amenity with icon URL from CMS */
-export interface ResolvedRoomAmenity {
+/** Resolved amenity-like record with icon URL from CMS */
+export interface ResolvedAmenity {
 	code: string;
 	label: string;
 	iconUrl: string | null;
 }
 
+/** Resolved room amenity with icon URL from CMS */
+export type ResolvedRoomAmenity = ResolvedAmenity;
+
 /** Resolved metapolicy with icon URL from CMS */
-export interface ResolvedMetapolicy {
-	code: string;
-	label: string;
-	iconUrl: string | null;
-}
+export type ResolvedMetapolicy = ResolvedAmenity;
 
 /** Static hotel information (name, photos, location, amenities). */
 export interface HotelStatic {
@@ -100,7 +99,7 @@ export interface HotelStatic {
 	kind: string | null;
 	latitude: number | null;
 	longitude: number | null;
-	amenities: string[];
+	amenities: ResolvedAmenity[];
 	roomAmenities?: ResolvedRoomAmenity[]; // amenities from first room group with resolved icons
 	metapolicies?: ResolvedMetapolicy[];
 }
@@ -144,7 +143,7 @@ export interface HotelPageData {
 	address: string | null;
 	kind: string | null;
 	description: DescriptionSection[];
-	amenities: string[];
+	amenities: ResolvedAmenity[];
 	checkInTime: string | null;
 	checkOutTime: string | null;
 	latitude: number | null;

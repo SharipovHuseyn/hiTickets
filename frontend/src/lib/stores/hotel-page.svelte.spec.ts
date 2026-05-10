@@ -6,10 +6,15 @@ import type {
 	HotelPageData,
 	HotelPageRequest,
 	HotelPageResponse,
+	ResolvedAmenity,
 	RoomRate
 } from '$lib/types/hotels';
 
 // --- Factory helpers ---
+
+function amenity(code: string, label = code): ResolvedAmenity {
+	return { code, label, iconUrl: null };
+}
 
 function createRoomRate(overrides: Partial<RoomRate> = {}): RoomRate {
 	return {
@@ -36,7 +41,7 @@ function createPageData(overrides: Partial<HotelPageData> = {}): HotelPageData {
 		address: '123 St',
 		kind: 'hotel',
 		description: [{ title: 'Overview', paragraphs: ['Nice'] }],
-		amenities: ['wifi'],
+		amenities: [amenity('wifi')],
 		checkInTime: '14:00',
 		checkOutTime: '12:00',
 		latitude: 55.75,

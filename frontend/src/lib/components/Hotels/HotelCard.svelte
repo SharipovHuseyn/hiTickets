@@ -1,11 +1,8 @@
 <script lang="ts">
 	import { cn } from '$lib/utils';
-	import IconWifi from '$lib/components/icons/IconWifi.svelte';
-	import IconTv from '$lib/components/icons/IconTv.svelte';
-	import IconParking from '$lib/components/icons/IconParking.svelte';
 	import IconKidStar from '$lib/components/icons/IconKidStar.svelte';
 	import HotelRatingBadge from '$lib/components/Hotels/HotelRatingBadge.svelte';
-	import type { Component } from 'svelte';
+	import type { ResolvedAmenity } from '$lib/types/hotels';
 
 	interface Props {
 		name: string;
@@ -15,7 +12,7 @@
 		rating: number;
 		ratingLabel: string;
 		reviews?: string;
-		amenities: string[];
+		amenities: ResolvedAmenity[];
 		price: number;
 		images: string[];
 		className?: string;
@@ -50,12 +47,6 @@
 	function formatPrice(n: number): string {
 		return n.toLocaleString('ru-RU');
 	}
-
-	const amenityIconMap: Record<string, Component<{ class?: string }>> = {
-		'Wi-Fi': IconWifi,
-		ТВ: IconTv,
-		Парковка: IconParking
-	};
 
 	const visibleAmenities = $derived(amenities.slice(0, 3));
 	const extraCount = $derived(amenities.length > 3 ? amenities.length - 3 : 0);
@@ -137,26 +128,30 @@
 		</div>
 
 		<!-- Название отеля -->
-		<a
-			href={href}
-			class="p1 mt-[7px] text-[17px] font-semibold text-black hover:text-accent-blue"
-		>
+		<a {href} class="p1 mt-[7px] text-[17px] font-semibold text-black hover:text-accent-blue">
 			{name}
 		</a>
 
 		<!-- Удобства -->
-		<div class="mt-2.5 flex items-center gap-[7px]">
-			{#each visibleAmenities as amenity (amenity)}
-				{@const Icon = amenityIconMap[amenity]}
-				<div class="flex items-center gap-[5px] rounded-[7px] bg-chip-bg px-[7px] py-1">
-					{#if Icon}
-						<Icon class="shrink-0 text-accent-blue" />
+		<div
+			class="amenities-scrollbar mt-2.5 flex items-center gap-[7px] overflow-x-auto overflow-y-hidden"
+		>
+			{#each visibleAmenities as amenity (amenity.code)}
+				<div class="flex shrink-0 items-center gap-[5px] rounded-[7px] bg-chip-bg px-[7px] py-1">
+					{#if amenity.iconUrl}
+						<img
+							src={amenity.iconUrl}
+							alt={amenity.label}
+							width="16"
+							height="16"
+							class="size-4 shrink-0"
+						/>
 					{/if}
-					<span class="p4 text-gray-500">{amenity}</span>
+					<span class="p4 whitespace-nowrap text-gray-500">{amenity.label}</span>
 				</div>
 			{/each}
 			{#if extraCount > 0}
-				<div class="rounded-[7px] bg-chip-bg px-[7px] py-1">
+				<div class="shrink-0 rounded-[7px] bg-chip-bg px-[7px] py-1">
 					<span class="p4 text-gray-500">+{extraCount}</span>
 				</div>
 			{/if}
@@ -173,9 +168,20 @@
 
 	<!-- Кнопка "Выбрать даты" -->
 	<a
-		href={href}
+		{href}
 		class="card-bottom-action absolute inset-x-0 top-[343px] flex h-[49px] items-center justify-center rounded-[9px] bg-section-bg"
 	>
 		<span class="text-[16px] leading-[140%] font-medium text-accent-blue">Выбрать даты</span>
 	</a>
 </div>
+
+<style>
+	.amenities-scrollbar {
+		scrollbar-width: none;
+		-ms-overflow-style: none;
+	}
+
+	.amenities-scrollbar:global(::-webkit-scrollbar) {
+		display: none;
+	}
+</style>

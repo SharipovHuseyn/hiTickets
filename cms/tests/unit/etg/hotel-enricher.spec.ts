@@ -3,13 +3,19 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { HotelEnricher } from '../../../src/integrations/etg/services/hotel-enricher'
 import type { HotelSearchResult } from '../../../src/integrations/etg/providers/hotel/types'
+import type { ResolvedAmenity } from '../../../src/integrations/etg/services/amenity-records'
 
 // --- Mock Payload ---
 
 function createMockPayload() {
   return {
     find: vi.fn(),
+    findGlobal: vi.fn(),
   } as unknown as import('payload').Payload
+}
+
+function amenity(code: string, label = code, iconUrl: string | null = null): ResolvedAmenity {
+  return { code, label, iconUrl }
 }
 
 // --- Test fixtures ---
@@ -96,6 +102,7 @@ describe('HotelEnricher', () => {
 
     // Default mock responses
     const findMock = mockPayload.find as ReturnType<typeof vi.fn>
+    const findGlobalMock = mockPayload.findGlobal as ReturnType<typeof vi.fn>
     findMock.mockImplementation(({ collection }: { collection: string }) => {
       switch (collection) {
         case 'etg-hotels':
@@ -107,6 +114,14 @@ describe('HotelEnricher', () => {
         default:
           return Promise.resolve({ docs: [] })
       }
+    })
+
+    findGlobalMock.mockResolvedValue({
+      amenityDefaultIcons: {
+        hotelAmenityDefaultImage: { src: null },
+        roomAmenityDefaultImage: { src: null },
+        metapolicyDefaultImage: { src: null },
+      },
     })
   })
 
@@ -161,7 +176,7 @@ describe('HotelEnricher', () => {
     const regularCard = cards[0]
 
     expect(regularCard.rate.price).toBe(150)
-    expect(regularCard.rate.currency).toBe('USD')
+    expect(regularCard.rate.currency).toBe('RUB')
     expect(regularCard.rate.isPackage).toBe(false)
   })
 
@@ -233,9 +248,10 @@ describe('HotelEnricher', () => {
     expect((hotelsCall![0] as Record<string, unknown>).locale).toBe('en')
   })
 
-  it('makes 3 parallel Payload queries (hotels, reviews, poi)', async () => {
+  it('loads hotels, reviews, poi, and amenity icon collections', async () => {
     await enricher.enrich(serpResults)
-    expect(mockPayload.find).toHaveBeenCalledTimes(3)
+    expect(mockPayload.find).toHaveBeenCalledTimes(6)
+    expect(mockPayload.findGlobal).toHaveBeenCalledTimes(1)
   })
 
   // -----------------------------------------------------------------
@@ -357,7 +373,7 @@ describe('HotelEnricher', () => {
       expect(cards[0].hotel!.images).toEqual([])
     })
 
-    it('flattens amenityGroups into deduplicated amenities', async () => {
+    it('resolves deduplicated hotel amenities into records', async () => {
       const findMock = mockPayload.find as ReturnType<typeof vi.fn>
       findMock.mockImplementation(({ collection }: { collection: string }) => {
         switch (collection) {
@@ -380,6 +396,13 @@ describe('HotelEnricher', () => {
                 },
               ],
             })
+          case 'hotel-amenity-icons':
+            return Promise.resolve({
+              docs: [
+                { code: 'WiFi', label: 'Wi-Fi', icon: { url: 'https://cms.test/wifi.svg' } },
+                { code: 'Parking', label: 'Парковка', icon: null },
+              ],
+            })
           case 'etg-reviews':
             return Promise.resolve({ docs: [] })
           case 'etg-poi':
@@ -390,7 +413,11 @@ describe('HotelEnricher', () => {
       })
 
       const cards = await enricher.enrich([serpResults[0]])
-      expect(cards[0].hotel!.amenities).toEqual(['WiFi', 'Parking', 'TV'])
+      expect(cards[0].hotel!.amenities).toEqual([
+        amenity('WiFi', 'Wi-Fi', 'https://cms.test/wifi.svg'),
+        amenity('Parking', 'Парковка', null),
+        amenity('TV', 'TV', null),
+      ])
     })
 
     it('returns empty amenities when amenityGroups is null', async () => {
@@ -457,6 +484,115 @@ describe('HotelEnricher', () => {
 
       const cards = await enricher.enrich([serpResults[0]])
       expect(cards[0].hotel!.amenities).toEqual([])
+    })
+
+    it('uses category fallback icon when amenity icon is missing', async () => {
+      const findMock = mockPayload.find as ReturnType<typeof vi.fn>
+      const findGlobalMock = mockPayload.findGlobal as ReturnType<typeof vi.fn>
+
+      findMock.mockImplementation(({ collection }: { collection: string }) => {
+        switch (collection) {
+          case 'etg-hotels':
+            return Promise.resolve({
+              docs: [
+                {
+                  hid: 12345,
+                  name: 'Отель Тест',
+                  starRating: 4,
+                  address: 'ул. Тестовая 1',
+                  kind: 'hotel',
+                  latitude: 55.7558,
+                  longitude: 37.6173,
+                  imagesExt: [],
+                  amenityGroups: [{ group_name: 'General', amenities: ['WiFi', 'Parking'] }],
+                },
+              ],
+            })
+          case 'hotel-amenity-icons':
+            return Promise.resolve({
+              docs: [
+                { code: 'WiFi', label: 'Wi-Fi', icon: { url: 'https://cms.test/wifi.svg' } },
+                { code: 'Parking', label: 'Парковка', icon: null },
+              ],
+            })
+          case 'etg-reviews':
+          case 'etg-poi':
+            return Promise.resolve({ docs: [] })
+          default:
+            return Promise.resolve({ docs: [] })
+        }
+      })
+
+      findGlobalMock.mockResolvedValue({
+        amenityDefaultIcons: {
+          hotelAmenityDefaultImage: { src: { url: 'https://cms.test/default-hotel.svg' } },
+          roomAmenityDefaultImage: { src: null },
+          metapolicyDefaultImage: { src: null },
+        },
+      })
+
+      const cards = await enricher.enrich([serpResults[0]])
+      expect(cards[0].hotel!.amenities).toEqual([
+        amenity('WiFi', 'Wi-Fi', 'https://cms.test/wifi.svg'),
+        amenity('Parking', 'Парковка', 'https://cms.test/default-hotel.svg'),
+      ])
+    })
+
+    it('uses room and metapolicy fallback icons when explicit icons are missing', async () => {
+      const findMock = mockPayload.find as ReturnType<typeof vi.fn>
+      const findGlobalMock = mockPayload.findGlobal as ReturnType<typeof vi.fn>
+
+      findMock.mockImplementation(({ collection }: { collection: string }) => {
+        switch (collection) {
+          case 'etg-hotels':
+            return Promise.resolve({
+              docs: [
+                {
+                  hid: 12345,
+                  name: 'Отель Тест',
+                  starRating: 4,
+                  address: 'ул. Тестовая 1',
+                  kind: 'hotel',
+                  latitude: 55.7558,
+                  longitude: 37.6173,
+                  imagesExt: [],
+                  amenityGroups: [],
+                  roomGroups: [{ amenities: ['kettle'] }],
+                  metapolicyStruct: { children_not_allowed: true },
+                },
+              ],
+            })
+          case 'room-amenity-icons':
+            return Promise.resolve({
+              docs: [{ code: 'kettle', label: 'Чайник', icon: null }],
+            })
+          case 'hotel-metapolicy-icons':
+            return Promise.resolve({
+              docs: [{ code: 'children_not_allowed', label: 'Без детей', icon: null }],
+            })
+          case 'etg-reviews':
+          case 'etg-poi':
+            return Promise.resolve({ docs: [] })
+          default:
+            return Promise.resolve({ docs: [] })
+        }
+      })
+
+      findGlobalMock.mockResolvedValue({
+        amenityDefaultIcons: {
+          hotelAmenityDefaultImage: { src: null },
+          roomAmenityDefaultImage: { src: { url: 'https://cms.test/default-room.svg' } },
+          metapolicyDefaultImage: { src: { url: 'https://cms.test/default-policy.svg' } },
+        },
+      })
+
+      const cards = await enricher.enrich([serpResults[0]])
+      expect(cards[0].hotel!.roomAmenities).toEqual([
+        amenity('kettle', 'Чайник', 'https://cms.test/default-room.svg'),
+      ])
+      expect(cards[0].hotel!.metapolicies).toEqual([
+        amenity('children_not_allowed', 'Без детей', 'https://cms.test/default-policy.svg'),
+      ])
     })
   })
 })

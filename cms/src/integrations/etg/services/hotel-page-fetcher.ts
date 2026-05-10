@@ -10,6 +10,12 @@
 import { getPayload } from 'payload'
 import config from '@payload-config'
 import type { CmsLocale } from '@/lib/i18n/cms-locales'
+import {
+  extractHotelAmenityCodes,
+  loadAmenityFallbackIcons,
+  loadAmenityIcons,
+  resolveAmenities,
+} from './amenity-records'
 import type {
   CmsHotelStatic,
   DescriptionSection,
@@ -46,18 +52,6 @@ function resolvePrimaryPhoto(imagesExt: unknown, size = '240x240'): string | nul
 // ---------------------------------------------------------------------------
 // Data transformers
 // ---------------------------------------------------------------------------
-
-/** Flatten amenityGroups into deduplicated amenity names. */
-function flattenAmenities(amenityGroups: unknown): string[] {
-  if (!Array.isArray(amenityGroups)) return []
-  const all: string[] = []
-  for (const group of amenityGroups) {
-    if (group && Array.isArray(group.amenities)) {
-      all.push(...group.amenities)
-    }
-  }
-  return [...new Set(all)]
-}
 
 /** Transform raw description struct to DescriptionSection[]. */
 function transformDescription(descriptionStruct: unknown): DescriptionSection[] {
@@ -167,7 +161,7 @@ export class HotelPageFetcher {
     if (isNaN(numericHid)) return null
 
     // Fetch hotel doc, reviews, and POIs in parallel
-    const [hotelResult, reviewResult, poiResult] = await Promise.all([
+    const [hotelResult, reviewResult, poiResult, hotelAmenityIcons, fallbackIcons] = await Promise.all([
       payload.find({
         collection: 'etg-hotels',
         where: { hid: { equals: numericHid } },
@@ -184,6 +178,8 @@ export class HotelPageFetcher {
         where: { hid: { equals: numericHid } },
         limit: 1,
       }),
+      loadAmenityIcons(payload, 'hotel-amenity-icons', locale),
+      loadAmenityFallbackIcons(payload, locale),
     ])
 
     const hotel = hotelResult.docs[0]
@@ -207,7 +203,11 @@ export class HotelPageFetcher {
       address: typeof doc.address === 'string' ? doc.address : '',
       kind: typeof doc.kind === 'string' ? doc.kind : '',
       description: transformDescription(doc.descriptionStruct),
-      amenities: flattenAmenities(doc.amenityGroups),
+      amenities: resolveAmenities(
+        extractHotelAmenityCodes(doc.amenityGroups),
+        hotelAmenityIcons,
+        fallbackIcons.hotel,
+      ),
       checkInTime: typeof doc.checkInTime === 'string' ? doc.checkInTime : null,
       checkOutTime: typeof doc.checkOutTime === 'string' ? doc.checkOutTime : null,
       latitude: typeof doc.latitude === 'number' ? doc.latitude : 0,

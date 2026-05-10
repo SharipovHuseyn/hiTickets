@@ -54,7 +54,9 @@ import { EtgRegions } from './collections/EtgRegions/config'
 import { EtgReviews } from './collections/EtgReviews/config'
 import { EtgPoi } from './collections/EtgPoi/config'
 import { RoomAmenityIcons } from './collections/RoomAmenityIcons/config'
+import { HotelAmenityIcons } from './collections/HotelAmenityIcons/config'
 import { HotelMetapolicyIcons } from './collections/HotelMetapolicyIcons/config'
+import { syncHotelAmenityIcons } from './integrations/etg/services/hotel-amenity-icons-sync'
 import { syncRoomAmenities } from './integrations/etg/services/room-amenities-sync'
 import { syncHotelMetapolicyIcons } from './integrations/etg/services/hotel-metapolicy-icons-sync'
 import { cacheManager } from './integrations/travelpayouts'
@@ -83,7 +85,7 @@ export default buildConfig({
     defaultLocale: 'ru',
     fallback: true,
   },
-  collections: [Users, Media, DirectionCategories, DirectionSlides, BlogCategories, BlogArticles, Cities, Countries, Airports, Airlines, FlightsRoutePages, TravelpayoutsCache, EtgHotels, EtgRegions, EtgReviews, EtgPoi, RoomAmenityIcons, HotelMetapolicyIcons],
+  collections: [Users, Media, DirectionCategories, DirectionSlides, BlogCategories, BlogArticles, Cities, Countries, Airports, Airlines, FlightsRoutePages, TravelpayoutsCache, EtgHotels, EtgRegions, EtgReviews, EtgPoi, RoomAmenityIcons, HotelAmenityIcons, HotelMetapolicyIcons],
   globals: [
     SiteGlobals,
     PrivacyPolicy,
@@ -140,6 +142,14 @@ export default buildConfig({
         await syncRoomAmenities(payload)
       } catch (error) {
         payload.logger.error({ err: error }, '[room-amenities-sync] Failed on startup')
+      }
+    }
+
+    if (process.env.ETG_SYNC_HOTEL_AMENITIES_ON_BOOT === 'true') {
+      try {
+        await syncHotelAmenityIcons(payload)
+      } catch (error) {
+        payload.logger.error({ err: error }, '[hotel-amenity-icons-sync] Failed on startup')
       }
     }
 

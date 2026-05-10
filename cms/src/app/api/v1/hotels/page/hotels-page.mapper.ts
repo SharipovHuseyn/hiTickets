@@ -1,5 +1,6 @@
 import { reviewTitle } from './review-title'
 import type { RawCountryDoc, RawEtgRegionDoc } from './regions.repository'
+import type { ResolvedAmenity } from '@/integrations/etg'
 
 // ─── Domain types ────────────────────────────────────────────────────────────
 
@@ -23,7 +24,7 @@ export type PopularHotelCard = {
 	hotel?: {
 		name?: string | null
 		starRating?: number | null
-		amenities?: string[] | null
+		amenities?: ResolvedAmenity[] | null
 		etgRegionId?: number | null
 	} | null
 	reviews?: {

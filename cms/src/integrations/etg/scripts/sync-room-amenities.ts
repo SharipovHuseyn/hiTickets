@@ -7,6 +7,7 @@ import { syncRoomAmenities } from '../services/room-amenities-sync'
 async function main(): Promise<void> {
   const payload = await getPayload({ config })
   await syncRoomAmenities(payload)
+  process.exit(0)
 }
 
 main().catch((error) => {

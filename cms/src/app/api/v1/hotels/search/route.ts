@@ -115,7 +115,11 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
 
     // Phase 9.5: Apply amenities filter (AND logic — hotel must have ALL requested amenities)
     const filteredHotels = amenities.length > 0
-      ? hotels.filter(card => card.hotel && amenities.every(a => card.hotel!.amenities.includes(a)))
+      ? hotels.filter(
+          (card) =>
+            card.hotel &&
+            amenities.every((code) => card.hotel!.amenities.some((amenity) => amenity.code === code)),
+        )
       : hotels
 
     // Step 6 — Return cached response (TTL = 900s)

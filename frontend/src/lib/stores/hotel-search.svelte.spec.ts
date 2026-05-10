@@ -2,9 +2,18 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { flushSync } from 'svelte';
 import { createHotelSearchStore } from './hotel-search.svelte';
 import type { HotelApiClient } from '$lib/services/hotel-api';
-import type { HotelSearchCard, HotelSearchRequest, HotelSearchResponse } from '$lib/types/hotels';
+import type {
+	HotelSearchCard,
+	HotelSearchRequest,
+	HotelSearchResponse,
+	ResolvedAmenity
+} from '$lib/types/hotels';
 
 // --- Factory helpers ---
+
+function amenity(code: string, label = code): ResolvedAmenity {
+	return { code, label, iconUrl: null };
+}
 
 function createSearchCard(overrides: Partial<HotelSearchCard> = {}): HotelSearchCard {
 	return {
@@ -19,7 +28,7 @@ function createSearchCard(overrides: Partial<HotelSearchCard> = {}): HotelSearch
 			kind: 'hotel',
 			latitude: 55.75,
 			longitude: 37.61,
-			amenities: ['wifi']
+			amenities: [amenity('wifi')]
 		},
 		rate: {
 			price: 5000,
@@ -202,7 +211,7 @@ describe('createHotelSearchStore', () => {
 						kind: 'hotel',
 						latitude: null,
 						longitude: null,
-						amenities: ['wifi', 'pool']
+						amenities: [amenity('wifi'), amenity('pool')]
 					}
 				}),
 				createSearchCard({
@@ -217,7 +226,7 @@ describe('createHotelSearchStore', () => {
 						kind: 'hotel',
 						latitude: null,
 						longitude: null,
-						amenities: ['wifi']
+						amenities: [amenity('wifi')]
 					}
 				}),
 				createSearchCard({
@@ -232,7 +241,7 @@ describe('createHotelSearchStore', () => {
 						kind: 'hotel',
 						latitude: null,
 						longitude: null,
-						amenities: ['pool']
+						amenities: [amenity('pool')]
 					}
 				})
 			];
@@ -264,7 +273,7 @@ describe('createHotelSearchStore', () => {
 						kind: 'hotel',
 						latitude: null,
 						longitude: null,
-						amenities: ['wifi', 'pool']
+						amenities: [amenity('wifi'), amenity('pool')]
 					}
 				}),
 				createSearchCard({
@@ -279,7 +288,7 @@ describe('createHotelSearchStore', () => {
 						kind: 'hotel',
 						latitude: null,
 						longitude: null,
-						amenities: ['wifi']
+						amenities: [amenity('wifi')]
 					}
 				}),
 				createSearchCard({
@@ -294,7 +303,7 @@ describe('createHotelSearchStore', () => {
 						kind: 'hotel',
 						latitude: null,
 						longitude: null,
-						amenities: ['pool']
+						amenities: [amenity('pool')]
 					}
 				})
 			];
@@ -1037,7 +1046,7 @@ describe('createHotelSearchStore', () => {
 						kind: 'hotel',
 						latitude: null,
 						longitude: null,
-						amenities: ['wifi']
+						amenities: [amenity('wifi')]
 					},
 					rate: { price: 2000, currency: 'RUB', matchHash: 'a', bookHash: 'a', isPackage: false }
 				}),
@@ -1053,7 +1062,7 @@ describe('createHotelSearchStore', () => {
 						kind: 'hotel',
 						latitude: null,
 						longitude: null,
-						amenities: ['wifi', 'pool']
+						amenities: [amenity('wifi'), amenity('pool')]
 					},
 					rate: { price: 15000, currency: 'RUB', matchHash: 'b', bookHash: 'b', isPackage: false }
 				}),
@@ -1069,7 +1078,7 @@ describe('createHotelSearchStore', () => {
 						kind: 'apartment',
 						latitude: null,
 						longitude: null,
-						amenities: ['wifi']
+						amenities: [amenity('wifi')]
 					},
 					rate: { price: 4000, currency: 'RUB', matchHash: 'c', bookHash: 'c', isPackage: false }
 				}),
@@ -1085,7 +1094,7 @@ describe('createHotelSearchStore', () => {
 						kind: 'hotel',
 						latitude: null,
 						longitude: null,
-						amenities: ['wifi', 'pool']
+						amenities: [amenity('wifi'), amenity('pool')]
 					},
 					rate: { price: 6000, currency: 'RUB', matchHash: 'd', bookHash: 'd', isPackage: false }
 				})

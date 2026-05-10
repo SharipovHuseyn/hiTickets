@@ -154,6 +154,33 @@ export const SiteGlobals: GlobalConfig = {
             },
           ],
         },
+        {
+          label: 'Amenity Icons',
+          fields: [
+            {
+              type: 'group',
+              name: 'amenityDefaultIcons',
+              label: 'Fallback иконки amenities',
+              fields: [
+                imageFields('hotelAmenityDefault', {
+                  label: 'Fallback иконка для hotel amenities',
+                  localized: false,
+                  required: false,
+                }),
+                imageFields('roomAmenityDefault', {
+                  label: 'Fallback иконка для room amenities',
+                  localized: false,
+                  required: false,
+                }),
+                imageFields('metapolicyDefault', {
+                  label: 'Fallback иконка для metapolicies',
+                  localized: false,
+                  required: false,
+                }),
+              ],
+            },
+          ],
+        },
       ],
     },
   ],

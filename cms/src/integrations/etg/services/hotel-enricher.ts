@@ -6,24 +6,23 @@
 import type { Payload } from 'payload'
 import type { CmsLocale } from '@/app/api/v1/locale-utils'
 import type { HotelSearchResult } from '../providers/hotel/types'
+import {
+  extractHotelAmenityCodes,
+  extractMetapolicyCodes,
+  extractRoomAmenityCodes,
+  loadAmenityFallbackIcons,
+  loadAmenityIcons,
+  resolveAmenities,
+  type AmenityCategoryFallbackIcons,
+  type ResolvedAmenity,
+} from './amenity-records'
 
 // ---------------------------------------------------------------------------
 // Output types
 // ---------------------------------------------------------------------------
 
-/** Resolved room amenity with icon URL from CMS */
-export interface ResolvedRoomAmenity {
-  code: string
-  label: string
-  iconUrl: string | null
-}
-
-/** Resolved hotel metapolicy with icon URL from CMS */
-export interface ResolvedMetapolicy {
-  code: string
-  label: string
-  iconUrl: string | null
-}
+export type ResolvedRoomAmenity = ResolvedAmenity
+export type ResolvedMetapolicy = ResolvedAmenity
 
 export interface EnrichedHotelStatic {
   hid: number
@@ -36,9 +35,9 @@ export interface EnrichedHotelStatic {
   latitude: number | null
   longitude: number | null
   images: string[] // gallery URLs (size-resolved from imagesExt)
-  amenities: string[] // flat deduplicated amenity names (hotel-level)
-  roomAmenities: ResolvedRoomAmenity[] // amenities from first room group with resolved icons
-  metapolicies: ResolvedMetapolicy[] // resolved metapolicy keys with optional icons
+  amenities: ResolvedAmenity[] // hotel-level amenities with localized labels/icons
+  roomAmenities: ResolvedAmenity[] // amenities from first room group with resolved icons
+  metapolicies: ResolvedAmenity[] // resolved metapolicy keys with optional icons
 }
 
 export interface EnrichedReviewData {
@@ -92,22 +91,15 @@ function resolvePhotoUrl(imagesExt: unknown, size: string = DEFAULT_PHOTO_SIZE):
 // HotelEnricher
 // ---------------------------------------------------------------------------
 
-/** Cached amenity icon mapping: code -> { label, iconUrl } */
-interface AmenityIconEntry {
-  label: string
-  iconUrl: string | null
-}
-
-interface MetapolicyIconEntry {
-  label: string
-  iconUrl: string | null
-}
-
 export class HotelEnricher {
-  private amenityIconsCache: Map<string, AmenityIconEntry> | null = null
-  private amenityIconsCacheLocale: CmsLocale | null = null
-  private metapolicyIconsCache: Map<string, MetapolicyIconEntry> | null = null
+  private hotelAmenityIconsCache: Map<string, { label: string; iconUrl: string | null }> | null = null
+  private hotelAmenityIconsCacheLocale: CmsLocale | null = null
+  private roomAmenityIconsCache: Map<string, { label: string; iconUrl: string | null }> | null = null
+  private roomAmenityIconsCacheLocale: CmsLocale | null = null
+  private metapolicyIconsCache: Map<string, { label: string; iconUrl: string | null }> | null = null
   private metapolicyIconsCacheLocale: CmsLocale | null = null
+  private amenityFallbackIconsCache: AmenityCategoryFallbackIcons | null = null
+  private amenityFallbackIconsCacheLocale: CmsLocale | null = null
 
   constructor(private readonly payload: Payload) {}
 
@@ -172,141 +164,59 @@ export class HotelEnricher {
       .filter((url): url is string => typeof url === 'string' && url.length > 0)
   }
 
-  /**
-   * Flatten amenityGroups into a deduplicated list of amenity names.
-   */
-  private flattenAmenities(amenityGroups: unknown): string[] {
-    if (!Array.isArray(amenityGroups)) return []
-    const all: string[] = []
-    for (const group of amenityGroups) {
-      if (group && Array.isArray(group.amenities)) {
-        all.push(...group.amenities)
-      }
-    }
-    return [...new Set(all)]
-  }
-
-  /**
-   * Extract amenities from the first room group (for search card display).
-   * Room groups are Payload blocks with amenities as JSON array.
-   * Returns raw codes - use resolveRoomAmenities to get full objects with icons.
-   */
-  private extractRoomAmenityCodes(roomGroups: unknown): string[] {
-    if (!Array.isArray(roomGroups) || roomGroups.length === 0) return []
-    const firstRoom = roomGroups[0]
-    if (!firstRoom || !Array.isArray(firstRoom.amenities)) return []
-    return firstRoom.amenities.filter((a: unknown): a is string => typeof a === 'string')
-  }
-
-  /**
-   * Resolve room amenity codes to full objects with label and iconUrl.
-   * Uses cached mapping from room-amenity-icons collection.
-   */
-  private resolveRoomAmenities(
-    codes: string[],
-    iconsMap: Map<string, AmenityIconEntry>,
-  ): ResolvedRoomAmenity[] {
-    return codes.map((code) => {
-      const entry = iconsMap.get(code)
-      return {
-        code,
-        label: entry?.label ?? code,
-        iconUrl: entry?.iconUrl ?? null,
-      }
-    })
-  }
-
-  private hasMetapolicyValue(value: unknown): boolean {
-    if (value === null || value === undefined) return false
-    if (Array.isArray(value)) return value.length > 0
-    if (typeof value === 'string') return value.trim().length > 0
-    if (typeof value === 'boolean') return value
-    if (typeof value === 'number') return true
-    if (typeof value === 'object') return Object.keys(value as Record<string, unknown>).length > 0
-    return false
-  }
-
-  private extractMetapolicyCodes(metapolicyStruct: unknown): string[] {
-    if (!metapolicyStruct || typeof metapolicyStruct !== 'object') return []
-    const entries = Object.entries(metapolicyStruct as Record<string, unknown>)
-    return entries.filter(([, value]) => this.hasMetapolicyValue(value)).map(([key]) => key)
-  }
-
-  private resolveMetapolicies(
-    codes: string[],
-    iconsMap: Map<string, MetapolicyIconEntry>,
-  ): ResolvedMetapolicy[] {
-    return codes.map((code) => {
-      const entry = iconsMap.get(code)
-      return {
-        code,
-        label: entry?.label ?? code,
-        iconUrl: entry?.iconUrl ?? null,
-      }
-    })
-  }
-
-  /**
-   * Load amenity icons mapping from CMS collection.
-   * Caches result per locale for performance.
-   * @param locale - Any supported locale code (ru, en, etc.)
-   */
-  private async loadAmenityIcons(locale: CmsLocale): Promise<Map<string, AmenityIconEntry>> {
-    // Return cached if same locale
-    if (this.amenityIconsCache && this.amenityIconsCacheLocale === locale) {
-      return this.amenityIconsCache
+  private async loadHotelAmenityIcons(
+    locale: CmsLocale,
+  ): Promise<Map<string, { label: string; iconUrl: string | null }>> {
+    if (this.hotelAmenityIconsCache && this.hotelAmenityIconsCacheLocale === locale) {
+      return this.hotelAmenityIconsCache
     }
 
-    const result = await this.payload.find({
-      collection: 'room-amenity-icons',
-      limit: 500, // all icons
-      locale, // dynamic locale support (ru, en, future languages)
-      depth: 1, // populate icon relation
-    })
-
-    const map = new Map<string, AmenityIconEntry>()
-    for (const doc of result.docs) {
-      const code = doc.code as string
-      const label = (doc.label as string) ?? code
-      // Icon is a relation to room-amenity-icons-media
-      const iconDoc = doc.icon as { url?: string } | null
-      const iconUrl = iconDoc?.url ?? null
-
-      map.set(code, { label, iconUrl })
-    }
-
-    // Cache it
-    this.amenityIconsCache = map
-    this.amenityIconsCacheLocale = locale
+    const map = await loadAmenityIcons(this.payload, 'hotel-amenity-icons', locale)
+    this.hotelAmenityIconsCache = map
+    this.hotelAmenityIconsCacheLocale = locale
 
     return map
   }
 
-  private async loadMetapolicyIcons(locale: CmsLocale): Promise<Map<string, MetapolicyIconEntry>> {
+  private async loadRoomAmenityIcons(
+    locale: CmsLocale,
+  ): Promise<Map<string, { label: string; iconUrl: string | null }>> {
+    if (this.roomAmenityIconsCache && this.roomAmenityIconsCacheLocale === locale) {
+      return this.roomAmenityIconsCache
+    }
+
+    const map = await loadAmenityIcons(this.payload, 'room-amenity-icons', locale)
+    this.roomAmenityIconsCache = map
+    this.roomAmenityIconsCacheLocale = locale
+
+    return map
+  }
+
+  private async loadMetapolicyIcons(
+    locale: CmsLocale,
+  ): Promise<Map<string, { label: string; iconUrl: string | null }>> {
     if (this.metapolicyIconsCache && this.metapolicyIconsCacheLocale === locale) {
       return this.metapolicyIconsCache
     }
 
-    const result = await this.payload.find({
-      collection: 'hotel-metapolicy-icons',
-      limit: 500,
-      locale,
-      depth: 1,
-    })
-
-    const map = new Map<string, MetapolicyIconEntry>()
-    for (const doc of result.docs) {
-      const code = doc.code as string
-      const label = (doc.label as string) ?? code
-      const iconDoc = doc.icon as { url?: string } | null
-      const iconUrl = iconDoc?.url ?? null
-      map.set(code, { label, iconUrl })
-    }
+    const map = await loadAmenityIcons(this.payload, 'hotel-metapolicy-icons', locale)
 
     this.metapolicyIconsCache = map
     this.metapolicyIconsCacheLocale = locale
 
     return map
+  }
+
+  private async loadFallbackIcons(locale: CmsLocale): Promise<AmenityCategoryFallbackIcons> {
+    if (this.amenityFallbackIconsCache && this.amenityFallbackIconsCacheLocale === locale) {
+      return this.amenityFallbackIconsCache
+    }
+
+    const icons = await loadAmenityFallbackIcons(this.payload, locale)
+    this.amenityFallbackIconsCache = icons
+    this.amenityFallbackIconsCacheLocale = locale
+
+    return icons
   }
 
   // --- Static hotel data ---
@@ -315,9 +225,12 @@ export class HotelEnricher {
     hids: number[],
     locale: CmsLocale,
   ): Promise<Map<number, EnrichedHotelStatic>> {
-    // Load amenity icons mapping (cached)
-    const amenityIconsMap = await this.loadAmenityIcons(locale)
-    const metapolicyIconsMap = await this.loadMetapolicyIcons(locale)
+    const [hotelAmenityIconsMap, roomAmenityIconsMap, metapolicyIconsMap, fallbackIcons] = await Promise.all([
+      this.loadHotelAmenityIcons(locale),
+      this.loadRoomAmenityIcons(locale),
+      this.loadMetapolicyIcons(locale),
+      this.loadFallbackIcons(locale),
+    ])
 
     const result = await this.payload.find({
       collection: 'etg-hotels',
@@ -329,8 +242,9 @@ export class HotelEnricher {
     const map = new Map<number, EnrichedHotelStatic>()
     for (const doc of result.docs) {
       const hid = doc.hid as number
-      const roomAmenityCodes = this.extractRoomAmenityCodes(doc.roomGroups)
-      const metapolicyCodes = this.extractMetapolicyCodes(doc.metapolicyStruct)
+      const hotelAmenityCodes = extractHotelAmenityCodes(doc.amenityGroups)
+      const roomAmenityCodes = extractRoomAmenityCodes(doc.roomGroups)
+      const metapolicyCodes = extractMetapolicyCodes(doc.metapolicyStruct)
       map.set(hid, {
         hid,
         etgRegionId: (doc.etgRegionId as number) ?? null,
@@ -342,9 +256,13 @@ export class HotelEnricher {
         latitude: (doc.latitude as number) ?? null,
         longitude: (doc.longitude as number) ?? null,
         images: this.resolveImageUrls(doc.imagesExt, '640x400', 10),
-        amenities: this.flattenAmenities(doc.amenityGroups),
-        roomAmenities: this.resolveRoomAmenities(roomAmenityCodes, amenityIconsMap),
-        metapolicies: this.resolveMetapolicies(metapolicyCodes, metapolicyIconsMap),
+        amenities: resolveAmenities(hotelAmenityCodes, hotelAmenityIconsMap, fallbackIcons.hotel),
+        roomAmenities: resolveAmenities(roomAmenityCodes, roomAmenityIconsMap, fallbackIcons.room),
+        metapolicies: resolveAmenities(
+          metapolicyCodes,
+          metapolicyIconsMap,
+          fallbackIcons.metapolicy,
+        ),
       })
     }
 

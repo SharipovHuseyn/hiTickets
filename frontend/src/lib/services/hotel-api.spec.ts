@@ -1,10 +1,14 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { HotelApiClient, HotelApiError } from './hotel-api';
-import type { HotelSearchRequest, HotelPageRequest } from '$lib/types/hotels';
+import type { HotelSearchRequest, HotelPageRequest, ResolvedAmenity } from '$lib/types/hotels';
 
 // Mock fetch globally
 const mockFetch = vi.fn();
 global.fetch = mockFetch;
+
+function amenity(code: string, label = code): ResolvedAmenity {
+	return { code, label, iconUrl: null };
+}
 
 function createSearchRequest(overrides: Partial<HotelSearchRequest> = {}): HotelSearchRequest {
 	return {
@@ -34,7 +38,7 @@ function createSearchResponse() {
 						kind: 'hotel',
 						latitude: 55.75,
 						longitude: 37.61,
-						amenities: ['wifi', 'pool']
+						amenities: [amenity('wifi'), amenity('pool')]
 					},
 					rate: {
 						price: 5000,
@@ -64,7 +68,7 @@ function createPageResponse() {
 			address: '123 Main St',
 			kind: 'hotel',
 			description: [{ title: 'Overview', paragraphs: ['Nice hotel'] }],
-			amenities: ['wifi'],
+			amenities: [amenity('wifi')],
 			checkInTime: '14:00',
 			checkOutTime: '12:00',
 			latitude: 55.75,

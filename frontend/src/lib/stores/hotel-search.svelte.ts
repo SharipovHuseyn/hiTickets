@@ -107,7 +107,9 @@ export function createHotelSearchStore(client: HotelApiClient = new HotelApiClie
 		if (amenityFilter.length > 0) {
 			filtered = filtered.filter((card) => {
 				const hotelAmenities = card.hotel?.amenities ?? [];
-				return amenityFilter.every((a) => hotelAmenities.includes(a));
+				return amenityFilter.every((code) =>
+					hotelAmenities.some((amenity) => amenity.code === code)
+				);
 			});
 		}
 

@@ -84,6 +84,7 @@ export interface Config {
     'etg-reviews': EtgReview;
     'etg-poi': EtgPoi;
     'room-amenity-icons': RoomAmenityIcon;
+    'hotel-amenity-icons': HotelAmenityIcon;
     'hotel-metapolicy-icons': HotelMetapolicyIcon;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -108,6 +109,7 @@ export interface Config {
     'etg-reviews': EtgReviewsSelect<false> | EtgReviewsSelect<true>;
     'etg-poi': EtgPoiSelect<false> | EtgPoiSelect<true>;
     'room-amenity-icons': RoomAmenityIconsSelect<false> | RoomAmenityIconsSelect<true>;
+    'hotel-amenity-icons': HotelAmenityIconsSelect<false> | HotelAmenityIconsSelect<true>;
     'hotel-metapolicy-icons': HotelMetapolicyIconsSelect<false> | HotelMetapolicyIconsSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -1259,6 +1261,29 @@ export interface RoomAmenityIcon {
   createdAt: string;
 }
 /**
+ * Маппинг ETG кодов удобств отеля на иконки
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "hotel-amenity-icons".
+ */
+export interface HotelAmenityIcon {
+  id: string;
+  /**
+   * ETG код удобства отеля (значения синхронизируются из amenity_groups)
+   */
+  code: string;
+  /**
+   * Локализованное название удобства (например: Wi-Fi, Банкомат)
+   */
+  label: string;
+  /**
+   * Иконка (рекомендуется SVG 24x24). Можно загрузить после sync.
+   */
+  icon?: (string | null) | Media;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Маппинг ETG metapolicy ключей на иконки
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1355,6 +1380,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'room-amenity-icons';
         value: string | RoomAmenityIcon;
+      } | null)
+    | ({
+        relationTo: 'hotel-amenity-icons';
+        value: string | HotelAmenityIcon;
       } | null)
     | ({
         relationTo: 'hotel-metapolicy-icons';
@@ -1892,6 +1921,17 @@ export interface RoomAmenityIconsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "hotel-amenity-icons_select".
+ */
+export interface HotelAmenityIconsSelect<T extends boolean = true> {
+  code?: T;
+  label?: T;
+  icon?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "hotel-metapolicy-icons_select".
  */
 export interface HotelMetapolicyIconsSelect<T extends boolean = true> {
@@ -1975,6 +2015,20 @@ export interface SiteGlobal {
   };
   searchSettings?: {
     checkAviasalesAvailability?: boolean | null;
+  };
+  amenityDefaultIcons?: {
+    hotelAmenityDefaultImage?: {
+      src?: (string | null) | Media;
+      alt?: string | null;
+    };
+    roomAmenityDefaultImage?: {
+      src?: (string | null) | Media;
+      alt?: string | null;
+    };
+    metapolicyDefaultImage?: {
+      src?: (string | null) | Media;
+      alt?: string | null;
+    };
   };
   updatedAt?: string | null;
   createdAt?: string | null;
@@ -3854,6 +3908,28 @@ export interface SiteGlobalsSelect<T extends boolean = true> {
     | T
     | {
         checkAviasalesAvailability?: T;
+      };
+  amenityDefaultIcons?:
+    | T
+    | {
+        hotelAmenityDefaultImage?:
+          | T
+          | {
+              src?: T;
+              alt?: T;
+            };
+        roomAmenityDefaultImage?:
+          | T
+          | {
+              src?: T;
+              alt?: T;
+            };
+        metapolicyDefaultImage?:
+          | T
+          | {
+              src?: T;
+              alt?: T;
+            };
       };
   updatedAt?: T;
   createdAt?: T;

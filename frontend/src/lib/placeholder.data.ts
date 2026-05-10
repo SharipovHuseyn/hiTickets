@@ -1,3 +1,4 @@
+import type { ResolvedAmenity } from '$lib/types/hotels';
 import type { AppHref } from '$lib/types/navigation';
 
 // ----- SEO DATA -----
@@ -516,12 +517,26 @@ export interface HotelCardData {
 	rating: number;
 	ratingLabel: string;
 	reviews?: string;
-	amenities: string[];
+	amenities: ResolvedAmenity[];
 	price: number;
 	images: string[];
 }
 
-const ALL_AMENITIES = ['Wi-Fi', 'ТВ', 'Парковка', 'Бассейн', 'Ресторан', 'Спа', 'Фитнес'];
+const amenity = (code: string, label = code, iconUrl: string | null = null): ResolvedAmenity => ({
+	code,
+	label,
+	iconUrl
+});
+
+const ALL_AMENITIES = [
+	amenity('wifi', 'Wi-Fi'),
+	amenity('tv', 'ТВ'),
+	amenity('parking', 'Парковка'),
+	amenity('pool', 'Бассейн'),
+	amenity('restaurant', 'Ресторан'),
+	amenity('spa', 'Спа'),
+	amenity('fitness', 'Фитнес')
+];
 
 function makeHotels(city: string, country: string): HotelCardData[] {
 	return [
@@ -547,7 +562,12 @@ function makeHotels(city: string, country: string): HotelCardData[] {
 			rating: 7.9,
 			ratingLabel: 'Хорошо',
 			reviews: '843 отзыва',
-			amenities: ['Wi-Fi', 'ТВ', 'Парковка', 'Ресторан'],
+			amenities: [
+				amenity('wifi', 'Wi-Fi'),
+				amenity('tv', 'ТВ'),
+				amenity('parking', 'Парковка'),
+				amenity('restaurant', 'Ресторан')
+			],
 			price: 4000,
 			images: ['/country-placeholder.png']
 		},
@@ -560,7 +580,12 @@ function makeHotels(city: string, country: string): HotelCardData[] {
 			rating: 8.5,
 			ratingLabel: 'Превосходно',
 			reviews: '2,3k отзывов',
-			amenities: ['Wi-Fi', 'ТВ', 'Бассейн', 'Спа'],
+			amenities: [
+				amenity('wifi', 'Wi-Fi'),
+				amenity('tv', 'ТВ'),
+				amenity('pool', 'Бассейн'),
+				amenity('spa', 'Спа')
+			],
 			price: 3200,
 			images: ['/country-placeholder.png']
 		},
@@ -573,7 +598,11 @@ function makeHotels(city: string, country: string): HotelCardData[] {
 			rating: 8.2,
 			ratingLabel: 'Отлично',
 			reviews: '512 отзывов',
-			amenities: ['Wi-Fi', 'ТВ', 'Парковка'],
+			amenities: [
+				amenity('wifi', 'Wi-Fi'),
+				amenity('tv', 'ТВ'),
+				amenity('parking', 'Парковка')
+			],
 			price: 2800,
 			images: ['/country-placeholder.png']
 		},
@@ -830,7 +859,14 @@ export const hotelSearchResults: HotelSearchResultData[] = [
 		rating: 8.5,
 		ratingLabel: 'Превосходно',
 		reviews: '613 отзывов',
-		amenities: ['Wi-Fi', 'Ресторан', 'Бассейн', 'Спа', 'Парковка', 'Фитнес'],
+		amenities: [
+			amenity('wifi', 'Wi-Fi'),
+			amenity('restaurant', 'Ресторан'),
+			amenity('pool', 'Бассейн'),
+			amenity('spa', 'Спа'),
+			amenity('parking', 'Парковка'),
+			amenity('fitness', 'Фитнес')
+		],
 		price: 4000,
 		images: ['/country-placeholder.png'],
 		roomType: 'Двухместный номер Executive с видом на город',
@@ -848,7 +884,13 @@ export const hotelSearchResults: HotelSearchResultData[] = [
 		rating: 9.1,
 		ratingLabel: 'Превосходно',
 		reviews: '2,4k отзывов',
-		amenities: ['Wi-Fi', 'Ресторан', 'Бассейн', 'Спа', 'Фитнес'],
+		amenities: [
+			amenity('wifi', 'Wi-Fi'),
+			amenity('restaurant', 'Ресторан'),
+			amenity('pool', 'Бассейн'),
+			amenity('spa', 'Спа'),
+			amenity('fitness', 'Фитнес')
+		],
 		price: 12500,
 		images: ['/country-placeholder.png'],
 		roomType: 'Делюкс с видом на Кремль',
@@ -866,7 +908,12 @@ export const hotelSearchResults: HotelSearchResultData[] = [
 		rating: 8.7,
 		ratingLabel: 'Очень хорошо',
 		reviews: '1,1k отзывов',
-		amenities: ['Wi-Fi', 'Ресторан', 'Фитнес', 'Парковка'],
+		amenities: [
+			amenity('wifi', 'Wi-Fi'),
+			amenity('restaurant', 'Ресторан'),
+			amenity('fitness', 'Фитнес'),
+			amenity('parking', 'Парковка')
+		],
 		price: 6800,
 		images: ['/country-placeholder.png'],
 		roomType: 'Стандартный номер Superior',
@@ -884,7 +931,14 @@ export const hotelSearchResults: HotelSearchResultData[] = [
 		rating: 9.4,
 		ratingLabel: 'Превосходно',
 		reviews: '3,7k отзывов',
-		amenities: ['Wi-Fi', 'Ресторан', 'Бассейн', 'Спа', 'Фитнес', 'Парковка'],
+		amenities: [
+			amenity('wifi', 'Wi-Fi'),
+			amenity('restaurant', 'Ресторан'),
+			amenity('pool', 'Бассейн'),
+			amenity('spa', 'Спа'),
+			amenity('fitness', 'Фитнес'),
+			amenity('parking', 'Парковка')
+		],
 		price: 18000,
 		images: ['/country-placeholder.png'],
 		roomType: 'Классический номер с видом на Кремль',
@@ -902,7 +956,12 @@ export const hotelSearchResults: HotelSearchResultData[] = [
 		rating: 8.9,
 		ratingLabel: 'Превосходно',
 		reviews: '987 отзывов',
-		amenities: ['Wi-Fi', 'Ресторан', 'Фитнес', 'Спа'],
+		amenities: [
+			amenity('wifi', 'Wi-Fi'),
+			amenity('restaurant', 'Ресторан'),
+			amenity('fitness', 'Фитнес'),
+			amenity('spa', 'Спа')
+		],
 		price: 9200,
 		images: ['/country-placeholder.png'],
 		roomType: 'Номер Делюкс',
@@ -920,7 +979,11 @@ export const hotelSearchResults: HotelSearchResultData[] = [
 		rating: 8.3,
 		ratingLabel: 'Отлично',
 		reviews: '1,8k отзывов',
-		amenities: ['Wi-Fi', 'Ресторан', 'Фитнес'],
+		amenities: [
+			amenity('wifi', 'Wi-Fi'),
+			amenity('restaurant', 'Ресторан'),
+			amenity('fitness', 'Фитнес')
+		],
 		price: 5400,
 		images: ['/country-placeholder.png'],
 		roomType: 'Стандартный двухместный номер',
@@ -938,7 +1001,13 @@ export const hotelSearchResults: HotelSearchResultData[] = [
 		rating: 8.6,
 		ratingLabel: 'Очень хорошо',
 		reviews: '756 отзывов',
-		amenities: ['Wi-Fi', 'Ресторан', 'Бассейн', 'Фитнес', 'Спа'],
+		amenities: [
+			amenity('wifi', 'Wi-Fi'),
+			amenity('restaurant', 'Ресторан'),
+			amenity('pool', 'Бассейн'),
+			amenity('fitness', 'Фитнес'),
+			amenity('spa', 'Спа')
+		],
 		price: 7100,
 		images: ['/country-placeholder.png'],
 		roomType: 'Номер с видом на реку',
@@ -956,7 +1025,12 @@ export const hotelSearchResults: HotelSearchResultData[] = [
 		rating: 8.1,
 		ratingLabel: 'Отлично',
 		reviews: '2,1k отзывов',
-		amenities: ['Wi-Fi', 'Ресторан', 'Фитнес', 'Парковка'],
+		amenities: [
+			amenity('wifi', 'Wi-Fi'),
+			amenity('restaurant', 'Ресторан'),
+			amenity('fitness', 'Фитнес'),
+			amenity('parking', 'Парковка')
+		],
 		price: 4800,
 		images: ['/country-placeholder.png'],
 		roomType: 'Стандартный номер Superior',
@@ -974,7 +1048,11 @@ export const hotelSearchResults: HotelSearchResultData[] = [
 		rating: 7.8,
 		ratingLabel: 'Хорошо',
 		reviews: '1,3k отзывов',
-		amenities: ['Wi-Fi', 'Ресторан', 'Фитнес'],
+		amenities: [
+			amenity('wifi', 'Wi-Fi'),
+			amenity('restaurant', 'Ресторан'),
+			amenity('fitness', 'Фитнес')
+		],
 		price: 3600,
 		images: ['/country-placeholder.png'],
 		roomType: 'Стандартный двухместный',
@@ -992,7 +1070,14 @@ export const hotelSearchResults: HotelSearchResultData[] = [
 		rating: 9.0,
 		ratingLabel: 'Превосходно',
 		reviews: '4,2k отзывов',
-		amenities: ['Wi-Fi', 'Ресторан', 'Бассейн', 'Спа', 'Фитнес', 'Парковка'],
+		amenities: [
+			amenity('wifi', 'Wi-Fi'),
+			amenity('restaurant', 'Ресторан'),
+			amenity('pool', 'Бассейн'),
+			amenity('spa', 'Спа'),
+			amenity('fitness', 'Фитнес'),
+			amenity('parking', 'Парковка')
+		],
 		price: 11000,
 		images: ['/country-placeholder.png'],
 		roomType: 'Делюкс с городским видом',

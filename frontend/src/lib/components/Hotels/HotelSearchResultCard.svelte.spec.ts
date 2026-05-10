@@ -5,6 +5,10 @@ import HotelSearchResultCard from './HotelSearchResultCard.svelte';
 import type { HotelSearchCard } from '$lib/types/hotels';
 import type { Pathname } from '$app/types';
 
+function amenity(code: string, label = code, iconUrl: string | null = null) {
+	return { code, label, iconUrl };
+}
+
 function createCard(overrides: Partial<HotelSearchCard> = {}): HotelSearchCard {
 	return {
 		hid: 1,
@@ -18,7 +22,11 @@ function createCard(overrides: Partial<HotelSearchCard> = {}): HotelSearchCard {
 			kind: 'hotel',
 			latitude: 55.75,
 			longitude: 37.61,
-				amenities: ['Wi-Fi', 'Парковка', 'Бассейн'],
+				amenities: [
+					amenity('wifi', 'Wi-Fi'),
+					amenity('parking', 'Парковка'),
+					amenity('pool', 'Бассейн')
+				],
 				roomAmenities: [
 					{ code: 'has-wifi', label: 'Wi-Fi', iconUrl: '/icons/wifi.svg' },
 					{ code: 'air-conditioning', label: 'Кондиционер', iconUrl: '/icons/ac.svg' },
@@ -149,11 +157,10 @@ describe('HotelSearchResultCard', () => {
 		const card = createCard();
 		render(HotelSearchResultCard, { card, href: testHref });
 
-		// Labels should be present as alt attributes
-		const wifi = page.getByText('Wi-Fi');
+		const wifi = page.getByAltText('Wi-Fi');
 		await expect.element(wifi.first()).toBeInTheDocument();
 
-		const parking = page.getByText('Парковка');
+		const parking = page.getByAltText('Парковка');
 		await expect.element(parking.first()).toBeInTheDocument();
 	});
 
@@ -169,7 +176,13 @@ describe('HotelSearchResultCard', () => {
 				kind: 'hotel',
 				latitude: null,
 				longitude: null,
-				amenities: ['Wi-Fi', 'Парковка', 'Бассейн', 'Ресторан', 'Фитнес'],
+				amenities: [
+					amenity('wifi', 'Wi-Fi'),
+					amenity('parking', 'Парковка'),
+					amenity('pool', 'Бассейн'),
+					amenity('restaurant', 'Ресторан'),
+					amenity('fitness', 'Фитнес')
+				],
 					roomAmenities: [
 					{ code: 'wifi', label: 'Wi-Fi', iconUrl: '/icons/wifi.svg' },
 					{ code: 'parking', label: 'Парковка', iconUrl: '/icons/parking.svg' },

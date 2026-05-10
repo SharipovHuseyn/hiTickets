@@ -11,6 +11,7 @@
 
 import { AffiliateUrlBuilder, type GuestRoom } from '../utils/affiliate-url-builder';
 import type { HotelPageResult, NormalizedRate } from '../providers/hotel/types';
+import type { ResolvedAmenity } from './amenity-records';
 
 // ---------------------------------------------------------------------------
 // Domain types
@@ -61,7 +62,7 @@ export interface CmsHotelStatic {
   address: string;
   kind: string;
   description: DescriptionSection[];
-  amenities: string[];
+  amenities: ResolvedAmenity[];
   checkInTime: string | null;
   checkOutTime: string | null;
   latitude: number;
@@ -106,7 +107,7 @@ export interface HotelPageMerged {
   address: string;
   kind: string;
   description: DescriptionSection[];
-  amenities: string[];
+  amenities: ResolvedAmenity[];
   checkInTime: string | null;
   checkOutTime: string | null;
   latitude: number;

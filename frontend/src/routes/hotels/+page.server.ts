@@ -1,5 +1,6 @@
 import type { PageServerLoad } from './$types';
 import { findGlobal, type LocaleOption } from '$lib/server/cms/api';
+import type { ResolvedAmenity } from '$lib/types/hotels';
 
 export interface HotelsPageData {
 	pageGlobalData: Record<string, unknown> | null;
@@ -35,15 +36,15 @@ export interface HotelsPageData {
 		countrySlug: string;
 		countryName: string;
 		isoCode: string;
-		hotels: Array<{
-			hid: number;
-			hotel_info: {
-				name: string | null;
-				starRating: number | null;
-				amenities: string[];
-				cityName: string;
-				citySlug: string;
-				countryName: string;
+			hotels: Array<{
+				hid: number;
+				hotel_info: {
+					name: string | null;
+					starRating: number | null;
+					amenities: ResolvedAmenity[];
+					cityName: string;
+					citySlug: string;
+					countryName: string;
 				countrySlug: string;
 				isoCode: string;
 			};
