@@ -13,6 +13,8 @@ import { RegionMatcher } from '../matchers/region-matcher'
 import type { EtgRegionDump } from '../types/region'
 import type { City, Country } from '@/payload-types'
 import fs from 'fs/promises'
+import { createWriteStream } from 'fs'
+import { once } from 'events'
 import path from 'path'
 
 interface UnmatchedRegion {
@@ -97,14 +99,28 @@ async function main(): Promise<void> {
 
   // 5. Download regions and process matches
   console.log('[import-regions] Downloading ETG regions dump...')
+  const dumpDir = path.join(process.cwd(), 'data', 'etg', 'regions')
+  const dumpFileName = `regions-dump-${new Date().toISOString().replace(/[:.]/g, '-')}.jsonl`
+  const dumpFilePath = path.join(dumpDir, dumpFileName)
+  await fs.mkdir(dumpDir, { recursive: true })
+  const dumpStream = createWriteStream(dumpFilePath, { encoding: 'utf8' })
   const regions: EtgRegionDump[] = []
-  for await (const region of downloader.downloadRegions()) {
-    regions.push(region)
-    if (regions.length % 1000 === 0) {
-      console.log(`[import-regions] Downloaded ${regions.length} regions...`)
+  try {
+    for await (const region of downloader.downloadRegions()) {
+      regions.push(region)
+      if (!dumpStream.write(`${JSON.stringify(region)}\n`)) {
+        await once(dumpStream, 'drain')
+      }
+      if (regions.length % 1000 === 0) {
+        console.log(`[import-regions] Downloaded ${regions.length} regions...`)
+      }
     }
+  } finally {
+    dumpStream.end()
+    await once(dumpStream, 'finish')
   }
   console.log(`[import-regions] Total regions downloaded: ${regions.length}\n`)
+  console.log(`[import-regions] Region dump saved to ${dumpFilePath}\n`)
 
   // 6. Match regions using RegionMatcher
   console.log('[import-regions] Matching regions...')
@@ -136,9 +152,7 @@ async function main(): Promise<void> {
         collection: 'cities',
         id: cityId,
         data: {
-          hotels: {
-            etgRegionId,
-          },
+          etgRegionId,
         },
       })
       cityUpdateCount++
@@ -161,9 +175,7 @@ async function main(): Promise<void> {
         collection: 'countries',
         id: countryId,
         data: {
-          hotels: {
-            etgRegionId,
-          },
+          etgRegionId,
         },
       })
       countryUpdateCount++

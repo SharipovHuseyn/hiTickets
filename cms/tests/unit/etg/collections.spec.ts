@@ -5,7 +5,7 @@ import { EtgReviews } from '@/collections/EtgReviews/config'
 import { EtgPoi } from '@/collections/EtgPoi/config'
 import { Cities } from '@/collections/Cities/config'
 import { Countries } from '@/collections/Countries/config'
-import type { Field, GroupField } from 'payload'
+import type { Field } from 'payload'
 
 /**
  * Helper to find a field by name in a collection config.
@@ -16,10 +16,12 @@ function findField(fields: Field[], name: string): Field | undefined {
 }
 
 /**
- * Helper to find a field within a group field.
+ * Helper to find a field within a collapsible field's fields array.
  */
-function findFieldInGroup(groupField: GroupField, fieldName: string): Field | undefined {
-	return groupField.fields.find((f) => 'name' in f && f.name === fieldName)
+function findFieldInCollapsible(fields: Field[], fieldName: string): Field | undefined {
+	const collapsible = fields.find((f) => 'type' in f && f.type === 'collapsible')
+	if (!collapsible || !('fields' in collapsible)) return undefined
+	return (collapsible as { fields: Field[] }).fields.find((f) => 'name' in f && f.name === fieldName)
 }
 
 describe('ETG Collections Schema', () => {
@@ -121,19 +123,20 @@ describe('ETG Collections Schema', () => {
 		})
 	})
 
-	describe('Cities hotels group', () => {
-		it('has hotels.etgRegionId field', () => {
-			const hotelsGroup = findField(Cities.fields, 'hotels') as GroupField | undefined
-			expect(hotelsGroup).toBeDefined()
-			expect(hotelsGroup?.type).toBe('group')
-
-			const etgRegionId = findFieldInGroup(hotelsGroup!, 'etgRegionId')
-			expect(etgRegionId).toBeDefined()
+	describe('Cities ETG region (flat field)', () => {
+		it('does not have a hotels group anymore', () => {
+			const hotelsGroup = findField(Cities.fields, 'hotels')
+			expect(hotelsGroup).toBeUndefined()
 		})
 
-		it('has hotels.etgRegionId indexed', () => {
-			const hotelsGroup = findField(Cities.fields, 'hotels') as GroupField
-			const etgRegionId = findFieldInGroup(hotelsGroup, 'etgRegionId')
+		it('has flat etgRegionId field inside ETG collapsible', () => {
+			const etgRegionId = findFieldInCollapsible(Cities.fields, 'etgRegionId')
+			expect(etgRegionId).toBeDefined()
+			expect(etgRegionId).toHaveProperty('type', 'number')
+		})
+
+		it('flat etgRegionId has index: true', () => {
+			const etgRegionId = findFieldInCollapsible(Cities.fields, 'etgRegionId')
 			expect(etgRegionId).toHaveProperty('index', true)
 		})
 
@@ -151,19 +154,20 @@ describe('ETG Collections Schema', () => {
 		})
 	})
 
-	describe('Countries hotels group', () => {
-		it('has hotels.etgRegionId field', () => {
-			const hotelsGroup = findField(Countries.fields, 'hotels') as GroupField | undefined
-			expect(hotelsGroup).toBeDefined()
-			expect(hotelsGroup?.type).toBe('group')
-
-			const etgRegionId = findFieldInGroup(hotelsGroup!, 'etgRegionId')
-			expect(etgRegionId).toBeDefined()
+	describe('Countries ETG region (flat field)', () => {
+		it('does not have a hotels group anymore', () => {
+			const hotelsGroup = findField(Countries.fields, 'hotels')
+			expect(hotelsGroup).toBeUndefined()
 		})
 
-		it('has hotels.etgRegionId indexed', () => {
-			const hotelsGroup = findField(Countries.fields, 'hotels') as GroupField
-			const etgRegionId = findFieldInGroup(hotelsGroup, 'etgRegionId')
+		it('has flat etgRegionId field inside ETG collapsible', () => {
+			const etgRegionId = findFieldInCollapsible(Countries.fields, 'etgRegionId')
+			expect(etgRegionId).toBeDefined()
+			expect(etgRegionId).toHaveProperty('type', 'number')
+		})
+
+		it('flat etgRegionId has index: true', () => {
+			const etgRegionId = findFieldInCollapsible(Countries.fields, 'etgRegionId')
 			expect(etgRegionId).toHaveProperty('index', true)
 		})
 

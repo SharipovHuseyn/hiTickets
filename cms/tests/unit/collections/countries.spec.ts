@@ -26,4 +26,9 @@ describe('Countries collection — ETG schema (REGION-02)', () => {
   it('etgRegionId has index: true', () => {
     expect((etgRegionId as any)?.index).toBe(true)
   })
+
+  it('does not define a hotels group anymore', () => {
+    const hotelsGroup = Countries.fields.find((f): boolean => 'name' in f && (f as any).name === 'hotels')
+    expect(hotelsGroup).toBeUndefined()
+  })
 })

@@ -78,6 +78,12 @@ pnpm seed --only=airlines,countries
 - [REST Countries API Reference](./REST_COUNTRIES_API_REFERENCE.md)
 - [Seed и обогащение данных](./SEED_AND_ENRICHMENT_GUIDE.md)
 
+## ETG countries
+
+- Для стран используется только `countries.etgRegionId`
+- Блок `countries.hotels` удален
+- ETG region seed scripts должны писать только в `countries.etgRegionId`
+
 ## Разработка
 
 1. First [clone the repo](#clone) if you have not done so already

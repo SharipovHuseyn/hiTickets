@@ -71,7 +71,7 @@ it('returns 400 when country is missing', async () => {
 
 ---
 
-## Фаза 3. Общий source of truth: popular directions
+## Фаза 3. Popular directions для discovery-блоков
 
 ### RED
 
@@ -87,16 +87,15 @@ it('loads popular directions once and uses them as the source of truth', async (
 ### GREEN
 
 1. Добавить общий шаг получения popular directions по `origin`.
-2. Использовать его как source of truth для:
+2. Использовать его как source of truth только для:
    - `discoverCountry`
    - `bestHotelDestinations`
-   - `popularHotelsByCity`
 3. Для этого можно вынести helper внутри route или рядом с ним.
 
 ### Критерии готовности
 
-- directions не дублируются концептуально в трех разных алгоритмах
-- downstream блоки строятся из одного источника
+- directions не дублируются концептуально в discovery-блоках
+- `popularHotelsByCity` не зависит от directions source
 
 ---
 
@@ -193,41 +192,52 @@ it('bestHotelDestinations returns countries with cities from popular directions'
 ### RED
 
 ```ts
-it('popularHotelsByCity uses the same popular cities as discoverCountry', async () => {
+it('popularHotelsByCity builds city groups from country-wide top-50 hotels', async () => {
   const { GET } = await import('@/app/api/v1/hotels/page/route')
   const req = makeRequest('http://localhost/api/v1/hotels/page?origin=MOW&country=RU&locale=ru&currency=RUB')
   const res = await GET(req)
   const body = await res.json()
-  const discoverCityCodes = body.data.discoverCountry.cities.map((city: any) => city.iataCode)
-  const hotelCityCodes = body.data.popularHotelsByCity.map((city: any) => city.iataCode)
-  expect(hotelCityCodes).toEqual(discoverCityCodes)
+  expect(body.data.popularHotelsByCity.length).toBeGreaterThan(0)
 })
 ```
 
 ### GREEN
 
-1. Использовать только города из `discoverCountry` source of truth.
-2. Для каждого города с `etgRegionId` вызывать `hotelProvider.searchByRegion(...)`.
-3. Обогащать через `HotelEnricher`.
-4. Исключать отели без `reviews.averageRating`.
-5. Сортировать отели внутри города:
+1. Использовать `country.etgRegionId` как единственный вход для ETG search.
+2. Делать один `hotelProvider.searchByRegion(...)` по стране.
+3. Обогащать весь country-wide SERP через `HotelEnricher`.
+4. Для каждого отеля резолвить город через `hotel.hotel.etgRegionId -> city.etgRegionId`.
+5. Исключать отели без `reviews.averageRating` и без city match.
+6. Сортировать весь список отелей до группировки:
    - `averageRating DESC`
    - `reviewCount DESC`
    - `hid ASC`
-6. Ограничивать выборку на город только после фильтрации и сортировки.
-7. Не возвращать city group, если в нем не осталось отелей.
-8. Возвращать явную ошибку, если после обработки не осталось ни одного city group.
-9. Добавить кеш:
-   - `hotels-popular:{country}:{origin}:{locale}:{currency}`
-   - `PAGE_CACHE_TTL.POPULAR_ROUTES`
+7. Ограничивать выборку `50` после фильтрации и сортировки, но до группировки.
+8. Группировать итоговые отели в `city -> hotels` по существующему контракту.
+9. Не возвращать city group, если в нем не осталось отелей.
+10. Возвращать явную ошибку, если после обработки не осталось ни одного city group.
+11. Добавить кеш:
+    - `hotels-popular:{country}:{origin}:{locale}:{currency}`
+    - `PAGE_CACHE_TTL.POPULAR_ROUTES`
+
+### Schema cleanup
+
+1. Удалить `countries.hotels` целиком — **ВЫПОЛНЕНО**.
+2. Оставить только top-level `countries.etgRegionId` — **ВЫПОЛНЕНО**.
+3. Удалить `cities.hotels` group целиком — **ВЫПОЛНЕНО**.
+4. Оставить только top-level `cities.etgRegionId` (в ETG collapsible) — **ВЫПОЛНЕНО**.
+5. Удалить runtime fallback через ETG dump — **ВЫПОЛНЕНО**.
+6. Обновить seed/import scripts на запись только в `countries.etgRegionId` и `cities.etgRegionId` — **ВЫПОЛНЕНО**.
 
 ### Критерии готовности
 
-- нет country-wide SERP с последующим хрупким remap
+- есть ровно один country-wide SERP по `country.etgRegionId`
 - чипы городов и hotel groups синхронизированы
+- чипы городов строятся из фактических city groups top-50 отелей
 - unrated hotels исключены из ответа
+- отели без city match исключены из ответа
 - сортировка лучшего к худшему зафиксирована на backend
-- лимит `50` применяется после ranking
+- лимит `50` применяется после ranking и до grouping
 - если города с отелями отсутствуют, endpoint возвращает ошибку для frontend
 - в отеле есть `hid`, нет `slug`
 
@@ -243,7 +253,7 @@ it('popularHotelsByCity sorts hotels by averageRating descending', async () => {
 
 #### GREEN
 
-1. Отсортировать enriched hotels по `averageRating DESC`.
+1. Отсортировать весь country-wide enriched list по `averageRating DESC`.
 
 #### RED
 
@@ -260,6 +270,18 @@ it('popularHotelsByCity uses reviewCount as tie-breaker for equal ratings', asyn
 #### RED
 
 ```ts
+it('popularHotelsByCity uses hid as the final tie-breaker before grouping', async () => {
+  // ...
+})
+```
+
+#### GREEN
+
+1. Добавить final sort по `hid ASC`.
+
+#### RED
+
+```ts
 it('popularHotelsByCity excludes hotels without averageRating', async () => {
   // ...
 })
@@ -272,19 +294,43 @@ it('popularHotelsByCity excludes hotels without averageRating', async () => {
 #### RED
 
 ```ts
-it('popularHotelsByCity limits hotels after filtering and sorting', async () => {
+it('popularHotelsByCity excludes hotels that cannot be resolved to a city', async () => {
   // ...
 })
 ```
 
 #### GREEN
 
-1. Перенести ограничение `50` после filter/sort.
+1. Исключать отели без city match до группировки.
 
 #### RED
 
 ```ts
-it('returns explicit error when no rated hotels remain for popular city groups', async () => {
+it('popularHotelsByCity limits country-wide results after filtering and sorting and before grouping', async () => {
+  // ...
+})
+```
+
+#### GREEN
+
+1. Перенести ограничение `50` после filter/sort и до grouping.
+
+#### RED
+
+```ts
+it('popularHotelsByCity city chips come only from grouped top-50 hotels', async () => {
+  // ...
+})
+```
+
+#### GREEN
+
+1. Формировать city groups только из фактического top-50 списка.
+
+#### RED
+
+```ts
+it('returns explicit error when no rated and mappable hotels remain for popular city groups', async () => {
   // ...
 })
 ```

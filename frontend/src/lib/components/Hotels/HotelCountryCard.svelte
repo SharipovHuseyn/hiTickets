@@ -1,16 +1,14 @@
 <script lang="ts">
-	import type { Pathname } from '$app/types';
-	import { resolve } from '$app/paths';
 	import { cn } from '$lib/utils';
 
 	interface City {
 		name: string;
-		href: Pathname;
+		href: string;
 	}
 
 	interface Props {
 		name: string;
-		href: Pathname;
+		href: string;
 		imgSrc?: string;
 		imgAlt?: string;
 		cities?: City[];
@@ -35,10 +33,10 @@
 	<!-- Cities list -->
 	<div class="flex min-h-[290px] flex-col px-[15px]">
 		<ul class="flex flex-col">
-			{#each cities.slice(0, 5) as city (city.href)}
+			{#each cities.slice(0, 5) as city (`${city.name}-${city.href}`)}
 				<li class="border-b border-gray-border last:border-0">
 					<a
-						href={resolve(city.href as any)}
+						href={city.href}
 						class="transition-default p2 flex h-[58px] items-center justify-between text-base-text-color hover:text-accent-blue"
 					>
 						Отели в {city.name}
@@ -65,7 +63,7 @@
 
 	<!-- Bottom link -->
 	<a
-		href={resolve(href as any)}
+		href={href}
 		class="card-bottom-action transition-default p2 flex h-[49px] w-full shrink-0 items-center justify-center rounded-[9px] bg-section-bg font-medium text-accent-blue hover:text-hover-blue"
 	>
 		Отели {name}

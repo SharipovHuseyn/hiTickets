@@ -46,6 +46,11 @@ export interface CacheAsideOptions<T> {
 	 * Опциональный label для логирования
 	 */
 	logLabel?: string;
+
+	/**
+	 * Нужно ли сохранять построенные данные в кеш
+	 */
+	shouldCache?: (data: T) => boolean;
 }
 
 /**
@@ -91,7 +96,7 @@ export async function getCachedOrBuild<T>(
 	cacheManager: CacheManager,
 	options: CacheAsideOptions<T>,
 ): Promise<CacheLayerResult<T>> {
-	const { key, ttl, onMiss, logLabel } = options;
+	const { key, ttl, onMiss, logLabel, shouldCache } = options;
 
 	// Попытка получить из кеша (только L1 Redis для page endpoints)
 	const cached = await cacheManager.get<T>({ key, ttl, disableL2: true });
@@ -113,11 +118,15 @@ export async function getCachedOrBuild<T>(
 
 	const data = await onMiss();
 
-	// Сохранить в кеш (только L1 Redis для page endpoints)
-	await cacheManager.set({ key, ttl, disableL2: true }, data);
+	if (shouldCache?.(data) ?? true) {
+		// Сохранить в кеш (только L1 Redis для page endpoints)
+		await cacheManager.set({ key, ttl, disableL2: true }, data);
 
-	if (logLabel) {
-		console.log(`[${logLabel}] Data built and cached: ${key}`);
+		if (logLabel) {
+			console.log(`[${logLabel}] Data built and cached: ${key}`);
+		}
+	} else if (logLabel) {
+		console.log(`[${logLabel}] Data built without caching: ${key}`);
 	}
 
 	return {

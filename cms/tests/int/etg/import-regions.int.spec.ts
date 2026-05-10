@@ -45,7 +45,7 @@ describe('Import Regions Integration (int)', () => {
 			slug: 'sochi',
 			iataCode: 'AER',
 			countryCode: 'RU',
-			hotels: { etgRegionId: 500 }, // Already has etgRegionId
+			etgRegionId: 500, // Already has etgRegionId (flat field)
 			updatedAt: '2024-01-01T00:00:00Z',
 			createdAt: '2024-01-01T00:00:00Z',
 		},
@@ -65,6 +65,14 @@ describe('Import Regions Integration (int)', () => {
 			name: 'Таиланд',
 			slug: 'thailand',
 			isoCode: 'TH',
+			updatedAt: '2024-01-01T00:00:00Z',
+			createdAt: '2024-01-01T00:00:00Z',
+		},
+		{
+			id: 'country-3',
+			name: 'Турция',
+			slug: 'turkey',
+			isoCode: 'TR',
 			updatedAt: '2024-01-01T00:00:00Z',
 			createdAt: '2024-01-01T00:00:00Z',
 		},
@@ -96,6 +104,12 @@ describe('Import Regions Integration (int)', () => {
 			type: 'Country',
 			name: { ru: 'Таиланд', en: 'Thailand' },
 			country_code: 'TH',
+		},
+		{
+			id: 202,
+			type: 'Country',
+			name: { ru: 'Турция', en: 'Turkiye' },
+			country_code: undefined as unknown as string,
 		},
 		{
 			id: 300,
@@ -179,7 +193,7 @@ describe('Import Regions Integration (int)', () => {
 						if (city) {
 							const updated = {
 								...city,
-								hotels: { ...city.hotels, ...data.hotels },
+								etgRegionId: data.etgRegionId,
 							}
 							cityDataStore.set(id, updated)
 							return updated
@@ -203,21 +217,21 @@ describe('Import Regions Integration (int)', () => {
 				await mockPayload.update({
 					collection: 'cities',
 					id: cityId,
-					data: { hotels: { etgRegionId } },
+					data: { etgRegionId },
 				})
 			}
 
 			// Verify Moscow was updated
 			const moscowUpdated = cityDataStore.get('city-1')
-			expect(moscowUpdated?.hotels?.etgRegionId).toBe(100)
+			expect(moscowUpdated?.etgRegionId).toBe(100)
 
 			// Verify St. Petersburg was updated
 			const spbUpdated = cityDataStore.get('city-2')
-			expect(spbUpdated?.hotels?.etgRegionId).toBe(101)
+			expect(spbUpdated?.etgRegionId).toBe(101)
 
 			// Verify Bangkok was updated
 			const bangkokUpdated = cityDataStore.get('city-3')
-			expect(bangkokUpdated?.hotels?.etgRegionId).toBe(300)
+			expect(bangkokUpdated?.etgRegionId).toBe(300)
 		})
 
 		it('second import preserves same etgRegionId values', async () => {
@@ -229,12 +243,12 @@ describe('Import Regions Integration (int)', () => {
 				await mockPayload.update({
 					collection: 'cities',
 					id: cityId,
-					data: { hotels: { etgRegionId } },
+					data: { etgRegionId },
 				})
 			}
 
 			// Capture state after first import
-			const moscowAfterFirst = cityDataStore.get('city-1')?.hotels?.etgRegionId
+			const moscowAfterFirst = cityDataStore.get('city-1')?.etgRegionId
 
 			// Second import with same data
 			const result2 = matcher.matchAll(mockEtgRegions)
@@ -242,12 +256,12 @@ describe('Import Regions Integration (int)', () => {
 				await mockPayload.update({
 					collection: 'cities',
 					id: cityId,
-					data: { hotels: { etgRegionId } },
+					data: { etgRegionId },
 				})
 			}
 
 			// Verify same etgRegionId is preserved
-			const moscowAfterSecond = cityDataStore.get('city-1')?.hotels?.etgRegionId
+			const moscowAfterSecond = cityDataStore.get('city-1')?.etgRegionId
 			expect(moscowAfterSecond).toBe(moscowAfterFirst)
 			expect(moscowAfterSecond).toBe(100)
 		})
@@ -294,13 +308,13 @@ describe('Import Regions Integration (int)', () => {
 				await mockPayload.update({
 					collection: 'cities',
 					id: cityId,
-					data: { hotels: { etgRegionId } },
+					data: { etgRegionId },
 				})
 			}
 
 			// Verify value was updated from 500 to 600
 			const sochiUpdated = cityDataStore.get('city-4')
-			expect(sochiUpdated?.hotels?.etgRegionId).toBe(600)
+			expect(sochiUpdated?.etgRegionId).toBe(600)
 		})
 	})
 
@@ -335,6 +349,15 @@ describe('Import Regions Integration (int)', () => {
 			const thailandMatch = result.matched.countries.find((c) => c.countryId === 'country-2')
 			expect(thailandMatch).toBeDefined()
 			expect(thailandMatch?.etgRegionId).toBe(201)
+		})
+
+		it('falls back to localized country names when country_code is missing', () => {
+			const matcher = new RegionMatcher(mockCities, mockCountries)
+			const result = matcher.matchAll(mockEtgRegions)
+
+			const turkeyMatch = result.matched.countries.find((c) => c.countryId === 'country-3')
+			expect(turkeyMatch).toBeDefined()
+			expect(turkeyMatch?.etgRegionId).toBe(202)
 		})
 
 		it('falls back to name+country matching when IATA not found', () => {
@@ -633,9 +656,9 @@ describe('Import Regions Integration (int)', () => {
 				unmatchedRegions: result.unmatched.cities.length + result.unmatched.countries.length,
 			}
 
-			expect(stats.totalRegions).toBe(8) // 8 regions in mockEtgRegions
+			expect(stats.totalRegions).toBe(9) // 9 regions in mockEtgRegions
 			expect(stats.matchedCities).toBe(3) // Moscow, SPB, Bangkok
-			expect(stats.matchedCountries).toBe(2) // Russia, Thailand
+			expect(stats.matchedCountries).toBe(3) // Russia, Thailand, Turkey
 			expect(stats.unmatchedRegions).toBe(2) // XXX city, XX country (Region type is skipped)
 		})
 	})

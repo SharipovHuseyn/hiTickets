@@ -6,6 +6,8 @@ export { getEtgConfig } from './config';
 
 export type { EtgRequestOptions, EtgHttpResponse } from './core/http-client';
 export { EtgHttpClient } from './core/http-client';
+export type { EtgRegionDump, RegionDumpResponse } from './types/region';
+export { DumpDownloader } from './utils/dump-downloader';
 
 export type { EtgLang } from './constants';
 export {
@@ -25,6 +27,7 @@ export type {
   SerpRequestParams,
   HotelPageRequestParams,
   SearchByHotelIdsParams,
+  SortHotelsParams,
 } from './providers/hotel/types';
 export type {
   MultiCompleteRequest,

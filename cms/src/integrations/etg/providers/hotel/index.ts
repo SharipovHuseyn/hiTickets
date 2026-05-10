@@ -9,8 +9,10 @@ import type {
   SerpRequestParams,
   HotelPageRequestParams,
   SearchByHotelIdsParams,
+  SortHotelsParams,
   RawSerpResponse,
   RawHotelPageResponse,
+  RawSortHotelsResponse,
 } from './types';
 
 // ── Multicomplete types ───────────────────────────────────────────────────────
@@ -49,6 +51,11 @@ interface RawMultiCompleteResponse {
 const SERP_TTL = 900; // 15 min (ETG-03)
 const HP_TTL = 600; // 10 min (ETG-04)
 const MULTI_TTL = 300; // 5 min — autocomplete results
+const SORT_TTL = 900; // 15 min — sort-hotels ranking
+
+function shouldCacheHotelSearchResults(results: HotelSearchResult[]): boolean {
+	return results.length > 0;
+}
 
 export class HotelProvider {
   constructor(private client: EtgHttpClient = new EtgHttpClient(getEtgConfig())) {}
@@ -65,15 +72,18 @@ export class HotelProvider {
     );
     const results = transformSerpResponse(resp.data);
 
-    await cacheManager.set({ key: cacheKey, ttl: SERP_TTL, disableL2: true }, results);
+    if (shouldCacheHotelSearchResults(results)) {
+      await cacheManager.set({ key: cacheKey, ttl: SERP_TTL, disableL2: true }, results);
+    }
     return results;
   }
 
   /** Search hotels by specific IDs (max 200). ETG endpoint: POST /api/b2b/v3/search/serp/hotels/ */
   async searchByHotelIds(params: SearchByHotelIdsParams): Promise<HotelSearchResult[]> {
-    if (params.hids.length === 0) return [];
-    if (params.hids.length > 200) {
-      throw new Error(`searchByHotelIds: max 200 IDs allowed, got ${params.hids.length}`);
+    const inputIds = 'hids' in params ? params.hids : params.ids;
+    if (inputIds.length === 0) return [];
+    if (inputIds.length > 200) {
+      throw new Error(`searchByHotelIds: max 200 IDs allowed, got ${inputIds.length}`);
     }
 
     const cacheKey = cacheManager.generateKey('etg', 'serp-ids', params as unknown as Record<string, unknown>);
@@ -96,8 +106,33 @@ export class HotelProvider {
 
     const results = transformSerpResponse(resp.data);
 
-    await cacheManager.set({ key: cacheKey, ttl: SERP_TTL, disableL2: true }, results);
+    if (shouldCacheHotelSearchResults(results)) {
+      await cacheManager.set({ key: cacheKey, ttl: SERP_TTL, disableL2: true }, results);
+    }
     return results;
+  }
+
+  /** Rank hotels in a region. ETG endpoint: POST /api/b2b/v3/search/hotelsort/ */
+  async sortHotels(params: SortHotelsParams): Promise<string[]> {
+    const cacheKey = cacheManager.generateKey('etg', 'hotel-sort', params as unknown as Record<string, unknown>);
+    const cached = await cacheManager.get<string[]>({ key: cacheKey, ttl: SORT_TTL, disableL2: true });
+    if (cached) return cached.data;
+
+    const resp = await this.client.request<RawSortHotelsResponse>(
+      '/api/b2b/v3/search/hotelsort/',
+      {
+        body: {
+          ...params,
+          sort_type: params.sort_type ?? 'b2b',
+        },
+      },
+    );
+    const hotels = Array.isArray(resp.data?.data?.hotels)
+      ? resp.data.data.hotels.filter((hotelId): hotelId is string => typeof hotelId === 'string' && hotelId.length > 0)
+      : [];
+
+    await cacheManager.set({ key: cacheKey, ttl: SORT_TTL, disableL2: true }, hotels);
+    return hotels;
   }
 
   /** Get hotel page with rates. ETG endpoint: POST /api/b2b/v3/hotel/page/ */

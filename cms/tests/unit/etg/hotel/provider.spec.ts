@@ -64,6 +64,13 @@ const rawSerpApiResponse = {
   },
 };
 
+const rawSortApiResponse = {
+  status: 'ok',
+  data: {
+    hotels: ['concorde_am_studio', 'berlin_marriott_hotel_2'],
+  },
+};
+
 const serpParams = {
   checkin: '2026-06-01',
   checkout: '2026-06-03',
@@ -92,6 +99,12 @@ const searchByIdsParams = {
   guests: [{ adults: 2, children: [] }],
   hids: [12345, 67890],
   currency: 'USD',
+};
+
+const sortParams = {
+  region_id: 2395,
+  sort_type: 'b2b' as const,
+  hotels_limit: 5,
 };
 
 describe('HotelProvider (ETG-03, ETG-04)', () => {
@@ -133,6 +146,19 @@ describe('HotelProvider (ETG-03, ETG-04)', () => {
       expect(result[0].hid).toBe(12345);
       expect(result[0].bookHash).toBe('bh_test');
       expect(result[0].isPackage).toBe(false);
+    });
+
+    it('does not cache empty transformed results on cache miss', async () => {
+      (cacheManager.get as ReturnType<typeof vi.fn>).mockResolvedValueOnce(null);
+      (fetch as ReturnType<typeof vi.fn>).mockResolvedValueOnce(
+        new Response(JSON.stringify({ status: 'ok', data: { hotels: [] } }), { status: 200 }),
+      );
+
+      const provider = new HotelProvider();
+      const result = await provider.searchByRegion(serpParams);
+
+      expect(result).toEqual([]);
+      expect(cacheManager.set).not.toHaveBeenCalled();
     });
   });
 
@@ -189,6 +215,19 @@ describe('HotelProvider (ETG-03, ETG-04)', () => {
       );
       expect(result[0].hid).toBe(12345);
     });
+
+    it('does not cache empty transformed hotel-id results on cache miss', async () => {
+      (cacheManager.get as ReturnType<typeof vi.fn>).mockResolvedValueOnce(null);
+      (fetch as ReturnType<typeof vi.fn>).mockResolvedValueOnce(
+        new Response(JSON.stringify({ status: 'ok', data: { hotels: [] } }), { status: 200 }),
+      );
+
+      const provider = new HotelProvider();
+      const result = await provider.searchByHotelIds(searchByIdsParams);
+
+      expect(result).toEqual([]);
+      expect(cacheManager.set).not.toHaveBeenCalled();
+    });
   });
 
   describe('getHotelPage', () => {
@@ -219,6 +258,40 @@ describe('HotelProvider (ETG-03, ETG-04)', () => {
       );
       expect(result.hid).toBe('test_hotel');
       expect(result.soldOut).toBe(true);
+    });
+  });
+
+  describe('sortHotels', () => {
+    it('returns cached value without calling ETG on cache hit', async () => {
+      (cacheManager.get as ReturnType<typeof vi.fn>).mockResolvedValueOnce({
+        data: ['concorde_am_studio'],
+      });
+
+      const provider = new HotelProvider();
+      const result = await provider.sortHotels(sortParams);
+
+      expect(result).toEqual(['concorde_am_studio']);
+      expect(fetch).not.toHaveBeenCalled();
+      expect(cacheManager.set).not.toHaveBeenCalled();
+    });
+
+    it('calls ETG /api/b2b/v3/search/hotelsort/ and caches on miss', async () => {
+      (cacheManager.get as ReturnType<typeof vi.fn>).mockResolvedValueOnce(null);
+      (fetch as ReturnType<typeof vi.fn>).mockResolvedValueOnce(
+        new Response(JSON.stringify(rawSortApiResponse), { status: 200 }),
+      );
+
+      const provider = new HotelProvider();
+      const result = await provider.sortHotels(sortParams);
+
+      expect(fetch).toHaveBeenCalledOnce();
+      const fetchCall = (fetch as ReturnType<typeof vi.fn>).mock.calls[0];
+      expect(fetchCall[0]).toContain('/api/b2b/v3/search/hotelsort/');
+      expect(cacheManager.set).toHaveBeenCalledWith(
+        { key: 'test-cache-key', ttl: 900, disableL2: true },
+        ['concorde_am_studio', 'berlin_marriott_hotel_2'],
+      );
+      expect(result).toEqual(['concorde_am_studio', 'berlin_marriott_hotel_2']);
     });
   });
 });

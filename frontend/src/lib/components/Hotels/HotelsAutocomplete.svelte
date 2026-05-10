@@ -20,7 +20,12 @@
 		kind: 'hotel' | 'region' | '';
 		placeholder?: string;
 		/** Called when the user picks an item from the dropdown */
-		onselect: (city: { name: string; code: string; countryName: string; kind: 'hotel' | 'region' }) => void;
+		onselect: (city: {
+			name: string;
+			code: string;
+			countryName: string;
+			kind: 'hotel' | 'region';
+		}) => void;
 		/** Class for the wrapper div */
 		className?: string;
 		/** Class for the input element */
@@ -96,7 +101,9 @@
 
 			try {
 				const data = await fetchHotelsAutocomplete(term, 'ru', abortController.signal);
-				console.log(`${TAG} got ${data.items.length} items (${data.regions.length} regions, ${data.hotels.length} hotels)`);
+				console.log(
+					`${TAG} got ${data.items.length} items (${data.regions.length} regions, ${data.hotels.length} hotels)`
+				);
 				results = data.items;
 				error = null;
 				searched = true;
@@ -179,7 +186,7 @@
 		onkeydown={handleKeydown}
 		autocomplete="off"
 		class={cn(
-			'h-full w-full border-none bg-transparent px-4 text-[14px] text-base-text-color placeholder:text-gray-400 focus:outline-none desktop:text-[16px]',
+			'h-full w-full rounded-[9px] border-none px-4 text-[14px] text-base-text-color placeholder:text-gray-400 focus:outline-none desktop:text-[16px]',
 			inputClassName
 		)}
 	/>

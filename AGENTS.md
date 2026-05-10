@@ -1,24 +1,6 @@
 # hitickets ticket and hotels aggregator
 
-## Mandatory Serena Protocol (MUST)
-
-For every NEW SESSION and immediately AFTER context compression:
-
-1. Call `serena_activate_project("hitickets")`
-2. Call `serena_initial_instructions()`
-3. Call `serena_get_current_config()`
-4. In the first user-facing reply print: `SERENA_READY: <version>, <project>`
-   Before steps 1-4, do NOT use non-Serena code exploration/edit tools.
-   Serena-first workflow:
-
-- discovery: `get_symbols_overview`, `find_symbol`, `search_for_pattern`
-- references: `find_referencing_symbols`
-- edits: `replace_symbol_body`, `replace_content`, `insert_before_symbol`, `insert_after_symbol`, `rename_symbol`, `safe_delete_symbol`
-  Fallback to non-Serena tools is allowed only if:
-  a) non-code file is required,
-  b) Serena tool failed for this operation,
-  c) user explicitly requested full-file read.
-  When fallback is used, state one-line reason.
+Use lean-ctx tools.
 
 ## Repository Structure
 
@@ -154,3 +136,10 @@ docker compose -f devops.compose.yml up     # Traefik
 ```
 
 Requires external volumes: `mongo_data`, `redis_data` and network `traefik_network`.
+
+<!-- lean-ctx -->
+## lean-ctx
+
+Prefer lean-ctx MCP tools over native equivalents for token savings.
+Full rules: @LEAN-CTX.md
+<!-- /lean-ctx -->

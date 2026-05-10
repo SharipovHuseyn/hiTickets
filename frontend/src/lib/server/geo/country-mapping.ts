@@ -75,7 +75,7 @@ export const COUNTRY_TO_CITY: Record<string, string> = {
 /**
  * Дефолтный город когда геолокация полностью не определена
  */
-export const DEFAULT_CITY = 'IST'; // Стамбул
+export const DEFAULT_CITY = 'MOW'; // Стамбул
 
 /**
  * Получить IATA код города по ISO коду страны

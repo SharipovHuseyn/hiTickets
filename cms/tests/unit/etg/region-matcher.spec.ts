@@ -212,11 +212,15 @@ describe('RegionMatcher', () => {
 			expect(matcher.matchCountry(mixedCaseRegion)).toBe(country)
 		})
 
-		it('returns null when country_code is missing', () => {
+		it('returns null when country_code is missing and no name matches', () => {
 			const country = createMockCountry({ isoCode: 'RU' })
 			const matcher = new RegionMatcher([], [country])
 
-			const region = createMockRegion({ country_code: undefined })
+			const region = createMockRegion({
+				country_code: undefined,
+				name: { ru: 'Несовпадающая страна', en: 'Non matching country' },
+				country_name: { ru: 'Несовпадающая страна', en: 'Non matching country' },
+			})
 			const result = matcher.matchCountry(region)
 
 			expect(result).toBeNull()
@@ -226,10 +230,87 @@ describe('RegionMatcher', () => {
 			const country = createMockCountry({ isoCode: 'RU' })
 			const matcher = new RegionMatcher([], [country])
 
-			const region = createMockRegion({ country_code: 'US' })
+			const region = createMockRegion({
+				country_code: 'US',
+				name: { ru: 'Несовпадающая страна', en: 'Non matching country' },
+				country_name: { ru: 'Несовпадающая страна', en: 'Non matching country' },
+			})
 			const result = matcher.matchCountry(region)
 
 			expect(result).toBeNull()
+		})
+
+		it('falls back to English name when country_code is missing', () => {
+			const country = createMockCountry({
+				id: 'country-tr',
+				name: 'Turkey',
+				slug: 'turkey',
+				isoCode: 'TR',
+			})
+			const matcher = new RegionMatcher([], [country])
+
+			const region = createMockRegion({
+				type: 'Country',
+				name: { en: 'Turkey', ru: 'Турция' },
+				country_code: undefined as unknown as string,
+			})
+
+			expect(matcher.matchCountry(region)).toBe(country)
+		})
+
+		it('falls back to Russian name when database only has Russian country names', () => {
+			const country = createMockCountry({
+				id: 'country-tr',
+				name: 'Турция',
+				slug: 'turkey',
+				isoCode: 'TR',
+			})
+			const matcher = new RegionMatcher([], [country])
+
+			const region = createMockRegion({
+				type: 'Country',
+				name: { ru: 'Турция', en: 'Turkiye' },
+				country_code: undefined as unknown as string,
+			})
+
+			expect(matcher.matchCountry(region)).toBe(country)
+		})
+
+		it('falls back to country_name when ETG country name is stored there', () => {
+			const country = createMockCountry({
+				id: 'country-tr',
+				name: 'Турция',
+				slug: 'turkey',
+				isoCode: 'TR',
+			})
+			const matcher = new RegionMatcher([], [country])
+
+			const region = createMockRegion({
+				type: 'Country',
+				name: undefined,
+				country_name: { ru: 'Турция', en: 'Turkiye' },
+				country_code: undefined as unknown as string,
+			})
+
+			expect(matcher.matchCountry(region)).toBe(country)
+		})
+
+		it('matches known English aliases for countries', () => {
+			const country = createMockCountry({
+				id: 'country-tr',
+				name: 'Turkey',
+				slug: 'turkey',
+				isoCode: 'TR',
+			})
+			const matcher = new RegionMatcher([], [country])
+
+			const region = createMockRegion({
+				type: 'Country',
+				name: { en: 'Turkiye', ru: 'Турция' },
+				country_code: undefined as unknown as string,
+			})
+
+			expect(matcher.matchCountry(region)).toBe(country)
 		})
 	})
 
@@ -358,7 +439,13 @@ describe('RegionMatcher', () => {
 				createMockRegion({ id: 3, type: 'Country', country_code: 'RU', name: { ru: 'Россия', en: 'Russia' } }),
 				createMockRegion({ id: 4, type: 'Country', country_code: 'FR', name: { ru: 'Франция', en: 'France' } }),
 				createMockRegion({ id: 5, type: 'City', iata: 'XXX', name: { ru: 'Unknown', en: 'Unknown' }, country_code: 'XX' }), // Unmatched city
-				createMockRegion({ id: 6, type: 'Country', country_code: 'ZZ', name: { ru: 'Unknown', en: 'Unknown' } }), // Unmatched country
+				createMockRegion({
+					id: 6,
+					type: 'Country',
+					country_code: 'ZZ',
+					name: { ru: 'Unknown', en: 'Unknown' },
+					country_name: { ru: 'Unknown', en: 'Unknown' },
+				}), // Unmatched country
 			]
 
 			const result = matcher.matchAll(regions)
@@ -523,7 +610,12 @@ describe('RegionMatcher', () => {
 			})
 			const matcher = new RegionMatcher([], [country])
 
-			const region = createMockRegion({ type: 'Country', country_code: 'RU' })
+			const region = createMockRegion({
+				type: 'Country',
+				country_code: 'RU',
+				name: { ru: 'Несовпадающая страна', en: 'Non matching country' },
+				country_name: { ru: 'Несовпадающая страна', en: 'Non matching country' },
+			})
 			const result = matcher.matchCountry(region)
 
 			expect(result).toBeNull()

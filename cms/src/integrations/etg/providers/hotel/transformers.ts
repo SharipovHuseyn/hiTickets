@@ -35,6 +35,7 @@ function transformSerpHotel(raw: RawSerpHotel): HotelSearchResult {
   const paymentType = firstPayment?.type ?? null;
 
   return {
+    id: raw.id ?? null,
     hid: raw.hid,
     name: raw.name ?? '',
     stars: raw.star_rating ?? 0,

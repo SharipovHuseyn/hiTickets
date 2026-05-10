@@ -44,11 +44,16 @@
 	const popularHotelsErrorMessage = $derived(
 		hotelsPageError?.code === 'NOT_FOUND' ? hotelsPageError.message : null
 	);
+	const hotelsSearchPath = '/hotels/search' as Pathname;
+
+	function buildCountrySearchHref(countryCode: string): string {
+		return `${resolve('/hotels/search') as string}?country=${countryCode}`;
+	}
 
 	const destinationCards = $derived(
 		(discoverCountry?.cities ?? []).map((city) => ({
 			name: city.name,
-			href: `/hotels/search?country=${data.country}&city=${city.slug}` as Pathname,
+			href: buildCountrySearchHref(data.country),
 			img: '/country-placeholder.png'
 		}))
 	);
@@ -56,11 +61,11 @@
 	const countryGroups = $derived(
 		bestHotelDestinations.map((country) => ({
 			name: country.name,
-			href: `/hotels/search?country=${country.isoCode}` as Pathname,
+			href: buildCountrySearchHref(country.isoCode),
 			img: '/country-placeholder.png',
 			cities: country.cities.map((city) => ({
 				name: city.name,
-				href: `/hotels/search?country=${country.isoCode}&city=${city.slug}` as Pathname
+				href: buildCountrySearchHref(country.isoCode)
 			}))
 		}))
 	);
@@ -74,15 +79,12 @@
 				group.hotels.map((hotel) => ({
 					id: String(hotel.hid),
 					name: hotel.hotel_info.name ?? 'Отель',
-					href: `/hotels/search?country=${group.isoCode}&city=${group.citySlug}` as Pathname,
+					href: buildCountrySearchHref(group.isoCode),
 					location: `${group.cityName}, ${group.countryName}`,
 					stars: hotel.hotel_info.starRating ?? 0,
 					rating: hotel.reviews.averageRating ?? 0,
 					ratingLabel: hotel.reviews.reviewTitle ?? 'Без оценки',
-					reviews:
-						hotel.reviews.reviewCount !== null
-							? `${hotel.reviews.reviewCount} отзывов`
-							: '',
+					reviews: hotel.reviews.reviewCount !== null ? `${hotel.reviews.reviewCount} отзывов` : '',
 					amenities: hotel.hotel_info.amenities,
 					price: hotel.pricePerNight?.value ?? 0,
 					images: ['/country-placeholder.png']
@@ -113,8 +115,9 @@
 	let openStep = $state<number | null>(0);
 
 	$effect(() => {
-		if (!activeCity && popularCities.length > 0) {
-			activeCity = popularCities[0];
+		const nextActiveCity = popularCities.includes(activeCity) ? activeCity : (popularCities[0] ?? '');
+		if (activeCity !== nextActiveCity) {
+			activeCity = nextActiveCity;
 		}
 	});
 
@@ -152,7 +155,7 @@
 			<p>Варианты проживания на выходные</p>
 		</div>
 		<ScrollRow>
-			{#each destinationCards as card (card.href)}
+			{#each destinationCards as card (`${card.name}-${card.href}`)}
 				<HotelDestinationCard
 					name={card.name}
 					href={card.href}
@@ -205,7 +208,7 @@
 			<p class="p3 text-center">Ищите по странам и планируйте своё идеальное путешествие</p>
 		</div>
 		<ScrollRow>
-			{#each countryGroups as country (country.href)}
+			{#each countryGroups as country (`${country.name}-${country.href}`)}
 				<HotelCountryCard
 					name={country.name}
 					href={country.href}

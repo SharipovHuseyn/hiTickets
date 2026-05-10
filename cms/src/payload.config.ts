@@ -50,6 +50,7 @@ import { AirportsFlightsPage } from './collections/AirportsFlightsPage/config'
 import { CitiesFlightsPage } from './collections/CitiesFlightsPage/config'
 import { CountriesFlightsPage } from './collections/CountriesFlightsPage/config'
 import { EtgHotels } from './collections/EtgHotels/config'
+import { EtgRegions } from './collections/EtgRegions/config'
 import { EtgReviews } from './collections/EtgReviews/config'
 import { EtgPoi } from './collections/EtgPoi/config'
 import { RoomAmenityIcons } from './collections/RoomAmenityIcons/config'
@@ -82,7 +83,7 @@ export default buildConfig({
     defaultLocale: 'ru',
     fallback: true,
   },
-  collections: [Users, Media, DirectionCategories, DirectionSlides, BlogCategories, BlogArticles, Cities, Countries, Airports, Airlines, FlightsRoutePages, TravelpayoutsCache, EtgHotels, EtgReviews, EtgPoi, RoomAmenityIcons, HotelMetapolicyIcons],
+  collections: [Users, Media, DirectionCategories, DirectionSlides, BlogCategories, BlogArticles, Cities, Countries, Airports, Airlines, FlightsRoutePages, TravelpayoutsCache, EtgHotels, EtgRegions, EtgReviews, EtgPoi, RoomAmenityIcons, HotelMetapolicyIcons],
   globals: [
     SiteGlobals,
     PrivacyPolicy,

@@ -80,6 +80,7 @@ export interface Config {
     'flights-route-pages': FlightsRoutePage;
     'travelpayouts-cache': TravelpayoutsCache;
     'etg-hotels': EtgHotel;
+    'etg-regions': EtgRegion;
     'etg-reviews': EtgReview;
     'etg-poi': EtgPoi;
     'room-amenity-icons': RoomAmenityIcon;
@@ -103,6 +104,7 @@ export interface Config {
     'flights-route-pages': FlightsRoutePagesSelect<false> | FlightsRoutePagesSelect<true>;
     'travelpayouts-cache': TravelpayoutsCacheSelect<false> | TravelpayoutsCacheSelect<true>;
     'etg-hotels': EtgHotelsSelect<false> | EtgHotelsSelect<true>;
+    'etg-regions': EtgRegionsSelect<false> | EtgRegionsSelect<true>;
     'etg-reviews': EtgReviewsSelect<false> | EtgReviewsSelect<true>;
     'etg-poi': EtgPoiSelect<false> | EtgPoiSelect<true>;
     'room-amenity-icons': RoomAmenityIconsSelect<false> | RoomAmenityIconsSelect<true>;
@@ -502,19 +504,6 @@ export interface City {
       [k: string]: unknown;
     } | null;
   };
-  /**
-   * Данные для интеграции с ETG Hotels
-   */
-  hotels?: {
-    /**
-     * ID региона в системе ETG для поиска отелей
-     */
-    etgRegionId?: number | null;
-    /**
-     * Число отелей в городе (обновляется при импорте)
-     */
-    etgHotelCount?: number | null;
-  };
   image?: (string | null) | Media;
   /**
    * Идентификатор региона в ETG/Ostrovok. Заполняется скриптом сопоставления регионов (Phase 4).
@@ -632,19 +621,6 @@ export interface Country {
      * Численность населения страны
      */
     population?: number | null;
-  };
-  /**
-   * Данные для интеграции с ETG Hotels
-   */
-  hotels?: {
-    /**
-     * ID региона-страны в системе ETG
-     */
-    etgRegionId?: number | null;
-    /**
-     * Число отелей в стране (обновляется при импорте)
-     */
-    etgHotelCount?: number | null;
   };
   /**
    * Все города, принадлежащие этой стране
@@ -1113,6 +1089,83 @@ export interface EtgHotel {
   createdAt: string;
 }
 /**
+ * Полный каталог регионов ETG/Ostrovok
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "etg-regions".
+ */
+export interface EtgRegion {
+  id: string;
+  etgRegionId: number;
+  /**
+   * Основное имя для отображения в админке, приоритет: ru -> en -> любое доступное
+   */
+  displayName: string;
+  type?: string | null;
+  countryCode?: string | null;
+  iata?: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
+  /**
+   * Размер массива hids из ETG dump, если он присутствует
+   */
+  hotelCount?: number | null;
+  name?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  countryName?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * Сырые hotel ids из ETG dump. Может быть большим массивом.
+   */
+  hids?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  hotelSlugs?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * Оригинальная запись региона из ETG dump для диагностики и будущих маппингов
+   */
+  raw?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  lastImportedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Отзывы об отелях ETG (из reviews dump)
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1286,6 +1339,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'etg-hotels';
         value: string | EtgHotel;
+      } | null)
+    | ({
+        relationTo: 'etg-regions';
+        value: string | EtgRegion;
       } | null)
     | ({
         relationTo: 'etg-reviews';
@@ -1521,12 +1578,6 @@ export interface CitiesSelect<T extends boolean = true> {
         title?: T;
         description?: T;
       };
-  hotels?:
-    | T
-    | {
-        etgRegionId?: T;
-        etgHotelCount?: T;
-      };
   image?: T;
   etgRegionId?: T;
   meta?:
@@ -1580,12 +1631,6 @@ export interface CountriesSelect<T extends boolean = true> {
         subregion?: T;
         area?: T;
         population?: T;
-      };
-  hotels?:
-    | T
-    | {
-        etgRegionId?: T;
-        etgHotelCount?: T;
       };
   cities?: T;
   airports?: T;
@@ -1785,6 +1830,28 @@ export interface EtgHotelsSelect<T extends boolean = true> {
       };
   isClosed?: T;
   lastUpdated?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "etg-regions_select".
+ */
+export interface EtgRegionsSelect<T extends boolean = true> {
+  etgRegionId?: T;
+  displayName?: T;
+  type?: T;
+  countryCode?: T;
+  iata?: T;
+  latitude?: T;
+  longitude?: T;
+  hotelCount?: T;
+  name?: T;
+  countryName?: T;
+  hids?: T;
+  hotelSlugs?: T;
+  raw?: T;
+  lastImportedAt?: T;
   updatedAt?: T;
   createdAt?: T;
 }

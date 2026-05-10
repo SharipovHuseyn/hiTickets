@@ -3,6 +3,15 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 vi.mock('@payload-config', () => ({ default: {} }))
 
 const mockFindGlobal = vi.fn(async () => ({ id: 'global-hotels-page', title: 'Hotels' }))
+const mockDownloadRegions = vi.fn(async function* () {
+  yield {
+    id: 1234,
+    type: 'Country',
+    country_code: 'RU',
+    name: { ru: 'Россия', en: 'Russia' },
+    country_name: { ru: 'Россия', en: 'Russia' },
+  }
+})
 
 const hotelReviewMetaByHid: Record<number, { averageRating: number | null; reviewCount: number | null }> = {
   9003: { averageRating: 8.5, reviewCount: 100 },
@@ -16,10 +25,68 @@ const hotelReviewMetaByHid: Record<number, { averageRating: number | null; revie
   9204: { averageRating: 9.1, reviewCount: 180 },
 }
 
+const hotelRegionByHid: Record<number, number | null> = {
+  9003: 5010,
+  9004: 5010,
+  9101: 5010,
+  9102: 5002,
+  9103: 5001,
+  9201: 5001,
+  9202: 5002,
+  9203: 5002,
+  9204: 5002,
+}
+
+const hotelIdByHid: Record<number, string> = {
+  9003: 'sochi-beach-resort',
+  9004: 'sochi-budget-hotel',
+  9101: 'hotel-gold',
+  9102: 'hotel-silver',
+  9103: 'hotel-bronze',
+  9201: 'hotel-tie-low-reviews',
+  9202: 'hotel-tie-high-reviews',
+  9203: 'hotel-no-rating',
+  9204: 'hotel-tie-same-reviews-b',
+  9401: 'hotel-unknown-region',
+  9402: 'hotel-known-region',
+}
+
+const hotelNameByHid: Record<number, string> = {
+  9003: 'Sochi Beach Resort',
+  9004: 'Sochi Budget Hotel',
+  9101: 'Hotel Gold',
+  9102: 'Hotel Silver',
+  9103: 'Hotel Bronze',
+  9201: 'Hotel Tie Low Reviews',
+  9202: 'Hotel Tie High Reviews',
+  9203: 'Hotel No Rating',
+  9204: 'Hotel Tie Same Reviews B',
+  9401: 'Hotel Unknown Region',
+  9402: 'Hotel Known Region',
+}
+
+function buildSerpResult(hid: number, overrides: Record<string, any> = {}) {
+  return {
+    id: hotelIdByHid[hid] ?? `hotel-${hid}`,
+    hid,
+    name: hotelNameByHid[hid] ?? `Hotel ${hid}`,
+    stars: 4,
+    price: 7000,
+    currency: 'RUB',
+    matchHash: `hash-${hid}`,
+    bookHash: `book-${hid}`,
+    isPackage: false,
+    meal: 'bb',
+    freeCancellation: true,
+    paymentType: 'now',
+    ...overrides,
+  }
+}
+
 const countries = {
-  RU: { id: 'country-ru', isoCode: 'RU', slug: 'russia', name: 'Россия', hotels: { etgRegionId: 1234 } },
-  FR: { id: 'country-fr', isoCode: 'FR', slug: 'france', name: 'Франция', hotels: { etgRegionId: 2345 } },
-  DE: { id: 'country-de', isoCode: 'DE', slug: 'germany', name: 'Германия', hotels: { etgRegionId: 3456 } },
+  RU: { id: 'country-ru', isoCode: 'RU', slug: 'russia', name: 'Россия', etgRegionId: 1234 },
+  FR: { id: 'country-fr', isoCode: 'FR', slug: 'france', name: 'Франция', etgRegionId: 2345 },
+  DE: { id: 'country-de', isoCode: 'DE', slug: 'germany', name: 'Германия', etgRegionId: 3456 },
 } as const
 
 const cities = {
@@ -28,7 +95,7 @@ const cities = {
     slug: 'moscow',
     name: 'Москва',
     iataCode: 'MOW',
-    hotels: { etgRegionId: 5001 },
+    etgRegionId: 5001,
     country: countries.RU,
   },
   AER: {
@@ -36,7 +103,7 @@ const cities = {
     slug: 'sochi',
     name: 'Сочи',
     iataCode: 'AER',
-    hotels: { etgRegionId: 5010 },
+    etgRegionId: 5010,
     country: countries.RU,
   },
   LED: {
@@ -44,7 +111,7 @@ const cities = {
     slug: 'saint-petersburg',
     name: 'Санкт-Петербург',
     iataCode: 'LED',
-    hotels: { etgRegionId: 5002 },
+    etgRegionId: 5002,
     country: countries.RU,
   },
   CDG: {
@@ -52,7 +119,7 @@ const cities = {
     slug: 'paris',
     name: 'Париж',
     iataCode: 'CDG',
-    hotels: { etgRegionId: 6001 },
+    etgRegionId: 6001,
     country: countries.FR,
   },
 } as const
@@ -62,6 +129,86 @@ const cityDocsByCountryId: Record<string, Array<(typeof cities)[keyof typeof cit
   'country-fr': [cities.CDG],
   'country-de': [],
 }
+
+type EtgRegionFixture = {
+  etgRegionId: number
+  type: string
+  countryCode: string
+  displayName: string
+  name: { ru: string; en: string }
+  countryName: { ru: string; en: string }
+  iata?: string
+  hids?: number[]
+}
+
+const etgRegions: EtgRegionFixture[] = [
+  {
+    etgRegionId: 1234,
+    type: 'country',
+    countryCode: 'RU',
+    displayName: 'Россия',
+    name: { ru: 'Россия', en: 'Russia' },
+    countryName: { ru: 'Россия', en: 'Russia' },
+  },
+  {
+    etgRegionId: 2345,
+    type: 'Country',
+    countryCode: 'FR',
+    displayName: 'Франция',
+    name: { ru: 'Франция', en: 'France' },
+    countryName: { ru: 'Франция', en: 'France' },
+  },
+  {
+    etgRegionId: 5001,
+    type: 'city',
+    countryCode: 'RU',
+    iata: 'MOW',
+    displayName: 'Москва',
+    name: { ru: 'Москва', en: 'Moscow' },
+    countryName: { ru: 'Россия', en: 'Russia' },
+    hids: [9103, 9201],
+  },
+  {
+    etgRegionId: 5002,
+    type: 'city',
+    countryCode: 'RU',
+    iata: 'LED',
+    displayName: 'Санкт-Петербург',
+    name: { ru: 'Санкт-Петербург', en: 'Saint Petersburg' },
+    countryName: { ru: 'Россия', en: 'Russia' },
+    hids: [9102, 9202, 9203, 9204],
+  },
+  {
+    etgRegionId: 5010,
+    type: 'city',
+    countryCode: 'RU',
+    iata: 'AER',
+    displayName: 'Сочи',
+    name: { ru: 'Сочи', en: 'Sochi' },
+    countryName: { ru: 'Россия', en: 'Russia' },
+    hids: [9003, 9004, 9101, 9402],
+  },
+  {
+    etgRegionId: 5011,
+    type: 'railway_station',
+    countryCode: 'RU',
+    iata: 'AER',
+    displayName: 'Сочи вокзал',
+    name: { ru: 'Сочи вокзал', en: 'Sochi station' },
+    countryName: { ru: 'Россия', en: 'Russia' },
+    hids: [],
+  },
+  {
+    etgRegionId: 6001,
+    type: 'city',
+    countryCode: 'FR',
+    iata: 'CDG',
+    displayName: 'Париж',
+    name: { ru: 'Париж', en: 'Paris' },
+    countryName: { ru: 'Франция', en: 'France' },
+    hids: [],
+  },
+] as const
 
 const mockFind = vi.fn(async (args: any) => {
   const { collection, where } = args
@@ -110,7 +257,14 @@ const mockFind = vi.fn(async (args: any) => {
           hid: 9003,
           averageRating: 8.5,
           reviewCount: 120,
-          reviews: [{ author: 'Иван', rating: 9, text: 'Отличный отель!', date: '2024-01-10' }],
+          reviews: [
+            {
+              author: 'Иван',
+              reviewPlus: 'Отличный отель!',
+              reviewMinus: 'Шумоизоляция слабая',
+              created: '2024-01-10',
+            },
+          ],
         },
         {
           hid: 9004,
@@ -133,13 +287,101 @@ const mockFind = vi.fn(async (args: any) => {
     }
   }
 
+  if (collection === 'etg-regions') {
+    const iataCodes: string[] = where?.iata?.in || []
+    if (iataCodes.length > 0) {
+      return {
+        docs: etgRegions.filter(
+          (region) => region.iata && iataCodes.includes(region.iata),
+        ),
+      }
+    }
+
+    const regionIds: number[] = where?.etgRegionId?.in || []
+    if (regionIds.length > 0) {
+      return {
+        docs: etgRegions.filter((region) => regionIds.includes(region.etgRegionId)),
+      }
+    }
+
+    const andClauses: any[] = where?.and || []
+    const countryCodeEquals = andClauses.find((clause) => clause?.countryCode?.equals)?.countryCode?.equals
+    if (countryCodeEquals) {
+      return {
+        docs: etgRegions.filter(
+          (region) =>
+            region.countryCode === countryCodeEquals &&
+            region.type.toLowerCase() === 'country',
+        ),
+      }
+    }
+
+    const countryCodesIn: string[] =
+      andClauses.find((clause) => Array.isArray(clause?.countryCode?.in))?.countryCode?.in || []
+    if (countryCodesIn.length > 0) {
+      return {
+        docs: etgRegions.filter(
+          (region) =>
+            countryCodesIn.includes(region.countryCode) &&
+            region.type.toLowerCase() === 'country',
+        ),
+      }
+    }
+
+    return { docs: [] }
+  }
+
   return { docs: [] }
+})
+
+function makeEtgRegionsCursor(docs: EtgRegionFixture[]) {
+  return {
+    limit(limit: number) {
+      return {
+        toArray: async () => docs.slice(0, limit),
+      }
+    },
+    toArray: async () => docs,
+  }
+}
+
+const mockEtgRegionsCollectionFind = vi.fn((query: any) => {
+  const countryCodeEquals = typeof query?.countryCode === 'string' ? query.countryCode : null
+  const countryCodesIn: string[] = query?.countryCode?.$in || []
+  const allowedTypes: string[] = query?.type?.$in || []
+  const excludedType = query?.type?.$ne
+  const hotelIdsIn: number[] = query?.hids?.$in || []
+
+  let docs = etgRegions.slice()
+
+  if (countryCodeEquals) {
+    docs = docs.filter((region) => region.countryCode === countryCodeEquals)
+  }
+
+  if (countryCodesIn.length > 0) {
+    docs = docs.filter((region) => countryCodesIn.includes(region.countryCode))
+  }
+
+  if (allowedTypes.length > 0) {
+    docs = docs.filter((region) => allowedTypes.includes(region.type))
+  }
+
+  if (excludedType) {
+    docs = docs.filter((region) => region.type !== excludedType)
+  }
+
+  if (hotelIdsIn.length > 0) {
+    docs = docs.filter((region) => (region.hids || []).some((hid) => hotelIdsIn.includes(hid)))
+  }
+
+  return makeEtgRegionsCursor(docs)
 })
 
 vi.mock('payload', () => ({
   getPayload: async () => ({
     find: mockFind,
     findGlobal: mockFindGlobal,
+    db: { collections: { 'etg-regions': { find: mockEtgRegionsCollectionFind } } },
     config: {
       localization: {
         locales: [{ code: 'ru' }, { code: 'en' }],
@@ -151,21 +393,7 @@ vi.mock('payload', () => ({
 
 const mockSearchByRegion = vi.fn(async ({ region_id }: { region_id: number }) => {
   if (region_id === 5010) {
-    return [
-      {
-        hid: 9003,
-        name: 'Sochi Beach Resort',
-        stars: 5,
-        price: 7500,
-        currency: 'RUB',
-        matchHash: 'hash-aer-1',
-        bookHash: 'book-aer-1',
-        isPackage: false,
-        meal: 'bb',
-        freeCancellation: true,
-        paymentType: 'now',
-      },
-    ]
+    return [buildSerpResult(9003, { stars: 5, price: 7500, matchHash: 'hash-aer-1', bookHash: 'book-aer-1' })]
   }
 
   return []
@@ -179,6 +407,9 @@ vi.mock('@/integrations/etg', async (importOriginal) => {
     hotelProvider: {
       searchByRegion: mockSearchByRegion,
     },
+    DumpDownloader: vi.fn(function (this: any) {
+      this.downloadRegions = (...args: any[]) => (mockDownloadRegions as any)(...args)
+    }),
     HotelEnricher: vi.fn(function (this: any) {
       this.enrich = vi.fn(async (serpResults: any[]) =>
         serpResults.map((result) => {
@@ -202,7 +433,7 @@ vi.mock('@/integrations/etg', async (importOriginal) => {
               amenities: ['wifi', 'spa'],
               roomAmenities: [],
               metapolicies: [],
-              etgRegionId: 5010,
+              etgRegionId: hotelRegionByHid[result.hid] ?? null,
             },
             rate: {
               price: result.price,
@@ -223,7 +454,7 @@ vi.mock('@/integrations/etg', async (importOriginal) => {
   }
 })
 
-const mockGetCityDirections = vi.fn(async () => ({
+const mockGetCityDirections = vi.fn(async (): Promise<any> => ({
   success: true,
   data: {
     AER: { origin: 'MOW', destination: 'AER', airline: 'U6', price: 100 },
@@ -264,24 +495,19 @@ describe('GET /api/v1/hotels/page', () => {
     })
     mockSearchByRegion.mockImplementation(async ({ region_id }: { region_id: number }) => {
       if (region_id === 5010) {
-        return [
-          {
-            hid: 9003,
-            name: 'Sochi Beach Resort',
-            stars: 5,
-            price: 7500,
-            currency: 'RUB',
-            matchHash: 'hash-aer-1',
-            bookHash: 'book-aer-1',
-            isPackage: false,
-            meal: 'bb',
-            freeCancellation: true,
-            paymentType: 'now',
-          },
-        ]
+        return [buildSerpResult(9003, { stars: 5, price: 7500, matchHash: 'hash-aer-1', bookHash: 'book-aer-1' })]
       }
 
       return []
+    })
+    mockDownloadRegions.mockImplementation(async function* () {
+      yield {
+        id: 1234,
+        type: 'Country',
+        country_code: 'RU',
+        name: { ru: 'Россия', en: 'Russia' },
+        country_name: { ru: 'Россия', en: 'Russia' },
+      }
     })
   })
 
@@ -334,16 +560,17 @@ describe('GET /api/v1/hotels/page', () => {
     expect(body.data.discoverCountry.isoCode).toBe('RU')
     expect(body.data.discoverCountry.cities).toEqual([
       {
-        slug: 'sochi',
+        slug: 'aer',
         name: 'Сочи',
         iataCode: 'AER',
         etgRegionId: 5010,
+        countryCode: 'RU',
       },
     ])
     expect(body.data.discoverCountry.cities.map((city: any) => city.iataCode)).not.toContain('LED')
   })
 
-  it('bestHotelDestinations returns countries with cities from popular directions', async () => {
+  it('bestHotelDestinations returns countries from popular direction cities across countries', async () => {
     const { GET } = await import('@/app/api/v1/hotels/page/route')
     const req = makeRequest('http://localhost/api/v1/hotels/page?origin=MOW&country=RU&locale=ru&currency=RUB')
     const res = await GET(req)
@@ -351,10 +578,11 @@ describe('GET /api/v1/hotels/page', () => {
 
     expect(body.data.bestHotelDestinations).toHaveLength(2)
     expect(body.data.bestHotelDestinations.map((country: any) => country.isoCode)).toEqual(['RU', 'FR'])
-    expect(body.data.bestHotelDestinations[0].cities.map((city: any) => city.iataCode)).toEqual(['MOW', 'AER', 'LED'])
+    expect(body.data.bestHotelDestinations[0].cities.map((city: any) => city.iataCode)).toEqual(['AER'])
+    expect(body.data.bestHotelDestinations[1].cities.map((city: any) => city.iataCode)).toEqual(['CDG'])
   })
 
-  it('skips destinations missing from CMS without failing', async () => {
+  it('bestHotelDestinations ignores unmapped directions and keeps mapped countries', async () => {
     mockGetCityDirections.mockResolvedValueOnce({
       success: true,
       data: {
@@ -363,7 +591,7 @@ describe('GET /api/v1/hotels/page', () => {
       },
       currency: 'rub',
       error: null,
-    })
+    } as any)
 
     const { GET } = await import('@/app/api/v1/hotels/page/route')
     const req = makeRequest('http://localhost/api/v1/hotels/page?origin=MOW&country=RU&locale=ru&currency=RUB')
@@ -371,7 +599,9 @@ describe('GET /api/v1/hotels/page', () => {
     const body = await res.json()
 
     expect(res.status).toBe(200)
+    expect(body.data.discoverCountry.cities.map((city: any) => city.iataCode)).toEqual(['AER'])
     expect(body.data.bestHotelDestinations.map((country: any) => country.isoCode)).toEqual(['RU'])
+    expect(body.data.bestHotelDestinations[0].cities.map((city: any) => city.iataCode)).toEqual(['AER'])
   })
 
   it('returns upstream error when popular directions cannot be loaded', async () => {
@@ -380,7 +610,7 @@ describe('GET /api/v1/hotels/page', () => {
       data: null,
       currency: 'rub',
       error: { code: 'UPSTREAM', message: 'fail' },
-    })
+    } as any)
 
     const { GET } = await import('@/app/api/v1/hotels/page/route')
     const req = makeRequest('http://localhost/api/v1/hotels/page?origin=MOW&country=RU&locale=ru&currency=RUB')
@@ -392,61 +622,32 @@ describe('GET /api/v1/hotels/page', () => {
     expect(body.error.code).toBe('UPSTREAM_ERROR')
   })
 
-  it('popularHotelsByCity uses the same popular cities as discoverCountry', async () => {
+  it('popularHotelsByCity builds city groups from per-city ETG region SERP results', async () => {
     const { GET } = await import('@/app/api/v1/hotels/page/route')
     const req = makeRequest('http://localhost/api/v1/hotels/page?origin=MOW&country=RU&locale=ru&currency=RUB')
     const res = await GET(req)
     const body = await res.json()
 
-    const discoverCityCodes = body.data.discoverCountry.cities.map((city: any) => city.iataCode)
-    const hotelCityCodes = body.data.popularHotelsByCity.map((city: any) => city.iataCode)
-
-    expect(hotelCityCodes).toEqual(discoverCityCodes)
+    expect(mockSearchByRegion).toHaveBeenCalledWith(
+      expect.objectContaining({ region_id: 5010, hotels_limit: 100 }),
+    )
+    expect(body.data.popularHotelsByCity.map((city: any) => city.iataCode)).toEqual(['AER'])
+    expect(body.data.popularHotelsByCity[0].cityName).toBe('Сочи')
     expect(body.data.popularHotelsByCity[0].hotels[0]).toHaveProperty('hid')
     expect(body.data.popularHotelsByCity[0].hotels[0]).not.toHaveProperty('slug')
   })
 
-  it('popularHotelsByCity sorts hotels by averageRating descending', async () => {
+  it('popularHotelsByCity sorts hotels locally by rating desc and keeps unrated hotels after rated ones', async () => {
+    hotelReviewMetaByHid[9301] = { averageRating: null, reviewCount: 12 }
+    hotelRegionByHid[9301] = 5010
+    hotelIdByHid[9301] = 'hotel-unrated-cheap'
+    hotelNameByHid[9301] = 'Hotel Unrated Cheap'
+
     mockSearchByRegion.mockResolvedValueOnce([
-      {
-        hid: 9103,
-        name: 'Hotel Bronze',
-        stars: 3,
-        price: 6100,
-        currency: 'RUB',
-        matchHash: 'hash-aer-9103',
-        bookHash: 'book-aer-9103',
-        isPackage: false,
-        meal: 'ro',
-        freeCancellation: true,
-        paymentType: 'now',
-      },
-      {
-        hid: 9101,
-        name: 'Hotel Gold',
-        stars: 5,
-        price: 9600,
-        currency: 'RUB',
-        matchHash: 'hash-aer-9101',
-        bookHash: 'book-aer-9101',
-        isPackage: false,
-        meal: 'bb',
-        freeCancellation: true,
-        paymentType: 'now',
-      },
-      {
-        hid: 9102,
-        name: 'Hotel Silver',
-        stars: 4,
-        price: 7900,
-        currency: 'RUB',
-        matchHash: 'hash-aer-9102',
-        bookHash: 'book-aer-9102',
-        isPackage: false,
-        meal: 'bb',
-        freeCancellation: true,
-        paymentType: 'now',
-      },
+      buildSerpResult(9203, { price: 8200 }),
+      buildSerpResult(9102, { price: 7900 }),
+      buildSerpResult(9301, { price: 5000 }),
+      buildSerpResult(9101, { price: 9600, stars: 5 }),
     ])
 
     const { GET } = await import('@/app/api/v1/hotels/page/route')
@@ -455,204 +656,100 @@ describe('GET /api/v1/hotels/page', () => {
     const body = await res.json()
 
     expect(res.status).toBe(200)
-    expect(body.data.popularHotelsByCity[0].hotels.map((hotel: any) => hotel.hid)).toEqual([
+    expect(body.data.popularHotelsByCity.flatMap((group: any) => group.hotels).map((hotel: any) => hotel.hid)).toEqual([
       9101,
       9102,
-      9103,
+      9301,
+      9203,
     ])
   })
 
-  it('popularHotelsByCity breaks same-rating ties by reviewCount descending and excludes unrated hotels', async () => {
-    mockSearchByRegion.mockResolvedValueOnce([
-      {
-        hid: 9201,
-        name: 'Hotel Tie Low Reviews',
-        stars: 4,
-        price: 7000,
-        currency: 'RUB',
-        matchHash: 'hash-aer-9201',
-        bookHash: 'book-aer-9201',
-        isPackage: false,
-        meal: 'bb',
-        freeCancellation: true,
-        paymentType: 'now',
-      },
-      {
-        hid: 9203,
-        name: 'Hotel No Rating',
-        stars: 5,
-        price: 8200,
-        currency: 'RUB',
-        matchHash: 'hash-aer-9203',
-        bookHash: 'book-aer-9203',
-        isPackage: false,
-        meal: 'bb',
-        freeCancellation: true,
-        paymentType: 'now',
-      },
-      {
-        hid: 9202,
-        name: 'Hotel Tie High Reviews',
-        stars: 4,
-        price: 7600,
-        currency: 'RUB',
-        matchHash: 'hash-aer-9202',
-        bookHash: 'book-aer-9202',
-        isPackage: false,
-        meal: 'bb',
-        freeCancellation: true,
-        paymentType: 'now',
-      },
-    ])
-
-    const { GET } = await import('@/app/api/v1/hotels/page/route')
-    const req = makeRequest('http://localhost/api/v1/hotels/page?origin=MOW&country=RU&locale=ru&currency=RUB')
-    const res = await GET(req)
-    const body = await res.json()
-
-    expect(res.status).toBe(200)
-    expect(body.data.popularHotelsByCity[0].hotels.map((hotel: any) => hotel.hid)).toEqual([
-      9202,
-      9201,
-    ])
-  })
-
-  it('popularHotelsByCity breaks full ties by hid ascending', async () => {
-    mockSearchByRegion.mockResolvedValueOnce([
-      {
-        hid: 9204,
-        name: 'Hotel Tie Same Reviews B',
-        stars: 4,
-        price: 7600,
-        currency: 'RUB',
-        matchHash: 'hash-aer-9204',
-        bookHash: 'book-aer-9204',
-        isPackage: false,
-        meal: 'bb',
-        freeCancellation: true,
-        paymentType: 'now',
-      },
-      {
-        hid: 9202,
-        name: 'Hotel Tie Same Reviews A',
-        stars: 4,
-        price: 7600,
-        currency: 'RUB',
-        matchHash: 'hash-aer-9202',
-        bookHash: 'book-aer-9202',
-        isPackage: false,
-        meal: 'bb',
-        freeCancellation: true,
-        paymentType: 'now',
-      },
-    ])
-
-    const { GET } = await import('@/app/api/v1/hotels/page/route')
-    const req = makeRequest('http://localhost/api/v1/hotels/page?origin=MOW&country=RU&locale=ru&currency=RUB')
-    const res = await GET(req)
-    const body = await res.json()
-
-    expect(res.status).toBe(200)
-    expect(body.data.popularHotelsByCity[0].hotels.map((hotel: any) => hotel.hid)).toEqual([
-      9202,
-      9204,
-    ])
-  })
-
-  it('popularHotelsByCity applies the 50-item limit after sorting', async () => {
-    const manyHotels = Array.from({ length: 55 }, (_, index) => {
-      const hid = 9301 + index
-      hotelReviewMetaByHid[hid] = {
-        averageRating: hid >= 9351 ? 9.5 + (hid - 9350) / 100 : 5 + index / 100,
-        reviewCount: 100 + index,
-      }
-
-      return {
-        hid,
-        name: `Hotel ${hid}`,
-        stars: 4,
-        price: 6000 + index,
-        currency: 'RUB',
-        matchHash: `hash-aer-${hid}`,
-        bookHash: `book-aer-${hid}`,
-        isPackage: false,
-        meal: 'bb',
-        freeCancellation: true,
-        paymentType: 'now',
-      }
-    })
-
-    mockSearchByRegion.mockResolvedValueOnce(manyHotels)
-
-    const { GET } = await import('@/app/api/v1/hotels/page/route')
-    const req = makeRequest('http://localhost/api/v1/hotels/page?origin=MOW&country=RU&locale=ru&currency=RUB')
-    const res = await GET(req)
-    const body = await res.json()
-    const hotelIds = body.data.popularHotelsByCity[0].hotels.map((hotel: any) => hotel.hid)
-
-    expect(res.status).toBe(200)
-    expect(hotelIds).toHaveLength(50)
-    expect(hotelIds).toEqual(expect.arrayContaining([9351, 9352, 9353, 9354, 9355]))
-    expect(hotelIds).not.toEqual(expect.arrayContaining([9301, 9302, 9303, 9304, 9305]))
-  })
-
-  it('returns explicit error when no rated hotels remain in popularHotelsByCity', async () => {
-    mockSearchByRegion.mockResolvedValueOnce([
-      {
-        hid: 9203,
-        name: 'Hotel No Rating',
-        stars: 5,
-        price: 8200,
-        currency: 'RUB',
-        matchHash: 'hash-aer-9203',
-        bookHash: 'book-aer-9203',
-        isPackage: false,
-        meal: 'bb',
-        freeCancellation: true,
-        paymentType: 'now',
-      },
-    ])
-
-    const { GET } = await import('@/app/api/v1/hotels/page/route')
-    const req = makeRequest('http://localhost/api/v1/hotels/page?origin=MOW&country=RU&locale=ru&currency=RUB')
-    const res = await GET(req)
-    const body = await res.json()
-
-    expect(res.status).toBe(404)
-    expect(body.success).toBe(false)
-    expect(body.error.code).toBe('NOT_FOUND')
-    expect(body.error.message).toBe('Popular hotels not found')
-    expect(body.data.popularHotelsByCity).toEqual([])
-  })
-
-  it('returns empty hotel groups when popular city has no etgRegionId', async () => {
+  it('popularHotelsByCity aggregates locally sorted hotels from multiple popular cities in the same country', async () => {
     mockGetCityDirections.mockResolvedValueOnce({
       success: true,
       data: {
-        LED: { origin: 'MOW', destination: 'LED', airline: 'DP', price: 100 },
+        AER: { origin: 'MOW', destination: 'AER', airline: 'U6', price: 100 },
+        LED: { origin: 'MOW', destination: 'LED', airline: 'DP', price: 120 },
       },
       currency: 'rub',
       error: null,
     })
-
-    const { cacheManager } = await import('@/integrations/travelpayouts/core/cache-manager')
-    ;(cacheManager as any).memoryCache.clear()
-
-    const originalAer = cities.AER.hotels.etgRegionId
-    ;(cities.AER as { hotels: { etgRegionId: number | null } }).hotels.etgRegionId = null
+    mockSearchByRegion.mockImplementation(async ({ region_id }: { region_id: number }) => {
+      if (region_id === 5010) return [buildSerpResult(9003, { stars: 5, price: 7500 })]
+      if (region_id === 5002) return [buildSerpResult(9102, { price: 7900 })]
+      return []
+    })
 
     const { GET } = await import('@/app/api/v1/hotels/page/route')
     const req = makeRequest('http://localhost/api/v1/hotels/page?origin=MOW&country=RU&locale=ru&currency=RUB')
     const res = await GET(req)
     const body = await res.json()
 
-    expect(body.data.popularHotelsByCity).toEqual([])
+    expect(res.status).toBe(200)
+    expect(mockSearchByRegion).toHaveBeenCalledTimes(2)
+    expect(body.data.popularHotelsByCity.map((group: any) => group.iataCode)).toEqual(['AER', 'LED'])
+    expect(body.data.bestHotelDestinations.map((country: any) => country.isoCode)).toEqual(['RU'])
+    expect(body.data.bestHotelDestinations[0].cities.map((city: any) => city.iataCode)).toEqual(['AER', 'LED'])
+  })
 
-    ;(cities.AER as { hotels: { etgRegionId: number | null } }).hotels.etgRegionId = originalAer
+  it('popularHotelsByCity requests up to 100 hotels per city and trims to top 10 after sorting', async () => {
+    const serpResults = Array.from({ length: 12 }, (_, index) => {
+      const hid = 9301 + index
+      hotelReviewMetaByHid[hid] = {
+        averageRating: Number((10 - index / 10).toFixed(1)),
+        reviewCount: 100 + index,
+      }
+      hotelRegionByHid[hid] = 5010
+      hotelIdByHid[hid] = `hotel-${hid}`
+      hotelNameByHid[hid] = `Hotel ${hid}`
+
+      return buildSerpResult(hid, {
+        price: 6000 + index,
+        matchHash: `hash-aer-${hid}`,
+        bookHash: `book-aer-${hid}`,
+      })
+    })
+    mockSearchByRegion.mockResolvedValueOnce(serpResults)
+
+    const { GET } = await import('@/app/api/v1/hotels/page/route')
+    const req = makeRequest('http://localhost/api/v1/hotels/page?origin=MOW&country=RU&locale=ru&currency=RUB')
+    const res = await GET(req)
+    const body = await res.json()
+    const hotelIds = body.data.popularHotelsByCity.flatMap((group: any) => group.hotels).map((hotel: any) => hotel.hid)
+
+    expect(res.status).toBe(200)
+    expect(mockSearchByRegion).toHaveBeenCalledWith(
+      expect.objectContaining({ region_id: 5010, hotels_limit: 100 }),
+    )
+    expect(hotelIds).toHaveLength(10)
+    expect(hotelIds).toEqual([9301, 9302, 9303, 9304, 9305, 9306, 9307, 9308, 9309, 9310])
+  })
+
+  it('does not cache empty shared SERP results across identical requests', async () => {
+    mockSearchByRegion
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([buildSerpResult(9003, { stars: 5, price: 7500 })])
+
+    const { GET } = await import('@/app/api/v1/hotels/page/route')
+    const req = makeRequest('http://localhost/api/v1/hotels/page?origin=MOW&country=RU&locale=ru&currency=RUB')
+    const firstRes = await GET(req)
+    const firstBody = await firstRes.json()
+
+    expect(firstRes.status).toBe(404)
+    expect(firstBody.success).toBe(false)
+    expect(firstBody.data.popularHotelsByCity).toEqual([])
+
+    const secondRes = await GET(req)
+    const secondBody = await secondRes.json()
+
+    expect(secondRes.status).toBe(200)
+    expect(secondBody.success).toBe(true)
+    expect(secondBody.data.popularHotelsByCity[0].hotels.map((hotel: any) => hotel.hid)).toEqual([9003])
+    expect(mockSearchByRegion).toHaveBeenCalledTimes(2)
   })
 
   it('reviewTitle maps averageRating correctly', async () => {
-    const { reviewTitle } = await import('@/app/api/v1/hotels/page/route')
+    const { reviewTitle } = await import('@/app/api/v1/hotels/page/review-title')
 
     expect(reviewTitle(9.5)).toBe('Превосходно')
     expect(reviewTitle(8)).toBe('Очень хорошо')
@@ -662,7 +759,7 @@ describe('GET /api/v1/hotels/page', () => {
     expect(reviewTitle(null)).toBeNull()
   })
 
-  it('hotelReviews returns hid-based reviews without hotelSlug', async () => {
+  it('hotelReviews returns hid-based reviews from shared SERP without hotelSlug', async () => {
     const { GET } = await import('@/app/api/v1/hotels/page/route')
     const req = makeRequest('http://localhost/api/v1/hotels/page?origin=MOW&country=RU&locale=ru&currency=RUB')
     const res = await GET(req)
@@ -673,8 +770,8 @@ describe('GET /api/v1/hotels/page', () => {
         hid: 9003,
         hotelName: 'Sochi Beach Resort',
         author: 'Иван',
-        rating: 9,
-        text: 'Отличный отель!',
+        rating: 8.5,
+        text: 'Отличный отель! Шумоизоляция слабая',
         date: '2024-01-10',
       },
     ])

@@ -27,6 +27,7 @@ export interface ResolvedMetapolicy {
 
 export interface EnrichedHotelStatic {
   hid: number
+  etgRegionId: number | null
   name: string | null
   starRating: number | null
   primaryPhoto: string | null
@@ -80,10 +81,7 @@ export interface EnrichedHotelCard {
 
 const DEFAULT_PHOTO_SIZE = '240x240'
 
-function resolvePhotoUrl(
-  imagesExt: unknown,
-  size: string = DEFAULT_PHOTO_SIZE,
-): string | null {
+function resolvePhotoUrl(imagesExt: unknown, size: string = DEFAULT_PHOTO_SIZE): string | null {
   if (!Array.isArray(imagesExt) || imagesExt.length === 0) return null
   const url = (imagesExt[0] as Record<string, unknown>)?.url
   if (typeof url !== 'string') return null
@@ -130,7 +128,7 @@ export class HotelEnricher {
   ): Promise<EnrichedHotelCard[]> {
     if (results.length === 0) return []
 
-    const hids = results.map(r => r.hid)
+    const hids = results.map((r) => r.hid)
 
     // Batch lookups in parallel
     const [staticMap, reviewMap, poiMap] = await Promise.all([
@@ -139,7 +137,7 @@ export class HotelEnricher {
       this.fetchPois(hids),
     ])
 
-    return results.map(r => ({
+    return results.map((r) => ({
       hid: r.hid,
       hotel: staticMap.get(r.hid) ?? null,
       rate: {
@@ -166,11 +164,7 @@ export class HotelEnricher {
    * @param size - ETG {size} placeholder replacement, e.g. '640x400'
    * @param limit - max number of images to return
    */
-  private resolveImageUrls(
-    imagesExt: unknown,
-    size = '640x400',
-    limit = 10,
-  ): string[] {
+  private resolveImageUrls(imagesExt: unknown, size = '640x400', limit = 10): string[] {
     if (!Array.isArray(imagesExt)) return []
     return imagesExt
       .slice(0, limit)
@@ -212,7 +206,7 @@ export class HotelEnricher {
     codes: string[],
     iconsMap: Map<string, AmenityIconEntry>,
   ): ResolvedRoomAmenity[] {
-    return codes.map(code => {
+    return codes.map((code) => {
       const entry = iconsMap.get(code)
       return {
         code,
@@ -235,16 +229,14 @@ export class HotelEnricher {
   private extractMetapolicyCodes(metapolicyStruct: unknown): string[] {
     if (!metapolicyStruct || typeof metapolicyStruct !== 'object') return []
     const entries = Object.entries(metapolicyStruct as Record<string, unknown>)
-    return entries
-      .filter(([, value]) => this.hasMetapolicyValue(value))
-      .map(([key]) => key)
+    return entries.filter(([, value]) => this.hasMetapolicyValue(value)).map(([key]) => key)
   }
 
   private resolveMetapolicies(
     codes: string[],
     iconsMap: Map<string, MetapolicyIconEntry>,
   ): ResolvedMetapolicy[] {
-    return codes.map(code => {
+    return codes.map((code) => {
       const entry = iconsMap.get(code)
       return {
         code,
@@ -341,6 +333,7 @@ export class HotelEnricher {
       const metapolicyCodes = this.extractMetapolicyCodes(doc.metapolicyStruct)
       map.set(hid, {
         hid,
+        etgRegionId: (doc.etgRegionId as number) ?? null,
         name: (doc.name as string) ?? null,
         starRating: (doc.starRating as number) ?? null,
         primaryPhoto: resolvePhotoUrl(doc.imagesExt),
@@ -356,20 +349,20 @@ export class HotelEnricher {
     }
 
     // Log any hids that were not found in the local DB
-    const missingHids = hids.filter(hid => !map.has(hid))
+    const missingHids = hids.filter((hid) => !map.has(hid))
     if (missingHids.length > 0) {
-      console.warn('[HotelEnricher] Hotels not found in local DB (etg-hotels):', missingHids)
+      console.warn('[HotelEnricher] Hotels not found in local DB (etg-hotels):', missingHids.length)
     }
-    console.log(`[HotelEnricher] Static data: requested ${hids.length}, found ${map.size}, missing ${missingHids.length}`)
+    console.log(
+      `[HotelEnricher] Static data: requested ${hids.length}, found ${map.size}, missing ${missingHids.length}`,
+    )
 
     return map
   }
 
   // --- Reviews ---
 
-  private async fetchReviews(
-    hids: number[],
-  ): Promise<Map<number, EnrichedReviewData>> {
+  private async fetchReviews(hids: number[]): Promise<Map<number, EnrichedReviewData>> {
     const result = await this.payload.find({
       collection: 'etg-reviews',
       where: { hid: { in: hids } },
@@ -389,9 +382,7 @@ export class HotelEnricher {
 
   // --- POI ---
 
-  private async fetchPois(
-    hids: number[],
-  ): Promise<Map<number, EnrichedPoiItem[]>> {
+  private async fetchPois(hids: number[]): Promise<Map<number, EnrichedPoiItem[]>> {
     const result = await this.payload.find({
       collection: 'etg-poi',
       where: { hid: { in: hids } },

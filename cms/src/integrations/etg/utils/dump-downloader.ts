@@ -32,12 +32,12 @@ export class DumpDownloader {
 	 *
 	 * @yields Parsed region objects
 	 */
-	async *downloadRegions(): AsyncGenerator<EtgRegionDump> {
+	async *downloadRegions(locale?: string): AsyncGenerator<EtgRegionDump> {
 		// Get download URL - this endpoint uses GET method
 		// However our client is POST-only, so we use empty body
 		const response = await this.client.request<EtgDumpUrlResponse>(
 			'/api/b2b/v3/hotel/region/dump/',
-			{ body: {} },
+			{ body: locale ? { language: locale } : {} },
 		)
 
 		if (!response.ok) {
@@ -45,7 +45,8 @@ export class DumpDownloader {
 		}
 
 		const url = response.data.data.url
-		console.log(`[DumpDownloader] Downloading regions dump from ${url}`)
+		const localeLabel = locale ? ` (${locale})` : ''
+		console.log(`[DumpDownloader] Downloading regions dump${localeLabel} from ${url}`)
 		console.log(`[DumpDownloader] Last update: ${response.data.data.last_update || 'unknown'}`)
 
 		// Download, decompress, parse - use parseStream to handle chunks properly

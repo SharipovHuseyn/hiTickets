@@ -34,6 +34,13 @@ export interface RawSerpResponse {
   };
 }
 
+export interface RawSortHotelsResponse {
+  status: 'ok' | 'hotels_not_found' | string;
+  data?: {
+    hotels: string[];
+  };
+}
+
 // --- Raw ETG Hotel Page shapes ---
 export interface RawTax {
   included_by_supplier: boolean;
@@ -77,6 +84,12 @@ export interface SerpRequestParams {
   guests: Array<{ adults: number; children: number[] }>;
   region_id: number;
   currency: string;       // 'USD'|'RUB' etc
+  hotels_limit?: number;
+  filter?: {
+    star_rating?: number[];
+    kind?: string[];
+    meal_type?: string[];
+  };
 }
 
 export interface HotelPageRequestParams {
@@ -91,6 +104,7 @@ export interface HotelPageRequestParams {
 
 // --- Normalized output types ---
 export interface HotelSearchResult {
+  id: string | null;
   hid: number;
   name: string;
   stars: number;
@@ -123,14 +137,32 @@ export interface HotelPageResult {
   soldOut: boolean;            // true when rates is empty
 }
 
-// --- searchByHotelIds request params ---
-export interface SearchByHotelIdsParams {
+export interface SearchByHotelIdsBaseParams {
   checkin: string;         // 'YYYY-MM-DD'
   checkout: string;        // 'YYYY-MM-DD'
   residency: string;       // ISO 3166-1 alpha-2
   language: string;
   guests: Array<{ adults: number; children: number[] }>;
-  hids: number[];          // ETG hotel IDs (numeric), max 200
   currency: string;
+  filter?: {
+    star_rating?: number[];
+    kind?: string[];
+    meal_type?: string[];
+  };
 }
 
+export type SearchByHotelIdsParams =
+  | (SearchByHotelIdsBaseParams & {
+      hids: number[]; // ETG hotel IDs (numeric), max 200
+      ids?: never;
+    })
+  | (SearchByHotelIdsBaseParams & {
+      ids: string[]; // Deprecated ETG hotel IDs (string)
+      hids?: never;
+    });
+
+export interface SortHotelsParams {
+  region_id: number;
+  sort_type?: 'b2b' | 'b2c';
+  hotels_limit?: number;
+}

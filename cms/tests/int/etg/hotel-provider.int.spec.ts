@@ -63,6 +63,12 @@ const hotelIdsParams = {
   currency: 'USD',
 };
 
+const sortParams = {
+  region_id: 2395,
+  sort_type: 'b2b' as const,
+  hotels_limit: 5,
+};
+
 const rawSerpResponse = {
   status: 'ok',
   data: {
@@ -106,6 +112,13 @@ const rawHpResponse = {
         },
       },
     ],
+  },
+};
+
+const rawSortResponse = {
+  status: 'ok',
+  data: {
+    hotels: ['concorde_am_studio', 'berlin_marriott_hotel_2'],
   },
 };
 
@@ -196,7 +209,12 @@ describe('HotelProvider integration (ETG-03 to ETG-09)', () => {
       mockCacheManager.get.mockResolvedValueOnce(null);
       await provider.getHotelPage(hpParams);
 
-      expect(mockCacheManager.set).toHaveBeenCalledTimes(3);
+      // sortHotels
+      stubFetchWith(rawSortResponse);
+      mockCacheManager.get.mockResolvedValueOnce(null);
+      await provider.sortHotels(sortParams);
+
+      expect(mockCacheManager.set).toHaveBeenCalledTimes(4);
       for (const call of mockCacheManager.set.mock.calls) {
         expect(call[0]).toEqual(
           expect.objectContaining({
@@ -239,6 +257,17 @@ describe('HotelProvider integration (ETG-03 to ETG-09)', () => {
 
       const [url] = (fetch as ReturnType<typeof vi.fn>).mock.calls[0];
       expect(url).toContain('/api/b2b/v3/hotel/page/');
+    });
+
+    it('sortHotels passes correct endpoint and body to ETG', async () => {
+      stubFetchWith(rawSortResponse);
+      mockCacheManager.get.mockResolvedValueOnce(null);
+      await provider.sortHotels(sortParams);
+
+      const [url, init] = (fetch as ReturnType<typeof vi.fn>).mock.calls[0];
+      expect(url).toContain('/api/b2b/v3/search/hotelsort/');
+      const body = JSON.parse(init.body as string);
+      expect(body).toMatchObject(sortParams);
     });
   });
 
@@ -284,6 +313,14 @@ describe('HotelProvider integration (ETG-03 to ETG-09)', () => {
         freeCancellationBefore: '2026-05-28T23:59:00',
       });
     });
+
+    it('sortHotels returns ordered hotel ids', async () => {
+      stubFetchWith(rawSortResponse);
+      mockCacheManager.get.mockResolvedValueOnce(null);
+
+      const results = await provider.sortHotels(sortParams);
+      expect(results).toEqual(['concorde_am_studio', 'berlin_marriott_hotel_2']);
+    });
   });
 
   // -----------------------------------------------------------------------
@@ -315,6 +352,14 @@ describe('HotelProvider integration (ETG-03 to ETG-09)', () => {
       mockCacheManager.get.mockResolvedValueOnce(null);
 
       const results = await provider.searchByRegion(serpParams);
+      expect(results).toEqual([]);
+    });
+
+    it('sortHotels returns [] when ETG responds with hotels_not_found', async () => {
+      stubFetchWith({ status: 'hotels_not_found' });
+      mockCacheManager.get.mockResolvedValueOnce(null);
+
+      const results = await provider.sortHotels(sortParams);
       expect(results).toEqual([]);
     });
   });
