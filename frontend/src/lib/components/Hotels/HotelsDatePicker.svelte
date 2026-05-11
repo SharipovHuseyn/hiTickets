@@ -123,7 +123,7 @@
 			tabindex="0"
 			onclick={() => (open = !open)}
 			onkeydown={(e) => e.key === 'Enter' && (open = !open)}
-			class="relative h-full min-w-0 flex-1 cursor-pointer px-5 py-[23px] text-left transition-colors hover:bg-gray-50 focus:outline-none"
+			class="relative h-full min-w-0 flex-1 cursor-pointer px-5 py-5.75 text-left transition-colors hover:bg-gray-50 focus:outline-none"
 		>
 			<span class={cn('text-base', checkOut ? 'text-black' : 'text-gray-500')}>
 				{checkOut ? formatDisplayDate(checkOut) : 'Выезд'}
@@ -132,14 +132,14 @@
 				<button
 					type="button"
 					onclick={clearCheckOut}
-					class="absolute top-1/2 right-5 flex size-[17px] -translate-y-1/2 items-center justify-center text-gray-500 transition-colors hover:text-black"
+					class="absolute top-1/2 right-5 flex size-4.25 -translate-y-1/2 items-center justify-center text-gray-500 transition-colors hover:text-black"
 					aria-label="Очистить дату выезда"
 				>
 					<IconClose class="size-full" />
 				</button>
 			{:else}
 				<span
-					class="pointer-events-none absolute top-1/2 right-5 flex size-[19px] -translate-y-1/2 items-center justify-center text-gray-500"
+					class="pointer-events-none absolute top-1/2 right-5 flex size-4.75 -translate-y-1/2 items-center justify-center text-gray-500"
 				>
 					<IconCalendar class="size-full" />
 				</span>
