@@ -20,6 +20,7 @@ import {
 	type PopularCity,
 	type PopularHotelCard,
 } from './hotels-page.mapper'
+import { reviewTitle } from './review-title'
 
 type SharedSerpHotel = {
 	card: PopularHotelCard
@@ -40,8 +41,10 @@ type HotelGroup = {
 
 type ReviewDoc = {
 	hid?: number | null
+	hotelName?: string | null
 	averageRating?: number | null
 	rating?: number | null
+	reviewCount?: number | null
 	reviews?:
 		| Array<{
 				author?: string | null
@@ -66,6 +69,24 @@ function logHotelsPage(stage: string, details: Record<string, unknown>) {
 
 const CITY_HOTELS_LIMIT = 10
 const CITY_FETCH_LIMIT = 100
+const REVIEWS_LIMIT = 17
+const DEMO_REVIEW_POOL_LIMIT = 200
+
+type HotelReviewCard = {
+	hid: number
+	hotelName: string | null
+	author: string | null
+	rating: number | null
+	reviewTitle: string | null
+	reviewCount: number | null
+	text: string | null
+	date: string | null
+}
+
+type BuildReviewsSectionOptions = {
+	enableDemoData: boolean
+	seed: string
+}
 
 function shouldCacheNonEmptyArray<T>(data: T[]): boolean {
 	return data.length > 0
@@ -87,6 +108,75 @@ function compareNullableNumbersAsc(a: number | null | undefined, b: number | nul
 
 function compareNullableNumbersDesc(a: number | null | undefined, b: number | null | undefined): number {
 	return compareNullableNumbersAsc(b, a)
+}
+
+function hashSeed(input: string): number {
+	let hash = 2166136261
+
+	for (let index = 0; index < input.length; index += 1) {
+		hash ^= input.charCodeAt(index)
+		hash = Math.imul(hash, 16777619)
+	}
+
+	return hash >>> 0
+}
+
+function shuffleDeterministically<T>(items: T[], seed: string): T[] {
+	const result = [...items]
+	let state = hashSeed(seed) || 1
+
+	for (let index = result.length - 1; index > 0; index -= 1) {
+		state = Math.imul(state, 1664525) + 1013904223
+		const randomIndex = (state >>> 0) % (index + 1)
+		const current = result[index]
+		result[index] = result[randomIndex]
+		result[randomIndex] = current
+	}
+
+	return result
+}
+
+function mapReviewDocToCard(doc: ReviewDoc, hotelName: string | null): HotelReviewCard | null {
+	if (typeof doc.hid !== 'number' || !Array.isArray(doc.reviews) || doc.reviews.length === 0) return null
+
+	const firstReviewWithText = doc.reviews.find((review) => Boolean(pickReviewText(review))) ?? doc.reviews[0]
+	if (!firstReviewWithText) return null
+
+	return {
+		hid: doc.hid,
+		hotelName,
+		author: firstReviewWithText.author ?? null,
+		rating: doc.averageRating ?? doc.rating ?? null,
+		reviewTitle: reviewTitle(doc.averageRating ?? doc.rating ?? null),
+		reviewCount: doc.reviewCount ?? null,
+		text: pickReviewText(firstReviewWithText),
+		date: firstReviewWithText.created ?? null,
+	}
+}
+
+async function buildDemoReviews(
+	payload: Payload,
+	hotelByHid: Map<number, SharedSerpHotel>,
+	seed: string,
+): Promise<{ reviews: HotelReviewCard[]; poolSize: number }> {
+	const reviewsResult = await payload.find({
+		collection: 'etg-reviews',
+		limit: DEMO_REVIEW_POOL_LIMIT,
+		depth: 0,
+	})
+
+	const pool = (reviewsResult.docs as ReviewDoc[])
+		.map((doc) => {
+			const hotel = typeof doc.hid === 'number' ? hotelByHid.get(doc.hid) : undefined
+			const hotelName = hotel?.card.hotel?.name ?? doc.hotelName ?? null
+			return mapReviewDocToCard(doc, hotelName)
+		})
+		.filter((review): review is HotelReviewCard => review !== null)
+
+	return {
+		reviews: shuffleDeterministically(pool, seed).slice(0, REVIEWS_LIMIT),
+		poolSize: pool.length,
+	}
 }
 
 function sortEnrichedHotels(hotels: EnrichedHotelCard[]): EnrichedHotelCard[] {
@@ -430,21 +520,27 @@ export function buildPopularHotelsSection(sharedHotels: SharedSerpHotel[]): Hote
 	return Array.from(groups.values())
 }
 
-export async function buildReviewsSection(payload: Payload, sharedHotels: SharedSerpHotel[]) {
+export async function buildReviewsSection(
+	payload: Payload,
+	sharedHotels: SharedSerpHotel[],
+	options: BuildReviewsSectionOptions,
+) {
 	const hotelByHid = new Map<number, SharedSerpHotel>()
 	for (const hotel of sharedHotels) {
 		if (!hotelByHid.has(hotel.card.hid)) hotelByHid.set(hotel.card.hid, hotel)
 	}
 
 	const hids = Array.from(hotelByHid.keys())
-	if (hids.length === 0) return []
+	if (hids.length === 0 && !options.enableDemoData) return []
 
-	const reviewsResult = await payload.find({
-		collection: 'etg-reviews',
-		where: { hid: { in: hids } },
-		limit: hids.length,
-		depth: 0,
-	})
+	const reviewsResult = hids.length
+		? await payload.find({
+				collection: 'etg-reviews',
+				where: { hid: { in: hids } },
+				limit: hids.length,
+				depth: 0,
+			})
+		: { docs: [] }
 
 	const reviewByHid = new Map<number, ReviewDoc>()
 	for (const doc of reviewsResult.docs as ReviewDoc[]) {
@@ -453,26 +549,28 @@ export async function buildReviewsSection(payload: Payload, sharedHotels: Shared
 		}
 	}
 
-	const reviews = []
+	const reviews: HotelReviewCard[] = []
 	for (const hid of hids) {
 		const doc = reviewByHid.get(hid)
 		if (!doc) continue
 
-		const reviewList = doc.reviews ?? []
-		if (reviewList.length === 0) continue
-
-		const first = reviewList[0]
 		const hotel = hotelByHid.get(hid)
-		reviews.push({
-			hid,
-			hotelName: hotel?.card.hotel?.name ?? null,
-			author: first?.author ?? null,
-			rating: doc.averageRating ?? doc.rating ?? null,
-			text: first ? pickReviewText(first) : null,
-			date: first?.created ?? null,
-		})
+		const reviewCard = mapReviewDocToCard(doc, hotel?.card.hotel?.name ?? null)
+		if (!reviewCard) continue
 
-		if (reviews.length >= 17) break
+		reviews.push(reviewCard)
+
+		if (reviews.length >= REVIEWS_LIMIT) break
+	}
+
+	let demoReviewPoolCount = 0
+	let demoFallbackUsed = false
+
+	if (reviews.length === 0 && options.enableDemoData) {
+		const demoReviews = await buildDemoReviews(payload, hotelByHid, options.seed)
+		demoReviewPoolCount = demoReviews.poolSize
+		demoFallbackUsed = demoReviews.reviews.length > 0
+		reviews.push(...demoReviews.reviews)
 	}
 
 	logHotelsPage('reviews', {
@@ -480,6 +578,9 @@ export async function buildReviewsSection(payload: Payload, sharedHotels: Shared
 		uniqueHidsCount: hids.length,
 		reviewDocsCount: reviewsResult.docs.length,
 		matchedReviewDocsCount: reviewByHid.size,
+		demoDataEnabled: options.enableDemoData,
+		demoFallbackUsed,
+		demoReviewPoolCount,
 		returnedReviewsCount: reviews.length,
 		returnedReviewHidsSample: reviews.slice(0, 5).map((review) => review.hid),
 	})

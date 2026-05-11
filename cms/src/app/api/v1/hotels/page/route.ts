@@ -20,6 +20,11 @@ import {
 
 export const dynamic = 'force-dynamic'
 
+function envFlagEnabled(value: string | undefined): boolean {
+	const normalized = value?.trim().toLowerCase()
+	return normalized === 'true' || normalized === '1'
+}
+
 function logHotelsPage(stage: string, details: Record<string, unknown>) {
 	console.info('[hotels-page]', stage, details)
 }
@@ -88,6 +93,7 @@ export async function GET(request: NextRequest) {
 
 		const countrySummary = mapCountryDocSummary(countryDoc, locale, country)
 		const params = { origin, locale, currency }
+		const enableDemoData = envFlagEnabled(process.env.HOTELS_DEMO_DATA)
 
 		const [pageGlobalData, popularCitiesLayer] = await Promise.all([
 			findPageGlobal(payload, 'hotels-page', locale),
@@ -109,7 +115,10 @@ export async function GET(request: NextRequest) {
 			loadDiscoverCountrySection(countrySummary, popularCities, { country, ...params }),
 		])
 		const sharedSerpHotels = sharedSerpLayer.data
-		const reviews = await buildReviewsSection(payload, sharedSerpHotels)
+		const reviews = await buildReviewsSection(payload, sharedSerpHotels, {
+			enableDemoData,
+			seed: `${country}:${origin}:${locale}:${currency}`,
+		})
 
 		const bestHotelDestinations = await buildBestDestinationsSection(payload, allPopularCities, locale)
 		const popularHotelsByCity = buildPopularHotelsSection(sharedSerpHotels)
@@ -133,6 +142,7 @@ export async function GET(request: NextRequest) {
 				0,
 			),
 			hotelReviewsCount: reviews.length,
+			demoDataEnabled: enableDemoData,
 			cacheHits: {
 				popularCities: popularCitiesLayer.hit,
 				discover: discoverLayer.hit,

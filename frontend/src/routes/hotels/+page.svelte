@@ -30,9 +30,9 @@
 
 	let { data }: { data: PageData } = $props();
 
-	const hotelsPageData = data.hotelsPageData;
-	const hotelsPageError = data.hotelsPageError;
-	const pageData = data.pageData;
+	const hotelsPageData = $derived(data.hotelsPageData);
+	const hotelsPageError = $derived(data.hotelsPageError);
+	const pageData = $derived(data.pageData);
 
 	const discoverCountry = $derived(hotelsPageData?.discoverCountry ?? null);
 	const bestHotelDestinations = $derived(hotelsPageData?.bestHotelDestinations ?? []);
@@ -103,12 +103,12 @@
 		hotelReviews.map((review) => ({
 			id: String(review.hid),
 			hotelName: review.hotelName ?? 'Отель',
-			hotelHref: `/hotels/search` as Pathname,
+			hotelHref: hotelsSearchPath,
 			hotelImg: '/country-placeholder.png',
 			location: discoverCountryName,
 			rating: review.rating ?? 0,
-			ratingLabel: review.rating !== null ? `${review.rating}/10` : 'Без оценки',
-			reviews: '',
+			ratingLabel: review.reviewTitle ?? 'Без оценки',
+			reviews: review.reviewCount !== null ? `${review.reviewCount} отзывов` : '',
 			reviewerLabel: review.author ?? 'Гость',
 			reviewStars: Math.max(1, Math.min(5, Math.round((review.rating ?? 0) / 2))),
 			reviewText: review.text ?? 'Отзыв отсутствует'
@@ -327,7 +327,7 @@
 
 		<div class="mt-[25px] flex justify-center">
 			<a
-				href={resolve('/blog' as any)}
+				href={resolve('/blog')}
 				class="p3 flex items-center justify-center rounded-[13px] border border-accent-blue px-[18px] py-[9px] font-medium text-accent-blue transition-colors hover:bg-selected-blue"
 			>
 				Перейти в журнал

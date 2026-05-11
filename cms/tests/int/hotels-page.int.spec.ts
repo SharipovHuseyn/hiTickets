@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('@payload-config', () => ({ default: {} }))
 
@@ -210,7 +210,7 @@ const etgRegions: EtgRegionFixture[] = [
   },
 ] as const
 
-const mockFind = vi.fn(async (args: any) => {
+const baseMockFindImplementation = async (args: any) => {
   const { collection, where } = args
 
   if (collection === 'countries') {
@@ -332,7 +332,9 @@ const mockFind = vi.fn(async (args: any) => {
   }
 
   return { docs: [] }
-})
+}
+
+const mockFind = vi.fn(baseMockFindImplementation)
 
 function makeEtgRegionsCursor(docs: EtgRegionFixture[]) {
   return {
@@ -478,12 +480,16 @@ function makeRequest(url: string) {
 }
 
 describe('GET /api/v1/hotels/page', () => {
+  const originalHotelsDemoData = process.env.HOTELS_DEMO_DATA
+
   beforeEach(async () => {
     vi.clearAllMocks()
+    process.env.HOTELS_DEMO_DATA = 'false'
     const { cacheManager } = await import('@/integrations/travelpayouts/core/cache-manager')
     ;(cacheManager as any).memoryCache.clear()
 
     mockFindGlobal.mockResolvedValue({ id: 'global-hotels-page', title: 'Hotels' } as any)
+    mockFind.mockImplementation(baseMockFindImplementation)
     mockGetCityDirections.mockResolvedValue({
       success: true,
       data: {
@@ -509,6 +515,15 @@ describe('GET /api/v1/hotels/page', () => {
         country_name: { ru: 'Россия', en: 'Russia' },
       }
     })
+  })
+
+  afterAll(() => {
+    if (originalHotelsDemoData === undefined) {
+      delete process.env.HOTELS_DEMO_DATA
+      return
+    }
+
+    process.env.HOTELS_DEMO_DATA = originalHotelsDemoData
   })
 
   it('returns 400 when origin is missing', async () => {
@@ -775,6 +790,94 @@ describe('GET /api/v1/hotels/page', () => {
         date: '2024-01-10',
       },
     ])
+  })
+
+  it('hotelReviews returns demo reviews when HOTELS_DEMO_DATA is enabled and shared hotels have no reviews', async () => {
+    process.env.HOTELS_DEMO_DATA = 'True'
+    mockFind.mockImplementation(async (args: any) => {
+      if (args?.collection !== 'etg-reviews') {
+        return baseMockFindImplementation(args)
+      }
+
+      if (args?.where?.hid?.in != null) {
+        return { docs: [] }
+      }
+
+      return {
+        docs: [
+          {
+            hid: 9991,
+            hotelName: 'Demo Hotel Alpha',
+            averageRating: 9.3,
+            reviews: [
+              {
+                author: 'Мария',
+                reviewPlus: 'Очень уютно',
+                reviewMinus: 'Завтрак мог быть лучше',
+                created: '2024-02-01',
+              },
+            ],
+          },
+          {
+            hid: 9992,
+            hotelName: 'Demo Hotel Beta',
+            averageRating: 8.8,
+            reviews: [
+              {
+                author: 'Олег',
+                reviewPlus: 'Чисто и удобно',
+                reviewMinus: null,
+                created: '2024-02-02',
+              },
+            ],
+          },
+        ],
+      }
+    })
+
+    const { GET } = await import('@/app/api/v1/hotels/page/route')
+    const req = makeRequest('http://localhost/api/v1/hotels/page?origin=MOW&country=RU&locale=ru&currency=RUB')
+    const res = await GET(req)
+    const body = await res.json()
+
+    expect(res.status).toBe(200)
+    expect(body.data.hotelReviews).toEqual([
+      {
+        hid: 9992,
+        hotelName: 'Demo Hotel Beta',
+        author: 'Олег',
+        rating: 8.8,
+        text: 'Чисто и удобно',
+        date: '2024-02-02',
+      },
+      {
+        hid: 9991,
+        hotelName: 'Demo Hotel Alpha',
+        author: 'Мария',
+        rating: 9.3,
+        text: 'Очень уютно Завтрак мог быть лучше',
+        date: '2024-02-01',
+      },
+    ])
+  })
+
+  it('hotelReviews stays empty when HOTELS_DEMO_DATA is disabled and shared hotels have no reviews', async () => {
+    process.env.HOTELS_DEMO_DATA = 'false'
+    mockFind.mockImplementation(async (args: any) => {
+      if (args?.collection !== 'etg-reviews') {
+        return baseMockFindImplementation(args)
+      }
+
+      return { docs: [] }
+    })
+
+    const { GET } = await import('@/app/api/v1/hotels/page/route')
+    const req = makeRequest('http://localhost/api/v1/hotels/page?origin=MOW&country=RU&locale=ru&currency=RUB')
+    const res = await GET(req)
+    const body = await res.json()
+
+    expect(res.status).toBe(200)
+    expect(body.data.hotelReviews).toEqual([])
   })
 
   it('happy path returns all blocks and travelJournal:null', async () => {

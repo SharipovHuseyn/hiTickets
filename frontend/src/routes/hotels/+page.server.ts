@@ -63,6 +63,8 @@ export interface HotelsPageData {
 		hotelName: string | null;
 		author: string | null;
 		rating: number | null;
+		reviewTitle: string | null;
+		reviewCount: number | null;
 		text: string | null;
 		date: string | null;
 	}>;
