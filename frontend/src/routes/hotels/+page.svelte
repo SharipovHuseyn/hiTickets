@@ -50,6 +50,12 @@
 		return `${resolve('/hotels/search') as string}?country=${countryCode}`;
 	}
 
+	function resolvePopularHotelImages(images: string[], primaryPhoto: string | null): string[] {
+		if (images.length > 0) return images;
+		if (primaryPhoto) return [primaryPhoto];
+		return ['/country-placeholder.png'];
+	}
+
 	const destinationCards = $derived(
 		(discoverCountry?.cities ?? []).map((city) => ({
 			name: city.name,
@@ -87,7 +93,7 @@
 					reviews: hotel.reviews.reviewCount !== null ? `${hotel.reviews.reviewCount} отзывов` : '',
 					amenities: hotel.hotel_info.amenities,
 					price: hotel.pricePerNight?.value ?? 0,
-					images: ['/country-placeholder.png']
+					images: resolvePopularHotelImages(hotel.hotel_info.images, hotel.hotel_info.primaryPhoto)
 				}))
 			])
 		)
@@ -115,7 +121,9 @@
 	let openStep = $state<number | null>(0);
 
 	$effect(() => {
-		const nextActiveCity = popularCities.includes(activeCity) ? activeCity : (popularCities[0] ?? '');
+		const nextActiveCity = popularCities.includes(activeCity)
+			? activeCity
+			: (popularCities[0] ?? '');
 		if (activeCity !== nextActiveCity) {
 			activeCity = nextActiveCity;
 		}

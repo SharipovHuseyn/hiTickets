@@ -128,7 +128,7 @@
 		</div>
 
 		<!-- Название отеля -->
-		<a {href} class="p1 mt-[7px] text-[17px] font-semibold text-black hover:text-accent-blue">
+		<a {href} class="p1 mt-[7px] text-[17px] font-semibold hover:text-accent-blue dark:text-white">
 			{name}
 		</a>
 

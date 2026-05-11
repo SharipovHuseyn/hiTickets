@@ -36,15 +36,17 @@ export interface HotelsPageData {
 		countrySlug: string;
 		countryName: string;
 		isoCode: string;
-			hotels: Array<{
-				hid: number;
-				hotel_info: {
-					name: string | null;
-					starRating: number | null;
-					amenities: ResolvedAmenity[];
-					cityName: string;
-					citySlug: string;
-					countryName: string;
+		hotels: Array<{
+			hid: number;
+			hotel_info: {
+				name: string | null;
+				starRating: number | null;
+				amenities: ResolvedAmenity[];
+				primaryPhoto: string | null;
+				images: string[];
+				cityName: string;
+				citySlug: string;
+				countryName: string;
 				countrySlug: string;
 				isoCode: string;
 			};
@@ -117,14 +119,19 @@ export const load: PageServerLoad = async ({ parent, fetch: serverFetch, locals 
 				console.error('[hotels +page.server] HTTP error:', response.status, body?.error);
 			}
 		} else {
-			console.warn('[hotels +page.server] Skipping hotels page API request because origin is missing');
+			console.warn(
+				'[hotels +page.server] Skipping hotels page API request because origin is missing'
+			);
 		}
 	} catch (error) {
 		console.error('[hotels +page.server] Fetch error:', error);
 	}
 
 	try {
-		pageData = (await findGlobal('hotels-page', { locale })) as unknown as Record<string, unknown> | null;
+		pageData = (await findGlobal('hotels-page', { locale })) as unknown as Record<
+			string,
+			unknown
+		> | null;
 	} catch (error) {
 		console.error('[hotels +page.server] Error loading page data:', error);
 	}
