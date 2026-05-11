@@ -334,7 +334,7 @@
 					bind:kind
 					placeholder="Куда хотите поехать?"
 					onselect={handleDestinationSelect}
-					className="h-12 desktop:h-[65px]"
+					className="h-12 desktop:h-16.25"
 				/>
 			</div>
 
@@ -355,7 +355,7 @@
 				<button
 					type="button"
 					onclick={() => (showGuestsDropdown = !showGuestsDropdown)}
-					class="flex h-12 w-full items-center justify-between rounded-[9px] bg-white px-4 text-[14px] text-base-text-color desktop:h-[65px] desktop:text-[16px]"
+					class="flex h-12 w-full items-center justify-between rounded-[9px] bg-white px-4 text-[14px] text-base-text-color desktop:h-16.25 desktop:text-[16px]"
 				>
 					<span class="truncate">{guestsLabel}</span>
 					<IconChevronRight
@@ -644,14 +644,14 @@
 		<div class="flex min-w-0 flex-1 flex-col gap-3 desktop:w-[673px] desktop:flex-none">
 			<!-- Переключатель вида: Все / Отели / Апартаменты -->
 			<!-- Mobile: сегментированный слайдер -->
-			<div class="relative h-[51px] w-full rounded-[13px] bg-white desktop:hidden">
+			<div class="relative h-12.75 w-full rounded-[13px] bg-white desktop:hidden">
 				{#each viewTabs as tab, index (tab.id)}
 					<button
 						type="button"
 						onclick={() => setActiveView(tab.id)}
 						style={`width: calc(100% / 3); left: calc(100% / 3 * ${index})`}
 						class={cn(
-							'absolute top-0 h-full rounded-[13px] px-[18px] text-[14px] leading-[110%] transition-colors',
+							'absolute top-0 h-full rounded-[13px] px-4.5 text-[14px] leading-[110%] transition-colors',
 							activeView === tab.id
 								? 'border border-[#B0CDFF] bg-[#E2EBFF] text-accent-blue'
 								: 'bg-white text-[#1D1D1B]'
@@ -681,12 +681,12 @@
 
 			<!-- Активные чипы фильтров -->
 			{#if activeFilterChips.length > 0}
-				<div class="flex flex-wrap gap-[11px]">
+				<div class="flex flex-wrap gap-2.75">
 					{#each activeFilterChips as chip (chip.key)}
 						<button
 							type="button"
 							onclick={chip.onRemove}
-							class="flex h-10 items-center gap-1.5 rounded-[50px] bg-accent-blue px-[18px] text-[16px] leading-[140%] text-white"
+							class="flex h-10 items-center gap-1.5 rounded-[50px] bg-accent-blue px-4.5 text-[16px] leading-[140%] text-white"
 						>
 							{chip.label}
 							<svg width="18" height="18" viewBox="0 0 18 18" fill="none"
@@ -702,7 +702,7 @@
 					<button
 						type="button"
 						onclick={clearFilters}
-						class="flex h-10 items-center gap-1.25 rounded-[50px] bg-white px-[18px] text-[16px] leading-[140%] text-[#1D1D1B]"
+						class="flex h-10 items-center gap-1.25 rounded-[50px] bg-white px-4.5 text-[16px] leading-[140%] text-[#1D1D1B]"
 					>
 						<svg
 							width="18"
@@ -771,7 +771,7 @@
 						</button>
 						{#if mobileSortOpen}
 							<div
-								class="absolute top-[calc(100%+4px)] left-0 z-20 min-w-[180px] overflow-hidden rounded-[13px] bg-white shadow-lg"
+								class="absolute top-[calc(100%+4px)] left-0 z-20 min-w-45 overflow-hidden rounded-[13px] bg-white shadow-lg"
 							>
 								{#each sortLabels as option (option)}
 									<button
@@ -780,7 +780,7 @@
 											setSortLabel(option);
 											mobileSortOpen = false;
 										}}
-										class="flex h-[46px] w-full items-center px-5 text-[15px] hover:bg-[#F4F4F4] {option ===
+										class="flex h-11.5 w-full items-center px-5 text-[15px] hover:bg-[#F4F4F4] {option ===
 										sortLabel
 											? 'font-medium text-accent-blue'
 											: 'text-[#1D1D1B]'}"
