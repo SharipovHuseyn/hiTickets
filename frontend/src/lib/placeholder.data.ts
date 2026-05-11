@@ -1,5 +1,6 @@
 import type { ResolvedAmenity } from '$lib/types/hotels';
 import type { AppHref } from '$lib/types/navigation';
+import { getHotelDestinationImage } from '$lib/utils/hotel-destination-image';
 
 // ----- SEO DATA -----
 export const seoDataAirports = {
@@ -214,43 +215,43 @@ export const hotelDestinationCards = [
 	{
 		id: 'moscow',
 		name: 'Москва',
-		img: '/country-placeholder.png',
+		img: getHotelDestinationImage('Москва'),
 		href: '/hotels/search?destination=moscow'
 	},
 	{
 		id: 'spb',
 		name: 'Санкт-Петербург',
-		img: '/country-placeholder.png',
+		img: getHotelDestinationImage('Санкт-Петербург'),
 		href: '/hotels/search?destination=spb'
 	},
 	{
 		id: 'kaliningrad',
 		name: 'Калининград',
-		img: '/country-placeholder.png',
+		img: getHotelDestinationImage('Калининград'),
 		href: '/hotels/search?destination=kaliningrad'
 	},
 	{
 		id: 'kazan',
 		name: 'Казань',
-		img: '/country-placeholder.png',
+		img: getHotelDestinationImage('Казань'),
 		href: '/hotels/search?destination=kazan'
 	},
 	{
 		id: 'sochi',
 		name: 'Сочи',
-		img: '/country-placeholder.png',
+		img: getHotelDestinationImage('Сочи'),
 		href: '/hotels/search?destination=sochi'
 	},
 	{
 		id: 'karelia',
 		name: 'Карелия',
-		img: '/country-placeholder.png',
+		img: getHotelDestinationImage('Карелия'),
 		href: '/hotels/search?destination=karelia'
 	},
 	{
 		id: 'altai',
 		name: 'Алтай',
-		img: '/country-placeholder.png',
+		img: getHotelDestinationImage('Алтай'),
 		href: '/hotels/search?destination=altai'
 	}
 ];

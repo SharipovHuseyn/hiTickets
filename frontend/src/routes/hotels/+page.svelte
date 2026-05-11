@@ -17,6 +17,7 @@
 	import Breadcrumbs from '$lib/components/ui/Breadcrumbs.svelte';
 	import SubscriptionBanner from '$lib/components/SubscriptionBanner.svelte';
 	import MainPageSeoBlock from '$lib/components/MainPageSeoBlock.svelte';
+	import { getHotelDestinationImage } from '$lib/utils/hotel-destination-image';
 	import type { PageData } from './$types';
 	import {
 		hotelBlogArticles,
@@ -60,7 +61,7 @@
 		(discoverCountry?.cities ?? []).map((city) => ({
 			name: city.name,
 			href: buildCountrySearchHref(data.country),
-			img: '/country-placeholder.png'
+			img: getHotelDestinationImage(city.name)
 		}))
 	);
 

@@ -12,14 +12,16 @@
 	let scrollEl = $state<HTMLElement | null>(null);
 	let canScrollLeft = $state(false);
 	let canScrollRight = $state(false);
+	let hasOverflow = $state(false);
 	let scrollProgress = $state(0);
 
 	function updateBtns() {
 		const el = scrollEl;
 		if (!el) return;
-		canScrollLeft = el.scrollLeft > 0;
-		canScrollRight = el.scrollLeft + el.clientWidth < el.scrollWidth - 1;
 		const max = el.scrollWidth - el.clientWidth;
+		hasOverflow = max > 1;
+		canScrollLeft = hasOverflow && el.scrollLeft > 0;
+		canScrollRight = hasOverflow && el.scrollLeft + el.clientWidth < el.scrollWidth - 1;
 		scrollProgress = max > 0 ? el.scrollLeft / max : 0;
 	}
 
@@ -27,25 +29,31 @@
 		scrollEl?.scrollBy({ left: dir * scrollBy, behavior: 'smooth' });
 	}
 
-	$effect(() => {
-		const el = scrollEl;
-		if (!el) return;
+	function trackScrollRow(node: HTMLElement) {
+		scrollEl = node;
 		updateBtns();
-		el.addEventListener('scroll', updateBtns);
-		return () => el.removeEventListener('scroll', updateBtns);
-	});
+
+		const resizeObserver = new ResizeObserver(updateBtns);
+		resizeObserver.observe(node);
+
+		node.addEventListener('scroll', updateBtns);
+		return () => {
+			node.removeEventListener('scroll', updateBtns);
+			resizeObserver.disconnect();
+		};
+	}
 </script>
 
 <div class="relative">
 	<div
-		bind:this={scrollEl}
+		{@attach trackScrollRow}
 		class="flex flex-row gap-4 overflow-x-auto"
 		style="scrollbar-width: none"
 	>
 		{@render children()}
 	</div>
 
-	{#if canScrollLeft}
+	{#if hasOverflow && canScrollLeft}
 		<button
 			onclick={() => scroll(-1)}
 			class="absolute top-1/2 -left-5 z-10 hidden -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-section-bg p-3 shadow-md transition hover:bg-gray-100 tablet:flex dark:hover:bg-accordion-bg"
@@ -63,7 +71,7 @@
 		</button>
 	{/if}
 
-	{#if canScrollRight}
+	{#if hasOverflow && canScrollRight}
 		<button
 			onclick={() => scroll(1)}
 			class="absolute top-1/2 -right-5 z-10 hidden -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-section-bg p-3 shadow-md transition hover:bg-gray-100 tablet:flex dark:hover:bg-accordion-bg"
