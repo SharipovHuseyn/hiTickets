@@ -125,7 +125,9 @@
 		<div
 			class="rounded-[13px] bg-footer-section-bg p-5 tablet:flex tablet:items-center tablet:justify-between tablet:px-8.75 tablet:py-6"
 		>
-			<h2 class="mb-5 text-white tablet:mb-0">LOGO</h2>
+			<a href={resolve('/')} aria-label="На главную страницу" title="Главная страница">
+				<img src="/logo.svg" alt="LOGO" class="h-8 w-auto" />
+			</a>
 			<div class="flex flex-col gap-4 tablet:flex-row tablet:gap-8">
 				<a
 					href={resolve('/')}

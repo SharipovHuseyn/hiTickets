@@ -100,7 +100,7 @@
 					modalWindowsState.mainMenu.show && 'text-menu-text-variable'
 				)}
 			>
-				LOGO
+				<img src="/logo.svg" alt="LOGO" class="h-8 w-auto" />
 			</a>
 		</h1>
 
