@@ -18,20 +18,22 @@
 
 <div
 	class={cn(
-		'transition-default group group relative h-[179px] overflow-hidden rounded-default bg-section-bg px-[20px] py-[15px] tablet:h-[198px] tablet:px-[30px] tablet:py-[25px] desktop:h-[220px]',
+		'transition-default group group relative isolate h-[179px] overflow-hidden rounded-default bg-section-bg px-[20px] py-[15px] tablet:h-[198px] tablet:px-[30px] tablet:py-[25px] desktop:h-[220px]',
 		className
 	)}
 >
-	<h5 class="mb-3.5 transition-colors group-hover:text-accent-blue">{title}</h5>
-	<p class="p3 mb-[19px] text-gray-600 dark:text-white">{description}</p>
-	{#if link.href}
-		<a href={resolve(link.href as any)} class="mt-5 flex items-center gap-2.5"
-			>{link.title}<IconArrowTopRight /></a
-		>
-	{/if}
+	<div class="relative z-10">
+		<h5 class="mb-3.5 transition-colors group-hover:text-accent-blue">{title}</h5>
+		<p class="p3 mb-[19px] text-gray-600 dark:text-white">{description}</p>
+		{#if link.href}
+			<a href={resolve(link.href as any)} class="mt-5 flex items-center gap-2.5"
+				>{link.title}<IconArrowTopRight /></a
+			>
+		{/if}
+	</div>
 	{#if SvgIcon}
 		<SvgIcon
-			class="transition-default absolute right-0 bottom-0 group-hover:right-1 group-hover:bottom-1 group-hover:scale-110"
+			class="transition-default pointer-events-none absolute right-0 bottom-0 z-0 group-hover:right-1 group-hover:bottom-1 group-hover:scale-110"
 		/>
 	{/if}
 </div>
