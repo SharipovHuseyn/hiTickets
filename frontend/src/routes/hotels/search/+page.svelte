@@ -1,14 +1,15 @@
 <script lang="ts">
-	import { goto } from '$app/navigation';
+	import { afterNavigate, goto } from '$app/navigation';
+	import { page } from '$app/state';
 	import HotelSearchResultCard from '$lib/components/Hotels/HotelSearchResultCard.svelte';
 	import HotelSearchFilters from '$lib/components/Hotels/HotelSearchFilters.svelte';
 	import HotelDestinationCard from '$lib/components/Hotels/HotelDestinationCard.svelte';
 	import HotelsNavigationBlock from '$lib/components/Hotels/HotelsNavigationBlock.svelte';
 	import HotelsAutocomplete from '$lib/components/Hotels/HotelsAutocomplete.svelte';
+	import HotelsDatePicker from '$lib/components/Hotels/HotelsDatePicker.svelte';
 	import YandexHotelsMap from '$lib/components/maps/YandexHotelsMap.svelte';
 	import ScrollRow from '$lib/components/ScrollRow.svelte';
 	import * as Section from '$lib/components/Section';
-	import DateInput from '$lib/components/SearchForm/DateInput.svelte';
 	import { hotelDestinationCards, hotelNavigationData } from '$lib/placeholder.data';
 	import { cn } from '$lib/utils.js';
 	import IconChevronRight from '$lib/assets/figma/icons/IconChevronRight.svelte';
@@ -16,37 +17,46 @@
 	import { fly } from 'svelte/transition';
 	import { createHotelSearchStore } from '$lib/stores/hotel-search.svelte';
 	import type { HotelSearchRequest } from '$lib/types/hotels';
-	import type { YandexHotelMapPoint } from '$lib/types/yandex-maps';
 	import type { Pathname } from '$app/types';
 	import { resolve } from '$app/paths';
-
-	type HotelMapPoint = YandexHotelMapPoint;
+	import { createHotelSearchFilters } from './search-filters.svelte';
+	import type { PolicyValue, PropertyTypeValue } from './search-filter-definitions';
+	import { SvelteURLSearchParams } from 'svelte/reactivity';
 	const INITIAL_PAGE_SIZE = 30;
-
-	// Sort options mapping to store sort fields
-	const SORT_OPTIONS = [
-		{ label: 'По цене ↑', field: 'price' as const, order: 'asc' as const },
-		{ label: 'По цене ↓', field: 'price' as const, order: 'desc' as const },
-		{ label: 'По рейтингу', field: 'rating' as const, order: 'desc' as const },
-		{ label: 'По звёздам', field: 'stars' as const, order: 'desc' as const }
-	];
-	const sortLabels = SORT_OPTIONS.map((o) => o.label);
+	const hotelsSearchPath = '/hotels/search' as Pathname;
 
 	// ── Server data ──
 	let { data } = $props();
+	type SearchParams = typeof data.searchParams;
 	const sp = $derived(data.searchParams);
+
+	function selectionIdFromSearchParams(searchParams: SearchParams): string {
+		return searchParams.kind === 'hotel'
+			? String(searchParams.hid ?? '')
+			: String(searchParams.regionId ?? '');
+	}
+
+	function parseSelectionId(value: string): number | null {
+		const parsed = Number.parseInt(value, 10);
+		return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
+	}
 
 	// ── Store ──
 	const store = createHotelSearchStore();
+	const initialSearchParams = page.data.searchParams;
 
 	// ── Search form state ──
-	let cityName = $state(data.searchParams.city || '');
-	let cityCode = $state(data.searchParams.cityCode || '');
-	let kind = $state<'hotel' | 'region' | ''>(data.searchParams.kind || 'region');
-	let checkin = $state(data.searchParams.checkin || '');
-	let checkout = $state(data.searchParams.checkout || '');
-	let adults = $state(data.searchParams.adults);
-	let children = $state(data.searchParams.children);
+	let cityName = $state(initialSearchParams.city || '');
+	let selectionId = $state(selectionIdFromSearchParams(initialSearchParams));
+	let kind = $state<'hotel' | 'region' | ''>(initialSearchParams.kind || 'region');
+	let checkin = $state(initialSearchParams.checkin || '');
+	let checkout = $state(initialSearchParams.checkout || '');
+	let adults = $state(initialSearchParams.adults);
+	let children = $state(initialSearchParams.children);
+	let lastExecutedSearchKey = $state('');
+	let selectedId = $derived(parseSelectionId(selectionId));
+	let regionId = $derived(kind === 'region' ? selectedId : null);
+	let hid = $derived(kind === 'hotel' ? selectedId : null);
 
 	// Guests dropdown
 	let showGuestsDropdown = $state(false);
@@ -57,28 +67,10 @@
 		return parts.length > 0 ? parts.join(', ') : 'Гости';
 	});
 
-	// ── Client-side filters (local state, synced to store) ──
-	let activeStars = $state<number[]>([]);
-	let activeAmenities = $state<string[]>([]);
-	let activePropertyTypes = $state<string[]>([]);
-	let priceMin = $state(0);
-	let priceMax = $state(50000);
-	let distanceMax = $state(30);
-	let nearMetro = $state(false);
-	// Policies are not available in API results — kept for UI consistency but no-op
-	let activePolicies = $state<string[]>([]);
-
-	// Sort state
-	let sortLabel = $state(sortLabels[0]);
-
-	// View tabs
-	const viewTabs = [
-		{ id: 'all', label: 'Все' },
-		{ id: 'hotels', label: 'Отели' },
-		{ id: 'apartments', label: 'Апартаменты' }
-	] as const;
-	type ActiveView = (typeof viewTabs)[number]['id'];
-	let activeView = $state<ActiveView>('all');
+	const filters = createHotelSearchFilters({
+		getResults: () => store.results,
+		createHotelHref: (hotelId) => hotelHref(hotelId)
+	});
 
 	// Overlay state
 	let showFilters = $state(false);
@@ -98,88 +90,26 @@
 		};
 	});
 
-	// ── Sync local filter state → store ──
-	$effect(() => {
-		store.filterByAmenities(activeAmenities);
-	});
-
-	$effect(() => {
-		store.filterByStars(activeStars);
-	});
-
-	$effect(() => {
-		store.filterByPriceRange(priceMin, priceMax);
-	});
-
-	$effect(() => {
-		// Map UI property type labels → API kind values
-		const kindMap: Record<string, string> = {
-			'Отели, меблированные комнаты': 'Hotel',
-			'Апартаменты, квартиры': 'Apartments',
-			'Хостелы, жилые помещения': 'Hostel',
-			Гостевые: 'GuestHouse',
-			Санатории: 'Sanatorium',
-			'Курортные отели': 'Resort'
-		};
-		const kinds = activePropertyTypes.map((t) => kindMap[t]).filter(Boolean);
-		store.filterByKind(kinds);
-	});
-
-	$effect(() => {
-		const opt = SORT_OPTIONS.find((o) => o.label === sortLabel);
-		if (opt) {
-			store.sortBy(opt.field, opt.order);
-		}
-	});
-
-	// ── View tab filter (applied on top of store.visibleResults) ──
-	const displayResults = $derived.by(() => {
-		let results = store.visibleResults;
-
-		// View tab filter
-		if (activeView === 'hotels') {
-			results = results.filter((c) => {
-				const kind = c.hotel?.kind?.toLowerCase() ?? '';
-				return !kind.includes('apart') && !kind.includes('квартир');
-			});
-		} else if (activeView === 'apartments') {
-			results = results.filter((c) => {
-				const kind = c.hotel?.kind?.toLowerCase() ?? '';
-				return kind.includes('apart') || kind.includes('квартир');
-			});
-		}
-
-		return results;
-	});
-
-	const mapPoints = $derived.by(() =>
-		displayResults
-			.map((card): HotelMapPoint | null => {
-				const latitude = card.hotel?.latitude;
-				const longitude = card.hotel?.longitude;
-
-				if (
-					typeof latitude !== 'number' ||
-					Number.isNaN(latitude) ||
-					typeof longitude !== 'number' ||
-					Number.isNaN(longitude)
-				) {
-					return null;
-				}
-
-				return {
-					id: card.hid,
-					name: card.hotel?.name ?? 'Отель',
-					address: card.hotel?.address ?? null,
-					imageUrl:
-						card.hotel?.images?.[0] ?? card.hotel?.primaryPhoto ?? '/country-placeholder.png',
-					starsText: '★'.repeat(Math.max(card.hotel?.starRating ?? 0, 0)),
-					href: hotelHref(card.hid),
-					coordinates: [latitude, longitude]
-				};
-			})
-			.filter((point): point is HotelMapPoint => point !== null)
-	);
+	const activeStars = $derived(filters.activeStars);
+	const activePolicies = $derived(filters.activePolicies);
+	const activeAmenities = $derived(filters.activeAmenities);
+	const activePropertyTypes = $derived(filters.activePropertyTypes);
+	const propertyTypeOptions = $derived(filters.propertyTypeOptions);
+	const amenityOptions = $derived(filters.amenityOptions);
+	const policyOptions = $derived(filters.policyOptions);
+	const starOptions = $derived(filters.starOptions);
+	const nearMetro = $derived(filters.nearMetro);
+	const priceMin = $derived(filters.priceMin);
+	const priceMax = $derived(filters.priceMax);
+	const distanceMax = $derived(filters.distanceMax);
+	const activeView = $derived(filters.activeView);
+	const viewTabs = $derived(filters.viewTabs);
+	const sortLabel = $derived(filters.sortLabel);
+	const sortLabels = $derived(filters.sortLabels);
+	const displayResults = $derived(filters.displayResults);
+	const mapPoints = $derived(filters.mapPoints);
+	const activeFiltersCount = $derived(filters.activeFiltersCount);
+	const activeFilterChips = $derived(filters.activeFilterChips);
 
 	// ── Pagination ──
 	const PAGE_SIZE = INITIAL_PAGE_SIZE;
@@ -190,130 +120,200 @@
 	}
 
 	// Active filters count for badge
-	const activeFiltersCount = $derived(
-		activeStars.length +
-			activePolicies.length +
-			activeAmenities.length +
-			activePropertyTypes.length +
-			(nearMetro ? 1 : 0) +
-			(priceMin > 0 || priceMax < 50000 ? 1 : 0) +
-			(distanceMax < 30 ? 1 : 0)
-	);
-
-	// ── Filter toggle functions ──
 	function toggleStar(star: number) {
-		activeStars = activeStars.includes(star)
-			? activeStars.filter((s) => s !== star)
-			: [...activeStars, star];
+		filters.toggleStar(star);
 		resetPagination();
 	}
 
+	function isPolicyValue(value: string): value is PolicyValue {
+		return (
+			value === 'breakfast_included' || value === 'free_cancellation' || value === 'pay_at_property'
+		);
+	}
+
+	function isPropertyTypeValue(value: string): value is PropertyTypeValue {
+		return (
+			value === 'hostel' ||
+			value === 'hotel' ||
+			value === 'apartment' ||
+			value === 'guesthouse' ||
+			value === 'sanatorium' ||
+			value === 'resort'
+		);
+	}
+
 	function togglePolicy(policy: string) {
-		activePolicies = activePolicies.includes(policy)
-			? activePolicies.filter((p) => p !== policy)
-			: [...activePolicies, policy];
+		if (!isPolicyValue(policy)) return;
+		filters.togglePolicy(policy);
 		resetPagination();
 	}
 
 	function toggleAmenity(amenity: string) {
-		activeAmenities = activeAmenities.includes(amenity)
-			? activeAmenities.filter((a) => a !== amenity)
-			: [...activeAmenities, amenity];
+		filters.toggleAmenity(amenity);
 		resetPagination();
 	}
 
 	function togglePropertyType(type: string) {
-		activePropertyTypes = activePropertyTypes.includes(type)
-			? activePropertyTypes.filter((t) => t !== type)
-			: [...activePropertyTypes, type];
+		if (!isPropertyTypeValue(type)) return;
+		filters.togglePropertyType(type);
 		resetPagination();
 	}
 
 	function setNearMetro(value: boolean) {
-		nearMetro = value;
+		filters.setNearMetro(value);
 		resetPagination();
 	}
 
 	function setPriceRange(min: number, max: number) {
-		priceMin = min;
-		priceMax = max;
+		filters.setPriceRange(min, max);
 		resetPagination();
 	}
 
 	function setDistanceMax(max: number) {
-		distanceMax = max;
+		filters.setDistanceMax(max);
 		resetPagination();
 	}
 
-	function setActiveView(view: ActiveView) {
-		activeView = view;
+	function setActiveView(view: (typeof viewTabs)[number]['id']) {
+		filters.setActiveView(view);
 		resetPagination();
 	}
 
-	function clearAll() {
-		activeStars = [];
-		activePolicies = [];
-		activeAmenities = [];
-		activePropertyTypes = [];
-		nearMetro = false;
-		priceMin = 0;
-		priceMax = 50000;
-		distanceMax = 30;
-		activeView = 'all';
+	function setSortLabel(label: string) {
+		filters.setSortLabel(label);
 		resetPagination();
 	}
 
-	// ── Search ──
-	async function handleSearch() {
-		if (!cityCode || !checkin || !checkout) return;
+	function clearFilters() {
+		filters.clearFilters();
+		resetPagination();
+	}
 
-		// Update URL without full reload
-		const params = new URLSearchParams({
-			city: cityName,
-			cityCode,
-			kind: kind || 'region',
-			checkin,
-			checkout,
-			adults: String(adults),
-			children: String(children)
+	function applySearchParams(searchParams: SearchParams) {
+		cityName = searchParams.city || '';
+		kind = searchParams.kind || 'region';
+		selectionId = selectionIdFromSearchParams(searchParams);
+		checkin = searchParams.checkin || '';
+		checkout = searchParams.checkout || '';
+		adults = searchParams.adults;
+		children = searchParams.children;
+	}
+
+	function buildSearchPayload(params: {
+		city: string;
+		kind: 'hotel' | 'region' | '';
+		regionId: number | null;
+		hid: number | null;
+		checkin: string;
+		checkout: string;
+		adults: number;
+		children: number;
+		currency: string;
+	}): { key: string; url: string; request: HotelSearchRequest } | null {
+		if (!params.checkin || !params.checkout) return null;
+		if (params.kind === 'hotel' && !params.hid) return null;
+		if (params.kind !== 'hotel' && !params.regionId) return null;
+
+		const normalizedKind = params.kind === 'hotel' ? 'hotel' : 'region';
+		const searchParams = new SvelteURLSearchParams({
+			city: params.city,
+			kind: normalizedKind,
+			checkin: params.checkin,
+			checkout: params.checkout,
+			adults: String(params.adults),
+			children: String(params.children)
 		});
-		await goto(resolve(`/hotels/search?${params}`), { replaceState: false, keepFocus: true });
 
-		// Build API request based on selection kind
 		const request: HotelSearchRequest = {
-			checkin,
-			checkout,
-			guests: [{ adults, children: children > 0 ? Array(children).fill(7) : undefined }],
-			currency: sp.currency
+			checkin: params.checkin,
+			checkout: params.checkout,
+			guests: [
+				{
+					adults: params.adults,
+					children: params.children > 0 ? Array(params.children).fill(7) : undefined
+				}
+			],
+			currency: params.currency
 		};
 
-		// Hotel search by hid vs region search by regionId
-		if (kind === 'hotel') {
-			const hid = parseInt(cityCode, 10);
-			if (!isNaN(hid)) {
-				request.hid = hid;
-			}
-		} else {
-			const regionId = parseInt(cityCode, 10);
-			if (!isNaN(regionId)) {
-				request.regionId = regionId;
-			}
+		if (normalizedKind === 'hotel' && params.hid) {
+			searchParams.set('hid', String(params.hid));
+			request.hid = params.hid;
+		} else if (params.regionId) {
+			searchParams.set('regionId', String(params.regionId));
+			request.regionId = params.regionId;
 		}
 
-		// Add amenity filter to API request if set
-		if (activeAmenities.length > 0) {
-			request.amenities = activeAmenities;
-		}
-
-		clearAll();
-		await store.search(request);
+		return {
+			key: searchParams.toString(),
+			url: `${resolve('/hotels/search')}?${searchParams.toString()}`,
+			request
+		};
 	}
 
-	// ── Auto-search on mount if params complete ──
-	$effect(() => {
-		if (sp.cityCode && sp.checkin && sp.checkout && store.status === 'idle') {
-			handleSearch();
+	async function runSearch(payload: { key: string; request: HotelSearchRequest }, force = false) {
+		if (!force && lastExecutedSearchKey === payload.key) return;
+
+		lastExecutedSearchKey = payload.key;
+		clearFilters();
+		await store.search(payload.request);
+	}
+
+	async function handleSearch(force = false) {
+		const payload = buildSearchPayload({
+			city: cityName,
+			kind,
+			regionId,
+			hid,
+			checkin,
+			checkout,
+			adults,
+			children,
+			currency: sp.currency
+		});
+
+		if (!payload) return;
+
+		if (page.url.searchParams.toString() === payload.key) {
+			await runSearch(payload, force);
+			return;
 		}
+
+		await goto(resolve(payload.url), { replaceState: false, keepFocus: true });
+	}
+
+	function handleDestinationSelect(selection: {
+		name: string;
+		code: string;
+		countryName: string;
+		kind: 'hotel' | 'region';
+	}) {
+		cityName = selection.name;
+		kind = selection.kind;
+		selectionId = selection.code;
+	}
+
+	afterNavigate(() => {
+		applySearchParams(page.data.searchParams);
+	});
+
+	// Re-run searches on initial load and client-side navigation using the canonical request key.
+	$effect(() => {
+		const payload = buildSearchPayload({
+			city: sp.city,
+			kind: sp.kind,
+			regionId: sp.regionId,
+			hid: sp.hid,
+			checkin: sp.checkin,
+			checkout: sp.checkout,
+			adults: sp.adults,
+			children: sp.children,
+			currency: sp.currency
+		});
+
+		if (!payload) return;
+
+		void runSearch(payload);
 	});
 
 	/** Build hotel detail href from hid */
@@ -330,37 +330,24 @@
 			<div class="relative flex-1">
 				<HotelsAutocomplete
 					bind:value={cityName}
-					bind:cityCode
+					bind:cityCode={selectionId}
 					bind:kind
 					placeholder="Куда хотите поехать?"
-					onselect={() => {}}
+					onselect={handleDestinationSelect}
 					className="h-12 desktop:h-[65px]"
 				/>
 			</div>
 
 			<!-- Даты -->
-			<div
-				class="flex h-12 overflow-hidden rounded-[9px] bg-white tablet:w-[280px] tablet:shrink-0 desktop:h-[65px] desktop:w-[376px]"
-			>
-				<DateInput
-					bind:value={checkin}
-					placeholder="Заезд"
-					name="check-in"
-					showClose={!!checkin}
-					className="rounded-l-[9px] border-r border-gray-100"
-				/>
-				<DateInput
-					bind:value={checkout}
-					placeholder="Выезд"
-					name="check-out"
-					showClose={!!checkout}
-					className="rounded-r-[9px] border-l border-gray-100"
-				/>
-			</div>
+			<HotelsDatePicker
+				bind:checkIn={checkin}
+				bind:checkOut={checkout}
+				className="tablet:w-70 tablet:shrink-0 desktop:w-94"
+			/>
 
 			<!-- Гости -->
 			<div
-				class="relative tablet:w-[180px] tablet:shrink-0 desktop:w-[241px]"
+				class="relative tablet:w-45 tablet:shrink-0 desktop:w-60.25"
 				use:clickOutside={() => {
 					showGuestsDropdown = false;
 				}}
@@ -424,8 +411,8 @@
 
 			<!-- Кнопка поиска -->
 			<button
-				onclick={handleSearch}
-				disabled={!cityCode || !checkin || !checkout || store.isLoading}
+				onclick={() => void handleSearch(true)}
+				disabled={!(kind === 'hotel' ? hid : regionId) || !checkin || !checkout || store.isLoading}
 				class="h-12 shrink-0 cursor-pointer rounded-[9px] bg-[#FF7931] px-6 text-[14px] font-medium text-white transition-colors hover:bg-[#e86a20] active:bg-[#d45e18] disabled:cursor-not-allowed disabled:opacity-60 tablet:w-[120px] desktop:h-[65px] desktop:w-[243px] desktop:text-[16px]"
 			>
 				{#if store.isLoading}
@@ -445,7 +432,7 @@
 		<button
 			type="button"
 			onclick={() => (showFilters = true)}
-			class="flex h-[51px] flex-1 items-center justify-center gap-[5px] rounded-[13px] bg-white px-[18px] text-[14px] text-[#1D1D1B]"
+			class="flex h-[51px] flex-1 items-center justify-center gap-1.25 rounded-[13px] bg-white px-4.5 text-[14px] text-[#1D1D1B]"
 		>
 			<svg width="22" height="22" viewBox="0 0 22 22" fill="none">
 				<path
@@ -584,10 +571,16 @@
 					{activePolicies}
 					{activeAmenities}
 					{activePropertyTypes}
+					{propertyTypeOptions}
+					{amenityOptions}
+					{policyOptions}
+					{starOptions}
 					{nearMetro}
 					{priceMin}
 					{priceMax}
 					{distanceMax}
+					sortBy={sortLabel}
+					sortOptions={sortLabels}
 					onStarToggle={toggleStar}
 					onPolicyToggle={togglePolicy}
 					onAmenityToggle={toggleAmenity}
@@ -595,7 +588,9 @@
 					onMetroToggle={() => setNearMetro(!nearMetro)}
 					onPriceChange={setPriceRange}
 					onDistanceChange={setDistanceMax}
-					onClearAll={clearAll}
+					onSortChange={setSortLabel}
+					onClearAll={clearFilters}
+					showSort
 				/>
 			</div>
 			<!-- Кнопка применения -->
@@ -622,10 +617,16 @@
 					{activePolicies}
 					{activeAmenities}
 					{activePropertyTypes}
+					{propertyTypeOptions}
+					{amenityOptions}
+					{policyOptions}
+					{starOptions}
 					{nearMetro}
 					{priceMin}
 					{priceMax}
 					{distanceMax}
+					sortBy={sortLabel}
+					sortOptions={sortLabels}
 					onStarToggle={toggleStar}
 					onPolicyToggle={togglePolicy}
 					onAmenityToggle={toggleAmenity}
@@ -633,7 +634,8 @@
 					onMetroToggle={() => setNearMetro(!nearMetro)}
 					onPriceChange={setPriceRange}
 					onDistanceChange={setDistanceMax}
-					onClearAll={clearAll}
+					onSortChange={setSortLabel}
+					onClearAll={clearFilters}
 				/>
 			</div>
 		</aside>
@@ -678,16 +680,15 @@
 			</div>
 
 			<!-- Активные чипы фильтров -->
-			{#if activeStars.length > 0 || activePolicies.length > 0 || activeAmenities.length > 0 || activePropertyTypes.length > 0 || nearMetro || distanceMax < 30 || priceMax < 50000 || priceMin > 0}
+			{#if activeFilterChips.length > 0}
 				<div class="flex flex-wrap gap-[11px]">
-					<!-- Типы жилья -->
-					{#each activePropertyTypes as type (type)}
+					{#each activeFilterChips as chip (chip.key)}
 						<button
 							type="button"
-							onclick={() => togglePropertyType(type)}
+							onclick={chip.onRemove}
 							class="flex h-10 items-center gap-1.5 rounded-[50px] bg-accent-blue px-[18px] text-[16px] leading-[140%] text-white"
 						>
-							{type}
+							{chip.label}
 							<svg width="18" height="18" viewBox="0 0 18 18" fill="none"
 								><path
 									d="M13 5L5 13M5 5l8 8"
@@ -696,121 +697,11 @@
 									stroke-linecap="round"
 								/></svg
 							>
-						</button>
-					{/each}
-					<!-- Метро -->
-					{#if nearMetro}
-						<button
-							type="button"
-							onclick={() => (nearMetro = false)}
-							class="flex h-10 items-center gap-1.5 rounded-[50px] bg-accent-blue px-[18px] text-[16px] leading-[140%] text-white"
-						>
-							Рядом с метро
-							<svg width="18" height="18" viewBox="0 0 18 18" fill="none"
-								><path
-									d="M13 5L5 13M5 5l8 8"
-									stroke="white"
-									stroke-width="1.5"
-									stroke-linecap="round"
-								/></svg
-							>
-						</button>
-					{/if}
-					<!-- Расстояние -->
-					{#if distanceMax < 30}
-						<button
-							type="button"
-							onclick={() => (distanceMax = 30)}
-							class="flex h-10 items-center gap-1.5 rounded-[50px] bg-accent-blue px-[18px] text-[16px] leading-[140%] text-white"
-						>
-							До {distanceMax} км от центра
-							<svg width="18" height="18" viewBox="0 0 18 18" fill="none"
-								><path
-									d="M13 5L5 13M5 5l8 8"
-									stroke="white"
-									stroke-width="1.5"
-									stroke-linecap="round"
-								/></svg
-							>
-						</button>
-					{/if}
-					<!-- Цена -->
-					{#if priceMin > 0 || priceMax < 50000}
-						<button
-							type="button"
-							onclick={() => {
-								priceMin = 0;
-								priceMax = 50000;
-							}}
-							class="flex h-10 items-center gap-1.5 rounded-[50px] bg-accent-blue px-[18px] text-[16px] leading-[140%] text-white"
-						>
-							{priceMin > 0
-								? `${priceMin.toLocaleString('ru-RU')} – `
-								: ''}{priceMax.toLocaleString('ru-RU')} ₽
-							<svg width="18" height="18" viewBox="0 0 18 18" fill="none"
-								><path
-									d="M13 5L5 13M5 5l8 8"
-									stroke="white"
-									stroke-width="1.5"
-									stroke-linecap="round"
-								/></svg
-							>
-						</button>
-					{/if}
-					{#each activeStars as star (star)}
-						<button
-							type="button"
-							onclick={() => toggleStar(star)}
-							class="flex h-10 items-center gap-1.5 rounded-[50px] bg-accent-blue px-[18px] text-[16px] leading-[140%] text-white"
-						>
-							{star} ★
-							<svg width="18" height="18" viewBox="0 0 18 18" fill="none">
-								<path
-									d="M13 5L5 13M5 5l8 8"
-									stroke="white"
-									stroke-width="1.5"
-									stroke-linecap="round"
-								/>
-							</svg>
-						</button>
-					{/each}
-					{#each activePolicies as policy (policy)}
-						<button
-							type="button"
-							onclick={() => togglePolicy(policy)}
-							class="flex h-10 items-center gap-1.5 rounded-[50px] bg-accent-blue px-[18px] text-[16px] leading-[140%] text-white"
-						>
-							{policy}
-							<svg width="18" height="18" viewBox="0 0 18 18" fill="none">
-								<path
-									d="M13 5L5 13M5 5l8 8"
-									stroke="white"
-									stroke-width="1.5"
-									stroke-linecap="round"
-								/>
-							</svg>
-						</button>
-					{/each}
-					{#each activeAmenities as amenity (amenity)}
-						<button
-							type="button"
-							onclick={() => toggleAmenity(amenity)}
-							class="flex h-10 items-center gap-1.5 rounded-[50px] bg-accent-blue px-[18px] text-[16px] leading-[140%] text-white"
-						>
-							{amenity}
-							<svg width="18" height="18" viewBox="0 0 18 18" fill="none">
-								<path
-									d="M13 5L5 13M5 5l8 8"
-									stroke="white"
-									stroke-width="1.5"
-									stroke-linecap="round"
-								/>
-							</svg>
 						</button>
 					{/each}
 					<button
 						type="button"
-						onclick={clearAll}
+						onclick={clearFilters}
 						class="flex h-10 items-center gap-[5px] rounded-[50px] bg-white px-[18px] text-[16px] leading-[140%] text-[#1D1D1B]"
 					>
 						<svg
@@ -886,7 +777,7 @@
 									<button
 										type="button"
 										onclick={() => {
-											sortLabel = option;
+											setSortLabel(option);
 											mobileSortOpen = false;
 										}}
 										class="flex h-[46px] w-full items-center px-5 text-[15px] hover:bg-[#F4F4F4] {option ===
@@ -947,7 +838,7 @@
 									<button
 										type="button"
 										onclick={() => {
-											sortLabel = option;
+											setSortLabel(option);
 											desktopSortOpen = false;
 										}}
 										class="flex h-[46px] w-full items-center px-5 text-[15px] hover:bg-[#F4F4F4] {option ===
@@ -999,7 +890,7 @@
 					<p class="mt-2 max-w-sm text-[14px] text-gray-500">{store.error}</p>
 					<button
 						type="button"
-						onclick={handleSearch}
+						onclick={() => void handleSearch(true)}
 						class="mt-4 rounded-[9px] border border-accent-blue px-5 py-2 text-[14px] font-medium text-accent-blue hover:bg-selected-blue"
 					>
 						Попробовать снова
@@ -1026,7 +917,7 @@
 					<p class="mt-2 text-[14px] text-gray-500">Попробуйте изменить фильтры</p>
 					<button
 						type="button"
-						onclick={clearAll}
+						onclick={clearFilters}
 						class="mt-4 rounded-[9px] border border-accent-blue px-5 py-2 text-[14px] font-medium text-accent-blue hover:bg-selected-blue"
 					>
 						Сбросить фильтры
@@ -1090,7 +981,7 @@
 			{#each hotelDestinationCards as card (card.href)}
 				<HotelDestinationCard
 					name={card.name}
-					href={card.href as Pathname}
+					href={hotelsSearchPath}
 					imgSrc={card.img}
 					className="h-[280px] w-[220px] shrink-0"
 				/>
@@ -1108,7 +999,7 @@
 				twoColumns: section.twoColumns,
 				items: section.items.map((item) => ({
 					title: item.title,
-					url: item.url as Pathname
+					url: hotelsSearchPath
 				}))
 			}))}
 		/>

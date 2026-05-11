@@ -888,6 +888,51 @@ describe('createHotelSearchStore', () => {
 
 			expect(store.kindFilter).toEqual(['apartment']);
 		});
+
+		it('should match kinds case-insensitively', async () => {
+			const hotels = [
+				createSearchCard({
+					hid: 1,
+					hotel: {
+						hid: 1,
+						name: 'Uppercase Hotel',
+						starRating: 4,
+						primaryPhoto: null,
+						images: [],
+						address: null,
+						kind: 'Hotel',
+						latitude: null,
+						longitude: null,
+						amenities: []
+					}
+				}),
+				createSearchCard({
+					hid: 2,
+					hotel: {
+						hid: 2,
+						name: 'Lowercase Apartment',
+						starRating: 0,
+						primaryPhoto: null,
+						images: [],
+						address: null,
+						kind: 'apartment',
+						latitude: null,
+						longitude: null,
+						amenities: []
+					}
+				})
+			];
+			(mockClient.search as ReturnType<typeof vi.fn>).mockResolvedValueOnce(createSearchResponse(hotels));
+
+			await store.search(createSearchRequest());
+
+			flushSync(() => {
+				store.filterByKind(['hotel']);
+			});
+
+			expect(store.visibleResults).toHaveLength(1);
+			expect(store.visibleResults[0].hid).toBe(1);
+		});
 	});
 
 	describe('sortBy stars', () => {

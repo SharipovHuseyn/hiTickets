@@ -39,30 +39,16 @@ function mockSearchResponse(count = 3) {
 }
 
 function mockAutocompleteResponse() {
-	return [
-		{
-			code: 'MOW',
-			name: 'Москва',
-			type: 'city',
-			country_name: 'Россия',
-			country_code: 'RU',
-			coordinates: { lat: 55.75, lon: 37.62 },
-			main_airport_name: null,
-			state_code: null,
-			weight: 1000
-		},
-		{
-			code: 'LED',
-			name: 'Санкт-Петербург',
-			type: 'city',
-			country_name: 'Россия',
-			country_code: 'RU',
-			coordinates: { lat: 59.93, lon: 30.32 },
-			main_airport_name: null,
-			state_code: null,
-			weight: 900
+	return {
+		success: true,
+		data: {
+			hotels: [],
+			regions: [
+				{ id: '12345', name: 'Москва', type: 'City', country_code: 'RU' },
+				{ id: '54321', name: 'Санкт-Петербург', type: 'City', country_code: 'RU' }
+			]
 		}
-	];
+	};
 }
 
 /** Set up API route interception for hotel search */
@@ -78,7 +64,7 @@ async function interceptSearchApi(page: Page, response = mockSearchResponse()) {
 
 /** Set up autocomplete API interception */
 async function interceptAutocompleteApi(page: Page) {
-	await page.route('**/autocomplete.travelpayouts.com/places2**', (route) => {
+	await page.route('**/api/v1/hotels/autocomplete', (route) => {
 		route.fulfill({
 			status: 200,
 			contentType: 'application/json',
@@ -112,7 +98,7 @@ async function gotoWithSearch(page: Page, response = mockSearchResponse()) {
 	await interceptSearchApi(page, response);
 	const { checkin, checkout } = getTestDates();
 	await page.goto(
-		`/hotels/search?city=Москва&cityCode=MOW&checkin=${checkin}&checkout=${checkout}&adults=2&children=0`
+		`/hotels/search?city=Москва&kind=region&regionId=12345&checkin=${checkin}&checkout=${checkout}&adults=2&children=0`
 	);
 	return { checkin, checkout };
 }
@@ -171,7 +157,7 @@ test.describe('Hotel search page', () => {
 
 		const { checkin, checkout } = getTestDates();
 		await page.goto(
-			`/hotels/search?city=Москва&cityCode=MOW&checkin=${checkin}&checkout=${checkout}&adults=2&children=0`
+			`/hotels/search?city=Москва&kind=region&regionId=12345&checkin=${checkin}&checkout=${checkout}&adults=2&children=0`
 		);
 
 		// Error state
@@ -200,9 +186,9 @@ test.describe('Hotel search page', () => {
 		// Wait for debounce (300ms) + buffer
 		await page.waitForTimeout(500);
 
-		// Dropdown should show the autocomplete items — look for the IATA code
-		await expect(page.getByText('MOW').first()).toBeVisible({ timeout: 5_000 });
-		await expect(page.getByText('LED').first()).toBeVisible();
+		// Dropdown should show autocomplete region items
+		await expect(page.getByText('RU').first()).toBeVisible({ timeout: 5_000 });
+		await expect(page.getByText('Санкт-Петербург').first()).toBeVisible();
 	});
 
 	test('view tabs filter results by type', async ({ page }) => {
@@ -265,7 +251,7 @@ test.describe('Hotel search page', () => {
 
 		const { checkin, checkout } = getTestDates();
 		await page.goto(
-			`/hotels/search?city=Москва&cityCode=MOW&checkin=${checkin}&checkout=${checkout}&adults=2&children=0`
+			`/hotels/search?city=Москва&kind=region&regionId=12345&checkin=${checkin}&checkout=${checkout}&adults=2&children=0`
 		);
 
 		// Loading indicator (appears in both mobile and tablet — use first visible)
@@ -298,7 +284,8 @@ test.describe('Hotel search page', () => {
 		// URL should contain the search params
 		const url = new URL(page.url());
 		expect(url.searchParams.get('city')).toBe('Москва');
-		expect(url.searchParams.get('cityCode')).toBe('MOW');
+		expect(url.searchParams.get('kind')).toBe('region');
+		expect(url.searchParams.get('regionId')).toBe('12345');
 		expect(url.searchParams.get('checkin')).toBe(checkin);
 		expect(url.searchParams.get('checkout')).toBe(checkout);
 	});
@@ -307,7 +294,7 @@ test.describe('Hotel search page', () => {
 		await interceptAutocompleteApi(page);
 		await interceptSearchApi(page, mockSearchResponse(3));
 
-		// Navigate with dates pre-filled but WITHOUT cityCode — no auto-search
+		// Navigate with dates pre-filled but WITHOUT destination id — no auto-search
 		const { checkin, checkout } = getTestDates();
 		await page.goto(
 			`/hotels/search?checkin=${checkin}&checkout=${checkout}&adults=2&children=0`
@@ -316,7 +303,7 @@ test.describe('Hotel search page', () => {
 		// Idle state initially (missing city)
 		await expect(page.getByText('Найдите отель')).toBeVisible();
 
-		// Search button should be disabled (no city selected)
+		// Search button should be disabled (no destination selected)
 		const searchButton = page.locator('button:visible:has-text("Найти")').first();
 		await expect(searchButton).toBeDisabled();
 
@@ -326,8 +313,7 @@ test.describe('Hotel search page', () => {
 		await page.waitForTimeout(500);
 
 		// Select city from dropdown
-		const moscowOption = page.getByText('MOW').first();
-		await expect(moscowOption).toBeVisible({ timeout: 5_000 });
+		await expect(page.getByText('RU').first()).toBeVisible({ timeout: 5_000 });
 		await page.locator('button:has-text("Москва")').first().click();
 
 		// Search button should now be enabled
@@ -389,5 +375,63 @@ test.describe('Hotel search page', () => {
 
 		// Results should reappear after auto-search
 		await expect(hotelName(page, 'Тестовый Отель 1')).toBeVisible({ timeout: 10_000 });
+	});
+
+	test('region links from hotels page navigate with canonical params and auto-search', async ({ page }) => {
+		await interceptSearchApi(page, mockSearchResponse(2));
+
+		await page.goto('/hotels');
+		const regionLink = page.locator('a[href*="/hotels/search?"][href*="kind=region"]').first();
+		await expect(regionLink).toBeVisible({ timeout: 10_000 });
+
+		const href = await regionLink.getAttribute('href');
+		expect(href).toContain('regionId=');
+		expect(href).toContain('checkin=');
+		expect(href).toContain('checkout=');
+
+		await regionLink.click();
+		await expect(hotelName(page, 'Тестовый Отель 1')).toBeVisible({ timeout: 10_000 });
+	});
+
+	test('hotel links from hotels page navigate with hid and auto-search', async ({ page }) => {
+		await interceptSearchApi(page, mockSearchResponse(2));
+
+		await page.goto('/hotels');
+		const hotelLink = page.locator('a[href*="/hotels/search?"][href*="kind=hotel"]').first();
+		await expect(hotelLink).toBeVisible({ timeout: 10_000 });
+
+		const href = await hotelLink.getAttribute('href');
+		expect(href).toContain('hid=');
+
+		await hotelLink.click();
+		await expect(hotelName(page, 'Тестовый Отель 1')).toBeVisible({ timeout: 10_000 });
+	});
+
+	test('client-side navigation refreshes form and reruns auto-search', async ({ page }) => {
+		await page.route('**/api/v1/hotels/search', (route) => {
+			const request = route.request().postDataJSON() as { regionId?: number };
+			const regionId = request.regionId ?? 0;
+			const response = mockSearchResponse(1);
+			response.data.hotels[0].hotel.name =
+				regionId === 54321 ? 'Тестовый Отель СПб' : 'Тестовый Отель Москва';
+			route.fulfill({
+				status: 200,
+				contentType: 'application/json',
+				body: JSON.stringify(response)
+			});
+		});
+
+		const { checkin, checkout } = getTestDates();
+		await page.goto(
+			`/hotels/search?city=Москва&kind=region&regionId=12345&checkin=${checkin}&checkout=${checkout}&adults=2&children=0`
+		);
+		await expect(page.getByPlaceholder('Куда хотите поехать?')).toHaveValue('Москва');
+		await expect(hotelName(page, 'Тестовый Отель Москва')).toBeVisible({ timeout: 10_000 });
+
+		await page.goto(
+			`/hotels/search?city=Санкт-Петербург&kind=region&regionId=54321&checkin=${checkin}&checkout=${checkout}&adults=2&children=0`
+		);
+		await expect(page.getByPlaceholder('Куда хотите поехать?')).toHaveValue('Санкт-Петербург');
+		await expect(hotelName(page, 'Тестовый Отель СПб')).toBeVisible({ timeout: 10_000 });
 	});
 });

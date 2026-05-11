@@ -54,6 +54,8 @@
 	};
 	const mealLabel = $derived(meal ? MEAL_LABELS[meal] ?? null : null);
 	const hasMealIncluded = $derived(meal && meal !== 'ro');
+	const desktopVisibleRoomAmenities = $derived(roomAmenities.slice(0, 3));
+	const desktopVisibleMetapolicies = $derived(metapolicies.slice(0, 2));
 
 	let currentImg = $state(0);
 
@@ -338,43 +340,65 @@
 				{/if}
 			</div>
 
-			<div class="flex items-start justify-between gap-[13px]">
+			<div class="flex items-start gap-[13px]">
 				{#if address}
 					<p class="line-clamp-2 text-[14px] leading-4 text-[#989898]">{address}</p>
 				{/if}
-				{#if roomAmenities.length > 0}
-					<div class="hidden shrink-0 flex-wrap justify-end gap-1 tablet:flex" style="width: 101px">
-						{#each roomAmenities.slice(0, 6) as amenity (amenity.code)}
+			</div>
+
+			{#if roomAmenities.length > 0}
+				<div class="flex flex-wrap gap-1.5">
+					{#each desktopVisibleRoomAmenities as amenity (amenity.code)}
+						<div class="flex items-center gap-1.5 rounded-[7px] bg-[#F3F9FF] px-2 py-1">
 							{#if amenity.iconUrl}
 								<img
 									src={amenity.iconUrl}
-									alt={amenity.label}
-									width="20"
-									height="20"
-									class="size-5 shrink-0"
-									title={amenity.label}
+									alt=""
+									aria-hidden="true"
+									width="16"
+									height="16"
+									class="size-4 shrink-0"
 								/>
 							{/if}
-						{/each}
-					</div>
-				{/if}
-				{#if metapolicies.length > 0}
-					<div class="hidden shrink-0 flex-wrap justify-end gap-1 tablet:flex" style="width: 101px">
-						{#each metapolicies.slice(0, 6) as policy (policy.code)}
+							<span class="text-[12px] leading-4 text-[#515151]">{amenity.label}</span>
+						</div>
+					{/each}
+					{#if roomAmenities.length > desktopVisibleRoomAmenities.length}
+						<div class="flex items-center rounded-[7px] bg-[#F3F9FF] px-[7px] py-1">
+							<span class="text-[12px] leading-3.5 text-[#989898]"
+								>+{roomAmenities.length - desktopVisibleRoomAmenities.length}</span
+							>
+						</div>
+					{/if}
+				</div>
+			{/if}
+
+			{#if metapolicies.length > 0}
+				<div class="flex flex-wrap gap-1.5">
+					{#each desktopVisibleMetapolicies as policy (policy.code)}
+						<div class="flex items-center gap-1.5 rounded-[7px] bg-[#FFF7EC] px-2 py-1">
 							{#if policy.iconUrl}
 								<img
 									src={policy.iconUrl}
-									alt={policy.label}
-									width="20"
-									height="20"
-									class="size-5 shrink-0"
-									title={policy.label}
+									alt=""
+									aria-hidden="true"
+									width="16"
+									height="16"
+									class="size-4 shrink-0"
 								/>
 							{/if}
-						{/each}
-					</div>
-				{/if}
-			</div>
+							<span class="text-[12px] leading-4 text-[#515151]">{policy.label}</span>
+						</div>
+					{/each}
+					{#if metapolicies.length > desktopVisibleMetapolicies.length}
+						<div class="flex items-center rounded-[7px] bg-[#FFF7EC] px-[7px] py-1">
+							<span class="text-[12px] leading-3.5 text-[#989898]"
+								>+{metapolicies.length - desktopVisibleMetapolicies.length}</span
+							>
+						</div>
+					{/if}
+				</div>
+			{/if}
 		</div>
 
 		<!-- Section 2: price + button -->

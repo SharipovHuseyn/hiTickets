@@ -45,10 +45,52 @@
 	const popularHotelsErrorMessage = $derived(
 		hotelsPageError?.code === 'NOT_FOUND' ? hotelsPageError.message : null
 	);
-	const hotelsSearchPath = '/hotels/search' as Pathname;
+	function getDefaultStayDates() {
+		const checkin = new Date();
+		checkin.setDate(checkin.getDate() + 1);
 
-	function buildCountrySearchHref(countryCode: string): string {
-		return `${resolve('/hotels/search') as string}?country=${countryCode}`;
+		const checkout = new Date(checkin);
+		checkout.setDate(checkout.getDate() + 1);
+
+		return {
+			checkin: checkin.toISOString().slice(0, 10),
+			checkout: checkout.toISOString().slice(0, 10)
+		};
+	}
+
+	function buildSearchHref({
+		label,
+		kind,
+		regionId,
+		hid
+	}: {
+		label: string;
+		kind: 'region' | 'hotel';
+		regionId?: number | null;
+		hid?: number | null;
+	}): string {
+		const identifier = kind === 'hotel' ? hid : regionId;
+		if (!identifier) {
+			return resolve('/hotels/search') as string;
+		}
+
+		const { checkin, checkout } = getDefaultStayDates();
+		const params = new URLSearchParams({
+			city: label,
+			kind,
+			checkin,
+			checkout,
+			adults: '2',
+			children: '0'
+		});
+
+		if (kind === 'hotel') {
+			params.set('hid', String(identifier));
+		} else {
+			params.set('regionId', String(identifier));
+		}
+
+		return `${resolve('/hotels/search') as string}?${params.toString()}`;
 	}
 
 	function resolvePopularHotelImages(images: string[], primaryPhoto: string | null): string[] {
@@ -60,7 +102,11 @@
 	const destinationCards = $derived(
 		(discoverCountry?.cities ?? []).map((city) => ({
 			name: city.name,
-			href: buildCountrySearchHref(data.country),
+			href: buildSearchHref({
+				label: city.name,
+				kind: 'region',
+				regionId: city.etgRegionId
+			}),
 			img: getHotelDestinationImage(city.name)
 		}))
 	);
@@ -68,11 +114,19 @@
 	const countryGroups = $derived(
 		bestHotelDestinations.map((country) => ({
 			name: country.name,
-			href: buildCountrySearchHref(country.isoCode),
+			href: buildSearchHref({
+				label: country.name,
+				kind: 'region',
+				regionId: country.etgRegionId
+			}),
 			img: getHotelDestinationImage(country.name),
 			cities: country.cities.map((city) => ({
 				name: city.name,
-				href: buildCountrySearchHref(country.isoCode)
+				href: buildSearchHref({
+					label: city.name,
+					kind: 'region',
+					regionId: city.etgRegionId
+				})
 			}))
 		}))
 	);
@@ -86,7 +140,11 @@
 				group.hotels.map((hotel) => ({
 					id: String(hotel.hid),
 					name: hotel.hotel_info.name ?? 'Отель',
-					href: buildCountrySearchHref(group.isoCode),
+					href: buildSearchHref({
+						label: hotel.hotel_info.name ?? 'Отель',
+						kind: 'hotel',
+						hid: hotel.hid
+					}),
 					location: `${group.cityName}, ${group.countryName}`,
 					stars: hotel.hotel_info.starRating ?? 0,
 					rating: hotel.reviews.averageRating ?? 0,
@@ -104,7 +162,11 @@
 		hotelReviews.map((review) => ({
 			id: String(review.hid),
 			hotelName: review.hotelName ?? 'Отель',
-			hotelHref: hotelsSearchPath,
+			hotelHref: buildSearchHref({
+				label: review.hotelName ?? 'Отель',
+				kind: 'hotel',
+				hid: review.hid
+			}),
 			hotelImg: '/country-placeholder.png',
 			location: discoverCountryName,
 			rating: review.rating ?? 0,

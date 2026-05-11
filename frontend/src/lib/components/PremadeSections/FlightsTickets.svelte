@@ -105,7 +105,7 @@
 		// Обновляем URL без перезагрузки
 		const url = new URL(window.location.href);
 		url.searchParams.set('mode', mode);
-		replaceState('', url.toString());
+		replaceState(url, {});
 	}
 </script>
 

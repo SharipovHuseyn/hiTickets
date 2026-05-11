@@ -18,44 +18,54 @@
 
 	// Search form state
 	let destination = $state('');
-	let cityCode = $state('');
+	let selectionId = $state('');
 	let kind = $state<'hotel' | 'region' | ''>('');
 	let checkIn = $state('');
 	let checkOut = $state('');
 	let adults = $state(2);
 	let children = $state(0);
+	const canSearch = $derived(selectionId.length > 0);
 
 	const popularDestinations = ['Москва', 'Сочи', 'Карелия', 'Казань', 'Санкт-Петербург'];
 
-	function handleSearch() {
-		if (!cityCode) {
-			console.log('[HotelsHeroSection] No city selected, cannot search');
-			return;
+	function buildSearchUrl(): string | null {
+		if (!selectionId) {
+			return null;
 		}
+
+		const normalizedKind = kind || 'region';
 		const params = new URLSearchParams({
 			city: destination,
-			cityCode,
-			kind: kind || 'region',
+			kind: normalizedKind,
 			...(checkIn && { checkin: checkIn }),
 			...(checkOut && { checkout: checkOut }),
 			adults: String(adults),
 			children: String(children)
 		});
-		const url = `${resolve('/hotels/search')}?${params.toString()}`;
-		console.log('[HotelsHeroSection] navigating to:', url);
+
+		params.set(normalizedKind === 'hotel' ? 'hid' : 'regionId', selectionId);
+
+		return `${resolve('/hotels/search')}?${params.toString()}`;
+	}
+
+	function handleSearch() {
+		const url = buildSearchUrl();
+		if (!url) {
+			return;
+		}
 		goto(url);
 	}
 
 	function handleDestinationSelect(city: { name: string; code: string; countryName: string; kind: 'hotel' | 'region' }) {
-		console.log('[HotelsHeroSection] destination selected:', city);
 		destination = city.name;
-		cityCode = city.code;
+		selectionId = city.code;
 		kind = city.kind;
 	}
 
 	function handlePopularClick(dest: string) {
 		destination = dest;
-		cityCode = ''; // will need to search via autocomplete
+		selectionId = '';
+		kind = '';
 	}
 </script>
 
@@ -85,12 +95,12 @@
 					<div
 						class="relative h-[65px] w-full rounded-sm bg-white desktop:w-[357px] desktop:shrink-0"
 					>
-						<HotelsAutocomplete
-							bind:value={destination}
-							bind:cityCode
-							bind:kind
-							placeholder="Куда хотите поехать?"
-							onselect={handleDestinationSelect}
+					<HotelsAutocomplete
+						bind:value={destination}
+						bind:cityCode={selectionId}
+						bind:kind
+						placeholder="Куда хотите поехать?"
+						onselect={handleDestinationSelect}
 							className="h-full"
 							inputClassName="h-full w-full border-2 border-transparent bg-white px-5 py-[21.5px] text-black placeholder:text-gray-500 focus:border-accent-blue focus:outline-none"
 						>
@@ -120,8 +130,9 @@
 
 					<!-- Search Button: 163px fixed на desktop -->
 					<button
-						onclick={handleSearch}
-						class="flex h-[65px] w-full cursor-pointer items-center justify-center rounded-[9px] border border-accent-blue bg-accent-blue px-7 text-base font-medium whitespace-nowrap text-white transition-all hover:bg-hover-blue active:bg-active-blue desktop:w-[163px] desktop:shrink-0"
+						onclick={() => handleSearch()}
+						disabled={!canSearch}
+						class="flex h-[65px] w-full cursor-pointer items-center justify-center rounded-[9px] border border-accent-blue bg-accent-blue px-7 text-base font-medium whitespace-nowrap text-white transition-all hover:bg-hover-blue active:bg-active-blue disabled:cursor-not-allowed disabled:opacity-60 desktop:w-[163px] desktop:shrink-0"
 					>
 						Найти
 					</button>

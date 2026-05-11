@@ -164,6 +164,14 @@ describe('HotelSearchResultCard', () => {
 		await expect.element(parking.first()).toBeInTheDocument();
 	});
 
+	it('should render visible desktop amenity and policy labels', async () => {
+		const card = createCard();
+		render(HotelSearchResultCard, { card, href: testHref });
+
+		await expect.element(page.getByText('Кондиционер').first()).toBeInTheDocument();
+		await expect.element(page.getByText('Размещение с животными').first()).toBeInTheDocument();
+	});
+
 	it('should show extra amenities count when more than 3', async () => {
 		const card = createCard({
 				hotel: {

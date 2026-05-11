@@ -78,7 +78,7 @@ describe('HotelsAutocomplete', () => {
 
 	it('shows dropdown with region results after typing', async () => {
 		globalThis.fetch = mockFetchWith(
-			[createRegionResult('Москва', 'moscow'), createRegionResult('Мурманск', 'murmansk')],
+			[createRegionResult('Москва', '12345'), createRegionResult('Мурманск', '54321')],
 			[]
 		);
 
@@ -121,7 +121,7 @@ describe('HotelsAutocomplete', () => {
 
 	it('calls onselect with region data when region is clicked', async () => {
 		globalThis.fetch = mockFetchWith(
-			[createRegionResult('Москва', 'moscow', 'City', 'RU')],
+			[createRegionResult('Москва', '12345', 'City', 'RU')],
 			[]
 		);
 
@@ -137,8 +137,9 @@ describe('HotelsAutocomplete', () => {
 		expect(onselect).toHaveBeenCalledOnce();
 		expect(onselect).toHaveBeenCalledWith({
 			name: 'Москва',
-			code: 'moscow',
-			countryName: 'RU'
+			code: '12345',
+			countryName: 'RU',
+			kind: 'region'
 		});
 	});
 
@@ -161,13 +162,14 @@ describe('HotelsAutocomplete', () => {
 		expect(onselect).toHaveBeenCalledWith({
 			name: 'Отель Космос',
 			code: '99999',
-			countryName: ''
+			countryName: '',
+			kind: 'hotel'
 		});
 	});
 
 	it('closes dropdown after selecting an item', async () => {
 		globalThis.fetch = mockFetchWith(
-			[createRegionResult('Москва', 'moscow')],
+			[createRegionResult('Москва', '12345')],
 			[]
 		);
 
@@ -189,7 +191,7 @@ describe('HotelsAutocomplete', () => {
 
 	it('navigates with ArrowDown/ArrowUp keys', async () => {
 		globalThis.fetch = mockFetchWith(
-			[createRegionResult('Москва', 'moscow'), createRegionResult('Мурманск', 'murmansk')],
+			[createRegionResult('Москва', '12345'), createRegionResult('Мурманск', '54321')],
 			[]
 		);
 
@@ -210,7 +212,7 @@ describe('HotelsAutocomplete', () => {
 
 	it('selects item with Enter key', async () => {
 		globalThis.fetch = mockFetchWith(
-			[createRegionResult('Москва', 'moscow', 'City', 'RU')],
+			[createRegionResult('Москва', '12345', 'City', 'RU')],
 			[]
 		);
 
@@ -227,14 +229,15 @@ describe('HotelsAutocomplete', () => {
 		expect(onselect).toHaveBeenCalledOnce();
 		expect(onselect).toHaveBeenCalledWith({
 			name: 'Москва',
-			code: 'moscow',
-			countryName: 'RU'
+			code: '12345',
+			countryName: 'RU',
+			kind: 'region'
 		});
 	});
 
 	it('closes dropdown on Escape key', async () => {
 		globalThis.fetch = mockFetchWith(
-			[createRegionResult('Москва', 'moscow')],
+			[createRegionResult('Москва', '12345')],
 			[]
 		);
 
@@ -270,7 +273,7 @@ describe('HotelsAutocomplete', () => {
 
 	it('shows country code in region dropdown items', async () => {
 		globalThis.fetch = mockFetchWith(
-			[createRegionResult('Анталия', 'antalya', 'City', 'TR')],
+			[createRegionResult('Анталия', '67890', 'City', 'TR')],
 			[]
 		);
 

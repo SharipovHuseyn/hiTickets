@@ -7,14 +7,12 @@
 	import { clickOutside } from '$lib/utils/clickOutside';
 	import { browser } from '$app/environment';
 
-	const TAG = '[HotelsAutocomplete]';
-
 	import type { Snippet } from 'svelte';
 
 	interface Props {
 		/** Display value (city/hotel name) */
 		value: string;
-		/** Selected city IATA code or region id (stringified) — cleared while typing */
+		/** Selected ETG region id or hotel hid (stringified) — cleared while typing */
 		cityCode: string;
 		/** Type of selection: 'hotel' or 'region' */
 		kind: 'hotel' | 'region' | '';
@@ -72,12 +70,10 @@
 
 	// ── Search ────────────────────────────────────────────────────────────────
 	async function search(term: string) {
-		console.log(`${TAG} search called, term="${term}"`);
 		cancelPending();
 		selectedIndex = -1;
 
 		if (!term || term.length < MIN_LENGTH) {
-			console.log(`${TAG} term too short, clearing results`);
 			results = [];
 			loading = false;
 			error = null;
@@ -92,27 +88,20 @@
 
 		debounceTimer = setTimeout(async () => {
 			if (!browser) {
-				console.log(`${TAG} not in browser, skipping fetch`);
 				return;
 			}
 
 			abortController = new AbortController();
-			console.log(`${TAG} debounce fired, calling fetchHotelsAutocomplete for "${term}"`);
 
 			try {
 				const data = await fetchHotelsAutocomplete(term, 'ru', abortController.signal);
-				console.log(
-					`${TAG} got ${data.items.length} items (${data.regions.length} regions, ${data.hotels.length} hotels)`
-				);
 				results = data.items;
 				error = null;
 				searched = true;
 			} catch (err) {
 				if (err instanceof Error && err.name === 'AbortError') {
-					console.log(`${TAG} fetch aborted`);
 					return;
 				}
-				console.error(`${TAG} search error:`, err);
 				error = err instanceof Error ? err.message : 'Ошибка поиска';
 				results = [];
 				searched = true;
@@ -126,7 +115,6 @@
 	// ── Handlers ──────────────────────────────────────────────────────────────
 	function handleInput(e: Event) {
 		const term = (e.target as HTMLInputElement).value;
-		console.log(`${TAG} handleInput, term="${term}"`);
 		value = term;
 		cityCode = '';
 		kind = '';
@@ -134,7 +122,6 @@
 	}
 
 	function handleSelect(item: HotelsAutocompleteItem) {
-		console.log(`${TAG} handleSelect, kind=${item.kind}, name="${item.name}"`);
 		value = item.name;
 		cityCode = item.kind === 'hotel' ? String(item.hid) : item.id;
 		kind = item.kind;
@@ -153,7 +140,6 @@
 
 	function handleFocus() {
 		if (results.length > 0) {
-			console.log(`${TAG} handleFocus, reopening dropdown`);
 			open = true;
 		}
 	}

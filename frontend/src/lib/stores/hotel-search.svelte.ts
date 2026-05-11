@@ -102,6 +102,7 @@ export function createHotelSearchStore(client: HotelApiClient = new HotelApiClie
 	/** Apply all client-side filters and sorting to produce the visible list. */
 	function computeVisibleResults(): HotelSearchCard[] {
 		let filtered = results;
+		const normalizeKind = (value: string | null | undefined) => value?.trim().toLowerCase() ?? '';
 
 		// Filter by amenities — hotel must have ALL selected amenities
 		if (amenityFilter.length > 0) {
@@ -133,7 +134,7 @@ export function createHotelSearchStore(client: HotelApiClient = new HotelApiClie
 		// Filter by kind (property type)
 		if (kindFilter.length > 0) {
 			filtered = filtered.filter((card) => {
-				const kind = card.hotel?.kind ?? '';
+				const kind = normalizeKind(card.hotel?.kind);
 				return kindFilter.includes(kind);
 			});
 		}

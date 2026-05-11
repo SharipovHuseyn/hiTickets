@@ -50,7 +50,7 @@
 							section.twoColumns ? 'grid grid-cols-2 space-y-0 gap-x-8 gap-y-4.5' : ''
 						)}
 					>
-						{#each section.items as item (item.url)}
+						{#each section.items as item, index (`${section.title}-${item.title}-${item.url}-${index}`)}
 							<li>
 								<a
 									href={resolve(item.url as any)}
@@ -86,7 +86,7 @@
 				{#if isOpen}
 					<nav class="px-5 pb-5" transition:slide={{ delay: 250, duration: 300, easing: quintOut }}>
 						<ol>
-							{#each section.items as item, i (item.url)}
+							{#each section.items as item, i (`${section.title}-${item.title}-${item.url}-${i}`)}
 								<li
 									class={cn(
 										'p2 py-[17px]',

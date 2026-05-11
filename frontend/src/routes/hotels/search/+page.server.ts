@@ -12,8 +12,9 @@ import type { PageServerLoad } from './$types';
  */
 export const load: PageServerLoad = async ({ url, locals }) => {
 	const city = url.searchParams.get('city')?.trim() || '';
-	const cityCode = url.searchParams.get('cityCode')?.trim() || '';
-	const kind = (url.searchParams.get('kind')?.trim() || 'region') as 'hotel' | 'region';
+	const kind = parseKind(url.searchParams.get('kind'));
+	const regionId = parsePositiveInt(url.searchParams.get('regionId'));
+	const hid = parsePositiveInt(url.searchParams.get('hid'));
 	const checkin = parseDate(url.searchParams.get('checkin'));
 	const checkout = parseDate(url.searchParams.get('checkout'));
 	const adults = clamp(parseInt(url.searchParams.get('adults') ?? '2', 10), 1, 10);
@@ -25,8 +26,9 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 	return {
 		searchParams: {
 			city,
-			cityCode,
 			kind,
+			regionId: kind === 'region' ? regionId : null,
+			hid: kind === 'hotel' ? hid : null,
 			checkin,
 			checkout,
 			adults,
@@ -37,6 +39,16 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 };
 
 // ── Helpers ──────────────────────────────────────────────
+
+function parseKind(raw: string | null): 'hotel' | 'region' {
+	return raw?.trim() === 'hotel' ? 'hotel' : 'region';
+}
+
+function parsePositiveInt(raw: string | null): number | null {
+	if (!raw) return null;
+	const value = parseInt(raw.trim(), 10);
+	return Number.isFinite(value) && value > 0 ? value : null;
+}
 
 /** Parse a YYYY-MM-DD string; return '' on invalid input. */
 function parseDate(raw: string | null): string {
