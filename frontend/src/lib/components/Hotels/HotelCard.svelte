@@ -62,13 +62,13 @@
 		/>
 
 		<!-- Рейтинг-бейдж -->
-		<div class="absolute top-[5px] left-[5px]">
+		<div class="absolute top-1.25 left-1.25">
 			<HotelRatingBadge {rating} {ratingLabel} {reviews} />
 		</div>
 
 		<!-- Карусель: точки и стрелки (только если > 1 фото) -->
 		{#if images.length > 1}
-			<div class="absolute bottom-[33px] left-1/2 flex -translate-x-1/2 items-center gap-[7px]">
+			<div class="absolute bottom-8.25 left-1/2 flex -translate-x-1/2 items-center gap-1.75">
 				{#each images as _image, i (i)}
 					<div
 						class={cn(
@@ -81,7 +81,7 @@
 			<!-- Стрелка назад -->
 			<button
 				onclick={prevImg}
-				class="absolute top-[calc(50%-24px)] left-[15px] flex size-7 items-center justify-center rounded-full bg-white text-accent-blue shadow-sm"
+				class="absolute top-[calc(50%-24px)] left-3.75 flex size-7 items-center justify-center rounded-full bg-white text-accent-blue shadow-sm"
 				aria-label="Предыдущее фото"
 			>
 				<svg width="12" height="12" viewBox="0 0 20 20" fill="none">
@@ -97,7 +97,7 @@
 			<!-- Стрелка вправо -->
 			<button
 				onclick={nextImg}
-				class="absolute top-[calc(50%-24px)] right-[15px] flex size-7 items-center justify-center rounded-full bg-white text-accent-blue shadow-sm"
+				class="absolute top-[calc(50%-24px)] right-3.75 flex size-7 items-center justify-center rounded-full bg-white text-accent-blue shadow-sm"
 				aria-label="Следующее фото"
 			>
 				<svg width="12" height="12" viewBox="0 0 20 20" fill="none">
@@ -115,29 +115,29 @@
 
 	<!-- Контент-зона (перекрывает изображение снизу) -->
 	<div
-		class="absolute inset-x-0 top-[191px] h-[152px] rounded-t-[15px] bg-section-bg px-[15px] pt-[15px]"
+		class="absolute inset-x-0 top-[191px] h-38 rounded-t-[15px] bg-section-bg px-3.75 pt-3.75"
 	>
 		<!-- Строка: звёзды + локация -->
 		<div class="flex items-center justify-between">
-			<div class="flex items-center gap-[5px]">
+			<div class="flex items-center gap-1.25">
 				{#each { length: stars } as _, i (i)}
-					<IconKidStar class="size-[13px] text-star-color" />
+					<IconKidStar class="size-3.25 text-star-color" />
 				{/each}
 			</div>
 			<span class="text-13 text-gray-500">{location}</span>
 		</div>
 
 		<!-- Название отеля -->
-		<a {href} class="p1 mt-[7px] text-[17px] font-semibold hover:text-accent-blue dark:text-white">
+		<a {href} class="p1 mt-1.75 text-[17px] font-semibold hover:text-accent-blue dark:text-white">
 			{name}
 		</a>
 
 		<!-- Удобства -->
 		<div
-			class="amenities-scrollbar mt-2.5 flex items-center gap-[7px] overflow-x-auto overflow-y-hidden"
+			class="amenities-scrollbar mt-2.5 flex items-center gap-1.75 overflow-x-auto overflow-y-hidden"
 		>
 			{#each visibleAmenities as amenity (amenity.code)}
-				<div class="flex shrink-0 items-center gap-[5px] rounded-[7px] bg-chip-bg px-[7px] py-1">
+				<div class="flex shrink-0 items-center gap-1.25 rounded-[7px] bg-chip-bg px-1.75 py-1">
 					{#if amenity.iconUrl}
 						<img
 							src={amenity.iconUrl}
@@ -151,7 +151,7 @@
 				</div>
 			{/each}
 			{#if extraCount > 0}
-				<div class="shrink-0 rounded-[7px] bg-chip-bg px-[7px] py-1">
+				<div class="shrink-0 rounded-[7px] bg-chip-bg px-1.75 py-1">
 					<span class="p4 text-gray-500">+{extraCount}</span>
 				</div>
 			{/if}

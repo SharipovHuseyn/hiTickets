@@ -332,7 +332,7 @@
 					{name}
 				</a>
 				{#if stars > 0}
-					<div class="flex items-center gap-[5px]">
+					<div class="flex items-center gap-1.25">
 						{#each Array.from({ length: stars }, (_, i) => i) as i (`desktop-star-${i}`)}
 							<IconKidStar class="size-[13px] text-[#E27618]" />
 						{/each}

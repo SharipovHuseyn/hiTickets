@@ -34,14 +34,14 @@
 
 <div
 	class={cn(
-		'relative h-[353px] w-[288px] shrink-0 rounded-[13px] bg-section-bg p-[15px]',
+		'relative h-[353px] w-[288px] shrink-0 rounded-[13px] bg-section-bg p-3.75',
 		className
 	)}
 >
 	<!-- Шапка: миниатюра отеля + информация -->
 	<div class="flex gap-2.5">
 		<img src={hotelImg} alt={hotelName} class="h-[74px] w-24 shrink-0 rounded-[7px] object-cover" />
-		<div class="flex min-w-0 flex-col gap-[5px]">
+		<div class="flex min-w-0 flex-col gap-1.25">
 			<p class="truncate text-13 leading-4 font-semibold text-base-text-color">{hotelName}</p>
 			<p class="p4 text-gray-500">{location}</p>
 			<HotelRatingBadge {rating} {ratingLabel} {reviews} className="w-fit" />
@@ -49,11 +49,11 @@
 	</div>
 
 	<!-- Метка + звёзды -->
-	<div class="mt-[13px] flex items-center gap-2">
+	<div class="mt-3.25 flex items-center gap-2">
 		<span class="p2 font-semibold text-base-text-color">{reviewerLabel}</span>
-		<div class="flex items-center gap-[3px]">
+		<div class="flex items-center gap-0.75">
 			{#each { length: reviewStars } as _, i (i)}
-				<IconKidStar class="size-[13px] text-star-color" />
+				<IconKidStar class="size-3.25 text-star-color" />
 			{/each}
 		</div>
 	</div>

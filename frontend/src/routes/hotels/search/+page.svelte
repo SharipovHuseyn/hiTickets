@@ -453,7 +453,7 @@
 		<button
 			type="button"
 			onclick={() => (showMap = true)}
-			class="flex h-[51px] flex-1 items-center justify-center gap-[5px] rounded-[13px] bg-white px-[18px] text-[14px] text-[#1D1D1B]"
+			class="flex h-[51px] flex-1 items-center justify-center gap-1.25 rounded-[13px] bg-white px-[18px] text-[14px] text-[#1D1D1B]"
 		>
 			<svg width="22" height="22" viewBox="0 0 22 22" fill="none">
 				<path
@@ -702,7 +702,7 @@
 					<button
 						type="button"
 						onclick={clearFilters}
-						class="flex h-10 items-center gap-[5px] rounded-[50px] bg-white px-[18px] text-[16px] leading-[140%] text-[#1D1D1B]"
+						class="flex h-10 items-center gap-1.25 rounded-[50px] bg-white px-[18px] text-[16px] leading-[140%] text-[#1D1D1B]"
 					>
 						<svg
 							width="18"
