@@ -1,39 +1,40 @@
 services:
-  frontend:
-    build:
-      context: "../frontend"
-      dockerfile: "../frontend/Dockerfile"
-      args:
-        PUBLIC_YANDEX_MAP_KEY: ${PUBLIC_YANDEX_MAP_KEY}
-        PUBLIC_WORKSPACE_ROOT_PATH: ${PUBLIC_WORKSPACE_ROOT_PATH}
-    container_name: frontend
-    restart: always
-    environment:
-      BODY_SIZE_LIMIT: ${BODY_SIZE_LIMIT}
-      FRONTEND_HOST: ${FRONTEND_HOST}
-      FRONTEND_LOADBALANCER_PORT: ${FRONTEND_LOADBALANCER_PORT}
-      PORT: ${FRONTEND_LOADBALANCER_PORT}
-      CMS_API_URL: ${CMS_API_URL}
-      CMS_URL: ${CMS_URL}
-      S3_ENDPOINT: ${S3_ENDPOINT}
-    labels:
-      - "traefik.enable=true"
-      - "traefik.http.routers.frontend.rule=Host(`${FRONTEND_HOST}`)"
-      - "traefik.http.routers.frontend.entrypoints=websecure"
-      - "traefik.http.routers.frontend.tls=true"
-      - "traefik.http.routers.frontend.tls.certresolver=tlschallenge"
-      - "traefik.http.routers.frontend.service=frontend"
-      - "traefik.http.services.frontend.loadbalancer.server.port=${FRONTEND_LOADBALANCER_PORT}"
-      # Compression middleware
-      - "traefik.http.middlewares.frontend-compress.compress=true"
-      - "traefik.http.middlewares.frontend-compress.compress.minresponsebodybytes=1024"
-      - "traefik.http.middlewares.frontend-compress.compress.excludedcontenttypes=text/event-stream,application/grpc"
-      # Cache headers middleware (preserves upstream Cache-Control)
-      - "traefik.http.middlewares.frontend-cache.headers.customresponseheaders.X-Cache-Status=HIT-FROM-TRAEFIK"
-      - "traefik.http.routers.frontend.middlewares=frontend-compress,frontend-cache"
-    networks:
-      - traefik_network
+    frontend:
+        build:
+            context: "../frontend"
+            dockerfile: "../frontend/Dockerfile"
+            args:
+                PUBLIC_YANDEX_MAP_KEY: ${PUBLIC_YANDEX_MAP_KEY}
+                PUBLIC_WORKSPACE_ROOT_PATH: ${PUBLIC_WORKSPACE_ROOT_PATH}
+        container_name: frontend
+        restart: always
+        environment:
+            BODY_SIZE_LIMIT: ${BODY_SIZE_LIMIT}
+            FRONTEND_HOST: ${FRONTEND_HOST}
+            FRONTEND_LOADBALANCER_PORT: ${FRONTEND_LOADBALANCER_PORT}
+            PORT: ${FRONTEND_LOADBALANCER_PORT}
+            CMS_API_URL: ${CMS_API_URL}
+            CMS_URL: ${CMS_URL}
+            S3_ENDPOINT: ${S3_ENDPOINT}
+            HOTELS_DEMO_DATA: ${HOTELS_DEMO_DATA}
+        labels:
+            - "traefik.enable=true"
+            - "traefik.http.routers.frontend.rule=Host(`${FRONTEND_HOST}`)"
+            - "traefik.http.routers.frontend.entrypoints=websecure"
+            - "traefik.http.routers.frontend.tls=true"
+            - "traefik.http.routers.frontend.tls.certresolver=tlschallenge"
+            - "traefik.http.routers.frontend.service=frontend"
+            - "traefik.http.services.frontend.loadbalancer.server.port=${FRONTEND_LOADBALANCER_PORT}"
+            # Compression middleware
+            - "traefik.http.middlewares.frontend-compress.compress=true"
+            - "traefik.http.middlewares.frontend-compress.compress.minresponsebodybytes=1024"
+            - "traefik.http.middlewares.frontend-compress.compress.excludedcontenttypes=text/event-stream,application/grpc"
+            # Cache headers middleware (preserves upstream Cache-Control)
+            - "traefik.http.middlewares.frontend-cache.headers.customresponseheaders.X-Cache-Status=HIT-FROM-TRAEFIK"
+            - "traefik.http.routers.frontend.middlewares=frontend-compress,frontend-cache"
+        networks:
+            - traefik_network
 
 networks:
-  traefik_network:
-    external: true
+    traefik_network:
+        external: true
