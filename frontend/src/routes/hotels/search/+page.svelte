@@ -342,7 +342,7 @@
 			<HotelsDatePicker
 				bind:checkIn={checkin}
 				bind:checkOut={checkout}
-				className="tablet:w-70 tablet:shrink-0 desktop:w-94"
+				className="tablet:w-70 tablet:shrink-0 desktop:w-94 h-12 desktop:h-16.25"
 			/>
 
 			<!-- Гости -->
@@ -357,7 +357,7 @@
 					onclick={() => (showGuestsDropdown = !showGuestsDropdown)}
 					class="flex h-12 w-full items-center justify-between rounded-[9px] bg-white px-4 text-[14px] text-base-text-color desktop:h-16.25 desktop:text-[16px]"
 				>
-					<span class="truncate">{guestsLabel}</span>
+					<span class="truncate text-sm tablet:text-base">{guestsLabel}</span>
 					<IconChevronRight
 						class={cn(
 							'ml-1 size-4 shrink-0 text-accent-blue transition-transform',
@@ -413,12 +413,12 @@
 			<button
 				onclick={() => void handleSearch(true)}
 				disabled={!(kind === 'hotel' ? hid : regionId) || !checkin || !checkout || store.isLoading}
-				class="h-12 shrink-0 cursor-pointer rounded-[9px] bg-[#FF7931] px-6 text-[14px] font-medium text-white transition-colors hover:bg-[#e86a20] active:bg-[#d45e18] disabled:cursor-not-allowed disabled:opacity-60 tablet:w-[120px] desktop:h-[65px] desktop:w-[243px] desktop:text-[16px]"
+				class="h-12 shrink-0 cursor-pointer rounded-[9px] bg-[#FF7931] transition-colors hover:bg-[#e86a20] active:bg-[#d45e18] disabled:cursor-not-allowed disabled:opacity-60 tablet:w-[120px] desktop:h-[65px] desktop:w-[243px] desktop:text-[16px]"
 			>
 				{#if store.isLoading}
-					Поиск...
+					<span class="px-6 font-medium text-white text-sm tablet:text-base">Поиск...</span>
 				{:else}
-					Найти
+					<span class="px-6 font-medium text-white text-sm tablet:text-base">Найти</span>
 				{/if}
 			</button>
 		</div>
@@ -442,7 +442,7 @@
 					stroke-linecap="round"
 				/>
 			</svg>
-			Фильтры
+			<span class="text-sm tablet:text-xl">Фильтры</span>
 			{#if activeFiltersCount > 0}
 				<span
 					class="flex size-5 items-center justify-center rounded-full bg-accent-blue text-[11px] text-white"
@@ -461,7 +461,7 @@
 					fill="#1A63FF"
 				/>
 			</svg>
-			Карты
+			<span class="text-sm tablet:text-xl">Карты</span>
 		</button>
 	</div>
 
@@ -505,7 +505,7 @@
 							stroke-linecap="round"
 						/>
 					</svg>
-					Фильтры
+					<span class="text-sm tablet:text-xl">Фильтры</span>
 				</button>
 				<button
 					type="button"

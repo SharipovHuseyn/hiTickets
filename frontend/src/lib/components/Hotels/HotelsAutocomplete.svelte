@@ -172,7 +172,7 @@
 		onkeydown={handleKeydown}
 		autocomplete="off"
 		class={cn(
-			'h-full w-full rounded-[9px] border-none px-4 text-[14px] text-base-text-color placeholder:text-gray-400 focus:outline-none desktop:text-[16px]',
+			'h-full w-full rounded-[9px] border-none px-4 text-sm tablet:text-base text-base-text-color placeholder:text-gray-400 focus:outline-none desktop:text-[16px]',
 			inputClassName
 		)}
 	/>

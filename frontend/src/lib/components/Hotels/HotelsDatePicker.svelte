@@ -87,30 +87,30 @@
 
 <div class={cn('relative', className)} use:clickOutside={() => (open = false)}>
 	<!-- Input fields -->
-	<div class="flex h-[65px] w-full items-center overflow-hidden rounded-sm bg-white">
+	<div class="flex h-full w-full items-center overflow-hidden rounded-sm bg-white">
 		<!-- Check-in -->
 		<div
 			role="button"
 			tabindex="0"
 			onclick={() => (open = !open)}
 			onkeydown={(e) => e.key === 'Enter' && (open = !open)}
-			class="relative h-full min-w-0 flex-1 cursor-pointer border-r border-gray-100 px-5 py-[23px] text-left transition-colors hover:bg-gray-50 focus:outline-none"
+			class="relative h-full min-w-0 flex-1 cursor-pointer border-r border-gray-100 px-5 text-left transition-colors hover:bg-gray-50 focus:outline-none flex items-center justify-start"
 		>
-			<span class={cn('text-base', checkIn ? 'text-black' : 'text-gray-500')}>
+			<span class={cn('text-sm tablet:text-base', checkIn ? 'text-black' : 'text-gray-500')}>
 				{checkIn ? formatDisplayDate(checkIn) : 'Заезд'}
 			</span>
 			{#if checkIn}
 				<button
 					type="button"
 					onclick={clearCheckIn}
-					class="absolute top-1/2 right-5 flex size-[17px] -translate-y-1/2 items-center justify-center text-gray-500 transition-colors hover:text-black"
+					class="absolute top-1/2 right-5 flex size-4.25 -translate-y-1/2 items-center justify-center text-accent-blue transition-colors hover:text-black"
 					aria-label="Очистить дату заезда"
 				>
 					<IconClose class="size-full" />
 				</button>
 			{:else}
 				<span
-					class="pointer-events-none absolute top-1/2 right-5 flex size-[19px] -translate-y-1/2 items-center justify-center text-gray-500"
+					class="pointer-events-none absolute top-1/2 right-5 flex size-4.75 -translate-y-1/2 items-center justify-center text-accent-blue "
 				>
 					<IconCalendar class="size-full" />
 				</span>
@@ -123,16 +123,16 @@
 			tabindex="0"
 			onclick={() => (open = !open)}
 			onkeydown={(e) => e.key === 'Enter' && (open = !open)}
-			class="relative h-full min-w-0 flex-1 cursor-pointer px-5 py-5.75 text-left transition-colors hover:bg-gray-50 focus:outline-none"
+			class="flex items-center justify-start relative h-full min-w-0 flex-1 cursor-pointer px-5 py-5.75 text-left transition-colors hover:bg-gray-50 focus:outline-none"
 		>
-			<span class={cn('text-base', checkOut ? 'text-black' : 'text-gray-500')}>
+			<span class={cn('text-sm tablet:text-base', checkOut ? 'text-black' : 'text-gray-500')}>
 				{checkOut ? formatDisplayDate(checkOut) : 'Выезд'}
 			</span>
 			{#if checkOut}
 				<button
 					type="button"
 					onclick={clearCheckOut}
-					class="absolute top-1/2 right-5 flex size-4.25 -translate-y-1/2 items-center justify-center text-gray-500 transition-colors hover:text-black"
+					class="absolute top-1/2 right-5 flex size-4.25 text-accent-blue -translate-y-1/2 items-center justify-center transition-colors hover:text-black"
 					aria-label="Очистить дату выезда"
 				>
 					<IconClose class="size-full" />
