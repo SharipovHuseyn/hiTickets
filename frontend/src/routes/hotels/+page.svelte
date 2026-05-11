@@ -69,7 +69,7 @@
 		bestHotelDestinations.map((country) => ({
 			name: country.name,
 			href: buildCountrySearchHref(country.isoCode),
-			img: '/country-placeholder.png',
+			img: getHotelDestinationImage(country.name),
 			cities: country.cities.map((city) => ({
 				name: city.name,
 				href: buildCountrySearchHref(country.isoCode)
