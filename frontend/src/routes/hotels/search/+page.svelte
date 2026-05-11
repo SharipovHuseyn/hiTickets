@@ -644,7 +644,7 @@
 		<div class="flex min-w-0 flex-1 flex-col gap-3 desktop:w-[673px] desktop:flex-none">
 			<!-- Переключатель вида: Все / Отели / Апартаменты -->
 			<!-- Mobile: сегментированный слайдер -->
-			<div class="relative h-12.75 w-full rounded-[13px] bg-white desktop:hidden">
+			<div class="relative h-12.75 w-full rounded-[13px] bg-white tablet:hidden">
 				{#each viewTabs as tab, index (tab.id)}
 					<button
 						type="button"
@@ -662,7 +662,7 @@
 				{/each}
 			</div>
 			<!-- Desktop: боксы -->
-			<div class="hidden gap-3 desktop:flex">
+			<div class="hidden gap-3 tablet:flex">
 				{#each viewTabs as tab (tab.id)}
 					<button
 						type="button"
