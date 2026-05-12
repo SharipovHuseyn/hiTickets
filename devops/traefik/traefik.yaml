@@ -47,9 +47,7 @@ certificatesResolvers:
 
 log:
   level: "INFO"
-  filePath: "/var/log/traefik/traefik.log"
 accessLog:
-  filePath: "/var/log/traefik/access.log"
   format: "common"
 
 global:
