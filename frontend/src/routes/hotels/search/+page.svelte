@@ -1,7 +1,8 @@
 <script lang="ts">
-	import { afterNavigate, goto } from '$app/navigation';
-	import { page } from '$app/state';
-	import HotelSearchResultCard from '$lib/components/Hotels/HotelSearchResultCard.svelte';
+import { afterNavigate, goto } from '$app/navigation';
+import { page } from '$app/state';
+import { SeoHead } from '$lib/components/seo';
+import HotelSearchResultCard from '$lib/components/Hotels/HotelSearchResultCard.svelte';
 	import HotelSearchFilters from '$lib/components/Hotels/HotelSearchFilters.svelte';
 	import HotelDestinationCard from '$lib/components/Hotels/HotelDestinationCard.svelte';
 	import HotelsNavigationBlock from '$lib/components/Hotels/HotelsNavigationBlock.svelte';
@@ -17,18 +18,30 @@
 	import { fly } from 'svelte/transition';
 	import { createHotelSearchStore } from '$lib/stores/hotel-search.svelte';
 	import type { HotelSearchRequest } from '$lib/types/hotels';
-	import type { Pathname } from '$app/types';
-	import { resolve } from '$app/paths';
-	import { createHotelSearchFilters } from './search-filters.svelte';
+import type { Pathname } from '$app/types';
+import { resolve } from '$app/paths';
+import { buildBreadcrumbSchema } from '$lib/utils/schema-builders';
+import { createHotelSearchFilters } from './search-filters.svelte';
 	import type { PolicyValue, PropertyTypeValue } from './search-filter-definitions';
 	import { SvelteURLSearchParams } from 'svelte/reactivity';
-	const INITIAL_PAGE_SIZE = 30;
-	const hotelsSearchPath = '/hotels/search' as Pathname;
-
 	// ── Server data ──
 	let { data } = $props();
 	type SearchParams = typeof data.searchParams;
 	const sp = $derived(data.searchParams);
+
+	const INITIAL_PAGE_SIZE = 30;
+	const hotelsSearchPath = '/hotels/search' as Pathname;
+	const breadcrumbSchema = $derived(
+		buildBreadcrumbSchema(
+			[
+				{ name: 'Главная', path: '/' },
+				{ name: 'Отели', path: '/hotels' },
+				{ name: 'Поиск отелей' }
+			],
+			page.url.origin,
+			data.locale || 'ru'
+		)
+	);
 
 	function selectionIdFromSearchParams(searchParams: SearchParams): string {
 		return searchParams.kind === 'hotel'
@@ -321,6 +334,17 @@
 		return `/hotels/${hid}` as Pathname;
 	}
 </script>
+
+<SeoHead
+	meta={{
+		title: data.pageData?.meta?.title || 'Поиск отелей',
+		description: data.pageData?.meta?.description || 'Поиск и бронирование отелей',
+		robots: data.pageData?.meta?.robots ?? undefined
+	}}
+	siteGlobals={data.siteGlobals}
+	locale={data.locale || 'ru'}
+	schemas={[{ schema: breadcrumbSchema }]}
+/>
 
 <!-- Поисковая форма (синяя шапка) -->
 <div class="rounded-b-[25px] bg-accent-blue">

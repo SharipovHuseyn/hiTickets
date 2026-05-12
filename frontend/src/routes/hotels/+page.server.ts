@@ -1,5 +1,6 @@
 import type { PageServerLoad } from './$types';
 import { findGlobal, type LocaleOption } from '$lib/server/cms/api';
+import type { HotelsPage } from '$lib/server/cms/payload-types';
 import type { ResolvedAmenity } from '$lib/types/hotels';
 
 export interface HotelsPageData {
@@ -86,7 +87,7 @@ export const load: PageServerLoad = async ({ parent, fetch: serverFetch, locals 
 
 	let hotelsPageData: HotelsPageData | null = null;
 	let hotelsPageError: HotelsPageError | null = null;
-	let pageData: Record<string, unknown> | null = null;
+	let pageData: HotelsPage | null = null;
 
 	try {
 		const cmsBaseUrl = process.env.CMS_URL || 'http://localhost:3000';
@@ -130,10 +131,7 @@ export const load: PageServerLoad = async ({ parent, fetch: serverFetch, locals 
 	}
 
 	try {
-		pageData = (await findGlobal('hotels-page', { locale })) as unknown as Record<
-			string,
-			unknown
-		> | null;
+		pageData = await findGlobal('hotels-page', { locale });
 	} catch (error) {
 		console.error('[hotels +page.server] Error loading page data:', error);
 	}

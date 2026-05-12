@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
 	import type { Pathname } from '$app/types';
+	import { SeoHead } from '$lib/components/seo';
 	import BenefitsCard from '$lib/components/BenefitsCard.svelte';
 	import FilterCategoryButton from '$lib/components/FilterCategoryButton.svelte';
 	import ChipRow from '$lib/components/ChipRow.svelte';
@@ -17,6 +19,7 @@
 	import Breadcrumbs from '$lib/components/ui/Breadcrumbs.svelte';
 	import SubscriptionBanner from '$lib/components/SubscriptionBanner.svelte';
 	import MainPageSeoBlock from '$lib/components/MainPageSeoBlock.svelte';
+	import { buildBreadcrumbSchema } from '$lib/utils/schema-builders';
 	import { getHotelDestinationImage } from '$lib/utils/hotel-destination-image';
 	import type { PageData } from './$types';
 	import {
@@ -44,6 +47,14 @@
 	const popularCountryName = $derived(discoverCountry?.name ?? data.country);
 	const popularHotelsErrorMessage = $derived(
 		hotelsPageError?.code === 'NOT_FOUND' ? hotelsPageError.message : null
+	);
+
+	const breadcrumbSchema = $derived(
+		buildBreadcrumbSchema(
+			[{ name: 'Главная', path: '/' }, { name: 'Отели' }],
+			page.url.origin,
+			data.userPrefs?.locale || 'ru'
+		)
 	);
 	function getDefaultStayDates() {
 		const checkin = new Date();
@@ -197,12 +208,23 @@
 	);
 </script>
 
+<SeoHead
+	meta={{
+		title: pageData?.meta?.title || 'Отели',
+		description: pageData?.meta?.description || 'Отели по всему миру',
+		robots: pageData?.meta?.robots ?? undefined
+	}}
+	siteGlobals={data.siteGlobals}
+	locale={data.userPrefs?.locale || 'ru'}
+	schemas={[{ schema: breadcrumbSchema }]}
+/>
+
 <main
 	class="mx-auto flex flex-col space-y-[55px] px-4 pt-12 tablet:px-5 desktop:space-y-20 desktop:px-0 desktop:pt-20"
 >
 	<!-- О сервисе -->
 	<Section.Root aria-labelledby="title-service">
-		<div class="mb-[25px] flex flex-col gap-[13px] text-center">
+		<div class="mb-6.25 flex flex-col gap-3.25 text-center">
 			<h2 id="title-service">Отели в любой точке мира — быстро и без переплат</h2>
 			<p>Умный сервис для бронирования отелей</p>
 		</div>

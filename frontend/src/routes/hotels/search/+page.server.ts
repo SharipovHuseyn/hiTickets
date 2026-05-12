@@ -1,4 +1,6 @@
 import type { PageServerLoad } from './$types';
+import { findGlobal, type LocaleOption } from '$lib/server/cms/api';
+import type { HotelsSearchPage } from '$lib/server/cms/payload-types';
 
 /**
  * Server-side load function for the hotel search page.
@@ -11,6 +13,7 @@ import type { PageServerLoad } from './$types';
  * so we do NOT fetch results here.
  */
 export const load: PageServerLoad = async ({ url, locals }) => {
+	const locale = (locals.userPrefs?.locale as LocaleOption) || 'ru';
 	const city = url.searchParams.get('city')?.trim() || '';
 	const kind = parseKind(url.searchParams.get('kind'));
 	const regionId = parsePositiveInt(url.searchParams.get('regionId'));
@@ -22,8 +25,16 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 
 	// User preferences from hooks.server.ts
 	const currency = locals.userPrefs?.currency || 'RUB';
+	let pageData: HotelsSearchPage | null = null;
+
+	try {
+		pageData = await findGlobal('hotels-search-page', { locale });
+	} catch (error) {
+		console.error('Failed to load hotels search page global', error);
+	}
 
 	return {
+		locale,
 		searchParams: {
 			city,
 			kind,
@@ -34,7 +45,8 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 			adults,
 			children,
 			currency
-		}
+		},
+		pageData
 	};
 };
 
