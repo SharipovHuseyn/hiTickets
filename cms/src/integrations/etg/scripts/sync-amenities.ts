@@ -15,7 +15,12 @@ interface CliArgs {
 }
 
 function parseArgs(argv: string[]): CliArgs {
-  const args: CliArgs = { execute: false }
+  const args: CliArgs = {
+    execute:
+      process.env.npm_config_execute === 'true' ||
+      process.env.npm_config_execute === '1' ||
+      process.env.npm_config_execute === '',
+  }
 
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index]

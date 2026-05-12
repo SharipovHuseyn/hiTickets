@@ -20,7 +20,10 @@ interface ParsedArgs {
 
 function parseArgs(argv: string[]): ParsedArgs {
   const args: ParsedArgs = {
-    execute: false,
+    execute:
+      process.env.npm_config_execute === 'true' ||
+      process.env.npm_config_execute === '1' ||
+      process.env.npm_config_execute === '',
     allLocales: false,
     help: false,
   }
