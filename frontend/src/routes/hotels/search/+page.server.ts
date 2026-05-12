@@ -1,6 +1,9 @@
 import type { PageServerLoad } from './$types';
 import { findGlobal, type LocaleOption } from '$lib/server/cms/api';
 import type { HotelsSearchPage } from '$lib/server/cms/payload-types';
+import type { HotelSearchCard, HotelSearchRequest, HotelSearchResponse } from '$lib/types/hotels';
+
+const SEO_RESULTS_LIMIT = 10;
 
 /**
  * Server-side load function for the hotel search page.
@@ -9,10 +12,10 @@ import type { HotelsSearchPage } from '$lib/server/cms/payload-types';
  * initialise the search form and, when all required fields are
  * present, trigger the API call immediately on mount.
  *
- * Hotel search itself runs client-side (ETG SERP latency ~3-8 s)
- * so we do NOT fetch results here.
+ * Hotel search itself runs client-side (ETG SERP latency ~3-8 s),
+ * but we fetch a small SSR subset for SEO JSON-LD when the query is valid.
  */
-export const load: PageServerLoad = async ({ url, locals }) => {
+export const load: PageServerLoad = async ({ url, locals, fetch }) => {
 	const locale = (locals.userPrefs?.locale as LocaleOption) || 'ru';
 	const city = url.searchParams.get('city')?.trim() || '';
 	const kind = parseKind(url.searchParams.get('kind'));
@@ -33,6 +36,19 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 		console.error('Failed to load hotels search page global', error);
 	}
 
+	const seoResults = await loadSeoResults({
+		fetch,
+		locale,
+		currency,
+		kind,
+		regionId,
+		hid,
+		checkin,
+		checkout,
+		adults,
+		children
+	});
+
 	return {
 		locale,
 		searchParams: {
@@ -46,9 +62,115 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 			children,
 			currency
 		},
-		pageData
+		pageData,
+		seoResults
 	};
 };
+
+async function loadSeoResults(params: {
+	fetch: PageServerLoadEvent['fetch'];
+	locale: LocaleOption;
+	currency: string;
+	kind: 'hotel' | 'region';
+	regionId: number | null;
+	hid: number | null;
+	checkin: string;
+	checkout: string;
+	adults: number;
+	children: number;
+}): Promise<{ hotels: HotelSearchCard[]; total: number } | null> {
+	const request = buildSeoSearchRequest(params);
+
+	if (!request) {
+		return null;
+	}
+
+	try {
+		const response = await params.fetch(request.endpoint, {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify(request.body)
+		});
+
+		if (!response.ok) {
+			console.error('[hotels/search] Failed to load SEO results', response.status);
+			return null;
+		}
+
+		const payload = (await response.json()) as HotelSearchResponse | {
+			success?: false;
+			error?: { message?: string };
+		};
+
+		if (!payload.success) {
+			console.error('[hotels/search] SEO results payload error', payload.error?.message);
+			return null;
+		}
+
+		return {
+			hotels: payload.data.hotels.slice(0, SEO_RESULTS_LIMIT),
+			total: payload.meta.total
+		};
+	} catch (error) {
+		console.error('[hotels/search] Failed to fetch SEO results', error);
+		return null;
+	}
+}
+
+type PageServerLoadEvent = Parameters<PageServerLoad>[0];
+
+function buildSeoSearchRequest(params: {
+	locale: LocaleOption;
+	currency: string;
+	kind: 'hotel' | 'region';
+	regionId: number | null;
+	hid: number | null;
+	checkin: string;
+	checkout: string;
+	adults: number;
+	children: number;
+}): { endpoint: '/api/v1/hotels/search' | '/api/v1/hotels/search/by-ids'; body: unknown } | null {
+	if (!params.checkin || !params.checkout) {
+		return null;
+	}
+
+	const guests: HotelSearchRequest['guests'] = [
+		{
+			adults: params.adults,
+			children: params.children > 0 ? Array(params.children).fill(7) : undefined
+		}
+	];
+
+	if (params.kind === 'hotel' && params.hid) {
+		return {
+			endpoint: '/api/v1/hotels/search/by-ids',
+			body: {
+				hids: [params.hid],
+				checkin: params.checkin,
+				checkout: params.checkout,
+				guests,
+				currency: params.currency,
+				language: params.locale
+			}
+		};
+	}
+
+	if (params.regionId) {
+		return {
+			endpoint: '/api/v1/hotels/search',
+			body: {
+				regionId: params.regionId,
+				checkin: params.checkin,
+				checkout: params.checkout,
+				guests,
+				currency: params.currency,
+				locale: params.locale
+			}
+		};
+	}
+
+	return null;
+}
 
 // ── Helpers ──────────────────────────────────────────────
 

@@ -23,6 +23,7 @@ describe('transformSerpResponse (ETG-05, TEST-01)', () => {
           name: 'Test Hotel',
           star_rating: 4,
           rates: [{
+            book_hash: 'test-book-hash-serp-basic',
             daily_prices: [100, 100],
             currency_code: 'USD',
             match_hash: 'abc123',
@@ -131,6 +132,7 @@ describe('transformSerpResponse (ETG-05, TEST-01)', () => {
           hid: 10004,
           name: 'No Stars Hotel',
           rates: [{
+            book_hash: 'test-book-hash-no-stars',
             daily_prices: [50],
             currency_code: 'USD',
             match_hash: 'xyz',
@@ -186,6 +188,7 @@ describe('transformHotelPageResponse (ETG-06, TEST-02)', () => {
       data: {
         id: 'test_hotel',
         rates: [{
+          book_hash: 'test-book-hash-tax',
           room_name: 'Standard',
           meal: 'breakfast',
           payment_options: {
@@ -214,6 +217,7 @@ describe('transformHotelPageResponse (ETG-06, TEST-02)', () => {
       data: {
         id: 'test_hotel',
         rates: [{
+          book_hash: 'test-book-hash-non-refundable',
           room_name: 'Standard',
           meal: 'ro',
           payment_options: {
@@ -234,6 +238,7 @@ describe('transformHotelPageResponse (ETG-06, TEST-02)', () => {
       data: {
         id: 'test_hotel',
         rates: [{
+          book_hash: 'test-book-hash-refundable',
           room_name: 'Deluxe',
           meal: 'bb',
           payment_options: {

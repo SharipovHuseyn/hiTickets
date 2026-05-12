@@ -26,12 +26,11 @@ describe('Review Import Integration (int)', () => {
 		source: string,
 		rating: number = 8,
 	): EtgReview => ({
-		id,
+		id: Number(id.replace(/\D/g, '')),
 		author: `Author ${id}`,
-		rating,
-		positive: 'Great hotel!',
-		negative: null,
-		stay_date: '2024-01',
+		review_plus: 'Great hotel!',
+		review_minus: null,
+		created: '2024-01-01',
 		room_name: 'Standard Room',
 		trip_type: 'leisure',
 		source,
@@ -41,12 +40,11 @@ describe('Review Import Integration (int)', () => {
 		hotelId: number,
 		reviews: EtgReview[],
 	): EtgReviewDump => ({
-		hotel_id: hotelId,
+		hid: hotelId,
 		reviews,
-		review_count: reviews.length,
-		average_rating:
+		rating:
 			reviews.length > 0
-				? reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length
+				? reviews.length
 				: 0,
 	})
 
@@ -73,7 +71,7 @@ describe('Review Import Integration (int)', () => {
 	beforeAll(async () => {
 		const payloadConfig = await config
 		payload = await getPayload({ config: payloadConfig })
-		testHids = testReviewDumps.map((r) => r.hotel_id)
+		testHids = testReviewDumps.map((r) => r.hid)
 	})
 
 	afterAll(async () => {
@@ -286,12 +284,11 @@ describe('Review Import Integration (int)', () => {
 
 			const singleDump = createMockReviewDump(9000005, [
 				{
-					id: 'detailed-review',
+					id: 90000051,
 					author: 'John Doe',
-					rating: 9,
-					positive: 'Excellent service',
-					negative: 'Noisy location',
-					stay_date: '2024-03',
+					review_plus: 'Excellent service',
+					review_minus: 'Noisy location',
+					created: '2024-03-01',
 					room_name: 'Deluxe Suite',
 					trip_type: 'business',
 					source: 'booking.com',
@@ -316,12 +313,11 @@ describe('Review Import Integration (int)', () => {
 
 			expect(imported.reviews).toHaveLength(1)
 			const review = imported.reviews[0]
-			expect(review.id).toBe('detailed-review')
+			expect(review.id).toBe(90000051)
 			expect(review.author).toBe('John Doe')
-			expect(review.rating).toBe(9)
-			expect(review.positive).toBe('Excellent service')
-			expect(review.negative).toBe('Noisy location')
-			expect(review.stayDate).toBe('2024-03')
+			expect(review.reviewPlus).toBe('Excellent service')
+			expect(review.reviewMinus).toBe('Noisy location')
+			expect(review.created).toBe('2024-03-01')
 			expect(review.roomName).toBe('Deluxe Suite')
 			expect(review.tripType).toBe('business')
 			expect(review.source).toBe('booking.com')
@@ -333,9 +329,8 @@ describe('Review Import Integration (int)', () => {
 
 			const singleDump = createMockReviewDump(9000006, [
 				{
-					id: 'minimal-review',
+					id: 90000061,
 					author: 'Anonymous',
-					rating: 7,
 					source: 'expedia',
 					// All optional fields undefined
 				},
@@ -358,9 +353,9 @@ describe('Review Import Integration (int)', () => {
 
 			expect(imported.reviews).toHaveLength(1)
 			const review = imported.reviews[0]
-			expect(review.positive).toBeNull()
-			expect(review.negative).toBeNull()
-			expect(review.stayDate).toBeNull()
+			expect(review.reviewPlus).toBeNull()
+			expect(review.reviewMinus).toBeNull()
+			expect(review.created).toBeNull()
 		})
 	})
 

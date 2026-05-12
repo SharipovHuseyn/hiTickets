@@ -22,6 +22,7 @@ function amenity(code: string, label = code, iconUrl: string | null = null): Res
 
 const serpResults: HotelSearchResult[] = [
   {
+    id: 'test_hotel',
     hid: 12345,
     name: 'Test Hotel',
     stars: 4,
@@ -30,8 +31,12 @@ const serpResults: HotelSearchResult[] = [
     matchHash: 'mh_1',
     bookHash: 'bh_1',
     isPackage: false,
+    meal: 'breakfast',
+    freeCancellation: true,
+    paymentType: 'now',
   },
   {
+    id: 'package_hotel',
     hid: 67890,
     name: 'Package Hotel',
     stars: 3,
@@ -40,6 +45,9 @@ const serpResults: HotelSearchResult[] = [
     matchHash: 'mh_2',
     bookHash: 'bh_2',
     isPackage: true,
+    meal: 'ro',
+    freeCancellation: false,
+    paymentType: 'at_property',
   },
 ]
 

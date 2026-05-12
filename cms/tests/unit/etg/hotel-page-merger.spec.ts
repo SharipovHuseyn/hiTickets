@@ -56,7 +56,11 @@ function makeCmsHotel(overrides: Partial<CmsHotelStatic> = {}): CmsHotelStatic {
     address: '123 Test Street',
     kind: 'hotel',
     description: [{ title: 'Overview', paragraphs: ['A great hotel.'] }],
-    amenities: ['WiFi', 'Parking', 'Pool'],
+    amenities: [
+      { code: 'wifi', label: 'WiFi', iconUrl: null },
+      { code: 'parking', label: 'Parking', iconUrl: null },
+      { code: 'pool', label: 'Pool', iconUrl: null },
+    ],
     checkInTime: '14:00',
     checkOutTime: '12:00',
     latitude: 55.7558,
@@ -245,7 +249,7 @@ describe('HotelPageMerger', () => {
       it('falls back to hp_${hid} as partnerExtra when cityCode is undefined', () => {
         const cms = makeCmsHotel({ cityCode: undefined })
         // Remove cityCode entirely to test undefined path
-        delete (cms as Record<string, unknown>).cityCode
+        delete (cms as unknown as { cityCode?: string | null }).cityCode
         const hp = makeHotelPageResult({ hid: 'hotel_789' })
 
         merger.merge(hp, cms, makeMergeContext())
@@ -373,12 +377,18 @@ describe('HotelPageMerger', () => {
 
       it('passes through amenities', () => {
         const cms = makeCmsHotel({
-          amenities: ['WiFi', 'Pool'],
+          amenities: [
+            { code: 'wifi', label: 'WiFi', iconUrl: null },
+            { code: 'pool', label: 'Pool', iconUrl: null },
+          ],
         })
 
         const result = merger.merge(makeHotelPageResult(), cms, makeMergeContext())
 
-        expect(result.amenities).toEqual(['WiFi', 'Pool'])
+        expect(result.amenities).toEqual([
+          { code: 'wifi', label: 'WiFi', iconUrl: null },
+          { code: 'pool', label: 'Pool', iconUrl: null },
+        ])
       })
 
       it('passes through checkInTime and checkOutTime', () => {

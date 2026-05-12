@@ -152,9 +152,9 @@ describe('ETG Schema Integration (int)', () => {
 
 		it('all ETG collections have public read access', () => {
 			// Verify read access returns true (public read)
-			expect(EtgHotels.access?.read?.()).toBe(true)
-			expect(EtgReviews.access?.read?.()).toBe(true)
-			expect(EtgPoi.access?.read?.()).toBe(true)
+			expect(EtgHotels.access?.read?.({ req: {} } as any)).toBe(true)
+			expect(EtgReviews.access?.read?.({ req: {} } as any)).toBe(true)
+			expect(EtgPoi.access?.read?.({ req: {} } as any)).toBe(true)
 		})
 	})
 })

@@ -92,9 +92,46 @@ export interface ItemListSchema extends SchemaBase {
 	itemListElement: Array<{
 		'@type': 'ListItem';
 		position: number;
-		name: string;
-		url: string;
+		name?: string;
+		url?: string;
+		item?: HotelSchema;
 	}>;
+}
+
+/**
+ * Hotel Schema
+ * https://schema.org/Hotel
+ */
+export interface HotelSchema extends SchemaBase {
+	'@type': 'Hotel';
+	name: string;
+	url: string;
+	image?: string;
+	address?: {
+		'@type': 'PostalAddress';
+		streetAddress?: string;
+	};
+	geo?: {
+		'@type': 'GeoCoordinates';
+		latitude: number;
+		longitude: number;
+	};
+	aggregateRating?: {
+		'@type': 'AggregateRating';
+		ratingValue: number;
+		reviewCount: number;
+	};
+	starRating?: {
+		'@type': 'Rating';
+		ratingValue: number;
+		bestRating?: number;
+	};
+	offers?: {
+		'@type': 'Offer';
+		price: number;
+		priceCurrency: string;
+		availability?: 'https://schema.org/InStock';
+	};
 }
 
 /**
@@ -179,17 +216,32 @@ export interface WebPageSchema extends SchemaBase {
 }
 
 /**
+ * SearchResultsPage Schema
+ * https://schema.org/SearchResultsPage
+ */
+export interface SearchResultsPageSchema extends SchemaBase {
+	'@type': 'SearchResultsPage';
+	name: string;
+	description?: string;
+	url: string;
+	breadcrumb?: BreadcrumbListSchema;
+	mainEntity?: ItemListSchema;
+}
+
+/**
  * Discriminated Union of All JSON-LD Schemas
  */
 export type JsonLdSchema =
 	| OrganizationSchema
 	| BreadcrumbListSchema
 	| ItemListSchema
+	| HotelSchema
 	| FAQPageSchema
 	| AirlineSchema
 	| AirportSchema
 	| PlaceSchema
-	| WebPageSchema;
+	| WebPageSchema
+	| SearchResultsPageSchema;
 
 /**
  * Schema with Placement Configuration

@@ -175,7 +175,8 @@ describe('Import Regions Integration (int)', () => {
 	describe('Idempotency Verification', () => {
 		let mockPayload: {
 			find: ReturnType<typeof vi.fn>
-			update: ReturnType<typeof vi.fn>
+			update: ((args: { collection: string; id: string; data: { etgRegionId: number } }) => Promise<unknown>) &
+				ReturnType<typeof vi.fn>
 		}
 		let cityDataStore: Map<string, City>
 
@@ -290,6 +291,7 @@ describe('Import Regions Integration (int)', () => {
 					id: 600, // Different from existing 500
 					type: 'City',
 					name: { ru: 'Сочи', en: 'Sochi' },
+					country_name: { ru: 'Россия', en: 'Russia' },
 					country_code: 'RU',
 					iata: 'AER',
 				},
@@ -379,6 +381,7 @@ describe('Import Regions Integration (int)', () => {
 					id: 102,
 					type: 'City',
 					name: { ru: 'Казань', en: 'Kazan' },
+					country_name: { ru: 'Россия', en: 'Russia' },
 					country_code: 'RU',
 					// No IATA - should fall back to name matching
 				},
@@ -416,6 +419,7 @@ describe('Import Regions Integration (int)', () => {
 					id: 100,
 					type: 'city', // lowercase
 					name: { ru: 'Москва', en: 'Moscow' },
+					country_name: { ru: 'Россия', en: 'Russia' },
 					country_code: 'ru', // lowercase
 					iata: 'mow', // lowercase
 				},
@@ -423,6 +427,7 @@ describe('Import Regions Integration (int)', () => {
 					id: 200,
 					type: 'COUNTRY', // uppercase
 					name: { ru: 'Россия', en: 'Russia' },
+					country_name: { ru: 'Россия', en: 'Russia' },
 					country_code: 'RU',
 				},
 			]
@@ -553,6 +558,7 @@ describe('Import Regions Integration (int)', () => {
 					id: 100,
 					type: 'City',
 					name: { ru: 'Москва', en: 'Moscow' },
+					country_name: { ru: 'Россия', en: 'Russia' },
 					country_code: 'RU',
 					iata: 'MOW',
 				},
@@ -560,6 +566,7 @@ describe('Import Regions Integration (int)', () => {
 					id: 200,
 					type: 'Country',
 					name: { ru: 'Россия', en: 'Russia' },
+					country_name: { ru: 'Россия', en: 'Russia' },
 					country_code: 'RU',
 				},
 			]
@@ -600,6 +607,7 @@ describe('Import Regions Integration (int)', () => {
 					id: 1,
 					type: 'City',
 					name: { ru: 'Тест', en: 'Test' },
+					country_name: { ru: 'Россия', en: 'Russia' },
 					country_code: 'RU',
 					// No iata
 				},
@@ -618,6 +626,7 @@ describe('Import Regions Integration (int)', () => {
 					id: 100,
 					type: 'City',
 					name: { ru: 'Москва', en: 'Moscow' },
+					country_name: { ru: 'Россия', en: 'Russia' },
 					country_code: 'RU',
 					iata: 'MOW',
 				},
@@ -625,6 +634,7 @@ describe('Import Regions Integration (int)', () => {
 					id: 150, // Different ID, same IATA
 					type: 'City',
 					name: { ru: 'Москва центр', en: 'Moscow Center' },
+					country_name: { ru: 'Россия', en: 'Russia' },
 					country_code: 'RU',
 					iata: 'MOW',
 				},

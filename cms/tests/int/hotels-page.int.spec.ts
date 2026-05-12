@@ -210,7 +210,7 @@ const etgRegions: EtgRegionFixture[] = [
   },
 ] as const
 
-const baseMockFindImplementation = async (args: any) => {
+const baseMockFindImplementation = async (args: any): Promise<{ docs: any[] }> => {
   const { collection, where } = args
 
   if (collection === 'countries') {
@@ -794,7 +794,7 @@ describe('GET /api/v1/hotels/page', () => {
 
   it('hotelReviews returns demo reviews when HOTELS_DEMO_DATA is enabled and shared hotels have no reviews', async () => {
     process.env.HOTELS_DEMO_DATA = 'True'
-    mockFind.mockImplementation(async (args: any) => {
+    mockFind.mockImplementation(async (args: any): Promise<{ docs: any[] }> => {
       if (args?.collection !== 'etg-reviews') {
         return baseMockFindImplementation(args)
       }
@@ -863,7 +863,7 @@ describe('GET /api/v1/hotels/page', () => {
 
   it('hotelReviews stays empty when HOTELS_DEMO_DATA is disabled and shared hotels have no reviews', async () => {
     process.env.HOTELS_DEMO_DATA = 'false'
-    mockFind.mockImplementation(async (args: any) => {
+    mockFind.mockImplementation(async (args: any): Promise<{ docs: any[] }> => {
       if (args?.collection !== 'etg-reviews') {
         return baseMockFindImplementation(args)
       }

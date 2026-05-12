@@ -2,6 +2,7 @@
 import { afterNavigate, goto } from '$app/navigation';
 import { page } from '$app/state';
 import { SeoHead } from '$lib/components/seo';
+import type { SchemaWithPlacement } from '$lib/types/seo';
 import HotelSearchResultCard from '$lib/components/Hotels/HotelSearchResultCard.svelte';
 	import HotelSearchFilters from '$lib/components/Hotels/HotelSearchFilters.svelte';
 	import HotelDestinationCard from '$lib/components/Hotels/HotelDestinationCard.svelte';
@@ -20,7 +21,11 @@ import HotelSearchResultCard from '$lib/components/Hotels/HotelSearchResultCard.
 	import type { HotelSearchRequest } from '$lib/types/hotels';
 import type { Pathname } from '$app/types';
 import { resolve } from '$app/paths';
-import { buildBreadcrumbSchema } from '$lib/utils/schema-builders';
+import {
+	buildBreadcrumbSchema,
+	buildHotelItemListSchema,
+	buildSearchResultsPageSchema
+} from '$lib/utils/schema-builders';
 import { createHotelSearchFilters } from './search-filters.svelte';
 	import type { PolicyValue, PropertyTypeValue } from './search-filter-definitions';
 	import { SvelteURLSearchParams } from 'svelte/reactivity';
@@ -42,6 +47,40 @@ import { createHotelSearchFilters } from './search-filters.svelte';
 			data.locale || 'ru'
 		)
 	);
+	const hotelItemListSchema = $derived(
+		data.seoResults?.hotels?.length
+			? buildHotelItemListSchema(
+					data.seoResults.hotels,
+					'Результаты поиска отелей',
+					page.url.origin,
+					data.locale || 'ru',
+					data.seoResults.total
+				)
+			: null
+	);
+	const searchResultsPageSchema = $derived(
+		buildSearchResultsPageSchema(
+			{
+				name: 'Результаты поиска отелей',
+				url: page.url.href,
+				description: data.pageData?.meta?.description || 'Поиск и бронирование отелей',
+				breadcrumb: breadcrumbSchema,
+				mainEntity: hotelItemListSchema ?? undefined
+			},
+			data.locale || 'ru'
+		)
+	);
+	const seoSchemas = $derived.by((): SchemaWithPlacement[] => {
+		const schemas: SchemaWithPlacement[] = [{ schema: breadcrumbSchema }];
+
+		if (hotelItemListSchema) {
+			schemas.push({ schema: hotelItemListSchema });
+		}
+
+		schemas.push({ schema: searchResultsPageSchema });
+
+		return schemas;
+	});
 
 	function selectionIdFromSearchParams(searchParams: SearchParams): string {
 		return searchParams.kind === 'hotel'
@@ -292,7 +331,7 @@ import { createHotelSearchFilters } from './search-filters.svelte';
 			return;
 		}
 
-		await goto(resolve(payload.url), { replaceState: false, keepFocus: true });
+		await goto(payload.url, { replaceState: false, keepFocus: true });
 	}
 
 	function handleDestinationSelect(selection: {
@@ -343,7 +382,7 @@ import { createHotelSearchFilters } from './search-filters.svelte';
 	}}
 	siteGlobals={data.siteGlobals}
 	locale={data.locale || 'ru'}
-	schemas={[{ schema: breadcrumbSchema }]}
+	schemas={seoSchemas}
 />
 
 <!-- Поисковая форма (синяя шапка) -->

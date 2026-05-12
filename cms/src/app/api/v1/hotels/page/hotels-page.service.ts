@@ -55,7 +55,9 @@ type ReviewDoc = {
 		| null
 }
 
-function pickReviewText(review: ReviewDoc['reviews'] extends Array<infer T> ? T : never): string | null {
+type ReviewItem = NonNullable<ReviewDoc['reviews']>[number]
+
+function pickReviewText(review: ReviewItem): string | null {
 	const positive = review?.reviewPlus?.trim() || null
 	const negative = review?.reviewMinus?.trim() || null
 

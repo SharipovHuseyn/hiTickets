@@ -8,11 +8,14 @@ import type {
 	OrganizationSchema,
 	BreadcrumbListSchema,
 	ItemListSchema,
+	HotelSchema,
+	SearchResultsPageSchema,
 	FAQPageSchema,
 	AirlineSchema,
 	AirportSchema,
 	PlaceSchema
 } from '$lib/types/seo';
+import type { HotelSearchCard } from '$lib/types/hotels';
 import { mapLocaleToLanguage } from './seo';
 
 /**
@@ -133,6 +136,149 @@ export function buildItemListSchema(
 			name: item.name,
 			url: `${cleanOrigin}${cleanBasePath}/${item.slug}/flights`
 		}))
+	};
+}
+
+/**
+ * Build Hotel Schema
+ *
+ * Создаёт схему Hotel для карточки отеля из SERP.
+ */
+export function buildHotelSchema(
+	card: HotelSearchCard,
+	origin: string,
+	locale: string
+): HotelSchema | null {
+	const hotel = card.hotel;
+
+	if (!hotel) {
+		return null;
+	}
+
+	const name = hotel?.name?.trim();
+
+	if (!name) {
+		return null;
+	}
+
+	const cleanOrigin = origin.replace(/\/$/, '');
+	const schema: HotelSchema = {
+		'@context': 'https://schema.org',
+		'@type': 'Hotel',
+		name,
+		url: `${cleanOrigin}/hotels/${card.hid}`,
+		inLanguage: mapLocaleToLanguage(locale)
+	};
+
+	if (hotel.primaryPhoto) {
+		schema.image = hotel.primaryPhoto.startsWith('http')
+			? hotel.primaryPhoto
+			: `${cleanOrigin}${hotel.primaryPhoto.startsWith('/') ? '' : '/'}${hotel.primaryPhoto}`;
+	}
+
+	if (hotel.address) {
+		schema.address = {
+			'@type': 'PostalAddress',
+			streetAddress: hotel.address
+		};
+	}
+
+	if (hotel.latitude != null && hotel.longitude != null) {
+		schema.geo = {
+			'@type': 'GeoCoordinates',
+			latitude: hotel.latitude,
+			longitude: hotel.longitude
+		};
+	}
+
+	if (card.reviews.averageRating != null && card.reviews.reviewCount != null) {
+		schema.aggregateRating = {
+			'@type': 'AggregateRating',
+			ratingValue: card.reviews.averageRating,
+			reviewCount: card.reviews.reviewCount
+		};
+	}
+
+	if (hotel.starRating != null) {
+		schema.starRating = {
+			'@type': 'Rating',
+			ratingValue: hotel.starRating,
+			bestRating: 5
+		};
+	}
+
+	if (card.rate.price != null && card.rate.currency) {
+		schema.offers = {
+			'@type': 'Offer',
+			price: card.rate.price,
+			priceCurrency: card.rate.currency,
+			availability: 'https://schema.org/InStock'
+		};
+	}
+
+	return schema;
+}
+
+/**
+ * Build Hotel ItemList Schema
+ *
+ * Создаёт ItemList для страницы результатов поиска отелей.
+ */
+export function buildHotelItemListSchema(
+	items: HotelSearchCard[],
+	listName: string,
+	origin: string,
+	locale: string,
+	numberOfItems: number = items.length
+): ItemListSchema {
+	return {
+		'@context': 'https://schema.org',
+		'@type': 'ItemList',
+		name: listName,
+		numberOfItems,
+		inLanguage: mapLocaleToLanguage(locale),
+		itemListElement: items
+			.map((item, index) => {
+				const hotelSchema = buildHotelSchema(item, origin, locale);
+
+				if (!hotelSchema) {
+					return null;
+				}
+
+				return {
+					'@type': 'ListItem' as const,
+					position: index + 1,
+					item: hotelSchema
+				};
+			})
+			.filter((item): item is NonNullable<typeof item> => item !== null)
+	};
+}
+
+/**
+ * Build SearchResultsPage Schema
+ *
+ * Создаёт корневую схему SearchResultsPage для SERP-страницы.
+ */
+export function buildSearchResultsPageSchema(
+	params: {
+		name: string;
+		url: string;
+		description?: string;
+		breadcrumb?: BreadcrumbListSchema;
+		mainEntity?: ItemListSchema;
+	},
+	locale: string
+): SearchResultsPageSchema {
+	return {
+		'@context': 'https://schema.org',
+		'@type': 'SearchResultsPage',
+		name: params.name,
+		url: params.url,
+		description: params.description,
+		breadcrumb: params.breadcrumb,
+		mainEntity: params.mainEntity,
+		inLanguage: mapLocaleToLanguage(locale)
 	};
 }
 
