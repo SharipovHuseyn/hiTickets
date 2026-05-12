@@ -50,8 +50,8 @@ export type {
 export { validateSearchRequest, validateSearchByIdsRequest } from './validators/search-validator';
 
 // Phase 8: hotel enricher service
+export type { ResolvedAmenity } from './services/amenity-records';
 export type {
-  ResolvedAmenity,
   EnrichedHotelCard,
   EnrichedHotelStatic,
   EnrichedHotelRate,
