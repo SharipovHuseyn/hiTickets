@@ -72,8 +72,8 @@ describe('DumpDownloader Integration (int)', () => {
 
 			// Mock ZstdDecompressor to return JSONL data
 			const mockRegions: EtgRegionDump[] = [
-				{ id: 1, name: 'Moscow', type: 'city', country_code: 'RU' },
-				{ id: 2, name: 'Russia', type: 'country', country_code: 'RU' },
+				{ id: 1, name: 'Moscow', type: 'city', country_name: 'Russia', country_code: 'RU' },
+				{ id: 2, name: 'Russia', type: 'country', country_name: 'Russia', country_code: 'RU' },
 			]
 			const jsonlData = mockRegions.map((r) => JSON.stringify(r)).join('\n')
 			const encoder = new TextEncoder()
@@ -141,9 +141,9 @@ describe('DumpDownloader Integration (int)', () => {
 			mockClient.request.mockResolvedValueOnce(mockResponse)
 
 			const mockRegions: EtgRegionDump[] = [
-				{ id: 100, name: 'Test City', type: 'city' },
-				{ id: 200, name: 'Test Country', type: 'country' },
-				{ id: 300, name: 'Test Region', type: 'region' },
+				{ id: 100, name: 'Test City', type: 'city', country_name: 'Test Country', country_code: 'TC' },
+				{ id: 200, name: 'Test Country', type: 'country', country_name: 'Test Country', country_code: 'TC' },
+				{ id: 300, name: 'Test Region', type: 'region', country_name: 'Test Country', country_code: 'TC' },
 			]
 			const jsonlData = mockRegions.map((r) => JSON.stringify(r)).join('\n')
 			const encoder = new TextEncoder()
@@ -178,7 +178,20 @@ describe('DumpDownloader Integration (int)', () => {
 			}
 			mockClient.request.mockResolvedValueOnce(mockResponse)
 
-			const mockHotels: EtgHotelDump[] = [{ id: 12345, name: 'Test Hotel' }]
+			const mockHotels: EtgHotelDump[] = [
+				{
+					id: '12345',
+					hid: 12345,
+					name: 'Test Hotel',
+					latitude: 55.75,
+					longitude: 37.62,
+					region: { id: 1, type: 'city', name: 'Moscow', country_code: 'RU' },
+					kind: 'hotel',
+					star_rating: 4,
+					check_in_time: '14:00:00',
+					check_out_time: '12:00:00',
+				},
+			]
 			const jsonlData = mockHotels.map((h) => JSON.stringify(h)).join('\n')
 			const encoder = new TextEncoder()
 
@@ -304,26 +317,33 @@ describe('DumpDownloader Integration (int)', () => {
 
 			const mockHotels: EtgHotelDump[] = [
 				{
-					id: 12345,
+					id: '12345',
+					hid: 12345,
 					name: 'Grand Hotel Moscow',
 					address: 'Red Square 1',
 					latitude: 55.7558,
 					longitude: 37.6173,
+					region: { id: 1, type: 'city', name: 'Moscow', country_code: 'RU' },
 					kind: 'hotel',
 					star_rating: 5,
-					region_id: 1,
-					check_in_time: '14:00',
-					check_out_time: '12:00',
+					check_in_time: '14:00:00',
+					check_out_time: '12:00:00',
 					amenity_groups: [
 						{ group_name: 'General', amenities: ['WiFi', 'Parking'] },
 					],
 					is_closed: false,
 				},
 				{
-					id: 67890,
+					id: '67890',
+					hid: 67890,
 					name: 'Budget Inn',
+					latitude: 55.751,
+					longitude: 37.61,
+					region: { id: 1, type: 'city', name: 'Moscow', country_code: 'RU' },
 					kind: 'hostel',
 					star_rating: 2,
+					check_in_time: '14:00:00',
+					check_out_time: '12:00:00',
 					is_closed: false,
 				},
 			]
@@ -341,12 +361,14 @@ describe('DumpDownloader Integration (int)', () => {
 
 			expect(results).toHaveLength(2)
 			expect(results[0]).toMatchObject({
-				id: 12345,
+				id: '12345',
+				hid: 12345,
 				name: 'Grand Hotel Moscow',
 				star_rating: 5,
 			})
 			expect(results[1]).toMatchObject({
-				id: 67890,
+				id: '67890',
+				hid: 67890,
 				name: 'Budget Inn',
 				kind: 'hostel',
 			})
@@ -464,6 +486,8 @@ describe('DumpDownloader Integration (int)', () => {
 				id: 1,
 				name: 'Test Region',
 				type: 'region',
+				country_name: 'Test Country',
+				country_code: 'TC',
 				iata: 'TST',
 			}
 
@@ -491,12 +515,16 @@ describe('DumpDownloader Integration (int)', () => {
 			mockClient.request.mockResolvedValueOnce(mockResponse)
 
 			const mockHotel: EtgHotelDump = {
-				id: 12345,
+				id: '12345',
+				hid: 12345,
 				name: 'Test Hotel',
 				kind: 'hotel',
 				star_rating: 4,
 				latitude: 55.75,
 				longitude: 37.62,
+				region: { id: 1, type: 'city', name: 'Moscow', country_code: 'RU' },
+				check_in_time: '14:00:00',
+				check_out_time: '12:00:00',
 			}
 
 			const encoder = new TextEncoder()
@@ -510,7 +538,8 @@ describe('DumpDownloader Integration (int)', () => {
 			}
 
 			expect(results[0]).toMatchObject({
-				id: 12345,
+				id: '12345',
+				hid: 12345,
 				kind: 'hotel',
 				star_rating: 4,
 			})
@@ -607,7 +636,7 @@ describe('DumpDownloader Integration (int)', () => {
 
 			const encoder = new TextEncoder()
 			vi.mocked(ZstdDecompressor.decompressFromUrl).mockImplementation(async function* () {
-				yield encoder.encode('{"id":1,"name":"H1"}\n{"id":2,"name":"H2"}')
+				yield encoder.encode('{"id":"1","hid":1,"name":"H1"}\n{"id":"2","hid":2,"name":"H2"}')
 			})
 
 			const generator = downloader.downloadHotels('en')
@@ -618,11 +647,11 @@ describe('DumpDownloader Integration (int)', () => {
 			// Can use manual iteration
 			const result1 = await generator.next()
 			expect(result1.done).toBe(false)
-			expect(result1.value).toMatchObject({ id: 1, name: 'H1' })
+			expect(result1.value).toMatchObject({ id: '1', hid: 1, name: 'H1' })
 
 			const result2 = await generator.next()
 			expect(result2.done).toBe(false)
-			expect(result2.value).toMatchObject({ id: 2, name: 'H2' })
+			expect(result2.value).toMatchObject({ id: '2', hid: 2, name: 'H2' })
 
 			const result3 = await generator.next()
 			expect(result3.done).toBe(true)

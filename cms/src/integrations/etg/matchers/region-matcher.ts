@@ -22,8 +22,24 @@ export interface MatchResult {
  */
 function getRegionName(region: EtgRegionDump): string | null {
   const name = region.name
-  if (!name || typeof name !== 'object') return null
+  if (!name) return null
+  if (typeof name === 'string') return name
   return name.ru || name.en || Object.values(name).find((v) => v != null) || null
+}
+
+function getLocalizedTextCandidates(value: EtgRegionDump['name']): string[] {
+  if (!value) return []
+  if (typeof value === 'string') return [value]
+
+  const uniqueCandidates = new Set<string>()
+
+  for (const candidate of [value.ru, value.en, ...Object.values(value)]) {
+    if (candidate) {
+      uniqueCandidates.add(candidate)
+    }
+  }
+
+  return [...uniqueCandidates]
 }
 
 /**
@@ -98,19 +114,12 @@ export class RegionMatcher {
   }
 
   private getCountryRegionNames(region: EtgRegionDump): string[] {
-    const candidates: Array<Record<string, string | null> | null | undefined> = [
-      region.name,
-      region.country_name,
-    ]
+    const candidates = [region.name, region.country_name]
     const uniqueCandidates = new Set<string>()
 
     for (const names of candidates) {
-      if (!names || typeof names !== 'object') continue
-
-      for (const candidate of [names.ru, names.en, ...Object.values(names)]) {
-        if (candidate) {
-          uniqueCandidates.add(candidate)
-        }
+      for (const candidate of getLocalizedTextCandidates(names)) {
+        uniqueCandidates.add(candidate)
       }
     }
 
@@ -118,8 +127,7 @@ export class RegionMatcher {
   }
 
   private formatRegionLabel(region: EtgRegionDump): string {
-    const name =
-      getRegionName(region) ?? region.country_name?.ru ?? region.country_name?.en ?? 'unknown'
+    const name = getRegionName(region) ?? getLocalizedTextCandidates(region.country_name)[0] ?? 'unknown'
     return `${region.type ?? 'unknown'}#${region.id} ${name}`
   }
 

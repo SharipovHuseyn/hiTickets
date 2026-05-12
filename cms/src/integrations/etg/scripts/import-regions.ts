@@ -10,7 +10,7 @@ import { getEtgConfig } from '../config'
 import { EtgHttpClient } from '../core/http-client'
 import { DumpDownloader } from '../utils/dump-downloader'
 import { RegionMatcher } from '../matchers/region-matcher'
-import type { EtgRegionDump } from '../types/region'
+import type { EtgLocalizedText, EtgRegionDump } from '../types/region'
 import type { City, Country } from '@/payload-types'
 import fs from 'fs/promises'
 import { createWriteStream } from 'fs'
@@ -20,7 +20,7 @@ import path from 'path'
 interface UnmatchedRegion {
   id: number
   type: string
-  name: Record<string, string | null> // Localized names
+  name: EtgLocalizedText
   country_code?: string
   iata?: string
 }

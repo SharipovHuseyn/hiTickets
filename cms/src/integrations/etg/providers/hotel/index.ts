@@ -80,7 +80,7 @@ export class HotelProvider {
 
   /** Search hotels by specific IDs (max 200). ETG endpoint: POST /api/b2b/v3/search/serp/hotels/ */
   async searchByHotelIds(params: SearchByHotelIdsParams): Promise<HotelSearchResult[]> {
-    const inputIds = 'hids' in params ? params.hids : params.ids;
+    const inputIds = params.hids ?? params.ids ?? [];
     if (inputIds.length === 0) return [];
     if (inputIds.length > 200) {
       throw new Error(`searchByHotelIds: max 200 IDs allowed, got ${inputIds.length}`);
