@@ -10,6 +10,7 @@ import { getEtgConfig } from '../config'
 import { EtgHttpClient } from '../core/http-client'
 import { DumpDownloader } from '../utils/dump-downloader'
 import { RegionMatcher } from '../matchers/region-matcher'
+import { RegionDumpImporter } from '../importers/region-importer'
 import type { EtgLocalizedText, EtgRegionDump } from '../types/region'
 import type { City, Country } from '@/payload-types'
 import fs from 'fs/promises'
@@ -27,6 +28,9 @@ interface UnmatchedRegion {
 
 interface ImportStats {
   totalRegions: number
+  importedEtgRegions: number
+  insertedEtgRegions: number
+  updatedEtgRegions: number
   matchedCities: number
   matchedCountries: number
   unmatchedRegions: number
@@ -133,6 +137,10 @@ async function main(): Promise<void> {
   const matcher = new RegionMatcher(cities, countries)
   console.log('[import-regions] RegionMatcher initialized\n')
 
+  console.log('[import-regions] Initializing ETG region importer...')
+  const regionImporter = new RegionDumpImporter(payload)
+  console.log('[import-regions] ETG region importer initialized\n')
+
   // 5. Download regions and process matches
   console.log('[import-regions] Downloading ETG regions dump...')
   const dumpDir = path.join(process.cwd(), 'data', 'etg', 'regions')
@@ -146,6 +154,8 @@ async function main(): Promise<void> {
   const unmatchedStream = createWriteStream(unmatchedLogFilePath, { encoding: 'utf8' })
 
   const updateBatchSize = 100
+  const regionImportBatchSize = 500
+  const regionBatch: EtgRegionDump[] = []
   const cityUpdates: MatchedCityUpdate[] = []
   const countryUpdates: MatchedCountryUpdate[] = []
   let cityUpdateCount = 0
@@ -153,10 +163,31 @@ async function main(): Promise<void> {
 
   const stats: ImportStats = {
     totalRegions: 0,
+    importedEtgRegions: 0,
+    insertedEtgRegions: 0,
+    updatedEtgRegions: 0,
     matchedCities: 0,
     matchedCountries: 0,
     unmatchedRegions: 0,
     errors: 0,
+  }
+
+  const flushRegionBatch = async (): Promise<void> => {
+    if (regionBatch.length === 0) {
+      return
+    }
+
+    const batch = regionBatch.splice(0, regionBatch.length)
+
+    try {
+      const result = await regionImporter.importBatch(batch)
+      stats.importedEtgRegions += batch.length
+      stats.insertedEtgRegions += result.inserted
+      stats.updatedEtgRegions += result.updated
+    } catch (error) {
+      console.error(`[import-regions] Failed to import ETG region batch (${batch.length} regions):`, error)
+      stats.errors += batch.length
+    }
   }
 
   const flushCityUpdates = async (): Promise<void> => {
@@ -213,11 +244,18 @@ async function main(): Promise<void> {
     }
   }
 
+  let streamError: unknown = null
+
   try {
     for await (const region of downloader.downloadRegions()) {
       stats.totalRegions++
       if (!dumpStream.write(`${JSON.stringify(region)}\n`)) {
         await once(dumpStream, 'drain')
+      }
+
+      regionBatch.push(region)
+      if (regionBatch.length >= regionImportBatchSize) {
+        await flushRegionBatch()
       }
 
       const regionType = region.type?.toLowerCase()
@@ -264,6 +302,8 @@ async function main(): Promise<void> {
         console.log(`[import-regions] Downloaded ${stats.totalRegions} regions...`)
       }
     }
+  } catch (error) {
+    streamError = error
   } finally {
     dumpStream.end()
     unmatchedStream.end()
@@ -271,6 +311,7 @@ async function main(): Promise<void> {
   }
 
   console.log('[import-regions] Flushing remaining ETG region updates...')
+  await flushRegionBatch()
   await flushCityUpdates()
   await flushCountryUpdates()
 
@@ -280,6 +321,9 @@ async function main(): Promise<void> {
     console.log(`[import-regions] Unmatched regions saved to ${unmatchedLogFilePath}\n`)
   }
 
+  console.log(`[import-regions] Imported ${stats.importedEtgRegions} ETG regions`)
+  console.log(`[import-regions] Inserted ${stats.insertedEtgRegions} new ETG regions`)
+  console.log(`[import-regions] Updated ${stats.updatedEtgRegions} existing ETG regions`)
   console.log(`[import-regions] Matched ${stats.matchedCities} cities`)
   console.log(`[import-regions] Matched ${stats.matchedCountries} countries`)
   console.log(`[import-regions] Unmatched ${stats.unmatchedRegions} regions\n`)
@@ -300,11 +344,18 @@ async function main(): Promise<void> {
   console.log('[import-regions] Import completed!')
   console.log('='.repeat(60))
   console.log(`Total ETG regions:     ${stats.totalRegions}`)
+  console.log(`Imported ETG regions:  ${stats.importedEtgRegions}`)
+  console.log(`Inserted ETG regions:  ${stats.insertedEtgRegions}`)
+  console.log(`Updated ETG regions:   ${stats.updatedEtgRegions}`)
   console.log(`Matched cities:        ${stats.matchedCities}`)
   console.log(`Matched countries:     ${stats.matchedCountries}`)
   console.log(`Unmatched regions:     ${stats.unmatchedRegions}`)
   console.log(`Errors:                ${stats.errors}`)
   console.log('='.repeat(60))
+
+  if (streamError) {
+    throw streamError
+  }
 
   process.exit(0)
 }
