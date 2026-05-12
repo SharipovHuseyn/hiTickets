@@ -21,7 +21,7 @@
     "etg:import-hotels:all": "cross-env NODE_OPTIONS=--no-deprecation tsx src/integrations/etg/scripts/import-hotels.ts --all-locales",
     "etg:import-etg-regions": "cross-env NODE_OPTIONS=--no-deprecation tsx src/integrations/etg/scripts/import-etg-regions.ts",
     "etg:sync-room-amenities": "cross-env NODE_OPTIONS=--no-deprecation tsx src/integrations/etg/scripts/sync-room-amenities.ts",
-    "etg:sync-all-amenities": "pnpm run etg:sync-amenities",
+    "etg:sync-all-amenities": "cross-env NODE_OPTIONS=--no-deprecation tsx src/integrations/etg/scripts/sync-amenities.ts",
     "etg:sync-amenities": "cross-env NODE_OPTIONS=--no-deprecation tsx src/integrations/etg/scripts/sync-amenities.ts",
     "etg:sync-hotel-amenities": "cross-env NODE_OPTIONS=--no-deprecation tsx src/integrations/etg/scripts/sync-hotel-amenities.ts",
     "etg:sync-hotel-amenities:execute": "cross-env NODE_OPTIONS=--no-deprecation tsx src/integrations/etg/scripts/sync-hotel-amenities.ts --execute",
