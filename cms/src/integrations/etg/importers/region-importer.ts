@@ -108,14 +108,9 @@ export class RegionDumpImporter {
 						hotelSlugs: region.hotels ?? [],
 						raw: region,
 						lastImportedAt: importedAt,
-						...(this.locale === 'ru' || !this.locale
-							? { displayName: getDisplayName(region, this.locale) }
-							: {}),
+						displayName: getDisplayName(region, this.locale),
 						...buildLocalizedSetDocument('name', region.name, this.locale),
 						...buildLocalizedSetDocument('countryName', region.country_name, this.locale),
-					},
-					$setOnInsert: {
-						displayName: getDisplayName(region, this.locale),
 					},
 				},
 				upsert: true,
