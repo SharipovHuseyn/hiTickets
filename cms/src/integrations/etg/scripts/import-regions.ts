@@ -33,6 +33,26 @@ interface ImportStats {
   errors: number
 }
 
+interface MatchedCityUpdate {
+  cityId: string
+  etgRegionId: number
+}
+
+interface MatchedCountryUpdate {
+  countryId: string
+  etgRegionId: number
+}
+
+function toUnmatchedRegion(region: EtgRegionDump): UnmatchedRegion {
+  return {
+    id: region.id,
+    type: region.type,
+    name: region.name,
+    country_code: region.country_code,
+    iata: region.iata,
+  }
+}
+
 async function main(): Promise<void> {
   console.log('[import-regions] Starting ETG region import...\n')
 
@@ -54,6 +74,7 @@ async function main(): Promise<void> {
     collection: 'cities',
     limit: 0, // Get count only first
     locale: 'ru',
+    depth: 0,
   })
   const totalCities = citiesResult.totalDocs
 
@@ -65,6 +86,13 @@ async function main(): Promise<void> {
       limit: pageSize,
       page,
       locale: 'ru',
+      depth: 0,
+      select: {
+        id: true,
+        iataCode: true,
+        name: true,
+        countryCode: true,
+      } as Record<string, true>,
     })
     cities.push(...batch.docs)
     console.log(`[import-regions] Loaded cities: ${cities.length}/${totalCities}`)
@@ -76,6 +104,7 @@ async function main(): Promise<void> {
     collection: 'countries',
     limit: 0,
     locale: 'ru',
+    depth: 0,
   })
   const totalCountries = countriesResult.totalDocs
 
@@ -86,6 +115,13 @@ async function main(): Promise<void> {
       limit: pageSize,
       page,
       locale: 'ru',
+      depth: 0,
+      select: {
+        id: true,
+        isoCode: true,
+        name: true,
+        slug: true,
+      } as Record<string, true>,
     })
     countries.push(...batch.docs)
     console.log(`[import-regions] Loaded countries: ${countries.length}/${totalCountries}`)
@@ -104,39 +140,144 @@ async function main(): Promise<void> {
   const dumpFilePath = path.join(dumpDir, dumpFileName)
   await fs.mkdir(dumpDir, { recursive: true })
   const dumpStream = createWriteStream(dumpFilePath, { encoding: 'utf8' })
-  const regions: EtgRegionDump[] = []
+  const logsDir = path.join(process.cwd(), 'logs')
+  const unmatchedLogFilePath = path.join(logsDir, 'unmatched-etg-regions.jsonl')
+  await fs.mkdir(logsDir, { recursive: true })
+  const unmatchedStream = createWriteStream(unmatchedLogFilePath, { encoding: 'utf8' })
+
+  const updateBatchSize = 100
+  const cityUpdates: MatchedCityUpdate[] = []
+  const countryUpdates: MatchedCountryUpdate[] = []
+  let cityUpdateCount = 0
+  let countryUpdateCount = 0
+
+  const stats: ImportStats = {
+    totalRegions: 0,
+    matchedCities: 0,
+    matchedCountries: 0,
+    unmatchedRegions: 0,
+    errors: 0,
+  }
+
+  const flushCityUpdates = async (): Promise<void> => {
+    if (cityUpdates.length === 0) {
+      return
+    }
+
+    const batch = cityUpdates.splice(0, cityUpdates.length)
+
+    for (const { cityId, etgRegionId } of batch) {
+      try {
+        await payload.update({
+          collection: 'cities',
+          id: cityId,
+          data: {
+            etgRegionId,
+          },
+        })
+        cityUpdateCount++
+        if (cityUpdateCount % 100 === 0) {
+          console.log(`[import-regions] Updated ${cityUpdateCount}/${stats.matchedCities} cities`)
+        }
+      } catch (error) {
+        console.error(`[import-regions] Failed to update city ${cityId}:`, error)
+        stats.errors++
+      }
+    }
+  }
+
+  const flushCountryUpdates = async (): Promise<void> => {
+    if (countryUpdates.length === 0) {
+      return
+    }
+
+    const batch = countryUpdates.splice(0, countryUpdates.length)
+
+    for (const { countryId, etgRegionId } of batch) {
+      try {
+        await payload.update({
+          collection: 'countries',
+          id: countryId,
+          data: {
+            etgRegionId,
+          },
+        })
+        countryUpdateCount++
+        if (countryUpdateCount % 50 === 0) {
+          console.log(`[import-regions] Updated ${countryUpdateCount}/${stats.matchedCountries} countries`)
+        }
+      } catch (error) {
+        console.error(`[import-regions] Failed to update country ${countryId}:`, error)
+        stats.errors++
+      }
+    }
+  }
+
   try {
     for await (const region of downloader.downloadRegions()) {
-      regions.push(region)
+      stats.totalRegions++
       if (!dumpStream.write(`${JSON.stringify(region)}\n`)) {
         await once(dumpStream, 'drain')
       }
-      if (regions.length % 1000 === 0) {
-        console.log(`[import-regions] Downloaded ${regions.length} regions...`)
+
+      const regionType = region.type?.toLowerCase()
+
+      if (regionType === 'city') {
+        const city = matcher.matchCityByIata(region) ?? matcher.matchCityByName(region)
+
+        if (city) {
+          cityUpdates.push({
+            cityId: city.id,
+            etgRegionId: region.id,
+          })
+          stats.matchedCities++
+          if (cityUpdates.length >= updateBatchSize) {
+            await flushCityUpdates()
+          }
+        } else {
+          stats.unmatchedRegions++
+          if (!unmatchedStream.write(`${JSON.stringify(toUnmatchedRegion(region))}\n`)) {
+            await once(unmatchedStream, 'drain')
+          }
+        }
+      } else if (regionType === 'country') {
+        const country = matcher.matchCountry(region)
+
+        if (country) {
+          countryUpdates.push({
+            countryId: country.id,
+            etgRegionId: region.id,
+          })
+          stats.matchedCountries++
+          if (countryUpdates.length >= updateBatchSize) {
+            await flushCountryUpdates()
+          }
+        } else {
+          stats.unmatchedRegions++
+          if (!unmatchedStream.write(`${JSON.stringify(toUnmatchedRegion(region))}\n`)) {
+            await once(unmatchedStream, 'drain')
+          }
+        }
+      }
+
+      if (stats.totalRegions % 1000 === 0) {
+        console.log(`[import-regions] Downloaded ${stats.totalRegions} regions...`)
       }
     }
   } finally {
     dumpStream.end()
-    await once(dumpStream, 'finish')
+    unmatchedStream.end()
+    await Promise.all([once(dumpStream, 'finish'), once(unmatchedStream, 'finish')])
   }
-  console.log(`[import-regions] Total regions downloaded: ${regions.length}\n`)
+
+  console.log('[import-regions] Flushing remaining ETG region updates...')
+  await flushCityUpdates()
+  await flushCountryUpdates()
+
+  console.log(`[import-regions] Total regions downloaded: ${stats.totalRegions}\n`)
   console.log(`[import-regions] Region dump saved to ${dumpFilePath}\n`)
-
-  // 6. Match regions using RegionMatcher
-  console.log('[import-regions] Matching regions...')
-  const matchResult = matcher.matchAll(regions)
-
-  const cityUpdates = matchResult.matched.cities
-  const countryUpdates = matchResult.matched.countries
-  const unmatchedCities = matchResult.unmatched.cities
-  const unmatchedCountries = matchResult.unmatched.countries
-
-  const stats: ImportStats = {
-    totalRegions: regions.length,
-    matchedCities: cityUpdates.length,
-    matchedCountries: countryUpdates.length,
-    unmatchedRegions: unmatchedCities.length + unmatchedCountries.length,
-    errors: 0,
+  if (stats.unmatchedRegions > 0) {
+    console.log(`[import-regions] Unmatched regions saved to ${unmatchedLogFilePath}\n`)
   }
 
   console.log(`[import-regions] Matched ${stats.matchedCities} cities`)
@@ -144,96 +285,14 @@ async function main(): Promise<void> {
   console.log(`[import-regions] Unmatched ${stats.unmatchedRegions} regions\n`)
 
   // 7. Update matched cities with etgRegionId
-  console.log('[import-regions] Updating cities with ETG region IDs...')
-  let cityUpdateCount = 0
-  for (const { cityId, etgRegionId } of cityUpdates) {
-    try {
-      await payload.update({
-        collection: 'cities',
-        id: cityId,
-        data: {
-          etgRegionId,
-        },
-      })
-      cityUpdateCount++
-      if (cityUpdateCount % 100 === 0) {
-        console.log(`[import-regions] Updated ${cityUpdateCount}/${cityUpdates.length} cities`)
-      }
-    } catch (error) {
-      console.error(`[import-regions] Failed to update city ${cityId}:`, error)
-      stats.errors++
-    }
-  }
   console.log(`[import-regions] Updated ${cityUpdateCount} cities\n`)
 
   // 8. Update matched countries with etgRegionId
-  console.log('[import-regions] Updating countries with ETG region IDs...')
-  let countryUpdateCount = 0
-  for (const { countryId, etgRegionId } of countryUpdates) {
-    try {
-      await payload.update({
-        collection: 'countries',
-        id: countryId,
-        data: {
-          etgRegionId,
-        },
-      })
-      countryUpdateCount++
-      if (countryUpdateCount % 50 === 0) {
-        console.log(`[import-regions] Updated ${countryUpdateCount}/${countryUpdates.length} countries`)
-      }
-    } catch (error) {
-      console.error(`[import-regions] Failed to update country ${countryId}:`, error)
-      stats.errors++
-    }
-  }
   console.log(`[import-regions] Updated ${countryUpdateCount} countries\n`)
 
   // 9. Save unmatched regions to logs directory
-  const totalUnmatched = unmatchedCities.length + unmatchedCountries.length
-  if (totalUnmatched > 0) {
-    const logsDir = path.join(process.cwd(), 'logs')
-    const logFilePath = path.join(logsDir, 'unmatched-etg-regions.json')
-
-    console.log(`[import-regions] Saving ${totalUnmatched} unmatched regions to ${logFilePath}...`)
-
-    // Create logs directory if it doesn't exist
-    await fs.mkdir(logsDir, { recursive: true })
-
-    // Convert EtgRegionDump to UnmatchedRegion format
-    const unmatchedRegions: UnmatchedRegion[] = [
-      ...unmatchedCities.map((r) => ({
-        id: r.id,
-        type: r.type,
-        name: r.name,
-        country_code: r.country_code,
-        iata: r.iata,
-      })),
-      ...unmatchedCountries.map((r) => ({
-        id: r.id,
-        type: r.type,
-        name: r.name,
-        country_code: r.country_code,
-        iata: r.iata,
-      })),
-    ]
-
-    await fs.writeFile(
-      logFilePath,
-      JSON.stringify(
-        {
-          exportedAt: new Date().toISOString(),
-          count: unmatchedRegions.length,
-          cities: unmatchedCities.length,
-          countries: unmatchedCountries.length,
-          regions: unmatchedRegions,
-        },
-        null,
-        2,
-      ),
-      'utf-8',
-    )
-    console.log(`[import-regions] Unmatched regions saved\n`)
+  if (stats.unmatchedRegions === 0) {
+    await fs.rm(unmatchedLogFilePath, { force: true })
   }
 
   // 10. Print final summary
